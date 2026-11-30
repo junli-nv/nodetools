@@ -147,3 +147,90 @@ def test_explicit_redfish_power_uses_advertised_action():
     assert "Accepted On via Redfish" in power.collect(device, "on", options)[0]
     with pytest.raises(CapUnsupported, match="did not advertise reset type"):
         power.collect(device, "off", options)
+
+
+@pytest.mark.parametrize("aux_power", [None, "Off"])
+def test_explicit_redfish_power_status_identifies_unique_host(aux_power, tmp_path, monkeypatch, capsys):
+    from nodetools_runtime import cli
+    from nodetools_runtime.transport.redfish import Redfish
+
+    inventory = tmp_path / "inventory.ini"
+    inventory.write_text("[compute]\nnode1 host=192.0.2.1\n")
+    calls = []
+    host_path = "/redfish/v1/Systems/1"
+    auxiliary = "/redfish/v1/Systems/NV"
+    resources = {
+        "/redfish/v1/Systems": {"Members": [{"@odata.id": auxiliary}, {"@odata.id": host_path}]},
+        host_path: {"SystemType": "Physical", "PowerState": "On"},
+        auxiliary: {"SystemType": "Physical"},
+    }
+    if aux_power is not None:
+        resources[auxiliary]["PowerState"] = aux_power
+
+    def get(self, path, **kwargs):
+        calls.append(path)
+        return resources[path]
+
+    monkeypatch.setattr(Redfish, "get", get)
+    args = ["nodepower", "node1", "--backend", "redfish", "-i", str(inventory)]
+    assert cli.main(args) == (0 if aux_power is None else 1)
+    assert calls == ["/redfish/v1/Systems", auxiliary, host_path]
+    output = capsys.readouterr().out
+    if aux_power is None:
+        assert output == "node1: On\n"
+    else:
+        assert "configure system_id" in output
+
+    calls.clear()
+    assert cli.main([*args[:2], "off", *args[2:]]) == 1
+    assert calls == ["/redfish/v1/Systems"]
+    assert "configure system_id" in capsys.readouterr().out
+
+
+def test_redfish_power_batch_preserves_results_across_layouts_and_timeout(tmp_path, monkeypatch, capsys):
+    from nodetools_runtime import cli
+    from nodetools_runtime.transport.redfish import Redfish
+
+    inventory = tmp_path / "inventory.ini"
+    inventory.write_text(
+        "[compute]\n"
+        "node1 host=192.0.2.1\n"
+        "node2 host=192.0.2.2\n"
+        "node3 host=192.0.2.3 system_id=Tray1\n"
+        "node4 host=192.0.2.4\n"
+    )
+    host = boot.SYSTEMS + "/1"
+    aux = boot.SYSTEMS + "/NV"
+    requests = {f"192.0.2.{i}": [] for i in range(1, 5)}
+
+    def get(self, path, **kwargs):
+        requests[self.address].append(path)
+        if path == boot.SYSTEMS:
+            members = [aux, host] if self.address == "192.0.2.1" else [host]
+            return {"Members": [{"@odata.id": member} for member in members]}
+        if path == aux:
+            return {"SystemType": "Physical"}
+        if self.address == "192.0.2.2":
+            raise TransportError("Redfish GET timed out " + path)
+        return {"SystemType": "Physical", "PowerState": "Off" if path == SYSTEM else "On"}
+
+    monkeypatch.setattr(Redfish, "get", get)
+    assert cli.main([
+        "nodepower", "node[1-4]", "--backend", "redfish", "--jobs", "4", "-i", str(inventory),
+    ]) == 1
+    result = capsys.readouterr()
+    assert set(result.out.splitlines()) == {"node1: On", "node2: NA", "node3: Off", "node4: On"}
+    assert "node2: TransportError: Redfish GET timed out " + host in result.err
+    assert requests == {
+        "192.0.2.1": [boot.SYSTEMS, aux, host],
+        "192.0.2.2": [boot.SYSTEMS, host],
+        "192.0.2.3": [SYSTEM],
+        "192.0.2.4": [boot.SYSTEMS, host],
+    }
+
+
+def test_explicit_redfish_boot_rejects_ambiguous_systems_before_writing():
+    device, calls = make_device(ambiguous=True)
+    with pytest.raises(CapUnsupported, match="configure system_id"):
+        boot.collect(device, "disk", SimpleNamespace(backend="redfish"))
+    assert calls == [("get", boot.SYSTEMS)]

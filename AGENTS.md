@@ -61,6 +61,12 @@ manifests/<oem>/<role>/<model>.json. Update the index and recursive SHA256SUMS t
 Report actual normal request counts, real-device readback and unverified scope.
 Do not call a GitHub check merge-blocking unless branch protection requires it.
 
+For changes to management commands, shared dispatch, transports, or adapters,
+follow the bilingual developer guide's pre-push validation matrix in section 7.
+Reproduce reported bulk failures with the original selector and settings. Add
+CLI regressions for the failing layout and partial failures. Report automated,
+read-only hardware, and write or interactive hardware results separately.
+
 ## Site data
 
 Do not commit site inventories, real credentials, tokens or raw authenticated

@@ -272,7 +272,7 @@ NVSwitch 的 `nvswpsu` 和 `nvswtemp` 通过 SSH 从 NVOS 读取。在 inventory
   `Systems/Self` 且 `reseat` 为 `FullPowerCycle`。
   通用 NVSwitch 适配器将 `cycle` 映射为 `PowerCycle`。使用资源选择器的 NVSwitch
   通过发现型适配器读取 `status`，包括 GB300 站点中指定 `System_0` 的配置。
-  `nodepower status` 将 Redfish 和 IPMI 的状态统一为 `On`、`Off` 等值，状态缺失时显示 `N/A`。
+  `nodepower status` 将 Redfish 和 IPMI 的状态统一为 `On`、`Off` 等值，状态缺失时显示 `N/A`。 Redfish 只读时，若多个 Systems 条目中只有一个主机报告有效电源状态，可自动选中该主机。
 * **eventlog** — `nodeeventlog` 默认读 `[HMC]`（`HGX_Baseboard_0` EventLog），
   `bmc` 读 `[BMC]`（IPMI SEL），`clear` 清 BMC/HMC 日志；各 OEM 覆盖各自的 Sol/
   PlatformLog/BIOS 集合。
@@ -312,7 +312,9 @@ Wistron GB300 的 `nodebios pending` 读取 BIOS 公布的 `SettingsObject`。`n
 
 ### 控制台（nodeconsole）
 
-`nodeconsole HGX390` 默认走 IPMI SOL。BMC 提供 SSH 串口时，用 `nodeconsole HGX390 --ssh`。SSH 默认连 BMC 地址的 22 端口。可在 inventory 里设置 `sol_ssh_host`、`sol_ssh_port`、`sol_ssh_user` 和设备要求的 `sol_ssh_command`。没有入口命令时，直接进入设备提供的 SSH 会话。SSH 认证用 OpenSSH，本地退出即可断开。
+`nodeconsole HGX390` 默认走 IPMI SOL。BMC 提供 SSH 串口时，用 `nodeconsole HGX390 --ssh`。SSH 默认连 BMC 地址的 22 端口。可在 inventory 里设置 `sol_ssh_host`、`sol_ssh_port`、`sol_ssh_user` 和设备要求的 `sol_ssh_command`。没有入口命令时，直接进入设备提供的 SSH 会话。SSH 认证由 OpenSSH 处理。SSH 会话正常退出时直接断开。配合 `--console` 时，日志只记录输出。
+
+以 Supermicro HGX609 为例，运行 `nodeconsole HGX609 --ssh --console`，在 ATEN SMASH-CLP 的 `->` 提示符输入 `start /system1/sol1` 打开串口。按 `Ctrl-]` 断开。
 
 * `open`（默认）先 `sol deactivate` 再 `sol activate usesolkeepalive`
   （cipher 17，`-N 5 -R 5`），终端里直接接管一个节点的 SOL；多选时只用第一个。

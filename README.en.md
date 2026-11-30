@@ -287,7 +287,7 @@ output verbatim:
   The legacy NVSwitch adapter maps `cycle` to `PowerCycle`. The discovery
   adapter provides `status` for NVSwitches with resource selectors, including
   GB300 site inventory with `system_id=System_0`.
-  `nodepower status` displays consistent Redfish and IPMI states such as `On` and `Off`, with `N/A` when unavailable.
+  `nodepower status` displays consistent Redfish and IPMI states such as `On` and `Off`, with `N/A` when unavailable. The Redfish status query can select the sole host that reports a valid power state from a multi-member Systems collection.
 * **eventlog** — `nodeeventlog` reads `[HMC]` by default
   (`HGX_Baseboard_0` EventLog), `bmc` reads `[BMC]` (IPMI SEL), `clear` clears
   the BMC/HMC logs; each OEM overrides its own Sel/PlatformLog/BIOS collection.
@@ -340,7 +340,9 @@ With `-x`, IPMI requests print the exact shell command to stderr.
 
 ### Console (nodeconsole)
 
-`nodeconsole HGX390` uses IPMI SOL by default. Use `nodeconsole HGX390 --ssh` for a BMC with SSH serial access. SSH connects to the BMC address on port 22 by default. Inventory may set `sol_ssh_host`, `sol_ssh_port`, `sol_ssh_user` and the vendor's `sol_ssh_command`. OpenSSH handles authentication. Exit the SSH session to detach.
+`nodeconsole HGX390` uses IPMI SOL by default. Use `nodeconsole HGX390 --ssh` for a BMC with SSH serial access. SSH connects to the BMC address on port 22 by default. Inventory may set `sol_ssh_host`, `sol_ssh_port`, `sol_ssh_user` and the vendor's `sol_ssh_command`. OpenSSH handles authentication. A normal SSH exit ends the session. With `--console`, the SSH log records output only.
+
+On the tested Supermicro HGX609, run `nodeconsole HGX609 --ssh --console`. At the ATEN SMASH-CLP `->` prompt, enter `start /system1/sol1` to open SOL. Press `Ctrl-]` to detach.
 
 * `open` (default) runs `sol deactivate` then `sol activate usesolkeepalive`
   (cipher 17, `-N 5 -R 5`), taking over one node's SOL on the terminal; with

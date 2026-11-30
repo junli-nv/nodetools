@@ -164,3 +164,85 @@ def test_ssh_sol_uses_bmc_address_and_inventory_overrides(monkeypatch):
     assert launched == [["ssh", "-tt", "-o", "ConnectTimeout=13", "-p", "2200",
                          "-l", "operator", "--", "192.0.2.9", "console start"]]
     assert parse_args(["nodeconsole", "cp-01", "--ssh"]).ssh
+
+
+def test_close_all_reports_nonzero_subprocess_exit(monkeypatch):
+    device = _device()
+    monkeypatch.setattr(console, "build_device", lambda *args, **kwargs: device)
+    monkeypatch.setattr(console.subprocess, "run", lambda *args, **kwargs:
+                        types.SimpleNamespace(returncode=1, stdout="", stderr="deactivation failed\n"))
+    host = Host("cp-01", "192.0.2.9", {}, ["compute"])
+    output = []
+    assert console.close_all([host], Options(), emit=output.append) == 1
+    assert output == ["cp-01: deactivation failed"]
+    assert device.closed
+
+
+def test_close_with_console_flag_does_not_attach(tmp_path, monkeypatch):
+    from nodetools_runtime import cli
+
+    inventory = tmp_path / "inventory.ini"
+    inventory.write_text("[compute]\ncp-01 host=192.0.2.9\n")
+    calls = []
+    monkeypatch.setattr(console, "close_all", lambda hosts, options: calls.extend(hosts) or 0)
+    monkeypatch.setattr(console, "attach", lambda *args, **kwargs: pytest.fail("close must not attach"))
+    assert cli.main(["nodeconsole", "cp-01", "close", "--console", "-i", str(inventory)]) == 0
+    assert [host.name for host in calls] == ["cp-01"]
+
+
+@pytest.mark.parametrize("ssh_status, expected_attempts", [(0, 1), (255, 2)])
+def test_ssh_console_exit_and_output_only_log(ssh_status, expected_attempts, tmp_path, monkeypatch):
+    import errno
+    import os
+    import pty
+    import select
+    import subprocess
+    import sys
+    import time
+    from pathlib import Path
+
+    fake = tmp_path / "ssh"
+    fake.write_text("#!/bin/bash\nstty -echo\nprintf 'fixture login\\n'\n"
+                    f"IFS= read -r input || exit 1\nprintf 'console closed\\n'\nexit {ssh_status}\n")
+    fake.chmod(0o700)
+    monkeypatch.setenv("PATH", str(tmp_path) + os.pathsep + os.environ["PATH"])
+    inventory = tmp_path / "inventory.ini"
+    inventory.write_text("[compute]\ncp-01 host=192.0.2.9 sol_ssh_user=operator\n")
+    log = tmp_path / "console.jsonl"
+    launcher = Path(__file__).resolve().parents[1] / "nodeconsole"
+    master, slave = pty.openpty()
+    try:
+        with subprocess.Popen([sys.executable, str(launcher), "cp-01", "--ssh", "--console",
+                               "--reconnect-attempts", "2", "--reconnect-delay", "0",
+                               "--log-file", str(log), "-i", str(inventory)],
+                              stdin=slave, stdout=slave, stderr=slave) as proc:
+            os.close(slave)
+            slave = None
+            output = bytearray()
+            sent = 0
+            try:
+                deadline = time.monotonic() + 8
+                while time.monotonic() < deadline:
+                    if not select.select([master], [], [], .1)[0]:
+                        continue
+                    try:
+                        output.extend(os.read(master, 4096))
+                    except OSError as exc:
+                        if exc.errno != errno.EIO:
+                            raise
+                        break
+                    if output.count(b"fixture login") > sent:
+                        os.write(master, b"fixture-secret\n")
+                        sent += 1
+                assert proc.wait(timeout=1) == int(ssh_status != 0), output
+                assert output.count(b"fixture login") == expected_attempts
+                assert (b"reconnect attempts exhausted" in output) == (ssh_status != 0)
+                assert b"console closed" in output
+            finally:
+                if proc.poll() is None:
+                    proc.kill()
+    finally:
+        os.close(master)
+        if slave is not None:
+            os.close(slave)
+    assert "fixture-secret" not in log.read_text()

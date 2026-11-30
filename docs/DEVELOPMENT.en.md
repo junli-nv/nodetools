@@ -768,6 +768,37 @@ failure, `nodelist`/`nodeping` no-arg default-all and reachability checks, and
 the per-node deadline (`subprocess` stubbed, no network). Cache tests override
 `SCAN_CACHE_DIR` with `tmp_path`.
 
+### Pre-push validation for management command changes
+
+For changes to the CLI, shared dispatch, transports, or OEM adapters, identify
+affected commands, backends, roles, and models. Add regression tests through
+the actual CLI entry points, then run the full `python -m pytest -q` suite and
+`git diff --check`. The existing CI workflow runs these tests.
+
+| Scope | Minimum automated coverage |
+| --- | --- |
+| Public CLI | Defaults and explicit backends, single-host and batch selectors. Assert per-node output, diagnostics, exit status, and backend requests. A failing or timed-out node must leave other results intact. |
+| `nodepower` | Default IPMI and explicit Redfish, single Systems member, host plus auxiliary member, multiple candidates, and explicit `system_id`. Combine mixed layouts and a timeout in one batch. Assert the target and action for writes, and assert that ambiguous targets cause no write. |
+| `nodeboot` | Default IPMI and explicit Redfish, one-time boot requests, advertised boot targets, failure reporting, and refusal to write to ambiguous targets. |
+| `nodeconsole` | Default IPMI and explicit SSH, open and close dispatch, batch close failures, normal TTY exit and disconnect, and omission of SSH input from logs. |
+
+Run read-only checks with the site inventory for available affected models and
+interface layouts. Include representative batch selectors and concurrency
+settings. Reproduce reported batch problems with the original command and
+options and account for every node. Report retries with increased timeouts or
+reduced concurrency separately. Record model, firmware, command, node scope,
+success count, and failure reasons. Validate device writes and authenticated
+SOL sessions separately on authorized equipment.
+
+Before pushing, report automated, real-device read-only, and real-device
+write or interactive results separately. Identify checks limited by hardware
+availability, authorization, timeouts, or untested capabilities. Scope hardware
+acceptance to the models, firmware, and actions exercised. A BMC SSH handshake
+establishes SSH reachability. SOL acceptance requires entering the serial
+console and exiting it successfully.
+
+On HGX609 (Supermicro HGX B300), `nodeconsole HGX609 --ssh --console` authenticated and reached ATEN SMASH-CLP 1.05. Running `start /system1/sol1` produced the firmware's serial-session exit instructions, and detaching with `Ctrl-]` returned exit status 0.
+
 ### Real-hardware smoke test (required after an interface change)
 
 ```sh

@@ -643,6 +643,8 @@ def _cmd_console(args):
                 options.reconnect = True
             return console.attach(hosts[0], options, ssh=True)
         return console.open_ssh(hosts[0], options)
+    if args.action == "close":
+        return console.close_all(hosts, options)
     if options.console:
         if len(hosts) != 1:
             print(
@@ -652,8 +654,6 @@ def _cmd_console(args):
         if options.reconnect is None:
             options.reconnect = True
         return console.attach(hosts[0], options)
-    if args.action == "close":
-        return console.close_all(hosts, options)
     if len(hosts) > 1:
         print(
             "nodetools: open supports one node; using {}".format(hosts[0].name),

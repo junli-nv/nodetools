@@ -78,45 +78,41 @@ def _activate_argv(device, cipher=DEFAULT_CIPHER):
 
 
 def close_all(hosts, options, emit=print):
-    """Legacy ``close``: deactivate every node in parallel, prefixing output."""
-    jobs = max(1, options.jobs)
-    errors = 0
-
+    """Deactivate SOL sessions in parallel, reporting the result for each host."""
     def one(host):
-        nonlocal errors
         if not host.address:
-            return ["{}: no BMC address (missing from inventory)".format(host.name)]
-        device = build_device(host, options, apply_deadline=False, load_profile=False)
+            return 1, [f"{host.name}: no BMC address (missing from inventory)"]
+        device = None
         try:
+            device = build_device(host, options, apply_deadline=False, load_profile=False)
             argv, env = _deactivate_argv(device)
-            kwargs = dict(
-                env=env,
-                stdin=subprocess.DEVNULL,
-                capture_output=True,
-                text=True,
-                errors="replace",
+            proc = subprocess.run(
+                argv, env=env, stdin=subprocess.DEVNULL, capture_output=True,
+                text=True, errors="replace", timeout=options.timeout,
             )
-            if options.timeout:
-                kwargs["timeout"] = options.timeout
-            try:
-                proc = subprocess.run(argv, **kwargs)
-                text = (proc.stdout or "") + (proc.stderr or "")
-            except subprocess.TimeoutExpired:
-                errors += 1
-                text = "ipmitool timed out"
-            return ["{}: {}".format(host.name, line) for line in text.splitlines() if line.strip()]
+            text = (proc.stdout or "") + (proc.stderr or "")
+            if proc.returncode and not text.strip():
+                text = f"ipmitool sol deactivate exited {proc.returncode}"
+            return int(proc.returncode != 0), [
+                f"{host.name}: {line}" for line in text.splitlines() if line.strip()
+            ]
+        except subprocess.TimeoutExpired:
+            return 1, [f"{host.name}: ipmitool timed out"]
         except Exception as exc:  # noqa: BLE001 - reported per node
-            errors += 1
-            return ["{}: {}: {}".format(host.name, type(exc).__name__, exc)]
+            return 1, [f"{host.name}: {type(exc).__name__}: {exc}"]
         finally:
-            device.close()
+            if device is not None:
+                device.close()
 
-    with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
+    failed = 0
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, options.jobs)) as pool:
         futures = [pool.submit(one, host) for host in hosts]
         for future in concurrent.futures.as_completed(futures):
-            for line in future.result():
+            status, lines = future.result()
+            failed |= status
+            for line in lines:
                 emit(line)
-    return 1 if errors else 0
+    return failed
 
 
 def open_one(host, options):
@@ -186,7 +182,7 @@ def _write_all(fd, data):
         data = data[count:]
 
 
-def _relay(fd, log):
+def _relay(fd, log, *, record_input=True):
     """Raw terminal relay. Returns ``"detached"`` or ``"disconnected"``."""
     input_fd, output_fd = sys.stdin.fileno(), sys.stdout.fileno()
     saved = termios.tcgetattr(input_fd)
@@ -217,7 +213,7 @@ def _relay(fd, log):
                     return "detached"
                 before, separator, _ = data.partition(b"\x1d")
                 if before:
-                    if log:
+                    if log and record_input:
                         log.record("IN", before)
                     _write_all(fd, before)
                 if separator:
@@ -235,8 +231,9 @@ def _reap(pid, fd):
         pass
     for _ in range(20):
         try:
-            if os.waitpid(pid, os.WNOHANG)[0]:
-                return
+            exited, status = os.waitpid(pid, os.WNOHANG)
+            if exited:
+                return os.waitstatus_to_exitcode(status)
         except ChildProcessError:
             return
         time.sleep(0.05)
@@ -247,8 +244,9 @@ def _reap(pid, fd):
             break
         for _ in range(20):
             try:
-                if os.waitpid(pid, os.WNOHANG)[0]:
-                    return
+                exited, status = os.waitpid(pid, os.WNOHANG)
+                if exited:
+                    return os.waitstatus_to_exitcode(status)
             except ChildProcessError:
                 return
             time.sleep(0.05)
@@ -302,7 +300,8 @@ def attach(host, options, *, ssh=False):
                 os.makedirs(options.log_dir, exist_ok=True)
             log = _Log(path, host.address)
             log.record("EVENT", "console started")
-            print("SOL log: {} (input, including passwords, is recorded).".format(path), file=sys.stderr)
+            mode = "output only" if ssh else "input, including passwords, is recorded"
+            print(f"SOL log: {path} ({mode}).", file=sys.stderr)
         attempts = options.reconnect_attempts if options.reconnect else 1
         if device is not None:
             try:
@@ -335,9 +334,14 @@ def attach(host, options, *, ssh=False):
                 except OSError as exc:
                     print(f"nodeconsole: cannot start {argv[0]}: {exc.strerror}", file=sys.stderr, flush=True)
                     os._exit(127)
-            outcome = _relay(fd, log)
-            _reap(pid, fd)
-            if outcome == "detached":
+            try:
+                outcome = _relay(fd, log, record_input=not ssh)
+            finally:
+                try:
+                    status = _reap(pid, fd)
+                finally:
+                    os.close(fd)
+            if outcome == "detached" or (ssh and status == 0):
                 return 0
             if attempt >= attempts:
                 break

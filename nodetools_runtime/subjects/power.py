@@ -1,7 +1,7 @@
 """Power state and control for compute trays, NVSwitches, and power shelves."""
 
 from ..errors import CapUnsupported
-from . import common
+from . import common, firmware
 
 PS_SYSTEM = "system"
 _RESET = {"on": "On", "off": "ForceOff", "cycle": "PowerCycle"}
@@ -13,21 +13,39 @@ def _normalize(action):
     return "status" if action in _READ else action
 
 
+_STATES = {
+    "on": "On",
+    "off": "Off",
+    "poweringon": "PoweringOn",
+    "poweringoff": "PoweringOff",
+    "paused": "Paused",
+    "unknown": "Unknown",
+}
+
+
 def host_status(name, state):
     """Render Redfish and ipmitool chassis states using the same spelling."""
     state = str(state or "").strip().lower()
     prefix = "chassis power is "
     if state.startswith(prefix):
         state = state[len(prefix):].strip()
-    states = {
-        "on": "On",
-        "off": "Off",
-        "poweringon": "PoweringOn",
-        "poweringoff": "PoweringOff",
-        "paused": "Paused",
-        "unknown": "Unknown",
-    }
-    return ["{}: {}".format(name, states.get(state, "N/A"))]
+    return ["{}: {}".format(name, _STATES.get(state, "N/A"))]
+
+
+def _redfish_power_source(device, system_id):
+    if system_id:
+        return common.resource(device, common.system_path(device, system_id), required=True)
+    systems = [data for _, data in firmware.collection(device, common.SYSTEMS, required=True)]
+    if len(systems) == 1:
+        return systems[0]
+    reporting = [
+        data for data in systems
+        if str(data.get("PowerState") or "").strip().lower() in _STATES
+        and str(data.get("SystemType") or "").strip().lower() in ("", "physical")
+    ]
+    if len(reporting) != 1:
+        raise CapUnsupported("cannot identify one Redfish host with a power state; configure system_id")
+    return reporting[0]
 
 
 def collect(device, action, options):
@@ -47,10 +65,11 @@ def collect(device, action, options):
             return host_status(device.name, output)
         return [f"{device.name}: {output.strip() or 'Accepted via IPMI'}"]
     system_id = device.vars.get("system_id") or getattr(device.odm, "read_system_id", None)
+    if action == "status":
+        data = _redfish_power_source(device, system_id)
+        return host_status(device.name, data.get("PowerState"))
     path = common.system_path(device, system_id)
     data = common.resource(device, path, required=True)
-    if action == "status":
-        return host_status(device.name, data.get("PowerState"))
     reset = ("ForceRestart",) if action == "reset" else (_RESET[action],)
     accepted = common.reset_system(device, path, data, reset)
     return [f"{device.name}: Accepted {accepted} via Redfish"]
