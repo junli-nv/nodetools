@@ -23,9 +23,11 @@ def test_command_help_focuses_on_actions(capsys):
             parse_args([command, "--help"])
         assert exc.value.code == 0
         texts[command] = capsys.readouterr().out
-        for flag in ("--jobs", "--node-timeout", "--password", "--no-cache"):
+        for flag in ("--jobs", "--password", "--no-cache"):
             assert flag not in texts[command]
 
+    assert "--timeout" in texts["nodefan"]
+    assert "--node-timeout" in texts["nodefan"]
     assert "may also restart immediately" in texts["nodebios"]
     assert "Write the nodetools OEM preset" in texts["nodebios"]
     assert "fixed 50% PWM" in texts["nodefan"]
@@ -97,7 +99,9 @@ def test_scan_accepts_three_roles_and_reports_cache_paths(tmp_path, monkeypatch,
 
     def build_device(host, options, **kwargs):
         selected.append((host.name, host.role))
-        return SimpleNamespace(role=host.role, close=lambda: None)
+        assert (options.timeout, options.node_timeout) == (5, 45)
+        assert kwargs.get("apply_deadline", True)
+        return SimpleNamespace(role=host.role, redfish=SimpleNamespace(), close=lambda: None)
 
     def probe(device, workers):
         return {
@@ -111,7 +115,7 @@ def test_scan_accepts_three_roles_and_reports_cache_paths(tmp_path, monkeypatch,
 
     monkeypatch.setattr(runtime, "build_device", build_device)
     monkeypatch.setattr(scan, "probe", probe)
-    assert cli.main(["scan", "-i", str(inventory), "cp01", "nvl01", "pwr01", "--timeout", "5"]) == 0
+    assert cli.main(["scan", "-i", str(inventory), "cp01", "nvl01", "pwr01", "--timeout", "5", "--node-timeout", "45"]) == 0
     selected.sort()
     assert selected == [("cp01", "compute"), ("nvl01", "nvswitch"), ("pwr01", "powershelf")]
     output = capsys.readouterr().out

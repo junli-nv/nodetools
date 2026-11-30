@@ -147,7 +147,7 @@ See --help-full for timeout options.""",
 
 class _CommandHelp(argparse.RawDescriptionHelpFormatter):
     _shared = {
-        "help", "inventory", "group", "all", "jobs", "timeout", "node_timeout",
+        "help", "inventory", "group", "all", "jobs",
         "action_opt", "user", "password", "ipmi_env", "no_cache",
         "errors_only", "cipher", "reconnect", "reconnect_attempts", "reconnect_delay",
     }
@@ -203,16 +203,19 @@ def _add_selection(parser):
     parser.add_argument("--all", action="store_true", help="select every host")
 
 
+def add_timeout_options(parser, *, default=None):
+    parser.add_argument("--timeout", type=float, default=default,
+                        help="seconds per request; overrides inventory")
+    parser.add_argument("--node-timeout", type=float, default=default,
+                        help="total seconds per node; overrides inventory")
+
+
 def _add_read_opts(parser):
     _add_inventory_opt(parser)
     parser.add_argument("--group", action="append", default=[], help="select a group")
     parser.add_argument("--all", action="store_true", help="select every host")
     parser.add_argument("--jobs", type=int, default=None, help="parallel workers")
-    parser.add_argument("--timeout", type=float, default=None, help="per-request timeout")
-    parser.add_argument(
-        "--node-timeout", type=float, default=None,
-        help="total request budget per node, including identification (default 30 seconds)",
-    )
+    add_timeout_options(parser)
 
 
 def _add_sensor_opts(parser):
@@ -300,11 +303,7 @@ def _add_info_opts(parser, subject, role):
     parser.add_argument("--all", action="store_true", help="select every host")
     parser.add_argument("--errors-only", action="store_true", help="only non-OK lines")
     parser.add_argument("--jobs", type=int, default=None, help="parallel workers")
-    parser.add_argument("--timeout", type=float, default=None, help="per-request timeout")
-    parser.add_argument(
-        "--node-timeout", type=float, default=None,
-        help="total request budget per node, including identification (default 30 seconds)",
-    )
+    add_timeout_options(parser)
     parser.add_argument(
         "-a",
         "--action",
@@ -358,7 +357,7 @@ def build_parser():
     dump.add_argument("-i", "--inventory", help="inventory file")
     dump.add_argument("-o", "--output", required=True, help="new snapshot file")
     dump.add_argument("--workers", type=int, default=4, help="concurrent requests to this BMC (default 4)")
-    dump.add_argument("--seconds", type=float, default=60, help="capture budget in seconds (default 60)")
+    dump.add_argument("--seconds", "--node-timeout", type=float, default=60, help="capture budget in seconds (default 60)")
     dump.add_argument("--max-requests", type=int, default=600, help="request limit (default 600)")
     dump.add_argument("--timeout", type=float, help="override the Redfish response timeout")
     dump.add_argument("--path", action="append", default=[], help="prioritize an additional Redfish resource")
@@ -398,7 +397,8 @@ def build_parser():
 
     add_examples(redfish, "nodetools redfish dump HGX390 -o hgx390.json",
                  "nodetools redfish replay hgx390.json nodepsu --details")
-    add_examples(dump, "nodetools redfish dump HGX390 -o hgx390.json")
+    add_examples(dump, "nodetools redfish dump HGX390 -o hgx390.json",
+                 "nodetools redfish dump HGX390 -o hgx390.json --timeout 20 --seconds 60")
     add_examples(replay, "nodetools redfish replay hgx390.json nodepsu --details",
                  "nodetools redfish replay hgx390.json.gz nodemon --system-model KR9288-X3-A0-F0-01",
                  "nodetools redfish replay gb300.json.gz nodemacs --expect-rows 7 "
@@ -421,7 +421,7 @@ def build_parser():
     _add_selection(pg)
     pg.add_argument("--jobs", type=int, default=None, help="parallel workers")
     pg.add_argument(
-        "--ping-timeout", type=float, default=1.0, help="seconds to wait per reply"
+        "--ping-timeout", "--timeout", type=float, default=1.0, help="seconds to wait per reply"
     )
     pg.add_argument("--long", action="store_true", help="one line per host")
     _add_output_options(pg)
@@ -437,7 +437,7 @@ def build_parser():
     alive.add_argument("--probe-timeout", type=float, default=2, help="seconds per ICMP or SSH probe (default 2)")
     alive.add_argument("--ssh-port", type=int, default=22, help="SSH port (default 22)")
     _add_output_options(alive)
-    add_examples(alive, "nodealive HGX390", "nodealive 'HGX[390-394]' --slurm --json")
+    add_examples(alive, "nodealive HGX390 --timeout 20 --node-timeout 60", "nodealive 'HGX[390-394]' --slurm --json")
 
     for name, (role, subject) in SENSOR_COMMANDS.items():
         description = _COMMAND_HELP[subject]
@@ -465,7 +465,7 @@ def build_parser():
         elif subject == "temp":
             examples.append(f"{name} {hosts} --summary")
         if name == "nodepsu":
-            examples.append("nodepsu HGX390 --json")
+            examples.append("nodepsu HGX390 --json --timeout 20 --node-timeout 60")
         add_examples(sensor, *examples)
         if subject == "fan":
             sensor.add_argument("--fan-profiles", metavar="FILE", help="use exact-model IPMI fan profiles from an INI file")
@@ -559,7 +559,7 @@ def build_parser():
     cs.add_argument("--group", action="append", default=[], help="select a group")
     cs.add_argument("--all", action="store_true", help="select every host")
     cs.add_argument("--jobs", type=int, default=None, help="parallel workers")
-    cs.add_argument("--timeout", type=float, default=None, help="per-request timeout")
+    cs.add_argument("--timeout", type=float, help="seconds for a SOL deactivation request")
     cs.add_argument("--user", default=None, help="override BMC username")
     cs.add_argument("--password", default=None, help="override BMC password")
     cs.add_argument(
@@ -622,7 +622,7 @@ def build_parser():
     )
     _add_selection(sc)
     sc.add_argument("--jobs", type=int, default=None, help="parallel workers")
-    sc.add_argument("--timeout", type=float, default=None, help="per-request timeout")
+    add_timeout_options(sc)
     sc.add_argument("--user", default=None, help="override BMC username")
     sc.add_argument("--password", default=None, help="override BMC password")
     sc.add_argument(
@@ -630,11 +630,12 @@ def build_parser():
     )
     add_examples(lst, "nodelist --by-group", "nodelist --by-group --group SMC-L1POD2",
                  "nodelist 'HGX[390-394]' --long")
-    add_examples(pg, "nodeping 'HGX[390-394]'", "nodeping HGX390 --long", "nodeping HGX390 --json")
-    add_examples(mon, "nodemon 'HGX[390-394]'", "nodemon HGX390 --count 3 --interval 5")
-    add_examples(cs, "nodeconsole HGX390 open", "nodeconsole HGX390 open --console")
+    add_examples(pg, "nodeping 'HGX[390-394]'", "nodeping HGX390 --long --timeout 3", "nodeping HGX390 --json")
+    add_examples(mon, "nodemon 'HGX[390-394]'", "nodemon HGX390 --count 3 --interval 5 --timeout 20")
+    add_examples(cs, "nodeconsole HGX390 open", "nodeconsole HGX390 open --console",
+                 "nodeconsole HGX390 close --timeout 20")
     add_examples(bak, "nodepower 'HGX[390-394]' status | nodetools bak -c")
-    add_examples(sc, "nodetools scan HGX390 --timeout 5")
+    add_examples(sc, "nodetools scan HGX390 --timeout 10 --node-timeout 90")
     return parser
 
 

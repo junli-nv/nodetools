@@ -438,7 +438,15 @@ verified adapter.
 The `[nodehealth:defaults]` section sets run defaults: `jobs`, `timeout`
 (per request) and `node_timeout` (whole-node request budget including identification, default 30 seconds).
 Use `--node-timeout S` to override `node_timeout`; once it is spent a slow BMC is abandoned
-instead of hanging the run. `scan` ignores it (it is a long task by design).
+instead of hanging the run. Both overrides work with `nodefru`, `nodetask`, `nodebmc`, `nodefw`, sensors, status queries and `scan`. Increase the node budget when scanning a large BMC.
+
+```sh
+./nodefru 'HGX[390-394]' --timeout 20 --node-timeout 60
+```
+
+If a read-only text query times out without a value, stdout retains a line such as `HGX390: NA` and stderr reports the reason. Other nodes continue and the command keeps a failing exit status. CSV and JSON retain their existing representations for missing data.
+
+For `nodeping`, `--timeout` is an alias for `--ping-timeout`. Switch checks and monitoring apply `--timeout` per switch per round. `redfish dump` accepts `--node-timeout` as an alias for `--seconds`. `nodeconsole --timeout` bounds SOL deactivation requests. Firmware uploads use vendor-specific timeouts.
 
 Use `redfish_timeout` for response reads and `redfish_connect_timeout` for
 connection establishment, both in seconds. Set global values in

@@ -21,6 +21,13 @@ class TransportTimeout(TransportError):
     """The BMC did not respond within the request or node budget."""
 
 
+def is_timeout(error):
+    if isinstance(error, TransportTimeout):
+        return True
+    message = str(error).casefold()
+    return any(marker in message for marker in ("timed out", "timeout", "deadline exceeded"))
+
+
 class AuthError(TransportError):
     """Raised on authentication failure."""
 

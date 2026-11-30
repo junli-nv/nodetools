@@ -34,10 +34,10 @@ from .diagnostics import debug
 from .errors import NodetoolsError
 from .inventory import Inventory, generate_from_hostslist
 from .monitor_report import MonitorCSV
-from .report import format_inlet_temperature, render
+from .report import emit_timeout, format_inlet_temperature, render
 from .subjects import netboot
 from .subjects.vm import image_source
-from .runtime import InfoRunner, Runner, Scanner
+from .runtime import InfoRunner, Runner, Scanner, is_info_read
 
 _READ_WORDS = ("", "status", "check", "read")
 
@@ -237,6 +237,8 @@ def _cmd_list(args):
 
 
 def _cmd_ping(args):
+    if not math.isfinite(args.ping_timeout) or args.ping_timeout <= 0:
+        raise NodetoolsError("--ping-timeout must be a finite positive number")
     inv = Inventory.from_file(_inventory_path(args.inventory))
     hosts = _select(args, inv, default_all=True)
     if not hosts:
@@ -364,23 +366,16 @@ def _cmd_scan(args):
         return 2
     inv = Inventory.from_file(_inventory_path(args.inventory))
     options = Options(args)
-    _apply_redfish_defaults(options, inv)
-    options.jobs = (
-        args.jobs if args.jobs is not None else int(inv.default("jobs", DEFAULT_JOBS))
-    )
-    options.timeout = (
-        args.timeout
-        if args.timeout is not None
-        else float(inv.default("timeout", DEFAULT_TIMEOUT))
-    )
+    _apply_defaults(options, inv, args)
     hosts = _select(args, inv)
     if not hosts:
         print("nodetools: no hosts selected", file=sys.stderr)
         return 1
     exit_code = 0
     for result in Scanner(options).stream(hosts):
-        for line in render([result], summary=False, errors_only=False):
-            print(line, flush=True)
+        if not emit_timeout(result["name"], result.get("error")):
+            for line in render([result], summary=False, errors_only=False):
+                print(line, flush=True)
         if "cache_path" in result:
             path = result["cache_path"]
             message = "cache saved to " + path if path else "cache not written (device identity unavailable)"
@@ -483,7 +478,8 @@ def _cmd_sensor(args):
                 print(format_inlet_temperature(result), flush=True)
                 if result.get("error"):
                     print("{}: ERROR {}".format(result["name"], result["error"]), file=sys.stderr)
-            else:
+            elif not (options.action is None and not result.get("readings")
+                      and emit_timeout(result["name"], result.get("error"))):
                 for line in render(
                     [result], summary=options.summary, errors_only=args.errors_only,
                     details=getattr(args, "details", False), fan_speeds=fan_speeds,
@@ -599,8 +595,10 @@ def _cmd_info(args):
                 _write_json(_record(command, result["name"], role, status,
                                     power_state=state, error=result.get("error")))
         elif plan is None or args.dry_run:
-            for line in render([result], summary=False, errors_only=args.errors_only):
-                print(line, flush=True)
+            if not (is_info_read(subject, options) and not result.get("lines")
+                    and emit_timeout(result["name"], result.get("error"))):
+                for line in render([result], summary=False, errors_only=args.errors_only):
+                    print(line, flush=True)
         if result.get("error"):
             exit_code = 1
     if subject == "netboot" and action == "prefer" and not args.dry_run:

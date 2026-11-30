@@ -52,6 +52,7 @@ class Redfish:
         self.transport_errors = 0
         self.read_error = None
         self.timeout_reason = None
+        self.last_read_timeout = None
         self._session = requests.Session()
         if verify is False and hasattr(self._session, "mount"):
             self._session.mount("https://", _UnverifiedAdapter())
@@ -193,6 +194,7 @@ class Redfish:
                 isinstance(arg, urllib3.exceptions.ReadTimeoutError) for arg in exc.args
             ):
                 self.timeout_reason = "Redfish GET timed out"
+                self.last_read_timeout = "{} {}".format(self.timeout_reason, path)
             return None, None
         self._debug("GET", path, "HTTP {}".format(resp.status_code))
         try:

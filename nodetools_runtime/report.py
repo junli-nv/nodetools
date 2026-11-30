@@ -11,6 +11,18 @@ Sensor lines are ``<node>: <field>,<field>,...`` so ``grep -v ,OK`` still works:
 
 import csv
 import io
+import sys
+
+from .errors import is_timeout
+
+
+def emit_timeout(name, error):
+    """Emit a missing read on stdout and keep its timeout diagnostic on stderr."""
+    if not is_timeout(error):
+        return False
+    print(f"{name}: NA", flush=True)
+    print(f"{name}: {error}", file=sys.stderr, flush=True)
+    return True
 
 _OK = ("ok", "on", "enabled", "true")
 

@@ -16,6 +16,7 @@ import time
 from .help_language import LocalizedArgumentParser
 from .config import DEFAULT_INVENTORY
 from .errors import NodetoolsError
+from .report import emit_timeout
 from .diagnostics import debug
 from .hostlist import expand
 from .inventory import Inventory
@@ -53,7 +54,7 @@ def main(command, argv):
         epilog=f"""Examples
   ./{command} '{sample}[01-04]'
   ./{command} {sample}01 -i lab.ini --dry-run
-  ./{command} {sample}01 -x
+  ./{command} {sample}01 -x --timeout 45
   ./{command} {sample}01 --checks ./my-checks.sh{repeat_example}""",
     )
     parser.add_argument("-x", "--debug", action="store_true", help="show SSH diagnostics on stderr")
@@ -144,7 +145,8 @@ def _report(name, success, message, writer, timestamp):
         writer.writerow((timestamp, name, *fields))
         sys.stdout.flush()
         return error is None
-    print(f"{name}: {'' if success else 'ERROR: '}{' '.join(message.split())}", flush=True)
+    if success or not emit_timeout(name, message):
+        print(f"{name}: {'' if success else 'ERROR: '}{' '.join(message.split())}", flush=True)
     return success
 
 

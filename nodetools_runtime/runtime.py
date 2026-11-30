@@ -243,6 +243,10 @@ class Runner:
             readings = collector(device)
             if getattr(device.redfish, "read_error", None) is not None:
                 raise device.redfish.read_error
+            if not readings:
+                timeout = getattr(device.redfish, "last_read_timeout", None)
+                if timeout:
+                    return self._result(host, error=timeout, device=device)
             from .caps.fixed import completeness_error
             incomplete = completeness_error(device, self.capability, readings)
             if incomplete:
@@ -268,6 +272,11 @@ class Runner:
 
     def run(self, hosts):
         return list(self.stream(hosts))
+
+
+def is_info_read(subject, options):
+    return (options.action in _INFO_READ_ACTIONS.get(subject, ())
+            and not getattr(options, "bios_updates", None))
 
 
 class InfoRunner:
@@ -324,8 +333,7 @@ class InfoRunner:
         device = None
         try:
             device = self._device(host)
-            read = (self.options.action in _INFO_READ_ACTIONS.get(self.subject, ())
-                    and not getattr(self.options, "bios_updates", None))
+            read = is_info_read(self.subject, self.options)
             device.odm = oem.for_device(device, configured_read=read)
             if getattr(device.odm, "read_management_fixed", False) and read:
                 device.redfish.get = lru_cache(maxsize=None)(device.redfish.get)
@@ -345,6 +353,9 @@ class InfoRunner:
             if isinstance(lines, netboot.Plan):
                 return dict(self._result(host, lines=netboot.describe(device, lines)), netboot_plan=lines)
             if not lines and device.transport_errors:
+                timeout = getattr(device.redfish, "last_read_timeout", None)
+                if timeout:
+                    return self._result(host, error=timeout)
                 return self._result(
                     host,
                     error="BMC unreachable (no response from {})".format(host.address),
@@ -390,7 +401,7 @@ class Scanner:
         device = None
         try:
             device = build_device(
-                host, self.options, apply_deadline=False, load_profile=False
+                host, self.options, load_profile=False
             )
             if getattr(self.options, "clear", False):
                 removed = scan.clear(device)

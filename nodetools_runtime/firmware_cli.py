@@ -9,10 +9,11 @@ from pathlib import Path
 
 from .help_language import LocalizedArgumentParser
 from . import selection
-from .arguments import add_examples
+from .arguments import add_examples, add_timeout_options
 from .errors import CapUnsupported, NodetoolsError
 from .inventory import Inventory
 from .oem.hgx import smc_firmware
+from .report import emit_timeout
 from .runtime import build_device
 from .subjects import firmware
 
@@ -39,7 +40,8 @@ class _FirmwareParser(LocalizedArgumentParser):
 
 def parser(prog, legacy=False):
     cli = _FirmwareParser(
-        prog=prog, description="Query and manage BMC-managed firmware.",
+        prog=prog, description="Query and manage BMC-managed firmware.\n"
+                               "For check and update, timeouts cover BMC preflight requests.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     cli._legacy_syntax = legacy
@@ -47,8 +49,7 @@ def parser(prog, legacy=False):
         cli.add_argument("nodes", metavar="NODE(S)")
     cli.add_argument("-i", "--inventory", help="inventory file")
     cli.add_argument("--jobs", type=int, help="parallel node queries")
-    cli.add_argument("--timeout", type=float, help="limit for each Redfish read")
-    cli.add_argument("--node-timeout", type=float, help="total reading budget per node")
+    add_timeout_options(cli)
     cli.add_argument("-x", "--debug", action="store_true", default=argparse.SUPPRESS,
                      help="show transport diagnostics")
     add_examples(cli, "nodefw HGX654", "nodefw -x HGX654 show", "nodefw HGX654 status")
@@ -60,21 +61,21 @@ def parser(prog, legacy=False):
         ("update", "submit a firmware update and report the accepted task"),
     ):
         command = actions.add_parser(
-            action, help=help_text, description=help_text.capitalize() + ".",
+            action, help=help_text, description=help_text.capitalize() + "." + (
+                "\nTimeout options cover preflight. Upload uses vendor-specific limits."
+                if action in ("check", "update") else ""),
             formatter_class=argparse.RawDescriptionHelpFormatter,
         )
         command.add_argument("-x", "--debug", action="store_true", default=argparse.SUPPRESS,
                              help="show transport diagnostics")
         examples = {
-            "show": ("nodefw HGX654 show", "nodefw 'HGX[650-654]' show --jobs 2"),
+            "show": ("nodefw HGX654 show", "nodefw 'HGX[650-654]' show --jobs 2 --timeout 20"),
             "status": ("nodefw HGX654 status", "nodefw HGX654 status --task 1"),
             "check": ("nodefw HGX654 check bmc bmc-package.zip",),
             "update": ("nodefw HGX654 check bmc bmc-package.zip", "nodefw HGX654 update bmc bmc-package.zip"),
         }
         add_examples(command, *examples[action])
-        if action in ("show", "status"):
-            command.add_argument("--timeout", type=float, default=argparse.SUPPRESS, help="limit for each Redfish read")
-            command.add_argument("--node-timeout", type=float, default=argparse.SUPPRESS, help="total reading budget per node")
+        add_timeout_options(command, default=argparse.SUPPRESS)
         if legacy:
             command.add_argument("nodes", metavar="NODE(S)")
         command.add_argument("-i", "--inventory", default=argparse.SUPPRESS, help="inventory file")
@@ -175,7 +176,8 @@ def run_selected(args, prog, runner, single, write=False):
         def display(result):
             name, lines, error = result
             if error is not None:
-                print("{}: {}".format(name, error), file=sys.stderr, flush=True)
+                if write or not emit_timeout(name, error):
+                    print("{}: {}".format(name, error), file=sys.stderr, flush=True)
                 return 1
             for line in lines:
                 print("{}: {}".format(name, line), flush=True)

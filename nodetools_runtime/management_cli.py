@@ -5,7 +5,7 @@ from datetime import datetime
 
 from .help_language import LocalizedArgumentParser
 from . import firmware_cli
-from .arguments import add_examples
+from .arguments import add_examples, add_timeout_options
 from .subjects import management
 
 DESCRIPTIONS = {
@@ -30,14 +30,15 @@ def main(argv, prog):
         prog=prog, description=DESCRIPTIONS[prog], formatter_class=argparse.RawDescriptionHelpFormatter
     )
     add_examples(cli, *{
-        "nodetask": ("nodetask HGX654", "nodetask HGX654 1"),
-        "nodebmc": ("nodebmc HGX654", "nodebmc HGX654 time", "nodebmc HGX654 reset", "nodebmc HGX654 time --set 2026-11-24T20:00:00+08:00"),
-        "nodefru": ("nodefru 'HGX[650-654]'",),
+        "nodetask": ("nodetask HGX654", "nodetask HGX654 1 --timeout 20 --node-timeout 60"),
+        "nodebmc": ("nodebmc HGX654", "nodebmc HGX654 time --timeout 20", "nodebmc HGX654 reset", "nodebmc HGX654 time --set 2026-11-24T20:00:00+08:00"),
+        "nodefru": ("nodefru 'HGX[650-654]'", "nodefru HGX654 --timeout 20 --node-timeout 60"),
     }[prog])
     cli.add_argument("nodes", metavar="NODE(S)")
     cli.add_argument("-i", "--inventory", help="inventory file")
     cli.add_argument("-x", "--debug", action="store_true", help="show transport diagnostics")
     cli.add_argument("--jobs", type=int, help="parallel node queries")
+    add_timeout_options(cli)
     if prog == "nodetask":
         cli.add_argument("task_id", metavar="TASK_ID", nargs="?", help="show task details")
         cli.add_argument("--task", help="show task details by ID")
@@ -64,4 +65,4 @@ def main(argv, prog):
         return management.bmc(device, args.action, args.set)
 
     write = prog == "nodebmc" and (args.action == "reset" or args.set is not None)
-    return firmware_cli.run_selected(args, prog, run, single=write)
+    return firmware_cli.run_selected(args, prog, run, single=write, write=write)

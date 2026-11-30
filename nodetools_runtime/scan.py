@@ -20,6 +20,7 @@ import os
 import re
 import time
 
+from .errors import TransportTimeout
 from . import model
 from .inventory import RESOURCE_ID_KEYS
 from .caps import common
@@ -256,5 +257,11 @@ def probe(device, workers=common.SCAN_WORKERS):
 def refresh(device, workers=common.SCAN_WORKERS):
     """Probe and write/update the cached template for this machine type."""
     profile = probe(device, workers=workers)
+    error = getattr(device.redfish, "read_error", None)
+    if error is not None:
+        raise error
+    timeout = getattr(device.redfish, "last_read_timeout", None)
+    if timeout:
+        raise TransportTimeout(timeout)
     profile["cache_path"] = store(profile)
     return profile

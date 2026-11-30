@@ -61,6 +61,36 @@ def test_fru_reports_system_only():
     assert list(management.fru(device)) == ["System server serial=ABC"]
 
 
+def test_fru_cli_overrides_inventory_and_outputs_na_for_slow_node(tmp_path, monkeypatch, capsys):
+    import requests
+
+    from nodetools_runtime import cli
+
+    inventory = tmp_path / "inventory.ini"
+    inventory.write_text(
+        "[nodehealth:defaults]\nredfish_timeout=4\nnode_timeout=10\n"
+        "[compute]\nslow host=192.0.2.1 system_id=1 redfish_timeout=6\n"
+        "fast host=192.0.2.2 system_id=1\n", encoding="utf-8")
+    calls = []
+
+    def response(session, url, *, timeout, **kwargs):
+        calls.append((url, timeout.read_timeout, timeout.total))
+        assert url.endswith("/redfish/v1/Systems/1")
+        if url.startswith("https://192.0.2.1/"):
+            raise requests.ReadTimeout()
+        return SimpleNamespace(status_code=200, ok=True, headers={},
+                               json=lambda: {"Model": "server", "SerialNumber": "ABC"})
+
+    monkeypatch.setattr(requests.Session, "get", response)
+    assert cli.main(["nodefru", "slow,fast", "-i", str(inventory),
+                     "--timeout", "20", "--node-timeout", "60"]) == 1
+    emitted = capsys.readouterr()
+    assert set(emitted.out.splitlines()) == {"slow: NA", "fast: System server serial=ABC"}
+    assert "slow: Redfish GET timed out /redfish/v1/Systems/1" in emitted.err
+    assert len(calls) == 2
+    assert all(read == 20 and 59 < total <= 60 for _, read, total in calls)
+
+
 def test_parallel_queries_print_fast_node_first(monkeypatch, capsys):
     import builtins
     from threading import Event

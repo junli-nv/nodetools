@@ -398,7 +398,15 @@ NVL 示例为 Wistron 三类设备。自定义硬件组可用 `role=compute` 声
 
 `[nodehealth:defaults]` 设置运行默认值：`jobs`、`timeout`（单请求）、
 `node_timeout`（含身份识别的整节点请求预算，默认 30 秒）。可用 `--node-timeout S` 覆盖 `node_timeout`；用完后
-慢 BMC 会被放弃，而不是拖住整批。`scan` 不使用它（本身就是长任务）。
+`nodefru`、`nodetask`、`nodebmc`、`nodefw`、传感器和状态查询，以及 `scan` 都可在命令行覆盖这两个值。扫描范围较大时，可按需提高 `--node-timeout`。
+
+```sh
+./nodefru 'HGX[390-394]' --timeout 20 --node-timeout 60
+```
+
+只读文本查询超时且没有取到值时，标准输出保留 `HGX390: NA` 这样的行，具体错误写入标准错误。批量中的其他节点继续查询，退出码仍表示有失败。CSV 和 JSON 保留各自的缺测格式。
+
+`nodeping` 的 `--timeout` 是 `--ping-timeout` 的别名。交换机检查和监控的 `--timeout` 按每台交换机每轮计算。`redfish dump` 的 `--seconds` 也可写作 `--node-timeout`。`nodeconsole --timeout` 限制 SOL 清理请求，固件上传使用厂商专用时限。
 
 Redfish 读响应设 `redfish_timeout`（秒），建连设 `redfish_connect_timeout`（秒）。
 可以在 `[nodehealth:defaults]` 设置全局值，在 `[组名:vars]` 或某台主机行上覆盖。

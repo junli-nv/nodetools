@@ -285,6 +285,6 @@ def configure_parser(parser):
     parser.set_defaults(name=None, password_env=None, apply=False, verify_only=False, sol=False)
     add_examples(parser,
         "nodeos 'compute[01-04],nvsw[01-04]' bmc adduser nvis 'ExamplePass123!' --jobs 4",
-        "nodeos nvsw01 bmc listuser --os-user admin",
+        "nodeos nvsw01 bmc listuser --os-user admin --timeout 45 --node-timeout 90",
     )
     simple_help(parser)

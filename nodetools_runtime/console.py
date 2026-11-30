@@ -122,7 +122,10 @@ def open_one(host, options):
     device = build_device(host, options, apply_deadline=False)
     try:
         dargv, denv = _deactivate_argv(device, cipher=DEFAULT_CIPHER)
-        subprocess.run(dargv, env=denv, stdin=subprocess.DEVNULL)
+        try:
+            subprocess.run(dargv, env=denv, stdin=subprocess.DEVNULL, timeout=options.timeout)
+        except subprocess.TimeoutExpired:
+            print(f"{host.name}: SOL deactivation timed out; attempting to attach", file=sys.stderr)
         time.sleep(1)
         aargv, aenv = _activate_argv(device)
         try:
@@ -273,7 +276,7 @@ def attach(host, options):
             dargv, denv = _deactivate_argv(device, cipher=DEFAULT_CIPHER)
             subprocess.run(
                 dargv, env=denv, stdin=subprocess.DEVNULL,
-                capture_output=True, text=True, errors="replace",
+                capture_output=True, text=True, errors="replace", timeout=options.timeout,
             )
         except (OSError, subprocess.SubprocessError):
             pass

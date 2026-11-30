@@ -3,6 +3,7 @@
 import socket
 import subprocess
 
+from .errors import is_timeout
 from .runtime import InfoRunner
 
 
@@ -63,7 +64,7 @@ def error_status(message):
     value = message.lower()
     if value.startswith("capunsupported:"):
         return "unsupported"
-    if "timed out" in value or "timeout" in value or "deadline exceeded" in value:
+    if is_timeout(message):
         return "timeout"
     if value.startswith(("no readings", "no bmc address")):
         return "no_data"
