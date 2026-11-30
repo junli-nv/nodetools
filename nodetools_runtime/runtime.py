@@ -323,7 +323,7 @@ class InfoRunner:
     def _device(self, host):
         if self.device_factory is not None:
             return self.device_factory(host)
-        if self._needs_profile(host):
+        if not getattr(self.options, "backend", None) and self._needs_profile(host):
             return build_device(host, self.options)
         return build_device(host, self.options, load_profile=False)
 
@@ -339,7 +339,8 @@ class InfoRunner:
                 device.redfish.get = lru_cache(maxsize=None)(device.redfish.get)
             supported = getattr(device.odm, "info_subjects", None)
             network_discovery = self.subject == "netboot" and self.options.action != "pxe"
-            if supported is not None and self.subject not in supported and not network_discovery:
+            forced = getattr(self.options, "backend", None) is not None
+            if supported is not None and self.subject not in supported and not (network_discovery or forced):
                 raise CapUnsupported("{} has no verified {} adapter".format(
                     device.name, self.subject
                 ))

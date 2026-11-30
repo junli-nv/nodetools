@@ -279,9 +279,8 @@ group; select the whole role explicitly with `--all` (or `--group G`).
 Each of these commands corresponds to **one legacy script** and matches its
 output verbatim:
 
-* **power** — `nodepower` dispatches by ODM (NVIDIA GBXX default: IPMI
-  `power <action>`; Dell has no override so it stays on IPMI, Lenovo/SMC use the
-  `Systems/1` Redfish resource). `nvswpower`/`pspower` are NVIDIA-only
+* **power** — `nodepower` defaults to IPMI. Use `--backend redfish` to select Redfish. `reseat` uses the vendor adapter. Scoped or shared BMCs require Redfish for ordinary writes.
+  `nvswpower`/`pspower` are NVIDIA-only
   infrastructure, using the Redfish reset (`Systems/System_0`
   `ComputerSystem.Reset`) by default; Compal NVSwitch uses `Systems/Self` with
   `reseat` as `FullPowerCycle`.
@@ -303,7 +302,7 @@ subject). The default NVIDIA GBXX implementation matches the legacy scripts
 verbatim and each ODM overrides its own endpoints (falling back to the base
 class when an endpoint is absent):
 
-* **boot** — `nodeboot [pxe|disk|bios|cdrom]` sets the next boot device (default `pxe`). The generic path tries IPMI and falls back to Redfish `Once` when supported. Inventory `system_id` uses Redfish directly. KR9288 uses its own Redfish path.
+* **boot** — `nodeboot` defaults to IPMI for the next boot (PXE by default). Use `--backend redfish` for a Redfish `Once` override. Writes to a configured `system_id` or a shared BMC require Redfish. The command reports failures for the selected backend.
 * **bootorder** — `nodebootorder`: reads `BootOptions` and
   `Systems/<id>`'s `Boot/BootOrder`, printing `Id`/`DisplayName`/
   `UefiDevicePath` per entry.
@@ -337,9 +336,11 @@ by the full CIFS URL.
 > Note: `nodebios base` writes the BIOS preset. Supported models set both SNC and CPU virtualization to disabled. The standard Redfish path requires both controls and verifies pending readback. On Supermicro SYS-822GS-NB3RT it verifies the pending values before requesting a Redfish PowerCycle. Verify the NUMA topology after the OS boots. `pending` is read-only. On some models `nodenetboot` **modifies** the BMC/BIOS;
 > `nodevm`'s `enable`/`mount`/`insert`/`eject`/`umount`/`stop` are writes too.
 
+With `-x`, IPMI requests print the exact shell command to stderr.
+
 ### Console (nodeconsole)
 
-`nodeconsole <noderange> [open|close]` mirrors the legacy `nodeconsole`:
+`nodeconsole HGX390` uses IPMI SOL by default. Use `nodeconsole HGX390 --ssh` for a BMC with SSH serial access. SSH connects to the BMC address on port 22 by default. Inventory may set `sol_ssh_host`, `sol_ssh_port`, `sol_ssh_user` and the vendor's `sol_ssh_command`. OpenSSH handles authentication. Exit the SSH session to detach.
 
 * `open` (default) runs `sol deactivate` then `sol activate usesolkeepalive`
   (cipher 17, `-N 5 -R 5`), taking over one node's SOL on the terminal; with

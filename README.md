@@ -266,8 +266,7 @@ NVSwitch 的 `nvswpsu` 和 `nvswtemp` 通过 SSH 从 NVOS 读取。在 inventory
 
 这组命令**每一条对应一个旧脚本**，输出格式与旧脚本逐字对齐：
 
-* **power** — `nodepower` 走 ODM 策略（默认 NVIDIA GBXX：IPMI `power <action>`；
-  Dell 无覆盖即回退 IPMI，Lenovo/SMC 用 `Systems/1` 的 Redfish）。
+* **power** — `nodepower` 默认使用 IPMI。加 `--backend redfish` 使用 Redfish。`reseat` 使用厂商专用实现。为节点指定 `system_id` 或多个节点共用 BMC 时，普通电源写操作需用 Redfish。
   `nvswpower`/`pspower` 是 NVIDIA 专有基础设施，默认固定走 Redfish 复位
   （`Systems/System_0` 的 `ComputerSystem.Reset`）；Compal 的 NVSwitch 走
   `Systems/Self` 且 `reseat` 为 `FullPowerCycle`。
@@ -285,7 +284,7 @@ NVSwitch 的 `nvswpsu` 和 `nvswtemp` 通过 SSH 从 NVOS 读取。在 inventory
 这组只对 **compute tray** 有意义（`nvsw*`/`ps*` 无此对象）。默认 NVIDIA GBXX 实现
 与旧脚本逐字对齐，各 ODM 覆盖各自的端点（端点缺失时回退基类）：
 
-* **boot** — `nodeboot [pxe|disk|bios|cdrom]`：默认 `pxe`，先用 IPMI，失败或不可用时尝试 BMC 支持的 Redfish `Once`。库存 `system_id` 通过 Redfish 定位。KR9288 使用自身的 Redfish 路径。
+* **boot** — `nodeboot` 默认用 IPMI 设置下次启动设备（默认 PXE），加 `--backend redfish` 则使用 Redfish `Once`。为节点指定 `system_id` 或多个节点共用 BMC 时，写操作需用 Redfish。两种后端各自报告失败。
 * **bootorder** — `nodebootorder`：读 `BootOptions` 与 `Systems/<id>` 的
   `Boot/BootOrder`，逐项打印 `Id`/`DisplayName`/`UefiDevicePath`。
 * **netboot** — `nodenetboot`：默认和 `status` 只读列出 PXE 项。`prefer` 按网卡特征设置持久优先级。KAYTUS KR9288 的 `status` 同时显示当前和待生效的 PXE 顺序。
@@ -309,9 +308,11 @@ Wistron GB300 的 `nodebios pending` 读取 BIOS 公布的 `SettingsObject`。`n
 > 注意：`nodebios base` 写入 BIOS 预设。支持的机型至少关闭 SNC 和 CPU 虚拟化。标准 Redfish 路径要求能识别两项并读回待应用值，缺少明确字段时报错。Supermicro SYS-822GS-NB3RT 会读回待应用值，确认后请求 Redfish PowerCycle。待操作系统启动后检查实际 NUMA 拓扑。`pending` 只读取。部分机型的 `nodenetboot` 会**修改** BMC/BIOS；
 > `nodevm` 的 `enable`/`mount`/`insert`/`eject`/`umount`/`stop` 也是写操作。
 
+加 `-x` 时，IPMI 请求在标准错误输出实际执行的完整命令。
+
 ### 控制台（nodeconsole）
 
-`nodeconsole <noderange> [open|close]` 逐字复刻旧 `nodeconsole`：
+`nodeconsole HGX390` 默认走 IPMI SOL。BMC 提供 SSH 串口时，用 `nodeconsole HGX390 --ssh`。SSH 默认连 BMC 地址的 22 端口。可在 inventory 里设置 `sol_ssh_host`、`sol_ssh_port`、`sol_ssh_user` 和设备要求的 `sol_ssh_command`。没有入口命令时，直接进入设备提供的 SSH 会话。SSH 认证用 OpenSSH，本地退出即可断开。
 
 * `open`（默认）先 `sol deactivate` 再 `sol activate usesolkeepalive`
   （cipher 17，`-N 5 -R 5`），终端里直接接管一个节点的 SOL；多选时只用第一个。

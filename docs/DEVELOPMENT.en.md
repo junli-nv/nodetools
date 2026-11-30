@@ -210,7 +210,7 @@ marks `boot/bootorder/netboot/macs/bios/vm` as `("compute",)`, so only `node*`
 commands are generated and `nvsw*`/`ps*` produce none. Output rules match the
 info subjects (line-oriented, already prefixed with `<node>: `).
 
-- **boot** — `Oem.boot` falls back from IPMI `chassis bootdev` to Redfish `Once` if supported. The fallback uses a known OEM system or a sole Systems member. Inventory `system_id` selects Redfish directly. If both attempts fail, the report includes both causes.
+- **boot** — `nodeboot` defaults to IPMI `chassis bootdev`. With `--backend redfish`, validate the system and the advertised `Once` override. Internal adapter calls may still use `Oem.boot`.
 - **bootorder** — `Oem.bootorder`: `BootOptions?$expand` for `Id`/`DisplayName`/
   `UefiDevicePath`, then match each entry of `Systems/<id>`'s `Boot/BootOrder`
   (first `grep -w` on the number with the `Boot` prefix stripped, then on the
@@ -255,6 +255,8 @@ info subjects (line-oriented, already prefixed with `<node>: `).
 > `enable`/`mount`/`insert`/`eject`/`umount`/`stop` **modify** the BMC/BIOS.
 
 ## 4d. Console (nodeconsole)
+
+`nodeconsole --ssh` opens the BMC serial endpoint with OpenSSH using the same single-node and PTY session rules.
 
 `nodeconsole` is not part of `SENSOR_COMMANDS`/`INFO_COMMANDS`; it is a dedicated
 subcommand in `arguments`, handled directly by `cli._cmd_console` (dispatched

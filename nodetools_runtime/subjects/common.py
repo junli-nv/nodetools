@@ -7,9 +7,37 @@ original scripts used.
 """
 
 import json
+import re
 from urllib.parse import urlsplit
 
 from ..errors import CapUnsupported, TransportError, TransportTimeout
+
+
+SYSTEMS = "/redfish/v1/Systems"
+_SYSTEM_PATH = re.compile(re.escape(SYSTEMS) + r"/[A-Za-z0-9_.~-]+")
+
+
+def system_path(device, system_id=None):
+    if system_id:
+        path = SYSTEMS + "/" + system_id
+    else:
+        systems = resource(device, SYSTEMS, required=True)
+        paths = member_ids(systems)
+        if len(paths) != 1:
+            raise CapUnsupported("expected one Redfish system; configure system_id")
+        path = paths[0]
+    if not _SYSTEM_PATH.fullmatch(path) or path.rsplit("/", 1)[-1] in (".", ".."):
+        raise CapUnsupported("invalid Redfish system path")
+    return path
+
+
+def require_ipmi(device, options, *, write):
+    if not device.ipmi:
+        raise CapUnsupported("ipmitool unavailable")
+    if write and (device.vars.get("system_id")
+                  or device.address in getattr(options, "shared_bmc_addresses", ())):
+        raise CapUnsupported("IPMI cannot target a specific system on this BMC; use --backend redfish")
+    return device.ipmi
 
 
 def resource(device, path, required=False):

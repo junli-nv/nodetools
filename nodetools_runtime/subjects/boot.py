@@ -1,31 +1,31 @@
 """Set the next boot device on compute nodes."""
 
-import re
-
 from ..errors import CapUnsupported
 from . import common
 
 TARGETS = {"pxe": "Pxe", "disk": "Hdd", "bios": "BiosSetup", "cdrom": "Cd"}
-SYSTEMS = "/redfish/v1/Systems"
-SYSTEM_PATH = re.compile(re.escape(SYSTEMS) + r"/[A-Za-z0-9_.~-]+")
+SYSTEMS = common.SYSTEMS
 
 
 def collect(device, action, options):
-    return device.odm.boot(device, action)
+    backend = getattr(options, "backend", None)
+    if backend is None:
+        return device.odm.boot(device, action)
+    action = (action or "pxe").strip().lower() or "pxe"
+    if action not in TARGETS:
+        raise CapUnsupported(f"unsupported boot device {action!r}")
+    if backend == "ipmi":
+        output = common.require_ipmi(device, options, write=True).run("chassis", "bootdev", action)
+        lines = output.strip().splitlines() or [f"One-time boot target accepted via IPMI: {action}"]
+        return [f"{device.name}: {line}" for line in lines]
+    system_id = device.vars.get("system_id") or getattr(device.odm, "read_system_id", None)
+    target = redfish_once(device, action, system_id)
+    return [f"{device.name}: One-time boot target accepted via Redfish: {target}"]
 
 
 def redfish_once(device, action, system_id=None):
     target = TARGETS[action]
-    if system_id:
-        path = SYSTEMS + "/" + system_id
-    else:
-        systems = common.resource(device, SYSTEMS, required=True)
-        paths = common.member_ids(systems)
-        if len(paths) != 1:
-            raise CapUnsupported("expected one Redfish system; configure system_id")
-        path = paths[0]
-    if not SYSTEM_PATH.fullmatch(path) or path.rsplit("/", 1)[-1] in (".", ".."):
-        raise CapUnsupported("invalid Redfish boot system path")
+    path = common.system_path(device, system_id)
     state = common.resource(device, path, required=True).get("Boot") or {}
     if target not in (state.get("BootSourceOverrideTarget@Redfish.AllowableValues") or ()):
         raise CapUnsupported("BMC does not advertise one-time boot target " + target)

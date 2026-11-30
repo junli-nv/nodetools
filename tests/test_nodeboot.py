@@ -92,3 +92,58 @@ def test_invalid_action_rejected_before_any_request():
     with pytest.raises(CapUnsupported, match="unsupported boot device"):
         boot.collect(device, "off", None)
     assert calls == []
+
+
+@pytest.mark.parametrize("command,action", [("nodepower", "status"), ("nodeboot", "disk")])
+def test_cli_defaults_to_ipmi_without_redfish_probe(command, action, tmp_path, monkeypatch, capsys):
+    from nodetools_runtime import cli
+    from nodetools_runtime.transport.ipmi import Ipmi
+    from nodetools_runtime.transport.redfish import Redfish
+
+    path = tmp_path / "inventory.ini"
+    path.write_text("[compute]\nnode1 host=192.0.2.1\n")
+    requests = []
+
+    def ipmi_run(self, argv):
+        requests.append(argv)
+        return "Chassis Power is on" if command == "nodepower" else "Set Boot Device to disk"
+
+    def unexpected_redfish(*args, **kwargs):
+        pytest.fail("IPMI backend touched Redfish")
+
+    monkeypatch.setattr(Ipmi, "_run", ipmi_run)
+    monkeypatch.setattr(Redfish, "get", unexpected_redfish)
+    assert cli.main([command, "node1", action, "-i", str(path)]) == 0
+    assert requests == ([["power", "status"]] if command == "nodepower" else [["chassis", "bootdev", "disk"]])
+    assert capsys.readouterr().out.startswith("node1: ")
+
+
+def test_explicit_redfish_boot_does_not_try_ipmi():
+    device, calls = make_device(system_id="Tray1")
+    result = boot.collect(device, "bios", SimpleNamespace(backend="redfish"))
+    assert "via Redfish: BiosSetup" in result[0]
+    assert [call[0] for call in calls] == ["get", "patch"]
+
+
+def test_explicit_ipmi_boot_requires_an_unambiguous_bmc_scope():
+    device, calls = make_device(system_id="Tray1")
+    with pytest.raises(CapUnsupported, match="specific system"):
+        boot.collect(device, "disk", SimpleNamespace(backend="ipmi"))
+    assert calls == []
+
+
+def test_explicit_redfish_power_uses_advertised_action():
+    from nodetools_runtime.subjects import power
+
+    device, _ = make_device(system_id="Tray1")
+    target = SYSTEM + "/Actions/ComputerSystem.Reset"
+    device.redfish = SimpleNamespace(
+        get=lambda path: {"PowerState": "Off", "Actions": {"#ComputerSystem.Reset": {
+            "target": target, "ResetType@Redfish.AllowableValues": ["On"]}}},
+        post=lambda path, data: (204, {}) if (path, data) == (target, {"ResetType": "On"}) else (400, {}),
+    )
+    options = SimpleNamespace(backend="redfish")
+    assert power.collect(device, "status", options) == ["tray-01: Off"]
+    assert "Accepted On via Redfish" in power.collect(device, "on", options)[0]
+    with pytest.raises(CapUnsupported, match="did not advertise reset type"):
+        power.collect(device, "off", options)

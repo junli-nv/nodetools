@@ -79,7 +79,7 @@ def test_ipmi_counts_transport_errors(monkeypatch):
     client = Ipmi("10.0.0.1", "u", "p", tool="/bin/true")
 
     def boom(*a, **k):
-        return types.SimpleNamespace(returncode=1, stdout="")
+        return types.SimpleNamespace(returncode=1, stdout="", stderr="")
 
     monkeypatch.setattr("nodetools_runtime.transport.ipmi.subprocess.run", boom)
     with pytest.raises(TransportError):
@@ -245,9 +245,9 @@ def test_command_backend_debug_shows_credentials(monkeypatch, capsys):
     assert "[ipmi:tray-01] ipmitool chassis exit=0" in output.err
     assert "[racadm:tray-01] get exit=0" in output.err
     credentials = f"address={target!r} user={auth[0]!r} password={auth[1]!r}"
-    assert f"[ipmi:tray-01] ipmitool chassis {credentials}" in output.err
+    assert "[ipmi:tray-01] ipmitool -I lanplus -H bmc.example.test -U private-user -P private-password -N 2 -R 1 chassis status" in output.err
     assert f"[racadm:tray-01] get {credentials}" in output.err
-    assert f"[ipmi:tray-01] SOL activate {credentials}" in output.err
+    assert "[ipmi:tray-01] ipmitool -I lanplus -H bmc.example.test -U private-user -P private-password -C 17 -N 5 -R 5 sol activate usesolkeepalive" in output.err
     assert "payload" not in output.err
 
 
@@ -288,3 +288,43 @@ def test_redfish_timeout_defaults_and_inventory_precedence(tmp_path):
     assert timeouts("grouped") == ((4, 12), 11)
     assert timeouts("single") == ((5, 17), 11)
     assert timeouts("single", "--timeout", "2") == ((2, 2), 2)
+
+
+@pytest.mark.parametrize(("use_env", "password"), [(False, "-E"), (False, "a b"), (True, "a b")])
+def test_ipmi_debug_command_matches_actual_power_argv(use_env, password, monkeypatch, capsys):
+    import shlex
+    from types import SimpleNamespace
+
+    client = Ipmi("bmc.example.test", "operator", password, tool="ipmitool", use_env=use_env)
+    client.debug_label = "tray-01"
+    launched = []
+
+    def run(argv, **kwargs):
+        launched.append(argv)
+        return SimpleNamespace(stdout="Chassis Power is on\n", returncode=0)
+
+    monkeypatch.setattr("nodetools_runtime.transport.ipmi.subprocess.run", run)
+    assert client.power("status").strip() == "Chassis Power is on"
+    line = capsys.readouterr().err.splitlines()[0]
+    args = shlex.split(line.removeprefix("[ipmi:tray-01] "))
+    if use_env:
+        assert args.pop(0) == "IPMI_PASSWORD=" + password
+        assert "-E" in args
+    else:
+        assert args[args.index("-P") + 1] == password
+    assert args == launched[0]
+    assert args[-2:] == ["power", "status"]
+
+
+def test_ipmi_failure_reports_stderr_without_repeating_password(monkeypatch):
+    from types import SimpleNamespace
+    from nodetools_runtime.errors import TransportError
+
+    client = Ipmi("bmc.example.test", "operator", "fixture-secret", tool="ipmitool")
+    monkeypatch.setattr("nodetools_runtime.transport.ipmi.subprocess.run",
+                        lambda *args, **kwargs: SimpleNamespace(
+                            stdout="", returncode=1,
+                            stderr="Get Device ID command failed\nNo valid response received\nfixture-secret"))
+    with pytest.raises(TransportError, match="Get Device ID command failed No valid response received") as error:
+        client.power("status")
+    assert "fixture-secret" not in str(error.value)

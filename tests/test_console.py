@@ -81,7 +81,7 @@ def test_missing_ipmitool_raises():
 def test_close_all_prefixes_nonempty_lines(monkeypatch):
     device = _device()
     device.ipmi.address = "10.0.0.9"
-    monkeypatch.setattr(console, "build_device", lambda host, options, apply_deadline=True: device)
+    monkeypatch.setattr(console, "build_device", lambda host, options, **kwargs: device)
     captured = {}
 
     class Proc:
@@ -107,7 +107,7 @@ def test_close_all_prefixes_nonempty_lines(monkeypatch):
 
 def test_close_all_timeout_reports_error(monkeypatch):
     device = _device()
-    monkeypatch.setattr(console, "build_device", lambda host, options, apply_deadline=True: device)
+    monkeypatch.setattr(console, "build_device", lambda host, options, **kwargs: device)
 
     def fake_run(argv, **kwargs):
         raise console.subprocess.TimeoutExpired(cmd="ipmitool", timeout=10)
@@ -149,3 +149,18 @@ def test_nodeconsole_registered_and_parsed():
     args = parse_args(["nodeconsole", "cp-01", "close", "--no-reconnect"])
     assert args.action == "close"
     assert args.reconnect is False
+
+
+def test_ssh_sol_uses_bmc_address_and_inventory_overrides(monkeypatch):
+    host = Host("cp-01", "192.0.2.9", {
+        "sol_ssh_user": "operator", "sol_ssh_port": "2200", "sol_ssh_command": "console start",
+        "ssh_host": "192.0.2.200",
+    }, ["compute"])
+    options = types.SimpleNamespace(user=None, timeout=12.5, debug=False)
+    launched = []
+    monkeypatch.setattr(console.subprocess, "run",
+                        lambda argv: launched.append(argv) or types.SimpleNamespace(returncode=0))
+    assert console.open_ssh(host, options) == 0
+    assert launched == [["ssh", "-tt", "-o", "ConnectTimeout=13", "-p", "2200",
+                         "-l", "operator", "--", "192.0.2.9", "console start"]]
+    assert parse_args(["nodeconsole", "cp-01", "--ssh"]).ssh

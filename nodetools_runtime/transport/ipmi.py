@@ -9,14 +9,24 @@ Password passing honours both conventions:
 """
 
 import os
+import shlex
 import shutil
 import subprocess
 import time
 
-from ..diagnostics import debug, debug_connection
+from ..diagnostics import debug
 from ..errors import TransportError, TransportTimeout
 
 _FALLBACK_TOOL = "/cm/local/apps/ipmitool/1.8.19/ipmitool"
+
+
+def debug_ipmi_command(label, argv, *, password_env=None):
+    if not label:
+        return
+    command = shlex.join(argv)
+    if password_env is not None:
+        command = "IPMI_PASSWORD=" + shlex.quote(password_env) + " " + command
+    debug(True, "ipmi:" + label, command)
 
 
 def find_ipmitool():
@@ -74,8 +84,6 @@ class Ipmi:
     def _run(self, command):
         label = "ipmi:" + (self.debug_label or "")
         operation = command[0]
-        debug_connection(self.debug_label, label, f"ipmitool {operation}", self.address,
-                         self.user, (self.password or "") if self.use_env else self.password)
         if not self.tool:
             raise TransportError("ipmitool not found")
         remaining = self._remaining()
@@ -87,9 +95,12 @@ class Ipmi:
         env = dict(os.environ)
         if self.use_env:
             env["IPMI_PASSWORD"] = self.password or ""
+        argv = self._argv(command)
+        debug_ipmi_command(self.debug_label, argv,
+                           password_env=env["IPMI_PASSWORD"] if self.use_env else None)
         try:
             proc = subprocess.run(
-                self._argv(command),
+                argv,
                 capture_output=True,
                 text=True,
                 timeout=timeout,
@@ -105,11 +116,13 @@ class Ipmi:
         debug(self.debug_label, label, "ipmitool {} exit={}".format(operation, proc.returncode))
         if proc.returncode != 0:
             self.transport_errors += 1
-            raise TransportError(
-                "ipmitool {} exited {}".format(
-                    " ".join(command), proc.returncode
-                )
-            )
+            message = "ipmitool {} exited {}".format(" ".join(command), proc.returncode)
+            detail = " ".join((proc.stderr or "").split())
+            if detail:
+                if self.password:
+                    detail = detail.replace(self.password, "[credential]")
+                message += ": " + detail[:400]
+            raise TransportError(message)
         return proc.stdout
 
     def sdr(self, sdr_type=None):

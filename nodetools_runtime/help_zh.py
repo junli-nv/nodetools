@@ -169,6 +169,8 @@ MESSAGES = {
     "seconds for a SOL deactivation request": "关闭旧 SOL 会话的请求超时（秒）",
     "For check and update, timeouts cover BMC preflight requests.": "check 和 update 的超时选项适用于 BMC 预检查请求。",
     "Timeout options cover preflight. Upload uses vendor-specific limits.": "超时选项适用于预检查，上传使用厂商的专用时限。",
+    "management backend (default ipmi)": "管理后端（默认 IPMI）",
+    "open the BMC SSH serial console": "打开 BMC 的 SSH 串口控制台",
     "per-request timeout": "单次请求超时",
     "preview persistent changes": "预览持久配置变更",
     "print version": "显示版本",

@@ -273,6 +273,9 @@ def _add_info_opts(parser, subject, role):
             parser.add_argument("--" + flag, help=help_text)
         parser.add_argument("--family", choices=("ipv4", "ipv6", "all"), help="PXE address family")
         parser.add_argument("--dry-run", action="store_true", help="preview persistent changes")
+    if role == "compute" and subject in ("power", "boot"):
+        parser.add_argument("--backend", choices=("ipmi", "redfish"),
+                            help="management backend (default ipmi)")
     if subject == "vm":
         parser.add_argument(
             "image",
@@ -511,9 +514,11 @@ def build_parser():
         elif subject == "bios":
             examples = [f"{name} {hosts} status", "nodebios HGX390 pending"]
         elif subject == "boot":
-            examples = ["nodeboot HGX390 disk", "nodeboot HGX390 pxe"]
+            examples = ["nodeboot HGX390 disk --backend ipmi", "nodeboot HGX390 pxe --backend redfish"]
         elif subject in ("power", "eventlog"):
             examples = [f"{name} {hosts} status"]
+            if name == "nodepower":
+                examples.append("nodepower HGX390 status --backend ipmi")
         else:
             examples = [f"{name} {hosts}"]
         if subject not in ("netboot", "vm"):
@@ -575,6 +580,7 @@ def build_parser():
         action="store_true",
         help="attached SOL session with logging/reconnect (one node)",
     )
+    cs.add_argument("--ssh", action="store_true", help="open the BMC SSH serial console")
     cs.add_argument("--cipher", type=int, default=17, help="ipmitool -C cipher suite")
     cs.add_argument("--log-file", default=None, help="console log path (JSON Lines)")
     cs.add_argument("--log-dir", default="logs", help="auto-log directory")
@@ -633,7 +639,7 @@ def build_parser():
     add_examples(pg, "nodeping 'HGX[390-394]'", "nodeping HGX390 --long --timeout 3", "nodeping HGX390 --json")
     add_examples(mon, "nodemon 'HGX[390-394]'", "nodemon HGX390 --count 3 --interval 5 --timeout 20")
     add_examples(cs, "nodeconsole HGX390 open", "nodeconsole HGX390 open --console",
-                 "nodeconsole HGX390 close --timeout 20")
+                 "nodeconsole HGX390 close --timeout 20", "nodeconsole HGX390 --ssh")
     add_examples(bak, "nodepower 'HGX[390-394]' status | nodetools bak -c")
     add_examples(sc, "nodetools scan HGX390 --timeout 10 --node-timeout 90")
     return parser

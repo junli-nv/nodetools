@@ -583,6 +583,18 @@ def _cmd_info(args):
         return 1
 
     exit_code = 0
+    if role == "compute" and subject in ("power", "boot"):
+        if subject == "power" and action == "reseat":
+            if args.backend:
+                raise NodetoolsError("reseat uses the vendor adapter; omit --backend")
+        else:
+            options.backend = args.backend or "ipmi"
+        if getattr(options, "backend", None) == "ipmi" and not is_info_read(subject, options):
+            addresses = {}
+            for host in inv.hosts.values():
+                if host.address:
+                    addresses[host.address] = addresses.get(host.address, 0) + 1
+            options.shared_bmc_addresses = {addr for addr, count in addresses.items() if count > 1}
     runner = InfoRunner(subject, options)
     plans = {}
     for result in runner.stream(hosts):
@@ -623,6 +635,14 @@ def _cmd_console(args):
     if not hosts:
         print("nodetools: no compute hosts selected", file=sys.stderr)
         return 1
+    if args.ssh:
+        if args.action != "open" or len(hosts) != 1:
+            raise NodetoolsError("SSH SOL requires open and exactly one host; exit from the SSH session to close it")
+        if options.console:
+            if options.reconnect is None:
+                options.reconnect = True
+            return console.attach(hosts[0], options, ssh=True)
+        return console.open_ssh(hosts[0], options)
     if options.console:
         if len(hosts) != 1:
             print(

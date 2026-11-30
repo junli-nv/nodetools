@@ -180,7 +180,7 @@ eventlog 的 BMC/HMC 带 `[BMC]`/`[HMC]` 前缀），`report.render` 检测到�
 `boot/bootorder/netboot/macs/bios/vm` 标为 `("compute",)`，因此只会生成 `node*` 前缀
 的命令，`nvsw*`/`ps*` 不生成。输出规则同信息对象（逐行、已带 `<node>: `）。
 
-- **boot** — `Oem.boot`：IPMI `chassis bootdev` 失败或不可用时，按机型系统 ID 或唯一 Systems 成员定位，并验证 BMC 公布的目标后提交 Redfish `Once`。库存 `system_id` 直接走 Redfish。两条路径都失败会显示各自的错误。
+- **boot** — `nodeboot` 默认调用 IPMI `chassis bootdev`。`--backend redfish` 先确定安全的 Systems 实例，再提交设备公布支持的 `Once` 覆盖。内部适配器仍可使用 `Oem.boot`。
 - **bootorder** — `Oem.bootorder`：`BootOptions?$expand` 取 `Id`/`DisplayName`/
   `UefiDevicePath`，再用 `Systems/<id>` 的 `Boot/BootOrder` 逐项匹配（先按去掉
   `Boot` 前缀的数字 `grep -w`，再退回整串）。基类字段带 JSON 引号（对应 `jq` 不加
@@ -216,6 +216,8 @@ eventlog 的 BMC/HMC 带 `[BMC]`/`[HMC]` 前缀），`report.render` 检测到�
 > `stop` 会**修改** BMC/BIOS。
 
 ## 4d. 控制台（nodeconsole）
+
+`nodeconsole --ssh` 用 OpenSSH 连接 BMC 上的串口入口，并沿用单节点和 pty 会话规则。
 
 `nodeconsole` 不在 `SENSOR_COMMANDS`/`INFO_COMMANDS` 里，而是 `arguments` 里的独立
 子命令，由 `cli._cmd_console` 直接处理（在 info 命令检查之前派发）。`console.py`

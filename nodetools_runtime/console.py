@@ -15,6 +15,7 @@ console from the ``sol`` suite:
 import concurrent.futures
 import errno
 import json
+import math
 import os
 import pty
 import re
@@ -27,8 +28,10 @@ import time
 import tty
 from datetime import datetime
 
-from .diagnostics import debug_connection
+from .diagnostics import debug
+from .errors import NodetoolsError
 from .runtime import build_device
+from .transport.ipmi import debug_ipmi_command
 
 DEFAULT_CIPHER = 17
 # Legacy ``open``: ``-N 5 -R 5`` on activate, plain defaults on deactivate.
@@ -44,9 +47,6 @@ def _argv(device, command, cipher=None, net=()):
     ipmi = device.ipmi
     if not ipmi or not ipmi.tool:
         raise RuntimeError("ipmitool not found")
-    if getattr(ipmi, "debug_label", None):
-        debug_connection(True, "ipmi:" + ipmi.debug_label, f"SOL {command[1]}", ipmi.address,
-                         ipmi.user, (ipmi.password or "") if ipmi.use_env else ipmi.password)
     argv = [ipmi.tool, "-I", "lanplus", "-H", ipmi.address]
     env = os.environ.copy()
     if ipmi.user:
@@ -58,8 +58,10 @@ def _argv(device, command, cipher=None, net=()):
         argv += ["-P", ipmi.password]
     if cipher is not None:
         argv += ["-C", str(cipher)]
-    argv += list(net)
-    return argv + list(command), env
+    argv += [*net, *command]
+    debug_ipmi_command(getattr(ipmi, "debug_label", None), argv,
+                       password_env=env["IPMI_PASSWORD"] if ipmi.use_env else None)
+    return argv, env
 
 
 def _deactivate_argv(device, cipher=None):
@@ -84,7 +86,7 @@ def close_all(hosts, options, emit=print):
         nonlocal errors
         if not host.address:
             return ["{}: no BMC address (missing from inventory)".format(host.name)]
-        device = build_device(host, options, apply_deadline=False)
+        device = build_device(host, options, apply_deadline=False, load_profile=False)
         try:
             argv, env = _deactivate_argv(device)
             kwargs = dict(
@@ -119,7 +121,7 @@ def close_all(hosts, options, emit=print):
 
 def open_one(host, options):
     """Legacy ``open``: attach the terminal to a single node's SOL."""
-    device = build_device(host, options, apply_deadline=False)
+    device = build_device(host, options, apply_deadline=False, load_profile=False)
     try:
         dargv, denv = _deactivate_argv(device, cipher=DEFAULT_CIPHER)
         try:
@@ -252,12 +254,42 @@ def _reap(pid, fd):
             time.sleep(0.05)
 
 
-def attach(host, options):
+def ssh_argv(host, options):
+    address = host.vars.get("sol_ssh_host") or host.address
+    user = options.user or host.vars.get("sol_ssh_user") or host.vars.get("bmc_user")
+    try:
+        port = int(host.vars.get("sol_ssh_port", 22))
+    except (TypeError, ValueError):
+        port = 0
+    if not address or not 1 <= port <= 65535:
+        raise NodetoolsError("configure a BMC address and valid sol_ssh_port")
+    argv = ["ssh", "-tt", "-o", f"ConnectTimeout={math.ceil(options.timeout)}", "-p", str(port)]
+    if user:
+        argv += ["-l", user]
+    argv += ["--", address]
+    command = host.vars.get("sol_ssh_command")
+    if command:
+        argv.append(command)
+    debug(options.debug, "nodeconsole", f"{host.name}: SSH SOL {address}:{port}")
+    return argv
+
+
+def open_ssh(host, options):
+    try:
+        return subprocess.run(ssh_argv(host, options)).returncode
+    except FileNotFoundError as exc:
+        raise NodetoolsError("SSH SOL requires the OpenSSH client") from exc
+    except KeyboardInterrupt:
+        return 130
+
+
+def attach(host, options, *, ssh=False):
     """Enhanced ``--console``: pty-backed SOL with logging and reconnect."""
     if not (sys.stdin.isatty() and sys.stdout.isatty()):
         print("nodeconsole: --console requires a terminal", file=sys.stderr)
         return 2
-    device = build_device(host, options, apply_deadline=False)
+    command = ssh_argv(host, options) if ssh else None
+    device = None if ssh else build_device(host, options, apply_deadline=False, load_profile=False)
     log = None
     try:
         if not options.no_log:
@@ -272,14 +304,15 @@ def attach(host, options):
             log.record("EVENT", "console started")
             print("SOL log: {} (input, including passwords, is recorded).".format(path), file=sys.stderr)
         attempts = options.reconnect_attempts if options.reconnect else 1
-        try:
-            dargv, denv = _deactivate_argv(device, cipher=DEFAULT_CIPHER)
-            subprocess.run(
-                dargv, env=denv, stdin=subprocess.DEVNULL,
-                capture_output=True, text=True, errors="replace", timeout=options.timeout,
-            )
-        except (OSError, subprocess.SubprocessError):
-            pass
+        if device is not None:
+            try:
+                dargv, denv = _deactivate_argv(device, cipher=DEFAULT_CIPHER)
+                subprocess.run(
+                    dargv, env=denv, stdin=subprocess.DEVNULL,
+                    capture_output=True, text=True, errors="replace", timeout=options.timeout,
+                )
+            except (OSError, subprocess.SubprocessError):
+                pass
         for attempt in range(1, attempts + 1):
             if attempt > 1:
                 print(
@@ -292,12 +325,16 @@ def attach(host, options):
                 if log:
                     log.record("EVENT", "reconnect {}/{}".format(attempt, attempts))
                 time.sleep(options.reconnect_delay)
-            argv, env = _activate_argv(device, cipher=options.cipher)
+            argv, env = (command, os.environ.copy()) if ssh else _activate_argv(device, cipher=options.cipher)
             sys.stdout.flush()
             sys.stderr.flush()
             pid, fd = pty.fork()
-            if pid == 0:  # child: exec ipmitool on the pty
-                os.execvpe(argv[0], argv, env)
+            if pid == 0:  # child: exec the console client on the pty
+                try:
+                    os.execvpe(argv[0], argv, env)
+                except OSError as exc:
+                    print(f"nodeconsole: cannot start {argv[0]}: {exc.strerror}", file=sys.stderr, flush=True)
+                    os._exit(127)
             outcome = _relay(fd, log)
             _reap(pid, fd)
             if outcome == "detached":
@@ -310,4 +347,5 @@ def attach(host, options):
         if log:
             log.record("EVENT", "console closed")
             log.close()
-        device.close()
+        if device is not None:
+            device.close()

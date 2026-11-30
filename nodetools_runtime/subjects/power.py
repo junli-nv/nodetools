@@ -1,5 +1,6 @@
 """Power state and control for compute trays, NVSwitches, and power shelves."""
 
+from ..errors import CapUnsupported
 from . import common
 
 PS_SYSTEM = "system"
@@ -35,7 +36,24 @@ def collect(device, action, options):
         return device.odm.nvswitch_power(device, action)
     if device.role == "powershelf":
         return device.odm.powershelf_power(device, action)
-    return device.odm.power(device, action)
+    backend = getattr(options, "backend", None)
+    if backend is None:
+        return device.odm.power(device, action)
+    if action not in ("status", "on", "off", "reset", "cycle"):
+        raise CapUnsupported(f"unsupported power action {action!r} for backend {backend}")
+    if backend == "ipmi":
+        output = common.require_ipmi(device, options, write=action != "status").power(action)
+        if action == "status":
+            return host_status(device.name, output)
+        return [f"{device.name}: {output.strip() or 'Accepted via IPMI'}"]
+    system_id = device.vars.get("system_id") or getattr(device.odm, "read_system_id", None)
+    path = common.system_path(device, system_id)
+    data = common.resource(device, path, required=True)
+    if action == "status":
+        return host_status(device.name, data.get("PowerState"))
+    reset = ("ForceRestart",) if action == "reset" else (_RESET[action],)
+    accepted = common.reset_system(device, path, data, reset)
+    return [f"{device.name}: Accepted {accepted} via Redfish"]
 
 
 def _reset_lines(device, path, action):
