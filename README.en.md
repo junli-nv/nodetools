@@ -344,6 +344,8 @@ With `-x`, IPMI requests print the exact shell command to stderr.
 
 On the tested Supermicro HGX609, run `nodeconsole HGX609 --ssh --console`. At the ATEN SMASH-CLP `->` prompt, enter `start /system1/sol1` to open SOL. Press `Ctrl-]` to detach.
 
+On Aivres HGX390, SSH reached the BMC management shell, whose built-in help listed no SOL entry. IPMI reports SOL enabled on this node. Use the default IPMI backend with `nodeconsole HGX390`.
+
 * `open` (default) runs `sol deactivate` then `sol activate usesolkeepalive`
   (cipher 17, `-N 5 -R 5`), taking over one node's SOL on the terminal; with
   several nodes only the first is used.

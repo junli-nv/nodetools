@@ -171,6 +171,11 @@ MESSAGES = {
     "Timeout options cover preflight. Upload uses vendor-specific limits.": "超时选项适用于预检查，上传使用厂商的专用时限。",
     "management backend (default ipmi)": "管理后端（默认 IPMI）",
     "open the BMC SSH serial console": "打开 BMC 的 SSH 串口控制台",
+    "Supermicro HGX609 SSH SOL": "Supermicro（超微）HGX609 SSH 串口示例",
+    "At the ATEN SMASH-CLP -> prompt, enter start /system1/sol1.": (
+        "登录 BMC 后，在 ATEN SMASH-CLP 的 -> 提示符输入 start /system1/sol1。"
+    ),
+    "Press Ctrl-] to detach.": "按 Ctrl-] 断开。",
     "per-request timeout": "单次请求超时",
     "preview persistent changes": "预览持久配置变更",
     "print version": "显示版本",

@@ -799,6 +799,8 @@ console and exiting it successfully.
 
 On HGX609 (Supermicro HGX B300), `nodeconsole HGX609 --ssh --console` authenticated and reached ATEN SMASH-CLP 1.05. Running `start /system1/sol1` produced the firmware's serial-session exit instructions, and detaching with `Ctrl-]` returned exit status 0.
 
+On Aivres HGX390 (BMC firmware 2.03 as reported by IPMI), SSH authenticated and detached successfully. The `/smashclp>` shell's built-in help listed no SSH SOL entry. IPMI `sol info` reported SOL enabled. No IPMI serial session was opened during this check.
+
 ### Real-hardware smoke test (required after an interface change)
 
 ```sh

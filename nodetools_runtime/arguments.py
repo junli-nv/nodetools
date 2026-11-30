@@ -639,7 +639,13 @@ def build_parser():
     add_examples(pg, "nodeping 'HGX[390-394]'", "nodeping HGX390 --long --timeout 3", "nodeping HGX390 --json")
     add_examples(mon, "nodemon 'HGX[390-394]'", "nodemon HGX390 --count 3 --interval 5 --timeout 20")
     add_examples(cs, "nodeconsole HGX390 open", "nodeconsole HGX390 open --console",
-                 "nodeconsole HGX390 close --timeout 20", "nodeconsole HGX390 --ssh")
+                 "nodeconsole HGX390 close --timeout 20")
+    cs.epilog += (
+        "\n\nSupermicro HGX609 SSH SOL\n"
+        "  nodeconsole HGX609 --ssh --console\n"
+        "At the ATEN SMASH-CLP -> prompt, enter start /system1/sol1.\n"
+        "Press Ctrl-] to detach."
+    )
     add_examples(bak, "nodepower 'HGX[390-394]' status | nodetools bak -c")
     add_examples(sc, "nodetools scan HGX390 --timeout 10 --node-timeout 90")
     return parser

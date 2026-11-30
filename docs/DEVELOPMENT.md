@@ -694,6 +694,8 @@ BMC SSH 握手仅证明 SSH 服务可达，SOL 验收须实际进入串口并能
 
 HGX609（Supermicro HGX B300）实测通过 `nodeconsole HGX609 --ssh --console` 完成认证，在 ATEN SMASH-CLP 1.05 执行 `start /system1/sol1` 后收到固件的串口退出提示，按 `Ctrl-]` 退出码为 0。
 
+Aivres HGX390（IPMI 报告 BMC 固件 2.03）SSH 认证与断开通过。登录进入 `/smashclp>`，固件帮助未列出 SSH 串口入口。IPMI `sol info` 返回 Enabled，此次未打开 IPMI 串口。
+
 ### 真机冒烟（改接口后必做）
 
 ```sh

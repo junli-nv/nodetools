@@ -316,6 +316,8 @@ Wistron GB300 的 `nodebios pending` 读取 BIOS 公布的 `SettingsObject`。`n
 
 以 Supermicro HGX609 为例，运行 `nodeconsole HGX609 --ssh --console`，在 ATEN SMASH-CLP 的 `->` 提示符输入 `start /system1/sol1` 打开串口。按 `Ctrl-]` 断开。
 
+Aivres HGX390 实测 SSH 登录进入 BMC 的管理命令行，内置帮助未列出串口入口。该节点的 IPMI SOL 配置已启用，可用默认 IPMI 后端 `nodeconsole HGX390`。
+
 * `open`（默认）先 `sol deactivate` 再 `sol activate usesolkeepalive`
   （cipher 17，`-N 5 -R 5`），终端里直接接管一个节点的 SOL；多选时只用第一个。
 * `close` 对所选节点并行 `sol deactivate`，逐行输出 `<node>: <line>`（无输出不打印）。
