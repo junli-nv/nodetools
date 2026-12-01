@@ -210,7 +210,7 @@ marks `boot/bootorder/netboot/macs/bios/vm` as `("compute",)`, so only `node*`
 commands are generated and `nvsw*`/`ps*` produce none. Output rules match the
 info subjects (line-oriented, already prefixed with `<node>: `).
 
-- **boot** — `nodeboot` defaults to IPMI `chassis bootdev`. With `--backend redfish`, validate the system and the advertised `Once` override. Internal adapter calls may still use `Oem.boot`.
+- **boot** — `nodeboot` defaults to IPMI `chassis bootdev`. With `--backend redfish`, validate the system and the advertised `Once` override. Internal adapter calls may still use `Oem.boot`. For Supermicro B300, `bios` sets UEFI mode and verifies the one-time override.
 - **bootorder** — `Oem.bootorder`: `BootOptions?$expand` for `Id`/`DisplayName`/
   `UefiDevicePath`, then match each entry of `Systems/<id>`'s `Boot/BootOrder`
   (first `grep -w` on the number with the `Boot` prefix stripped, then on the
@@ -493,7 +493,9 @@ modern and legacy host PSU records by serial. Aivres/KAYTUS
 `KR9288-X3-A0-F0-01` (BMC `2.03.ef`) uses `Systems/1` and
 `Managers/1/VMMService`. `Systems/NV` provides GPU serials.
 BIOS staging, PXE settings, and fan modes were exercised on both models.
-Supermicro writes to `Bios/SD`. The KR9288 requires the parent `Bios` ETag
+Supermicro writes to `Bios/SD`. On the SYS-822GS-NB3RT, `base` distinguishes staged and active settings. Allow time for firmware synchronization, power-cycle separately, then check active settings. [Supermicro FAQ 40119](https://www.supermicro.com/en/support/faqs/faq.php?faq=40119)
+
+The KR9288 requires the parent `Bios` ETag
 when writing `Bios/Settings`. Supermicro `stop URL` detaches the slot matching
 the exact URL. Firmware may retain the configured URL after detaching.
 Mount waits for the Redfish task and checks `Inserted`. On hardware, KR9288 mounted and ejected an NFS ISO and restored its original mount. Supermicro inserted and ejected an ISO served by Apache on standard HTTP.

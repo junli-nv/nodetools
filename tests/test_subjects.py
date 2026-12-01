@@ -1469,16 +1469,12 @@ def test_powershelf_oem_recognition_uses_standard_adapter(identity, vendor):
 
 
 @pytest.mark.parametrize("pending_snc", ["Disabled", "Enabled", None])
-def test_smc_b300_bios_base_power_cycles_only_after_readback(pending_snc):
+def test_smc_b300_bios_base_reports_pending_without_rebooting(pending_snc):
     from nodetools_runtime.errors import CapUnsupported, TransportError
 
     system = "/redfish/v1/Systems/1"
     pending = system + "/Bios/SD"
-    target = system + "/Actions/ComputerSystem.Reset"
     rf = FakeRedfish({
-        system: {"Actions": {"#ComputerSystem.Reset": {
-            "target": target, "ResetType@Redfish.AllowableValues": ["ForceRestart", "PowerCycle"],
-        }}},
         system + "/Bios": {"Attributes": {
             "SNC": "Enabled", "IntelVirtualizationTechnology": "Enabled",
         } if pending_snc is not None else {}},
@@ -1495,13 +1491,15 @@ def test_smc_b300_bios_base_power_cycles_only_after_readback(pending_snc):
         assert not rf.posts and not rf.patches
         return
     if pending_snc == "Disabled":
-        assert "Accepted PowerCycle" in bios.collect(device, "base", None)[-1]
-        assert rf.posts == {target: {"ResetType": "PowerCycle"}}
+        lines = bios.collect(device, "base", None)
+        assert "SNC=Disabled" in lines[0]
+        assert "then power-cycle" in lines[-1]
+        assert not rf.patches
     else:
         with pytest.raises(TransportError, match="readback did not match: SNC"):
             bios.collect(device, "base", None)
-        assert not rf.posts
-    assert rf.patches[pending]["Attributes"]["SNC"] == "Disabled"
+        assert rf.patches[pending]["Attributes"]["SNC"] == "Disabled"
+    assert not rf.posts
     assert not device.ipmi.calls
 
 

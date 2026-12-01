@@ -302,7 +302,7 @@ subject). The default NVIDIA GBXX implementation matches the legacy scripts
 verbatim and each ODM overrides its own endpoints (falling back to the base
 class when an endpoint is absent):
 
-* **boot** — `nodeboot` defaults to IPMI for the next boot (PXE by default). Use `--backend redfish` for a Redfish `Once` override. Writes to a configured `system_id` or a shared BMC require Redfish. The command reports failures for the selected backend.
+* **boot** — `nodeboot` defaults to IPMI for the next boot (PXE by default). Use `--backend redfish` for a Redfish `Once` override. Writes to a configured `system_id` or a shared BMC require Redfish. The command reports failures for the selected backend. On Supermicro B300, `bios` sets and verifies a one-time UEFI override.
 * **bootorder** — `nodebootorder`: reads `BootOptions` and
   `Systems/<id>`'s `Boot/BootOrder`, printing `Id`/`DisplayName`/
   `UefiDevicePath` per entry.
@@ -333,7 +333,7 @@ CIFS mount and eject were validated on hardware. Use `nodevm HOST mount
 smb://SMB_HOST/share/probe.iso` to mount and `nodevm HOST eject URL` to eject
 by the full CIFS URL.
 
-> Note: `nodebios base` writes the BIOS preset. Supported models set both SNC and CPU virtualization to disabled. The standard Redfish path requires both controls and verifies pending readback. On Supermicro SYS-822GS-NB3RT it verifies the pending values before requesting a Redfish PowerCycle. Verify the NUMA topology after the OS boots. `pending` is read-only. On some models `nodenetboot` **modifies** the BMC/BIOS;
+> Note: `nodebios base` writes the BIOS preset. Supported models set both SNC and CPU virtualization to disabled. The standard Redfish path requires both controls and verifies pending readback. On Supermicro SYS-822GS-NB3RT it verifies the pending values. Wait four minutes after staging, then run `nodepower HOST cycle`. Verify active settings with `nodebios HOST status` after reboot and check NUMA topology once the OS boots. `pending` is read-only. On some models `nodenetboot` **modifies** the BMC/BIOS;
 > `nodevm`'s `enable`/`mount`/`insert`/`eject`/`umount`/`stop` are writes too.
 
 With `-x`, IPMI requests print the exact shell command to stderr.

@@ -83,7 +83,7 @@ _COMMAND_HELP = {
   The generic path tries IPMI first, then Redfish Once when supported.
   pxe      Boot from the network (default if ACTION is omitted).
   disk     Boot from local storage.
-  bios     Enter firmware setup.
+  bios     Enter firmware setup (verified one-time UEFI on Supermicro B300).
   cdrom    Boot from an optical or virtual-media device, where supported.""",
     "bootorder": "Read the current boot device order.",
     "netboot": """Find PXE ports and set persistent network boot priority.
@@ -99,7 +99,8 @@ _COMMAND_HELP = {
   pending  Read staged settings, where supported.
   base     Write the nodetools OEM preset with SNC and CPU virtualization
            disabled. Supermicro SYS-822GS-NB3RT verifies pending values
-           then power-cycles. Aivres may also restart immediately.
+           and requires a separate power cycle after 4 minutes.
+           Aivres may also restart immediately.
   bf3      Stage a BlueField-3 BIOS preset (EGM and PCIe option-ROM settings),
            where supported.""",
     "vm": """Inspect or control BMC virtual media.
@@ -512,9 +513,10 @@ def build_parser():
         if subject == "inventory":
             examples = [f"{name} {hosts}", f"{name} {hosts} --details"]
         elif subject == "bios":
-            examples = [f"{name} {hosts} status", "nodebios HGX390 pending"]
+            examples = [f"{name} {hosts} status", "nodebios HGX390 pending", "nodebios HGX504 base"]
         elif subject == "boot":
-            examples = ["nodeboot HGX390 disk --backend ipmi", "nodeboot HGX390 pxe --backend redfish"]
+            examples = ["nodeboot HGX504 bios", "nodeboot HGX390 disk --backend ipmi",
+                        "nodeboot HGX390 pxe --backend redfish"]
         elif subject in ("power", "eventlog"):
             examples = [f"{name} {hosts} status"]
             if name == "nodepower":

@@ -284,7 +284,7 @@ NVSwitch 的 `nvswpsu` 和 `nvswtemp` 通过 SSH 从 NVOS 读取。在 inventory
 这组只对 **compute tray** 有意义（`nvsw*`/`ps*` 无此对象）。默认 NVIDIA GBXX 实现
 与旧脚本逐字对齐，各 ODM 覆盖各自的端点（端点缺失时回退基类）：
 
-* **boot** — `nodeboot` 默认用 IPMI 设置下次启动设备（默认 PXE），加 `--backend redfish` 则使用 Redfish `Once`。为节点指定 `system_id` 或多个节点共用 BMC 时，写操作需用 Redfish。两种后端各自报告失败。
+* **boot** — `nodeboot` 默认用 IPMI 设置下次启动设备（默认 PXE），加 `--backend redfish` 则使用 Redfish `Once`。为节点指定 `system_id` 或多个节点共用 BMC 时，写操作需用 Redfish。两种后端各自报告失败。Supermicro B300 的 `bios` 会写入并核实单次 UEFI 启动覆盖。
 * **bootorder** — `nodebootorder`：读 `BootOptions` 与 `Systems/<id>` 的
   `Boot/BootOrder`，逐项打印 `Id`/`DisplayName`/`UefiDevicePath`。
 * **netboot** — `nodenetboot`：默认和 `status` 只读列出 PXE 项。`prefer` 按网卡特征设置持久优先级。KAYTUS KR9288 的 `status` 同时显示当前和待生效的 PXE 顺序。
@@ -305,7 +305,7 @@ NVSwitch 的 `nvswpsu` 和 `nvswtemp` 通过 SSH 从 NVOS 读取。在 inventory
 
 Wistron GB300 的 `nodebios pending` 读取 BIOS 公布的 `SettingsObject`。`nodenetboot status` 默认查询主系统 `system`，可用库存 `system_id` 覆盖。`nodevm status` 从主系统查询虚拟介质槽位，已实机验证 CIFS 挂载和弹出。用 `nodevm HOST mount smb://SMB_HOST/share/probe.iso` 挂载，用 `nodevm HOST eject URL` 按完整 CIFS URL 弹出。
 
-> 注意：`nodebios base` 写入 BIOS 预设。支持的机型至少关闭 SNC 和 CPU 虚拟化。标准 Redfish 路径要求能识别两项并读回待应用值，缺少明确字段时报错。Supermicro SYS-822GS-NB3RT 会读回待应用值，确认后请求 Redfish PowerCycle。待操作系统启动后检查实际 NUMA 拓扑。`pending` 只读取。部分机型的 `nodenetboot` 会**修改** BMC/BIOS；
+> 注意：`nodebios base` 写入 BIOS 预设。支持的机型至少关闭 SNC 和 CPU 虚拟化。标准 Redfish 路径要求能识别两项并读回待应用值，缺少明确字段时报错。Supermicro SYS-822GS-NB3RT 会读回待应用值。写入后等待 4 分钟，再执行 `nodepower HOST cycle`。重启后用 `nodebios HOST status` 检查生效值，待操作系统启动后可再核对实际 NUMA 拓扑。`pending` 只读取。部分机型的 `nodenetboot` 会**修改** BMC/BIOS；
 > `nodevm` 的 `enable`/`mount`/`insert`/`eject`/`umount`/`stop` 也是写操作。
 
 加 `-x` 时，IPMI 请求在标准错误输出实际执行的完整命令。

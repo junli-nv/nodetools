@@ -180,7 +180,7 @@ eventlog 的 BMC/HMC 带 `[BMC]`/`[HMC]` 前缀），`report.render` 检测到�
 `boot/bootorder/netboot/macs/bios/vm` 标为 `("compute",)`，因此只会生成 `node*` 前缀
 的命令，`nvsw*`/`ps*` 不生成。输出规则同信息对象（逐行、已带 `<node>: `）。
 
-- **boot** — `nodeboot` 默认调用 IPMI `chassis bootdev`。`--backend redfish` 先确定安全的 Systems 实例，再提交设备公布支持的 `Once` 覆盖。内部适配器仍可使用 `Oem.boot`。
+- **boot** — `nodeboot` 默认调用 IPMI `chassis bootdev`。`--backend redfish` 先确定安全的 Systems 实例，再提交设备公布支持的 `Once` 覆盖。内部适配器仍可使用 `Oem.boot`。Supermicro B300 的 `bios` 需指定 UEFI 并读回单次启动标志。
 - **bootorder** — `Oem.bootorder`：`BootOptions?$expand` 取 `Id`/`DisplayName`/
   `UefiDevicePath`，再用 `Systems/<id>` 的 `Boot/BootOrder` 逐项匹配（先按去掉
   `Boot` 前缀的数字 `grep -w`，再退回整串）。基类字段带 JSON 引号（对应 `jq` 不加
@@ -427,7 +427,9 @@ Supermicro `SYS-822GS-NB3RT`（BMC `01.12.02.03`）使用主机机箱 `Chassis/1
 其 GPU 底板还报告 HSC/HSCC。`nodepsu` 对主机电源按序列号合并新旧资源。
 Aivres/KAYTUS `KR9288-X3-A0-F0-01`（BMC `2.03.ef`）使用 `Systems/1`
 和 `Managers/1/VMMService`；`Systems/NV` 提供 GPU 序列号。
-两款机器已实测 BIOS 暂存、PXE 设置和风扇切换。Supermicro 写入 `Bios/SD`，
+两款机器已实测 BIOS 暂存、PXE 设置和风扇切换。Supermicro 写入 `Bios/SD`。SYS-822GS-NB3RT 的 `base` 区分待生效值和当前值，
+等待固件同步后单独执行电源循环，再读当前值。[Supermicro FAQ 40119](https://www.supermicro.com/en/support/faqs/faq.php?faq=40119)
+
 KR9288 写入 `Bios/Settings` 时需要父 `Bios` 的 ETag。Supermicro 的介质
 `stop URL` 按精确 URL 分离指定槽，固件可能保留 URL 配置。挂载需等待 Redfish 任务成功并核对 `Inserted`。实机上，KR9288 完成了 NFS 挂载、推出和原挂载恢复，Supermicro 通过 Apache 标准 HTTP 端口完成了 ISO 插入和推出。KR9288 的 `nodenetboot prefer` 把 `NetworkBbsPriority` 写入 `Bios/Settings`，使用父 `Bios` 的 ETag；`status` 可以读回待生效顺序。此操作调整网络启动组内的顺序，硬盘与网络启动组的相对位置保持原样。
 

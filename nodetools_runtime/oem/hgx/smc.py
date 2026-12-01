@@ -3,7 +3,7 @@
 import time
 
 from ...errors import CapUnsupported, TransportError
-from ...model import hardware_identity
+from ...model import generation_for, hardware_identity
 from ...subjects import bios, common, power, vm
 from ..base import Oem, _body_lines, _jq_r
 
@@ -90,6 +90,10 @@ class Smc(Oem):
             lines.append(self._label(device, row))
         return lines
 
+    def bios_setup_boot_mode(self, device):
+        if generation_for(device) == "b300":
+            return "UEFI"
+
     def bios(self, device, action):
         if action == "base":
             identity = hardware_identity(device)
@@ -117,19 +121,24 @@ class Smc(Oem):
         return [self._label(device, row) for row in rows]
 
     def _apply_b300_base(self, device):
-        system = common.resource(device, _SYSTEM, required=True)
+        if common.system_path(device, device.vars.get("system_id") or self.bios_system) != _SYSTEM:
+            raise CapUnsupported("Supermicro B300 BIOS preset requires Systems/1")
         expected = _BIOS_BASE["Attributes"]
         active = common.resource(device, _SYSTEM + "/Bios", required=True).get("Attributes") or {}
         missing = [key for key in expected if key not in active]
         if missing:
             raise CapUnsupported("BMC did not report active BIOS fields: " + ", ".join(missing))
-        bios.stage_flat_base(device, _BIOS_SD, expected)
-        reset = common.reset_system(device, _SYSTEM, system, _RESET["cycle"])
+        pending = common.resource(device, _BIOS_SD, required=True).get("Attributes") or {}
+        if all(active[key] == value and pending.get(key, value) == value
+               for key, value in expected.items()):
+            return [self._label(device, "BIOS base already active: SNC and CPU virtualization disabled.")]
+        if any(pending.get(key) != value for key, value in expected.items()):
+            bios.stage_flat_base(device, _BIOS_SD, expected)
         return [
             self._label(device, "Pending BIOS: " + ", ".join(
                 "{}={}".format(key, value) for key, value in expected.items()
             )),
-            self._label(device, "Accepted {}. Verify active BIOS and NUMA topology after boot.".format(reset)),
+            self._label(device, "Allow 4 minutes after staging, then power-cycle and verify active BIOS."),
         ]
 
     def netboot(self, device, action):

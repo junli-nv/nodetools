@@ -234,3 +234,69 @@ def test_explicit_redfish_boot_rejects_ambiguous_systems_before_writing():
     with pytest.raises(CapUnsupported, match="configure system_id"):
         boot.collect(device, "disk", SimpleNamespace(backend="redfish"))
     assert calls == [("get", boot.SYSTEMS)]
+
+
+@pytest.mark.parametrize("flags", ["a018000000", "8018000000", "e018000000", "a004000000"])
+def test_cli_supermicro_b300_bios_checks_once_uefi_flags(flags, tmp_path, monkeypatch, capsys):
+    from nodetools_runtime import cli
+    from nodetools_runtime.transport.ipmi import Ipmi
+    from nodetools_runtime.transport.redfish import Redfish
+
+    path = tmp_path / "inventory.ini"
+    path.write_text("[compute]\nnode1 host=192.0.2.1 platform=hgx oem=smc generation=b300\n")
+    requests = []
+
+    def ipmi_run(self, argv):
+        requests.append(argv)
+        return f"Boot parameter data: {flags}\n" if argv[1] == "bootparam" else "Accepted"
+
+    def unexpected_redfish(*args, **kwargs):
+        pytest.fail("IPMI backend touched Redfish")
+
+    monkeypatch.setattr(Ipmi, "_run", ipmi_run)
+    monkeypatch.setattr(Redfish, "get", unexpected_redfish)
+    result = cli.main(["nodeboot", "node1", "bios", "-i", str(path)])
+    assert requests == [
+        ["chassis", "bootdev", "bios", "options=efiboot"],
+        ["chassis", "bootparam", "get", "5"],
+    ]
+    if flags == "a018000000":
+        assert result == 0
+        assert "One-time UEFI BIOS setup verified" in capsys.readouterr().out
+    else:
+        assert result == 1
+        assert "did not confirm" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("mode", ["UEFI", "Legacy"])
+def test_supermicro_b300_redfish_bios_sets_and_checks_uefi_mode(mode):
+    device, calls = make_device(system_id="Tray1")
+    device.vars.update({"platform": "hgx", "oem": "smc", "generation": "b300"})
+    device.odm = oem.for_device(device)
+    get = device.redfish.get
+
+    def readback(path):
+        data = get(path)
+        if any(call[0] == "patch" for call in calls):
+            data["Boot"].update({
+                "BootSourceOverrideEnabled": "Once",
+                "BootSourceOverrideTarget": "BiosSetup",
+                "BootSourceOverrideMode": mode,
+            })
+        return data
+
+    device.redfish.get = readback
+    if mode == "UEFI":
+        assert "BiosSetup" in boot.collect(device, "bios", SimpleNamespace(backend="redfish"))[0]
+    else:
+        with pytest.raises(TransportError, match="did not confirm"):
+            boot.collect(device, "bios", SimpleNamespace(backend="redfish"))
+    assert calls == [
+        ("get", SYSTEM),
+        ("patch", SYSTEM, {"Boot": {
+            "BootSourceOverrideEnabled": "Once",
+            "BootSourceOverrideTarget": "BiosSetup",
+            "BootSourceOverrideMode": "UEFI",
+        }}, SYSTEM),
+        ("get", SYSTEM),
+    ]
