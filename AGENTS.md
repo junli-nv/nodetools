@@ -1,5 +1,18 @@
 # nodetools development requirements
 
+> **Mandatory certification gate: no matching real-device sample, no completed acceptance.**
+> Check samples FIRST during platform audits. Every new certification or
+> revalidation needs evidence for its OEM, role, platform, generation, actual
+> BMC-reported model, firmware and observed layout. Commit and push sanitized
+> archives, model manifests, the index, SHA256SUMS and executable replays with
+> the acceptance change. Keep source node, capture time, code commit and raw
+> evidence in restricted records. IPMI, NVOS and writes need separate evidence;
+> Redfish snapshots cannot replace it. missing_archives/replay_gaps are unresolved
+> work, even when tests permitting documented gaps pass. Legacy working code is
+> not certification. Never substitute another platform's samples. Close gaps
+> only after collection, sanitization review, checksum validation and replay.
+
+
 ## Read before changing device behavior
 
 Read the relevant OEM adapter and both:

@@ -1,0 +1,17 @@
+{
+  "schema": 2,
+  "platform": "hgx",
+  "generation": "b200",
+  "models": [
+    {
+      "oem": "supermicro",
+      "role": "compute",
+      "model": "SYS-822GS-NBRT",
+      "firmware": [
+        "01.07.07.00"
+      ],
+      "missing_firmware": [],
+      "manifest": "manifests/supermicro/compute/sys-822gs-nbrt.json"
+    }
+  ]
+}

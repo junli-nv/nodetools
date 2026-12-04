@@ -1,0 +1,139 @@
+{
+  "schema": 2,
+  "capture_date": "2026-12-05",
+  "revision": "dd6b0ca997d2974fd5fdb047e07bbf15eed656b0",
+  "platform": "hgx",
+  "generation": "b200",
+  "oem": "supermicro",
+  "role": "compute",
+  "model": "SYS-822GS-NBRT",
+  "certification_status": "incomplete",
+  "scope": "Real-device paired fan/PSU evidence; not model/platform certification.",
+  "fan_semantics": "Five aggregate RPM channels, not five physical fans. Per-rotor telemetry is not exposed by these responses.",
+  "unverified_scope": [
+    "other capabilities",
+    "writes",
+    "other firmware",
+    "unreachable or unauthorized nodes",
+    "per-rotor fan counts"
+  ],
+  "samples": [
+    {
+      "file": "supermicro-hgx-b200-sys-822gs-nbrt-bmc-01.07.07.00-20261205-active.redfish.json.gz",
+      "oem": "supermicro",
+      "model": "SYS-822GS-NBRT",
+      "bmc_version": "01.07.07.00",
+      "state": "active",
+      "capture": {
+        "complete": false,
+        "scope": "targeted identity, chassis, legacy thermal and paired fan/PSU; not a full BMC crawl",
+        "pending": 0,
+        "transport_errors": 0,
+        "seconds": null,
+        "stop_reason": "targeted capture; other capabilities not collected"
+      },
+      "resource_count": 16,
+      "verified_replays": [],
+      "observed_replays": [
+        {
+          "capability": "fan",
+          "command": "nodefan",
+          "readings": 5,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/1/ThermalSubsystem/Fans?$expand=."
+          ],
+          "acceptance": "passed"
+        },
+        {
+          "capability": "psu",
+          "command": "nodepsu",
+          "readings": 6,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies?$expand=.",
+            "/redfish/v1/Chassis/1/Power",
+            "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/1/Metrics",
+            "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/2/Metrics",
+            "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/3/Metrics",
+            "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/4/Metrics",
+            "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/5/Metrics",
+            "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/6/Metrics"
+          ],
+          "acceptance": "passed"
+        }
+      ]
+    },
+    {
+      "file": "supermicro-hgx-b200-sys-822gs-nbrt-bmc-01.07.07.00-20261205-absent-fans.redfish.json.gz",
+      "oem": "supermicro",
+      "model": "SYS-822GS-NBRT",
+      "bmc_version": "01.07.07.00",
+      "state": "absent-fans",
+      "capture": {
+        "complete": false,
+        "scope": "targeted identity and paired fan/PSU reads",
+        "pending": 0,
+        "transport_errors": 0,
+        "seconds": null,
+        "stop_reason": "targeted capture; other capabilities not collected"
+      },
+      "resource_count": 12,
+      "verified_replays": [],
+      "observed_replays": [
+        {
+          "capability": "fan",
+          "command": "nodefan",
+          "readings": 5,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/1/ThermalSubsystem/Fans?$expand=."
+          ],
+          "acceptance": "incomplete"
+        },
+        {
+          "capability": "psu",
+          "command": "nodepsu",
+          "readings": 6,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies?$expand=.",
+            "/redfish/v1/Chassis/1/Power",
+            "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/1/Metrics",
+            "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/2/Metrics",
+            "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/3/Metrics",
+            "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/4/Metrics",
+            "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/5/Metrics",
+            "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/6/Metrics"
+          ],
+          "acceptance": "passed"
+        }
+      ]
+    }
+  ],
+  "missing_archives": [],
+  "bulk_acceptance": {
+    "selected": 364,
+    "jobs": 64,
+    "fan": {
+      "passed": 256,
+      "incomplete_absent": 92,
+      "failed": 16,
+      "requests": 376,
+      "seconds": 3.785,
+      "closed_transports": 364,
+      "cpu_seconds": 0.726,
+      "peak_rss_kib": 34868
+    },
+    "psu": {
+      "passed": 348,
+      "failed": 16,
+      "requests": 2812,
+      "seconds": 5.329,
+      "closed_transports": 364,
+      "cpu_seconds": 2.899,
+      "peak_rss_kib": 34868
+    },
+    "failed_access": {
+      "http_401": 12,
+      "connect_timeout": 4
+    },
+    "note": "Full per-node results and sources remain private; no missing node is treated as passed."
+  }
+}

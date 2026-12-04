@@ -81,3 +81,29 @@ Offline acceptance covers the full public help/parser catalog, actual
 auxiliary execution diagnostics, separate BMC/OS credentials, inherited and
 explicit timeout budgets, and unchanged structured output. These checks do
 not replace hardware batch acceptance or certify additional device reads.
+
+### 2026-12-05 当前站点 HGX B200 证据缺口
+
+仓库认证索引无 B200 / SYS-822GS-NBRT 记录；归档只有 HGX B300 和
+NVL GB300，没有 HGX B200 样例。Supermicro HGX fan/psu 的
+legacy_unreviewed 项不能作为本站认证。本次尚未重新读取本站设备身份、
+固件，也未完成能力或批量实机验收。本站认证与样例覆盖保持未完成。
+后续先核实型号/固件范围，再逐组合采集、脱敏、校验、回放及配套验收。
+
+### 2026-12-05 HGX B200 样例补采与全站只读核对
+
+已补存 SYS-822GS-NBRT / BMC 01.07.07.00 两份脱敏样例：
+正常开机，以及确认关机时风扇 NA/Absent、PSU 输出 0 W。
+归档位于 redfish-archives/hgx/b200，配套型号清单、总索引、SHA256SUMS
+与 tests/test_b200_archived_evidence.py 的生产 Runner 回放。
+此前“无 B200 归档”的缺口已补；全平台认证仍未完成，不新增 verified 声明。
+
+库存 364 台全部纳入，348 台取得上述型号与固件，16 台身份未确认。
+并发 64：风扇 256 台完整、92 台 NA/Absent、16 台访问失败；
+PSU 348 台各 6 模块完整，16 台访问失败（12 台 HTTP 401、4 台连接超时）。
+92 台风扇缺值不直接推定硬件故障；样例节点已确认关机，其余节点电源状态未逐一核实。
+5 个风扇读数是固件聚合通道，不能作为物理转子数量。
+正常请求：配置身份后风扇 1 GET、PSU 8 GET；原库存各多 5 次身份请求。
+使用独立受限验收库存，未修改现场 inventory.ini；未执行设备写操作。
+原始响应、来源/时间/提交/哈希及逐节点批量 JSONL 保存在受限验收目录。
+观测样例和回放不替代其他能力、其他固件、写操作及失败节点的独立验收。
