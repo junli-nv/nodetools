@@ -560,6 +560,8 @@ GB200 和未知代际继续原有发现流程。
 
 ### IPMI 密码双模式
 
+只读 `Ipmi.power("status")` 对瞬时通信故障最多尝试 3 次，退避 0.25、0.5 秒；每次执行遵守单次超时和剩余节点预算。预算不足时保留最后错误。普通 `run`、`raw` 和电源写入不重试，显式后端不自动跨协议回退。传输、预算和 54 节点 CLI 回归见 `tests/test_ipmi_power_retry.py`。
+
 - 默认：`-U user -P pass`（与旧脚本一致）。
 - 环境模式：`--ipmi-env` 或 `NODETOOLS_IPMI_ENV=1` → `-U user -E`，
   密码经 `IPMI_PASSWORD` 传入，不进进程表。

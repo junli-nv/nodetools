@@ -653,6 +653,8 @@ collection ladder and CLI. The SMC fixed reader is registered only for
 
 ### IPMI password modes
 
+Read-only `Ipmi.power("status")` makes at most three attempts for transient communication errors, backing off for 0.25 and 0.5 seconds. Each process retains its request timeout and remaining node budget. Insufficient budget returns the last error. Generic `run`, `raw`, and power writes are not retried. Explicit backends do not switch protocols. See `tests/test_ipmi_power_retry.py` for transport, budget, and 54-node CLI regressions.
+
 - Default: `-U user -P pass` (matching the legacy scripts).
 - Env mode: `--ipmi-env` or `NODETOOLS_IPMI_ENV=1` → `-U user -E`, with the
   password passed via `IPMI_PASSWORD`, never entering the process table.

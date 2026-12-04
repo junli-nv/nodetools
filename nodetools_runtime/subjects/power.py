@@ -1,6 +1,6 @@
 """Power state and control for compute trays, NVSwitches, and power shelves."""
 
-from ..errors import CapUnsupported
+from ..errors import CapUnsupported, TransportError
 from . import common, firmware
 
 PS_SYSTEM = "system"
@@ -60,7 +60,16 @@ def collect(device, action, options):
     if action not in ("status", "on", "off", "reset", "cycle"):
         raise CapUnsupported(f"unsupported power action {action!r} for backend {backend}")
     if backend == "ipmi":
-        output = common.require_ipmi(device, options, write=action != "status").power(action)
+        client = common.require_ipmi(device, options, write=action != "status")
+        try:
+            output = client.power(action)
+        except TransportError as exc:
+            if action != "status":
+                raise
+            raise type(exc)(
+                "{}; IPMI status query failed; compare with status --backend redfish "
+                "(a separate management protocol)".format(exc)
+            ) from None
         if action == "status":
             return host_status(device.name, output)
         return [f"{device.name}: {output.strip() or 'Accepted via IPMI'}"]

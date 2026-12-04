@@ -521,6 +521,7 @@ def build_parser():
             examples = [f"{name} {hosts} status"]
             if name == "nodepower":
                 examples.append("nodepower HGX390 status --backend ipmi")
+                examples.append("nodepower 'HGX[390-443]' status --backend redfish")
         else:
             examples = [f"{name} {hosts}"]
         if subject not in ("netboot", "vm"):

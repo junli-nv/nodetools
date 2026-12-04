@@ -153,4 +153,30 @@ class Ipmi:
 
     def power(self, action):
         """``ipmitool ... power <action>`` (status/on/off/cycle/reset)."""
-        return self._run(["power", action])
+        if action != "status":
+            return self._run(["power", action])
+        # Only this idempotent read may be repeated. Keep packet retries and
+        # per-process timeouts unchanged; _run also clamps to the node deadline.
+        for attempt in range(1, 4):
+            try:
+                return self._run(["power", action])
+            except TransportError as exc:
+                message = str(exc).lower()
+                fatal = ("password", "authentication", "unauthorized", "privilege",
+                         "invalid user", "invalid command", "unsupported", "cipher")
+                transient = ("unable to get chassis power status",
+                             "get device id command failed", "no valid response",
+                             "session timeout", "timed out", "temporarily unavailable",
+                             "bmc busy", "node busy")
+                if (any(word in message for word in fatal)
+                        or not any(word in message for word in transient)):
+                    raise
+                delay = 0.25 * attempt
+                remaining = self._remaining()
+                if attempt == 3 or (remaining is not None and remaining <= delay):
+                    raise type(exc)(
+                        "{} (power status failed after {} attempt(s))".format(exc, attempt)
+                    ) from None
+                debug(self.debug_label, "ipmi:" + (self.debug_label or ""),
+                      "power status retry {}/3 after a transport failure".format(attempt + 1))
+                time.sleep(delay)
