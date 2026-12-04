@@ -32,7 +32,7 @@ from .config import (
 from . import console
 from .diagnostics import debug
 from .errors import NodetoolsError
-from .inventory import Inventory, generate_from_hostslist
+from .inventory import Inventory
 from .monitor_report import MonitorCSV
 from .report import emit_timeout, format_inlet_temperature, render
 from .subjects import netboot
@@ -115,39 +115,28 @@ def _apply_defaults(options, inv, args):
 
 
 def _cmd_inventory(args):
-    if args.inventory_command == "init":
-        debug(getattr(args, "debug", False), "inventory", "generate from {!r} into {!r}".format(args.source, args.output))
-        text = generate_from_hostslist(args.source)
-        if getattr(args, "passwd_file", None):
-            from .inventory_credentials import with_credentials, write_private
-
-            text = with_credentials(text, args.passwd_file)
-            write_private(args.output, text)
-        else:
-            with open(args.output, "w", encoding="utf-8") as handle:
-                handle.write(text)
-        print("wrote {} from {}".format(args.output, args.source))
-        return 0
     if args.inventory_command == "import":
         from .inventory_import import import_hostslist
 
-        path = _inventory_path(args.inventory)
-        source = args.source or args.source_option or "hosts.list"
-        additions, registered, conflicts = import_hostslist(source, path, apply=args.apply)
+        path = args.output
+        source = args.source
+        additions, registered, conflicts = import_hostslist(
+            source, path, apply=True, passwd_file=args.passwd_file)
         for group, entries in additions.items():
             for name, address in entries:
                 suffix = f" host={address}" if address is not None else ""
                 print(f"+ [{group}] {name}{suffix}")
         for conflict in conflicts:
             print(f"Kept existing {conflict}")
-        verb = "Added" if args.apply else "Would add"
+        verb = "Added"
         rows = [address for entries in additions.values() for _, address in entries]
         memberships = rows.count(None)
         print(f"{verb} {len(rows) - memberships}; already present {registered}; conflicts {len(conflicts)}.")
         print(f"{verb} {memberships} group memberships.")
+        print(f"Wrote {path} with credentials (mode 0600).")
         return 0
     if args.inventory_command == "show":
-        path = _inventory_path(args.inventory)
+        path = _inventory_path(args.inventory_file)
         inv = Inventory.from_file(path)
         print("inventory: {} ({} hosts)".format(path, len(inv.order)))
         for group, names in inv.groups.items():
@@ -159,7 +148,7 @@ def _cmd_inventory(args):
                 host.get("generation") or "auto", host.address or "-",
             ))
         return 0
-    print("usage: nodetools inventory {init|import|show}", file=sys.stderr)
+    print("usage: nodetools inventory {import|show}", file=sys.stderr)
     return 2
 
 
@@ -669,6 +658,9 @@ def main(argv=None):
         program = os.path.basename(sys.argv[0])
         if program == "nodefw" or program in management_commands or program in NODE_PROGRAMS:
             argv = [program] + list(argv)
+    if argv and argv[0] == "__complete":
+        from .completion import complete_words
+        return complete_words(argv[1:])
     if argv and argv[0] == "nodeos":
         from . import os_cli
         return os_cli.main(argv[1:])
@@ -697,9 +689,12 @@ def main(argv=None):
         return 0
     if getattr(args, "debug", False):
         debug(True, "nodetools", "command={}".format(command))
-        if command not in ("bak", "redfish") and (command != "inventory" or args.inventory_command == "show"):
+        if command not in ("bak", "redfish", "completion") and (command != "inventory" or args.inventory_command == "show"):
             debug(True, "inventory", "load {!r}".format(_inventory_path(getattr(args, "inventory", None))))
     try:
+        if command == "completion":
+            from .completion import run
+            return run(args.action)
         if command == "inventory":
             return _cmd_inventory(args)
         if command == "nodelist":

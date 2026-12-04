@@ -10,8 +10,7 @@ from .help_language import LocalizedArgumentParser
 RESOURCES = {"bmc": bmc_user_cli}
 
 
-def main(argv=None):
-    argv = sys.argv[1:] if argv is None else argv
+def build_parser():
     parser = LocalizedArgumentParser(
         prog="nodeos", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("-x", "--debug", action="store_true", help="show OS execution steps")
@@ -28,6 +27,14 @@ def main(argv=None):
         "nodeos nvsw01 bmc moduser nvis 'NewExample123!'",
         "nodeos -x nvsw01 bmc listuser",
     )
+    return parser
+
+
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    parser = build_parser()
+    children = next(a.choices for a in parser._actions
+                    if isinstance(a, argparse._SubParsersAction))
     if not argv:
         parser.print_help()
         return 0

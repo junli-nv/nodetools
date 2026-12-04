@@ -57,6 +57,14 @@ def _as_bool(value, default=False):
     return str(value).strip().lower() in ("1", "true", "yes", "on")
 
 
+def _credential_vars(values):
+    """Normalize aliases within each precedence layer, before merging it."""
+    result = dict(values)
+    if "bmc_user" not in result and "bmc_username" in result:
+        result["bmc_user"] = result["bmc_username"]
+    return result
+
+
 class Host:
     def __init__(self, name, address=None, variables=None, groups=None):
         self.name = name
@@ -153,10 +161,10 @@ class Inventory:
                     raise InventoryError(f"[{group}] range {name!r} references undefined host {member}")
                 inv._add_host_line(group, member, inline_vars)
         for host in inv.hosts.values():
-            host.vars.update(inv.all_vars)
+            host.vars.update(_credential_vars(inv.all_vars))
             for group in host.groups:
-                host.vars.update(inv.group_vars.get(group, {}))
-            host.vars.update(inline_vars[host.name])
+                host.vars.update(_credential_vars(inv.group_vars.get(group, {})))
+            host.vars.update(_credential_vars(inline_vars[host.name]))
             for field in RESOURCE_ID_KEYS:
                 value = host.get(field)
                 if value and (value in (".", "..") or any(char in value for char in "/\\?#%")):

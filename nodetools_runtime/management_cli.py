@@ -25,7 +25,7 @@ def datetime_with_zone(value):
     return parsed
 
 
-def main(argv, prog):
+def parser(prog):
     cli = LocalizedArgumentParser(
         prog=prog, description=DESCRIPTIONS[prog], formatter_class=argparse.RawDescriptionHelpFormatter
     )
@@ -46,6 +46,11 @@ def main(argv, prog):
         cli.add_argument("action", nargs="?", choices=("info", "time", "reset"), default="info",
                          help="info shows firmware and clock; time reads the clock; reset restarts the BMC")
         cli.add_argument("--set", type=datetime_with_zone, help="with time, set an ISO 8601 timestamp with offset")
+    return cli
+
+
+def main(argv, prog):
+    cli = parser(prog)
     if not argv:
         cli.print_help()
         return 0

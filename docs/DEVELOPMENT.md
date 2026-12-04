@@ -298,6 +298,23 @@ node_timeout=30
 - `hosts.list` 生成器按 `DeviceType` 归组：`PhysicalNode→compute`、
   `PowerShelf→powershelf`、`Switch` 名含 `-gpu-nvl-` → `nvswitch`，否则 `switch`。
 
+计算节点的 Redfish 与 IPMI 凭据可独立配置：
+
+```ini
+[compute:vars]
+bmc_username=redfish-user
+bmc_password=CHANGE_ME_REDFISH
+ipmi_bmc_username=ipmi-user
+ipmi_bmc_password=CHANGE_ME_IPMI
+```
+
+`bmc_user` 是 `bmc_username` 的兼容名称；同一层同时配置时 `bmc_user` 优先。
+IPMI 仅对未配置的字段回退到 BMC 值，显式空值保留。`--user` 和
+`--password` 分别覆盖两种协议的对应字段。NVSwitch、Power Shelf 与 OS
+凭据继续按角色独立处理。导入 `passwd.sh` 会保留独立的 IPMI 字段。
+库存文件按 INI 内容解析；使用 `inventory.txt` 时传入 `-i inventory.txt`，
+默认文件名仍为 `inventory.ini`。
+
 ### hostlist 展开与合并
 
 自实现（不依赖外部 GPL 工具），双向 SLURM/scontrol 风格：
@@ -704,7 +721,7 @@ Aivres HGX390（IPMI 报告 BMC 固件 2.03）SSH 认证与断开通过。登录
 
 ```sh
 # 从现有 hosts.list 生成 inventory
-./nodetools inventory init --from /path/to/hosts.list -o /tmp/nt.ini
+./nodetools inventory import /path/to/hosts.list /path/to/passwd.sh /tmp/nt.ini
 ./nodetools inventory show -i /tmp/nt.ini | head
 
 # 单台下钻，确认字段（前缀定角色）
@@ -904,6 +921,23 @@ gzip -n -- "$file"
 
 
 ## 8. 代码风格与提交约定
+
+### 命令必须保持精简
+
+- 日常流程使用少量位置参数和有用的默认值。标准形式为 `命令 节点 [动作]`；默认动作是只读查询，不要求重复输入 `status`。
+- 文件转换直接接收输入和可选输出。库存统一使用 `nodetools inventory import HOSTS_LIST PASSWD_FILE [INVENTORY]`，默认创建或合并 `inventory.ini`；禁止重新引入导入专用的 `-i`、`--apply`、`--from` 等重复参数，不要求先 touch 文件。
+- `inventory show [INVENTORY]` 直接查看文件。只保留一个导入入口 import，不新增或恢复重复的 init。
+- 普通帮助突出节点、动作和常用选项。重试、日志、配置文件和估算系数等技术参数放入 `--help-full`，避免把内部实现变成操作步骤。
+- 新增选项前，先确认是否可用默认值、已有参数或位置参数表达；不得为一次常规操作增加无实际意义的确认参数。设备写操作继续保留实际需要的目标和安全校验。
+- Bash 补全必须随命令同步维护，覆盖子命令、动作、选项、文件和库存节点；复用真实解析器。补全过程只读本地定义和库存，不访问设备、不输出凭据。
+- 帮助示例优先展示最短可运行命令；新增或调整入口时同步更新中英文手册、模板、补全与实际 CLI 回归。
+
+本轮梳理：`nodepower NODE`、`nodefan NODE`、`nodetemp NODE`、`nodebmc NODE` 和
+`nodefw NODE` 均已有默认查询；无需新增同义命令或重复指定默认动作。
+风扇配置文件、监控估算系数、SOL 日志与重连选项归入完整帮助。
+补全安装用 `nodetools completion install`，当前 Bash 按安装输出 source 一次；
+新登录 Bash 通过 `~/.profile` 加载。
+
 
 帮助布局统一为“简介 → 参数 → 示例”，以 `nodebios` 为准。
 示例放在帮助末尾的 `epilog`，不得混入 `description`；保留原有用法和操作说明。

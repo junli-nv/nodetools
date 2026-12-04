@@ -22,10 +22,11 @@ template = """#!/bin/bash
 # Fill from your own records, or use the optional BCM lookup paths below.
 # This file can be written manually. nodetools imports assignments without running it.
 
-# cmsh -> category gb200 -> bmcsettings (compute BMC, also used for IPMI)
+# cmsh -> category gb200 -> bmcsettings (compute Redfish BMC)
 # Substitute the actual compute category name for your site.
 export bmc_username=root
 export bmc_password='CHANGE_ME_COMPUTE'
+# IPMI may use different credentials; replace these defaults independently.
 export ipmi_bmc_username=${bmc_username}
 export ipmi_bmc_password=${bmc_password}
 

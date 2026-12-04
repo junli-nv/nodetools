@@ -151,6 +151,7 @@ class _CommandHelp(argparse.RawDescriptionHelpFormatter):
         "help", "inventory", "group", "all", "jobs",
         "action_opt", "user", "password", "ipmi_env", "no_cache",
         "errors_only", "cipher", "reconnect", "reconnect_attempts", "reconnect_delay",
+        "fan_profiles", "psu_voltage", "psu_power_factor", "log_file", "log_dir", "no_log",
     }
 
     def add_usage(self, usage, actions, groups, prefix=None):
@@ -345,7 +346,9 @@ def build_parser():
                 "Common inventory, authentication, and timeout options are in README.md."),
     )
     parser.formatter_class = argparse.RawDescriptionHelpFormatter
-    add_examples(parser, "nodetools nodelist", "nodetools nodepsu 'HGX[390-394]'")
+    add_examples(parser, "nodetools inventory import hosts.list passwd.sh",
+                 "nodetools nodepower HGX001", "nodetools nodepsu 'HGX[390-394]'",
+                 "nodetools completion install")
     _add_common_flags(parser)
     parser.add_argument("--version", action="store_true", help="print version")
     sub = parser.add_subparsers(dest="command", metavar="COMMAND", parser_class=_CommandParser)
@@ -377,27 +380,30 @@ def build_parser():
 
     inv = sub.add_parser("inventory", help="inventory management")
     inv_sub = inv.add_subparsers(dest="inventory_command")
-    init = inv_sub.add_parser("init", help="generate inventory from hosts.list")
-    init.add_argument("--from", dest="source", default="hosts.list")
-    init.add_argument("-o", "--output", default=DEFAULT_INVENTORY)
-    init.add_argument("--passwd-file", help="import literal credential assignments from passwd.sh without executing it")
     merge = inv_sub.add_parser(
-        "import", help="preview or add hosts and POD groups from hosts.list",
-        description="Add missing hosts and preserve SMC/AVR labels as inventory groups. Previews by default.",
+        "import", help="import hosts and credentials into inventory.ini",
+        description="Create or merge hosts.list and passwd.sh into an inventory. Preserve existing host settings and conflicting addresses.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog="""Examples
-  nodetools inventory import hosts.list
-  nodetools inventory import /path/to/hosts.list --apply
-  nodetools inventory import hosts.list -i /path/to/inventory.ini --apply""",
     )
-    source = merge.add_mutually_exclusive_group()
-    source.add_argument("source", nargs="?", metavar="HOSTS_LIST", help="legacy host list (default: hosts.list)")
-    source.add_argument("--from", dest="source_option", metavar="HOSTS_LIST", help="alternative way to specify the host list")
-    merge.set_defaults(_usage_parser=merge)
-    merge.add_argument("-i", "--inventory", help="existing inventory")
-    merge.add_argument("--apply", action="store_true", help="write additions after validation")
+    merge.add_argument("source", metavar="HOSTS_LIST", help="legacy host list")
+    merge.add_argument("passwd_file", metavar="PASSWD_FILE", help="credential assignments; never executed")
+    merge.add_argument("output", nargs="?", default=DEFAULT_INVENTORY,
+                       metavar="INVENTORY", help="output (default: inventory.ini)")
+    add_examples(merge,
+                 "nodetools inventory import hosts.list passwd.sh",
+                 "nodetools inventory import /path/to/hosts.list /path/to/passwd.sh lab.ini")
     show = inv_sub.add_parser("show", help="show parsed inventory")
-    show.add_argument("-i", "--inventory", default=None)
+    show.add_argument("inventory_file", nargs="?", metavar="INVENTORY",
+                      help="inventory file (default: inventory.ini)")
+
+    completion = sub.add_parser(
+        "completion", help="enable Bash Tab completion",
+        description="Install Bash completion once, or print the Bash script.",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    completion.add_argument("action", choices=("install", "bash"),
+                            help="install into ~/.profile, or print the Bash script")
+    add_examples(completion, "nodetools completion install", "nodetools completion bash")
 
     add_examples(redfish, "nodetools redfish dump HGX390 -o hgx390.json",
                  "nodetools redfish replay hgx390.json nodepsu --details")
@@ -409,9 +415,8 @@ def build_parser():
                  "--expect-path '/redfish/v1/Systems/system/BootOptions?$expand=.'",
                  "nodetools redfish replay hgx390.json.gz nodepsu --expect-rows 8 "
                  "--expect-path /redfish/v1/Chassis/1/Power")
-    add_examples(inv, "nodetools inventory show", "nodetools inventory import hosts.list")
-    add_examples(init, "nodetools inventory init --from hosts.list -o inventory.ini")
-    add_examples(show, "nodetools inventory show", "nodetools inventory show -i lab.ini")
+    add_examples(inv, "nodetools inventory import hosts.list passwd.sh", "nodetools inventory show")
+    add_examples(show, "nodetools inventory show", "nodetools inventory show lab.ini")
 
     lst = sub.add_parser("nodelist", aliases=["list"], help="list hosts",
                          description="List selected inventory hosts as compact ranges. With no HOSTS, list all hosts.")
@@ -657,11 +662,7 @@ def build_parser():
 def parse_args(argv=None):
     parser = build_parser()
     args, extras = parser.parse_known_args(argv)
-    usage_parser = vars(args).pop("_usage_parser", None)
     if extras:
-        if usage_parser is not None:
-            usage_parser.error("unexpected arguments: {}. Try: nodetools inventory import HOSTS_LIST "
-                               "(preview), or add --apply to write.".format(" ".join(extras)))
         parser.error("unrecognized arguments: " + " ".join(extras))
     return args
 

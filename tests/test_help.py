@@ -55,7 +55,7 @@ def test_infrastructure_eventlog_rejects_hmc_before_inventory(command, action, c
 
 def test_full_help_available_on_all_commands(capsys):
     commands = [[], *([name] for name in (*NODE_PROGRAMS, "scan", "inventory", "list", "ping")),
-                ["inventory", "init"], ["inventory", "show"]]
+                ["inventory", "show"]]
     for command in commands:
         with pytest.raises(SystemExit) as exc:
             parse_args([*command, "--help-full"])
@@ -76,7 +76,7 @@ def test_hidden_common_options_still_parse():
 def test_debug_flag_is_available_on_all_commands(flag):
     for command in (*NODE_PROGRAMS, "scan", "list", "ping"):
         assert parse_args([command, flag]).debug is True, command
-    for action in ("init", "show"):
+    for action in ("show",):
         assert parse_args(["inventory", action, flag]).debug is True
         assert parse_args(["inventory", flag, action]).debug is True
         assert parse_args([flag, "inventory", action]).debug is True
@@ -132,16 +132,46 @@ def test_scan_rejects_removed_one_per_type_option():
     assert exc.value.code == 2
 
 
-def test_inventory_import_accepts_a_path_and_reports_local_usage(capsys):
-    from nodetools_runtime.arguments import parse_args
+def test_inventory_import_uses_only_positional_files(capsys):
+    args = parse_args(["inventory", "import", "/tmp/hosts.list", "/tmp/passwd.sh"])
+    assert args.source == "/tmp/hosts.list"
+    assert args.passwd_file == "/tmp/passwd.sh"
+    assert args.output == "inventory.ini"
+    assert parse_args(["inventory", "import", "hosts.list", "passwd.sh", "lab.ini"]).output == "lab.ini"
+    for extra in (["-i", "lab.ini"], ["--apply"], ["--from", "hosts.list"]):
+        with pytest.raises(SystemExit) as exc:
+            parse_args(["inventory", "import", "hosts.list", "passwd.sh", *extra])
+        assert exc.value.code == 2
+    assert "unrecognized arguments" in capsys.readouterr().err
 
-    args = parse_args(["inventory", "import", "/tmp/hosts.list"])
-    assert args.source == "/tmp/hosts.list" and not args.apply
-    args = parse_args(["inventory", "import", "--from", "/tmp/hosts.list", "--apply"])
-    assert args.source_option == "/tmp/hosts.list" and args.apply
+
+def test_inventory_has_one_import_entry_and_no_init_alias():
+    import argparse
+    from nodetools_runtime.arguments import build_parser
+    root = build_parser()
+    commands = next(a.choices for a in root._actions
+                    if isinstance(a, argparse._SubParsersAction))
+    inventory = commands["inventory"]
+    entries = next(a.choices for a in inventory._actions
+                   if isinstance(a, argparse._SubParsersAction))
+    assert set(entries) == {"import", "show"}
     with pytest.raises(SystemExit) as exc:
-        parse_args(["inventory", "import", "hosts.list", "extra"])
+        parse_args(["inventory", "init"])
     assert exc.value.code == 2
-    error = capsys.readouterr().err
-    assert "usage: nodetools inventory import" in error
-    assert "add --apply" in error
+
+
+@pytest.mark.parametrize("command,flags", [
+    ("nodefan", ("--fan-profiles",)),
+    ("nodemon", ("--psu-voltage", "--psu-power-factor")),
+    ("nodeconsole", ("--log-file", "--log-dir", "--no-log")),
+])
+def test_technical_settings_are_in_full_help(command, flags, capsys):
+    with pytest.raises(SystemExit):
+        parse_args([command, "--help"])
+    short = capsys.readouterr().out
+    with pytest.raises(SystemExit):
+        parse_args([command, "--help-full"])
+    full = capsys.readouterr().out
+    for flag in flags:
+        assert flag not in short
+        assert flag in full

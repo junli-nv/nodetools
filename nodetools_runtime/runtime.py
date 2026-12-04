@@ -39,15 +39,19 @@ _INFO_READ_ACTIONS = {
 }
 
 
-def _resolve_creds(host, options):
+def _resolve_creds(host, options, protocol="redfish"):
     role = host.role
     user_key, pass_key = _CRED_KEYS.get(role, _CRED_KEYS["unknown"])
-    user = options.user or host.vars.get(user_key) or host.vars.get("bmc_user")
-    password = (
-        options.password
-        if options.password is not None
-        else host.vars.get(pass_key) or host.vars.get("bmc_password")
-    )
+    user = host.vars.get(user_key) or host.vars.get("bmc_user") or host.vars.get("bmc_username")
+    password = host.vars.get(pass_key) or host.vars.get("bmc_password")
+    # Legacy compute IPMI credentials are independent of Redfish credentials.
+    # Only absent fields inherit BMC values; an explicit empty value is retained.
+    if protocol == "ipmi" and role in ("compute", "unknown"):
+        user = host.vars.get("ipmi_bmc_username", user)
+        password = host.vars.get("ipmi_bmc_password", password)
+    user = options.user or user
+    if options.password is not None:
+        password = options.password
     return user, password
 
 
@@ -87,10 +91,11 @@ def build_device(host, options, apply_deadline=True, load_profile=True, *,
                               timeout=read_timeout, connect_timeout=connect_timeout)
     if getattr(options, "debug", False):
         redfish.debug_label = host.name
+    ipmi_user, ipmi_password = _resolve_creds(host, options, protocol="ipmi")
     ipmi = ipmi_factory(
         host.address,
-        user,
-        password,
+        ipmi_user,
+        ipmi_password,
         use_env=options.ipmi_env,
         timeout=options.timeout,
     )

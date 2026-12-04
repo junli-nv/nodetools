@@ -9,8 +9,10 @@ from .errors import InventoryError
 from .inventory import Inventory
 
 FIELDS = (
-    ("compute", "bmc_user", ("bmc_user", "bmc_username", "ipmi_bmc_username")),
-    ("compute", "bmc_password", ("bmc_password", "ipmi_bmc_password")),
+    ("compute", "bmc_user", ("bmc_user", "bmc_username")),
+    ("compute", "bmc_password", ("bmc_password",)),
+    ("compute", "ipmi_bmc_username", ("ipmi_bmc_username",)),
+    ("compute", "ipmi_bmc_password", ("ipmi_bmc_password",)),
     ("nvswitch", "nvswitch_bmc_user", ("nvswitch_bmc_user",)),
     ("nvswitch", "nvswitch_bmc_password", ("nvswitch_bmc_password", "nvswitch_bmc_pass")),
     ("nvswitch", "nvswitch_os_user", ("nvswitch_os_user",)),

@@ -1,4 +1,4 @@
-"""Merge legacy hosts.list records into an existing inventory."""
+"""Create or merge inventories from legacy host and credential files."""
 
 from collections import defaultdict
 import fcntl
@@ -108,23 +108,37 @@ def plan_import(text, source):
     return candidate, additions, registered, conflicts
 
 
-def import_hostslist(source, target, apply=False):
-    """Preview, or atomically add legacy records to an existing inventory."""
+def import_hostslist(source, target, apply=False, passwd_file=None):
+    """Create or merge hosts and optional credentials with one atomic write."""
+    from .inventory_credentials import with_credentials
+
+    def prepare(original):
+        text, additions, registered, conflicts = plan_import(
+            original.decode() if original is not None else "", source)
+        if passwd_file is not None:
+            text = with_credentials(text, passwd_file)
+        return text, additions, registered, conflicts
+
     try:
-        path = Path(target).resolve(strict=True)
+        path = Path(target).resolve()
         if not apply:
-            _, additions, registered, conflicts = plan_import(path.read_bytes().decode(), source)
+            original = path.read_bytes() if path.exists() else None
+            _, additions, registered, conflicts = prepare(original)
             return additions, registered, conflicts
 
         directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
         try:
             fcntl.flock(directory, fcntl.LOCK_EX)
-            with path.open("rb") as handle:
-                original = handle.read()
-                metadata = os.fstat(handle.fileno())
-            text, additions, registered, conflicts = plan_import(original.decode(), source)
-            if additions:
-                _replace_inventory(path, text.encode(), original, metadata)
+            original, metadata = None, None
+            if path.exists():
+                with path.open("rb") as handle:
+                    original = handle.read()
+                    metadata = os.fstat(handle.fileno())
+            text, additions, registered, conflicts = prepare(original)
+            candidate = text.encode()
+            if candidate != original or passwd_file is not None:
+                _replace_inventory(path, candidate, original, metadata,
+                                   private=passwd_file is not None)
         finally:
             os.close(directory)
         return additions, registered, conflicts
@@ -132,18 +146,23 @@ def import_hostslist(source, target, apply=False):
         raise InventoryError(f"could not import into {target}: {exc}") from exc
 
 
-def _replace_inventory(path, candidate, original, metadata):
+def _replace_inventory(path, candidate, original, metadata, private=False):
     fd, temp = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
     try:
         with os.fdopen(fd, "wb") as handle:
-            current = os.fstat(handle.fileno())
-            if (current.st_uid, current.st_gid) != (metadata.st_uid, metadata.st_gid):
-                os.fchown(handle.fileno(), metadata.st_uid, metadata.st_gid)
-            os.fchmod(handle.fileno(), stat.S_IMODE(metadata.st_mode))
+            if metadata is not None:
+                current = os.fstat(handle.fileno())
+                if (current.st_uid, current.st_gid) != (metadata.st_uid, metadata.st_gid):
+                    os.fchown(handle.fileno(), metadata.st_uid, metadata.st_gid)
+                mode = 0o600 if private else stat.S_IMODE(metadata.st_mode)
+                os.fchmod(handle.fileno(), mode)
             handle.write(candidate)
             handle.flush()
             os.fsync(handle.fileno())
-        if path.read_bytes() != original:
+        if original is None:
+            if path.exists():
+                raise InventoryError("inventory appeared during import; retry")
+        elif path.read_bytes() != original:
             raise InventoryError("inventory changed during import; retry")
         os.replace(temp, path)
     finally:

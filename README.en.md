@@ -27,7 +27,7 @@ Recommended order (step 0 once; step 2 optional):
 
 ```sh
 # 0) generate the inventory (once). Each hosts.list line is `DeviceType Hostname BMC_IP`
-./nodetools inventory init --from hosts.list -o inventory.ini
+./nodetools inventory import hosts.list passwd.sh
 
 # 1) see what exists and which BMCs are reachable (no scan needed)
 ./nodelist                      # aggregated node list by role
@@ -44,12 +44,11 @@ Recommended order (step 0 once; step 2 optional):
 ./nodetools nodefan cp01 max    # also works as `nodetools <command>`
 ```
 
-Use `inventory import` to add missing hosts to an existing `inventory.ini`. It previews by default.
-Conflicting addresses are reported and existing entries are preserved. New hosts inherit group defaults. Configure BMC credentials for your environment.
+Use `inventory import hosts.list passwd.sh` to create or merge `inventory.ini` in one step.
+The target need not exist. Existing host settings and conflicting addresses are preserved. Credentials remain protocol-specific; output mode is 0600.
 
 ```sh
-./nodetools inventory import hosts.list
-./nodetools inventory import hosts.list --apply
+./nodetools inventory import hosts.list passwd.sh
 ```
 
 ### Inventory sources and credentials
@@ -70,7 +69,7 @@ An optional editable credential file can be created without BCM:
 ```bash
 ./gen_passwd.sh -o passwd.sh
 # Edit passwd.sh and fill in your credentials.
-./nodetools inventory init --from hosts.list --passwd-file passwd.sh -o inventory.generated.ini
+./nodetools inventory import hosts.list passwd.sh inventory.generated.ini
 ```
 
 `gen_passwd.sh` creates a template; it does not query BCM or overwrite an
@@ -81,30 +80,48 @@ current inventory names. Legacy IB/SPX fields are preserved for compatibility;
 current switch SSH commands use OpenSSH configuration/keys or `SSHPASS`.
 Credential templates and inventories written with `--passwd-file` use mode 0600.
 
+Compute Redfish and IPMI credentials can be configured independently:
+
+```ini
+[compute:vars]
+bmc_username=redfish-user
+bmc_password=CHANGE_ME_REDFISH
+ipmi_bmc_username=ipmi-user
+ipmi_bmc_password=CHANGE_ME_IPMI
+```
+
+`bmc_user` remains an alias for `bmc_username`; when both occur in the same
+precedence layer, `bmc_user` wins. Only absent IPMI fields inherit BMC values;
+explicit empty values are retained. `--user` and `--password` override the
+corresponding field for both protocols. NVSwitch, power-shelf and OS credentials
+remain role-specific. Importing `passwd.sh` preserves independent IPMI fields.
+Inventory files use INI content regardless of extension; pass `-i inventory.txt`
+for that filename. The default filename remains `inventory.ini`.
+
+
 On a BCM management node, the optional exporter supplies the same input format:
 
 ```bash
 ./gen_hosts.sh -o hosts.bcm.list
-./nodetools inventory init --from hosts.bcm.list --passwd-file passwd.sh -o inventory.generated.ini
+./nodetools inventory import hosts.bcm.list passwd.sh inventory.generated.ini
 ```
 
 Only `gen_hosts.sh` needs `cmsh`. It reads BCM, validates management addresses,
 and atomically writes PhysicalNode/NVSwitch/PowerShelf records. Query errors,
 missing data and empty results preserve the existing output. Add IB/Ethernet
 records manually. Generated inventories work independently of BCM. Use
-`inventory import` to preview and add hosts to an existing inventory.
+`inventory import` to merge hosts and credentials.
 
 ### Inventory groups and help
 
 Choose [HGX](inventory.hgx.example.ini) for SMC/AVR nodes and POD groups, or
 [NVL](inventory.nvl.example.ini) for Wistron compute trays, NVSwitches and power shelves.
 Copy the chosen template to `inventory.ini` and replace example addresses and credentials.
-Preview the import before applying it. Legacy SMC/AVR labels become selectable inventory groups.
+Import the host list and credentials together. Legacy SMC/AVR labels become selectable inventory groups.
 Use bare ranges such as HGX[531-602] in group sections to reference hosts already defined in the inventory.
 
 ```bash
-./nodetools inventory import /path/to/hosts.list
-./nodetools inventory import /path/to/hosts.list --apply
+./nodetools inventory import /path/to/hosts.list /path/to/passwd.sh
 ./nodelist --by-group
 ./nodelist --by-group --group SMC-L1POD2
 ./nodebios --help       # English (default)
@@ -241,9 +258,8 @@ nodeconsole   <noderange> [open|close]        # SOL serial console
 nodelist [selector] [--long | --by-group]
 nodeping [selector] [--long] [--ping-timeout S]
 nodetools scan <host> [<host> ...] [--timeout S] [--clear]
-nodetools inventory init [--from hosts.list] [-o inventory.ini]
-nodetools inventory import [HOSTS_LIST] [-i inventory.ini] [--apply]
-nodetools inventory show [-i inventory.ini]
+nodetools inventory import HOSTS_LIST PASSWD_FILE [INVENTORY]
+nodetools inventory show [INVENTORY]
 ```
 
 `nvswpsu` and `nvswtemp` use SSH to read NVOS telemetry. Set `nvswitch_os_user` in inventory and optionally override the hostname with `nvswitch_os_host`. Password login requires `sshpass` and uses `nvswitch_os_password` when set, falling back to the legacy `nvswitch_os_pass` field. For trays with HSC DC input, `nvswpsu --details` reports `HSC-DC-IN,volts,amps,watts`. Use `pspsu` for rack power-shelf PSU modules. `-x` shows the NVOS SSH hostname, connection IP, username, plaintext password, and password source.
@@ -393,10 +409,10 @@ reachable=$(./nodeping --long cp[01-18] \
 
 ## Inventory
 
-Both inventory init and import map legacy `Switch`, `NVSwitch` and `NVLSwitch`
+Inventory import maps legacy `Switch`, `NVSwitch` and `NVLSwitch`
 labels to `[nvswitch]`, regardless of hostname. Use `IBSwitch` / `SPXSwitch`
 for fabric switches under `[switch]`. Reimport can restore NVSwitch membership
-for old entries with an unknown role. Preview first, then use `--apply`.
+for old entries with an unknown role. Import writes the validated result directly.
 Explicit roles and address conflicts keep their original settings.
 
 Compute trays, NVSwitches and power shelves share Redfish debug output:
@@ -416,7 +432,8 @@ address via `host=`. Credentials are role-scoped and resolved with precedence
 
 | Role | Credential variables |
 | --- | --- |
-| compute | `bmc_user` / `bmc_password` |
+| compute Redfish | `bmc_username` (`bmc_user`) / `bmc_password` |
+| compute IPMI | `ipmi_bmc_username` / `ipmi_bmc_password` |
 | nvswitch | `nvswitch_bmc_user` / `nvswitch_bmc_password` |
 | powershelf | `powershelf_bmc_user` / `powershelf_bmc_password` |
 
@@ -465,7 +482,7 @@ An explicit `--timeout` overrides `redfish_timeout`. `node_timeout` still limits
 Generate a starter file from a `DeviceType Hostname BMC_IP` hosts.list:
 
 ```sh
-./nodetools inventory init --from hosts.list -o inventory.ini
+./nodetools inventory import hosts.list passwd.sh
 ```
 
 `inventory.ini` contains real addresses/credentials and is git-ignored.
@@ -657,3 +674,28 @@ adding a capability, an ODM, or a transport.
 ```sh
 python3 -m pytest
 ```
+
+## Bash completion and short commands
+
+Run `./nodetools completion install` once, then load it in the current Bash:
+
+```bash
+source ~/.local/share/nodetools/completion.bash
+```
+
+Future Bash login shells load it from `~/.profile`. Tab completes subcommands,
+actions, options, inventory nodes/groups and file paths. No device is queried.
+
+```bash
+./nodetools inventory import hosts.list passwd.sh
+./nodetools inventory show
+./nodepower HGX001
+./nodefan HGX001
+./nodetemp HGX001
+./nodebmc HGX001
+./nodefw HGX001
+```
+
+Import accepts any credential filename, including `password.sh`. An optional
+third positional argument selects another output file. It writes both host and
+credential data atomically; no empty target file or confirmation flag is needed.

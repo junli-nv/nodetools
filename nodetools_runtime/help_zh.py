@@ -259,3 +259,15 @@ MESSAGES = {
     "open      Attach to one node (default).": "open      打开单台节点的会话（默认）。",
     "status   Read fan sensors (default).": "status   查看风扇传感器（默认）。",
 }
+
+MESSAGES.update({
+    "import hosts and credentials into inventory.ini": "导入主机和凭据到 inventory.ini",
+    "Create or merge hosts.list and passwd.sh into an inventory. Preserve existing host settings and conflicting addresses.": "将 hosts.list 和 passwd.sh 创建或合并为库存，保留已有节点设置及冲突地址。",
+    "legacy host list": "原始主机列表",
+    "credential assignments; never executed": "凭据赋值文件；不会执行其中的脚本",
+    "output (default: inventory.ini)": "输出库存（默认：inventory.ini）",
+    "inventory file (default: inventory.ini)": "库存文件（默认：inventory.ini）",
+    "enable Bash Tab completion": "启用 Bash Tab 补全",
+    "Install Bash completion once, or print the Bash script.": "安装 Bash 补全，或输出补全脚本。",
+    "install into ~/.profile, or print the Bash script": "安装到 ~/.profile，或输出 Bash 脚本",
+})

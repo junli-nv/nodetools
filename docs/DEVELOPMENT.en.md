@@ -356,6 +356,24 @@ node_timeout=30
   `PowerShelf→powershelf`, `Switch` whose name contains `-gpu-nvl-` → `nvswitch`,
   otherwise `switch`.
 
+Compute Redfish and IPMI credentials can be configured independently:
+
+```ini
+[compute:vars]
+bmc_username=redfish-user
+bmc_password=CHANGE_ME_REDFISH
+ipmi_bmc_username=ipmi-user
+ipmi_bmc_password=CHANGE_ME_IPMI
+```
+
+`bmc_user` remains an alias for `bmc_username`; when both occur in the same
+precedence layer, `bmc_user` wins. Only absent IPMI fields inherit BMC values;
+explicit empty values are retained. `--user` and `--password` override the
+corresponding field for both protocols. NVSwitch, power-shelf and OS credentials
+remain role-specific. Importing `passwd.sh` preserves independent IPMI fields.
+Inventory files use INI content regardless of extension; pass `-i inventory.txt`
+for that filename. The default filename remains `inventory.ini`.
+
 ### hostlist expand and compact
 
 Self-implemented (no external GPL tools), bidirectional SLURM/scontrol style:
@@ -809,7 +827,7 @@ On Aivres HGX390 (BMC firmware 2.03 as reported by IPMI), SSH authenticated and 
 
 ```sh
 # generate an inventory from an existing hosts.list
-./nodetools inventory init --from /path/to/hosts.list -o /tmp/nt.ini
+./nodetools inventory import /path/to/hosts.list /path/to/passwd.sh /tmp/nt.ini
 ./nodetools inventory show -i /tmp/nt.ini | head
 
 # single host drill-down to confirm fields (prefix names the role)
@@ -1054,6 +1072,23 @@ gzip -n -- "$file"
 
 
 ## 8. Code style and commit conventions
+
+### Keep commands concise
+
+- Daily operations must use a few positional arguments and useful defaults. Use `COMMAND NODE(S) [ACTION]`; the default is a read-only query, without requiring an explicit `status`.
+- File conversion takes inputs and an optional output directly. Use only `nodetools inventory import HOSTS_LIST PASSWD_FILE [INVENTORY]`, creating or merging `inventory.ini` by default. Do not restore inventory import `-i`, `--apply`, `--from`, a preliminary touch step, or a duplicate init command.
+- View a file with `inventory show [INVENTORY]`.
+- Normal help emphasizes nodes, actions and common options. Put retry, logging, profile and estimation settings in `--help-full`.
+- Before adding a flag, consider defaults, existing options and positional arguments. Do not add an artificial confirmation step to routine file generation. Keep necessary device-write validation.
+- Maintain Bash completion with every CLI change: commands, actions, options, files and inventory nodes. Reuse the real parsers; completion must not query devices or expose credentials.
+- Start help examples with the shortest runnable command. Update both manuals, templates, completion and actual CLI regressions together.
+
+The audit confirmed default reads for `nodepower NODE`, `nodefan NODE`,
+`nodetemp NODE`, `nodebmc NODE` and `nodefw NODE`. Fan profiles, monitor
+estimation settings and SOL log/reconnect options belong in full help.
+Run `nodetools completion install` once; source the printed file in the current
+Bash shell. Future Bash login shells load it through `~/.profile`.
+
 
 Help follows introduction, arguments, then one Examples section, as in nodebios.
 Put examples in epilog, never description, preserving workflows and notes.

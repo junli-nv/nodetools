@@ -25,7 +25,7 @@
 
 ```sh
 # 0) 生成 inventory（一次性）。hosts.list 每行是 `DeviceType Hostname BMC_IP`
-./nodetools inventory init --from hosts.list -o inventory.ini
+./nodetools inventory import hosts.list passwd.sh
 
 # 1) 先看有什么、哪些 BMC 可达（无需先 scan）
 ./nodelist                      # 按角色聚合的节点列表
@@ -42,12 +42,11 @@
 ./nodetools nodefan cp01 max    # 也可写成 `nodetools <command>`
 ```
 
-已有 `inventory.ini` 时，用 `inventory import` 同步缺失节点。默认只预览。
-地址冲突会列出并保留原条目。新增节点使用现有分组的默认值，BMC 登录配置按实际环境补齐。
+用 `inventory import hosts.list passwd.sh` 创建或合并 `inventory.ini`，一次导入节点和凭据。
+无需预先创建目标文件。地址冲突和已有节点设置保留；凭据按协议独立导入，文件权限为 0600。
 
 ```sh
-./nodetools inventory import hosts.list
-./nodetools inventory import hosts.list --apply
+./nodetools inventory import hosts.list passwd.sh
 ```
 
 ### 清单来源与凭据
@@ -68,7 +67,7 @@ EthernetSwitch eth-leaf01 192.0.2.62
 ```bash
 ./gen_passwd.sh -o passwd.sh
 # 编辑 passwd.sh，填写实际凭据。
-./nodetools inventory init --from hosts.list --passwd-file passwd.sh -o inventory.generated.ini
+./nodetools inventory import hosts.list passwd.sh inventory.generated.ini
 ```
 
 `gen_passwd.sh` 生成可编辑模板，不查询 BCM，不覆盖已有凭据文件。
@@ -79,30 +78,47 @@ EthernetSwitch eth-leaf01 192.0.2.62
 当前交换机 SSH 工具使用 OpenSSH 配置/密钥或 `SSHPASS`。
 凭据模板及含导入凭据的输出权限为 0600。
 
+计算节点的 Redfish 与 IPMI 凭据可独立配置：
+
+```ini
+[compute:vars]
+bmc_username=redfish-user
+bmc_password=CHANGE_ME_REDFISH
+ipmi_bmc_username=ipmi-user
+ipmi_bmc_password=CHANGE_ME_IPMI
+```
+
+`bmc_user` 是 `bmc_username` 的兼容名称；同一层同时配置时 `bmc_user` 优先。
+IPMI 仅对未配置的字段回退到 BMC 值，显式空值保留。`--user` 和
+`--password` 分别覆盖两种协议的对应字段。NVSwitch、Power Shelf 与 OS
+凭据继续按角色独立处理。导入 `passwd.sh` 会保留独立的 IPMI 字段。
+库存文件按 INI 内容解析；使用 `inventory.txt` 时传入 `-i inventory.txt`，
+默认文件名仍为 `inventory.ini`。
+
+
 使用 BCM 时，可选运行独立导出适配器：
 
 ```bash
 # 在配置好 cmsh 的 BCM 管理节点执行；其余工作流不需要 cmsh。
 ./gen_hosts.sh -o hosts.bcm.list
-./nodetools inventory init --from hosts.bcm.list --passwd-file passwd.sh -o inventory.generated.ini
+./nodetools inventory import hosts.bcm.list passwd.sh inventory.generated.ini
 ```
 
 `gen_hosts.sh` 只读查询 BCM，导出 PhysicalNode、NVSwitch 和 PowerShelf，
 校验地址后原子写入清单；查询失败、数据缺失或空结果不会覆盖旧文件。
 IB/Ethernet 条目可在清单中补充。生成后的 inventory 可独立使用，
-后续维护不需要连接 BCM。已有库存继续使用 `inventory import` 预览和补充节点。
+后续维护不需要连接 BCM。已有库存继续使用 `inventory import` 合并节点和凭据。
 
 ### 分组和帮助
 
 按平台选择库存模板：[HGX](inventory.hgx.example.ini) 基于 SMC/AVR 库存，含 POD 分组；
 [NVL](inventory.nvl.example.ini) 基于 Wistron 库存，含 compute tray、NVSwitch、power shelf，
 并分别配置 BMC 和 NVOS 登录信息。复制对应模板为 `inventory.ini`，替换示例地址和凭据。
-先预览旧清单，再用 --apply 写入。旧 SMC/AVR 标签会保留为可用 --group 选中的组。
+使用主机列表和凭据文件直接导入。旧 SMC/AVR 标签会保留为可用 --group 选中的组。
 纯分组可用 HGX[531-602] 这样的范围引用库存中已定义的节点。
 
 ```bash
-./nodetools inventory import /path/to/hosts.list
-./nodetools inventory import /path/to/hosts.list --apply
+./nodetools inventory import /path/to/hosts.list /path/to/passwd.sh
 ./nodelist --by-group
 ./nodelist --by-group --group SMC-L1POD2
 ./nodepsu --group AVR-L5POD4
@@ -234,9 +250,8 @@ nodeconsole   <noderange> [open|close]        # SOL 串口控制台
 nodelist [selector] [--long | --by-group]
 nodeping [selector] [--long] [--ping-timeout S]
 nodetools scan <host> [<host> ...] [--timeout S] [--clear]
-nodetools inventory init [--from hosts.list] [-o inventory.ini]
-nodetools inventory import [HOSTS_LIST] [-i inventory.ini] [--apply]
-nodetools inventory show [-i inventory.ini]
+nodetools inventory import HOSTS_LIST PASSWD_FILE [INVENTORY]
+nodetools inventory show [INVENTORY]
 ```
 
 NVSwitch 的 `nvswpsu` 和 `nvswtemp` 通过 SSH 从 NVOS 读取。在 inventory 配置 `nvswitch_os_user`，可用 `nvswitch_os_host` 覆盖主机名。密码登录优先读取 `nvswitch_os_password`，未设置时读取旧字段 `nvswitch_os_pass`，并需要 `sshpass`。如果交换机托盘只提供 HSC DC 输入，`nvswpsu --details` 输出 `HSC-DC-IN,电压(V),电流(A),功率(W)`。机柜电源架的 PSU 用 `pspsu` 查询。 `-x` 显示 NVOS 的 SSH 主机名、连接 IP、用户名、明文密码及其配置来源。
@@ -365,7 +380,7 @@ reachable=$(./nodeping --long cp[01-18] \
 从 `host.list` 新建或导入时，`Switch`、`NVSwitch`、`NVLSwitch` 均归入 `[nvswitch]`，
 不依赖主机名包含 `-gpu-nvl-`。IB/SPX 交换机使用 `IBSwitch`/`SPXSwitch` 标签，归入 `[switch]`。
 重新导入可为旧 `[switch]` 中角色未知的 NVSwitch 补上角色分组；默认只预览，
-用 `--apply` 应用。显式角色和地址冲突保留原配置。
+导入时直接写入目标文件。显式角色和地址冲突保留原配置。
 
 `-x` 对计算托盘、NVSwitch 和电源架使用相同的 Redfish 调试输出。例如：
 
@@ -382,7 +397,8 @@ Ansible 风格 INI，见 `inventory.hgx.example.ini` 和 `inventory.nvl.example.
 
 | 角色 | 凭据变量 |
 | --- | --- |
-| compute | `bmc_user` / `bmc_password` |
+| compute Redfish | `bmc_username` (`bmc_user`) / `bmc_password` |
+| compute IPMI | `ipmi_bmc_username` / `ipmi_bmc_password` |
 | nvswitch | `nvswitch_bmc_user` / `nvswitch_bmc_password` |
 | powershelf | `powershelf_bmc_user` / `powershelf_bmc_password` |
 
@@ -423,7 +439,7 @@ Redfish 读响应设 `redfish_timeout`（秒），建连设 `redfish_connect_tim
 从 `DeviceType Hostname BMC_IP` 的 hosts.list 生成初始文件：
 
 ```sh
-./nodetools inventory init --from hosts.list -o inventory.ini
+./nodetools inventory import hosts.list passwd.sh
 ```
 
 `inventory.ini` 含真实地址/凭据，已被 git 忽略。
@@ -597,3 +613,28 @@ vs 实时 11s，`psu` 8s vs 22s，`temp` 7s vs 17s）。没有映射时回退到
 ```sh
 python3 -m pytest
 ```
+
+## Bash 补全与常用短命令
+
+执行一次 `./nodetools completion install`，再在当前 Bash 中加载：
+
+```bash
+source ~/.local/share/nodetools/completion.bash
+```
+
+后续登录的 Bash 会通过 `~/.profile` 加载。Tab 可补全子命令、动作、选项、
+库存节点与分组、文件路径；补全过程不访问设备。
+
+```bash
+./nodetools inventory import hosts.list passwd.sh
+./nodetools inventory show
+./nodepower HGX001
+./nodefan HGX001
+./nodetemp HGX001
+./nodebmc HGX001
+./nodefw HGX001
+```
+
+凭据文件也可以叫 `password.sh`，文件名不限。需要其他输出文件时添加第三个
+位置参数，例如 `inventory import hosts.list password.sh lab.ini`。
+导入会同时写入主机和独立的 Redfish/IPMI 凭据，缺少目标文件时直接创建。

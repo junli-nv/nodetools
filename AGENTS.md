@@ -160,3 +160,7 @@ Keep handlers separate and reuse OS transport. BMC CRUD accepts positional
 usernames/passwords. Detect slots, channels and validation resources internally.
 Show short workflows in normal help and technical overrides in --help-full.
 Keep nodebmc for BMC-interface operations. Test debug and help with each action.
+
+## Keep the CLI concise
+
+Follow docs/DEVELOPMENT.md section 8 and its English counterpart for concise commands, positional inventory import, layered help and Bash completion. Do not restore inventory import -i/--apply/--from.
