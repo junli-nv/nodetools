@@ -1,0 +1,272 @@
+{
+  "captured_at": "2026-12-05T13:10:38.603658+00:00",
+  "model": "SYS-822GS-NBRT",
+  "resources": {
+    "/redfish/v1/Registries/BiosAttributeRegistry": {
+      "Id": "BiosAttributeRegistry",
+      "Location": [
+        {
+          "Language": "en",
+          "Uri": "/registries/BiosAttributeRegistry.1.0.0.json"
+        }
+      ],
+      "Registry": "BiosAttributeRegistry.1.0.0"
+    },
+    "/redfish/v1/Systems/1": {
+      "BiosVersion": "BIOS Date: 12/15/2025 Ver 1.5",
+      "Manufacturer": "Supermicro",
+      "Model": "SYS-822GS-NBRT"
+    },
+    "/redfish/v1/Systems/1/Bios": {
+      "AttributeRegistry": "BiosAttributeRegistry.v1_0_0",
+      "Attributes": {
+        "IntelVirtualizationTechnology": "Disabled",
+        "KTIPrefetch": "Auto",
+        "LLCDeadLineAlloc": "Enabled",
+        "LatencyOptimizedMode": "Disabled",
+        "PowerPerformanceTuning": "OS Controls EPB",
+        "SNC": "Disabled",
+        "StaleAtoS": "Auto",
+        "WorkloadProfile": "Disabled"
+      }
+    },
+    "/redfish/v1/Systems/1/Bios/SD": {
+      "AttributeRegistry": "BiosAttributeRegistry.v1_0_0",
+      "Attributes": {
+        "IntelVirtualizationTechnology": "Disabled",
+        "KTIPrefetch": "Auto",
+        "LLCDeadLineAlloc": "Enabled",
+        "LatencyOptimizedMode": "Disabled",
+        "PowerPerformanceTuning": "OS Controls EPB",
+        "SNC": "Disabled",
+        "StaleAtoS": "Auto",
+        "WorkloadProfile": "Disabled"
+      }
+    },
+    "/registries/BiosAttributeRegistry.1.0.0.json": {
+      "RegistryEntries": {
+        "Attributes": [
+          {
+            "AttributeName": "IntelVirtualizationTechnology",
+            "CurrentValue": "Disabled",
+            "DefaultValue": "Enabled",
+            "DisplayName": "Intel Virtualization Technology",
+            "GrayOut": false,
+            "HelpText": "Enables the Vanderpool Technology, takes effect after reboot.",
+            "Hidden": false,
+            "MenuPath": "./Advanced/CPU Configuration",
+            "ReadOnly": false,
+            "Type": "Enumeration",
+            "Value": [
+              {
+                "ValueDisplayName": "Disabled",
+                "ValueName": "0"
+              },
+              {
+                "ValueDisplayName": "Enabled",
+                "ValueName": "1"
+              }
+            ]
+          },
+          {
+            "AttributeName": "LatencyOptimizedMode",
+            "CurrentValue": "Disabled",
+            "DefaultValue": "Disabled",
+            "DisplayName": "Latency Optimized Mode",
+            "GrayOut": false,
+            "HelpText": "Enable/Disable Latency Optimized Mode (Perf).",
+            "Hidden": false,
+            "MenuPath": "./Advanced/CPU Configuration/Advanced Power Management Configuration",
+            "ReadOnly": false,
+            "Type": "Enumeration",
+            "Value": [
+              {
+                "ValueDisplayName": "Disabled",
+                "ValueName": "0"
+              },
+              {
+                "ValueDisplayName": "Enabled",
+                "ValueName": "1"
+              }
+            ]
+          },
+          {
+            "AttributeName": "WorkloadProfile",
+            "CurrentValue": "Disabled",
+            "DefaultValue": "Disabled",
+            "DisplayName": "Workload Profile",
+            "GrayOut": false,
+            "HelpText": "Workload Profile allow configuring the BIOS settings to match the selected workload.",
+            "Hidden": false,
+            "MenuPath": "./Advanced/CPU Configuration/Advanced Power Management Configuration",
+            "ReadOnly": false,
+            "Type": "Enumeration",
+            "Value": [
+              {
+                "ValueDisplayName": "Disabled",
+                "ValueName": "0"
+              },
+              {
+                "ValueDisplayName": "HPC",
+                "ValueName": "1"
+              },
+              {
+                "ValueDisplayName": "I/O",
+                "ValueName": "2"
+              },
+              {
+                "ValueDisplayName": "Virtualization",
+                "ValueName": "3"
+              },
+              {
+                "ValueDisplayName": "Telco NFVI",
+                "ValueName": "4"
+              },
+              {
+                "ValueDisplayName": "Telco NFVI-FP",
+                "ValueName": "5"
+              },
+              {
+                "ValueDisplayName": "Telco FlexRAN",
+                "ValueName": "6"
+              }
+            ]
+          },
+          {
+            "AttributeName": "PowerPerformanceTuning",
+            "CurrentValue": "OS Controls EPB",
+            "DefaultValue": "OS Controls EPB",
+            "DisplayName": "Power Performance Tuning",
+            "GrayOut": false,
+            "HelpText": "Selects whether BIOS or Operatiing System chooses eneryg performance bias tuning.",
+            "Hidden": false,
+            "MenuPath": "./Advanced/CPU Configuration/Advanced Power Management Configuration",
+            "ReadOnly": false,
+            "Type": "Enumeration",
+            "Value": [
+              {
+                "ValueDisplayName": "OS Controls EPB",
+                "ValueName": "0"
+              },
+              {
+                "ValueDisplayName": "BIOS Controls EPB",
+                "ValueName": "1"
+              }
+            ]
+          },
+          {
+            "AttributeName": "KTIPrefetch",
+            "CurrentValue": "Auto",
+            "DefaultValue": "Auto",
+            "DisplayName": "KTI Prefetch",
+            "GrayOut": false,
+            "HelpText": "KTI Prefetch, Auto - Auto decides based on Si Compatibility.",
+            "Hidden": false,
+            "MenuPath": "./Advanced/Chipset Configuration/Uncore Configuration",
+            "ReadOnly": false,
+            "Type": "Enumeration",
+            "Value": [
+              {
+                "ValueDisplayName": "Disabled",
+                "ValueName": "0"
+              },
+              {
+                "ValueDisplayName": "Enabled",
+                "ValueName": "1"
+              },
+              {
+                "ValueDisplayName": "Auto",
+                "ValueName": "2"
+              }
+            ]
+          },
+          {
+            "AttributeName": "SNC",
+            "CurrentValue": "Disabled",
+            "DefaultValue": "Auto",
+            "DisplayName": "SNC",
+            "GrayOut": false,
+            "HelpText": "Enable/Disable SNC mode.\r\n\"Enable\" means to enable SNC mode. When this is \"Disable\", BIOS will enable UMA mode. Number of clusters is determined by BIOS based on detected SKU.",
+            "Hidden": false,
+            "MenuPath": "./Advanced/Chipset Configuration/Uncore Configuration",
+            "ReadOnly": false,
+            "Type": "Enumeration",
+            "Value": [
+              {
+                "ValueDisplayName": "Disabled",
+                "ValueName": "0"
+              },
+              {
+                "ValueDisplayName": "Enabled",
+                "ValueName": "1"
+              },
+              {
+                "ValueDisplayName": "Enable SNC6 (6-clusters)",
+                "ValueName": "2"
+              },
+              {
+                "ValueDisplayName": "Auto",
+                "ValueName": "15"
+              }
+            ]
+          },
+          {
+            "AttributeName": "StaleAtoS",
+            "CurrentValue": "Auto",
+            "DefaultValue": "Auto",
+            "DisplayName": "Stale AtoS",
+            "GrayOut": false,
+            "HelpText": "Stale A to S Dir optimization, Auto - Auto decides based on Si Compatibility.",
+            "Hidden": false,
+            "MenuPath": "./Advanced/Chipset Configuration/Uncore Configuration",
+            "ReadOnly": false,
+            "Type": "Enumeration",
+            "Value": [
+              {
+                "ValueDisplayName": "Disabled",
+                "ValueName": "0"
+              },
+              {
+                "ValueDisplayName": "Enabled",
+                "ValueName": "1"
+              },
+              {
+                "ValueDisplayName": "Auto",
+                "ValueName": "2"
+              }
+            ]
+          },
+          {
+            "AttributeName": "LLCDeadLineAlloc",
+            "CurrentValue": "Enabled",
+            "DefaultValue": "Enabled",
+            "DisplayName": "LLC Dead Line Alloc",
+            "GrayOut": false,
+            "HelpText": "Enable - opportunistically fill dead lines in LLC. Disable - never fill dead lines in LLC. Auto - Auto decides based on Si Compatibility.",
+            "Hidden": false,
+            "MenuPath": "./Advanced/Chipset Configuration/Uncore Configuration",
+            "ReadOnly": false,
+            "Type": "Enumeration",
+            "Value": [
+              {
+                "ValueDisplayName": "Disabled",
+                "ValueName": "0"
+              },
+              {
+                "ValueDisplayName": "Enabled",
+                "ValueName": "1"
+              },
+              {
+                "ValueDisplayName": "Auto",
+                "ValueName": "2"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "revision": "42c6d1fc2c99f6a0638a47f83ef5b5a420f31197",
+  "schema": 1,
+  "scope": "Sanitized targeted GET-only opt preview; writes, activation and performance unverified"
+}

@@ -9,6 +9,16 @@ from . import common
 
 def collect(device, action, options):
     updates = getattr(options, "bios_updates", None)
+    dry_run = getattr(options, "bios_dry_run", False)
+    if dry_run and action != "opt":
+        raise NodetoolsError("--dry-run requires nodebios NODE opt")
+    if action == "opt":
+        if updates:
+            raise NodetoolsError("BIOS opt cannot be combined with --set")
+        handler = getattr(device.odm, "bios_opt", None)
+        if handler is None:
+            raise CapUnsupported("BIOS opt is not implemented for this OEM/model")
+        return handler(device, dry_run=dry_run)
     if not updates:
         if action == "base" and not getattr(device.odm, "bios_base_preset", False):
             return _standard_base(device)

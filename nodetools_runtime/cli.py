@@ -67,6 +67,7 @@ class Options:
         self.gpu = getattr(args, "gpu", False)
         self.tasks = getattr(args, "tasks", False)
         self.bios_updates = getattr(args, "bios_updates", None)
+        self.bios_dry_run = getattr(args, "dry_run", False)
         self.image = getattr(args, "image", None)
         self.vm_user = getattr(args, "vm_user", None)
         self.vm_password = getattr(args, "vm_password", None)
@@ -546,6 +547,11 @@ def _cmd_info(args):
     explicit_targets = args.noderange or args.group or args.all
     if options.bios_updates and (action or not explicit_targets):
         raise NodetoolsError("nodebios --set requires explicit targets and cannot be combined with an action")
+    if subject == "bios":
+        if options.bios_dry_run and action != "opt":
+            raise NodetoolsError("--dry-run requires nodebios NODE opt")
+        if action == "opt" and not explicit_targets:
+            raise NodetoolsError("nodebios opt requires explicit targets")
     if subject == "netboot":
         if action == "status":
             options.action = action

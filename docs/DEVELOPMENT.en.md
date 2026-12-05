@@ -701,6 +701,50 @@ inside fields become `_`, so `grep -v ,OK` works. `--summary` prints
 `<node>: <CAP>,<role>,total=N,OK=N,nonOK=N`. Empty results print
 `ERROR no readings ...` and exit with code 1.
 
+### BIOS base / opt per model (development contract)
+
+- Maintain separate `base` (baseline) and `opt` (candidate optimization) presets
+  for each compute model. Implement OEM/model/platform/generation/CPU combinations
+  incrementally. Unsupported optimization must fail explicitly, never silently
+  read status or reuse another model's settings. Preserve legacy base behavior;
+  adding opt must not expand the existing base write set.
+- Bare-metal GPU baseline disables SNC and CPU virtualization, retaining NUMA.
+  SMC keeps `PowerPerformanceTuning=OS Controls EPB`. Do not force
+  `ENERGY_PERF_BIAS_CFGMode` or infer effective OS EPB from its BIOS display value.
+- SPEC CPU published submissions are valid BIOS references. Prefer matching CPU,
+  OEM and model. Record official URL, report ID, CPU, board, BIOS version and the
+  settings actually used. Distinguish submission Platform Notes from generic
+  flags documentation: available options do not prove they were enabled.
+  Explain socket/memory/SNC/workload differences. CPU scores do not certify a
+  GPU-optimal profile.
+- Reuse the CLI/transports; keep settings, registry checks and paths in the OEM
+  adapter. Provide `nodebios NODE opt --dry-run`. Validate all fields, types and
+  permitted values before staging, then read back every target value. Missing or
+  unsupported values must fail explicitly, never produce a partial preset.
+  New opt actions never reboot automatically. Track staging, active readback
+  after reboot and performance validation separately.
+- Every certified/revalidated model MUST retain sanitized real-device samples,
+  model/firmware manifests, checksums and executable replays. Validate base and
+  opt writes/activation separately. Record source, time, revision, original and
+  target values, activation conditions, rollback and exceptions. Software tests
+  are not hardware-write or performance certification. Missing evidence remains
+  an acceptance gap under the archive gate above.
+
+Initial SMC HGX opt scope: SYS-822GS-NBRT (B200), SYS-822GS-NB3RT (B300).
+Targets: WorkloadProfile/SNC/IntelVirtualizationTechnology=Disabled;
+PowerPerformanceTuning=OS Controls EPB; LatencyOptimizedMode=Enabled;
+LLCDeadLineAlloc=Disabled; KTIPrefetch=Enabled; StaleAtoS=Disabled.
+Do not alter C-states, SMT, memory clocks or MMIO. Base retains its two controls.
+Other models and SMC NVL have no opt implementation. Real-device opt writes,
+activation and performance gains remain unverified.
+
+Reference: SMC SYS-112H-TN / X14SBH, one Xeon 6760P, BIOS 1.2,
+SPEC CPU2017 cpu2017-20250506-48072 and cpu2017-20250506-48074:
+https://www.spec.org/cpu2017/results/res2025q2/cpu2017-20250506-48072.html
+Use its cache/prefetch settings as candidates; do not copy HPC/SNC=Enabled.
+Latency policy separately references Intel 826934 (Xeon 6 Performance and Power
+Profiles). Check the current firmware registry before staging any opt values.
+
 ## 6. How to extend
 
 ### Add a sensor subject (beyond fan/psu/temp)

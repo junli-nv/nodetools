@@ -604,6 +604,42 @@ GB200 和未知代际继续原有发现流程。
 因此可 `grep -v ,OK`。`--summary` 输出 `<node>: <CAP>,<role>,total=N,OK=N,nonOK=N`。
 空结果会输出 `ERROR no readings ...` 且进程退出码为 1。
 
+### 每种机型的 BIOS base / opt（开发约定）
+
+- 每种计算机型分别维护 `base`（基础配置）和 `opt`（候选性能优化）。
+  按 OEM、实际型号、平台/代际和 CPU 架构逐个实现，不要求一次完成全部机型。
+  未实现的优化必须明确报告不支持，不能回退为状态查询或套用其他机型。
+  保留既有 `base` 兼容行为；新增 `opt` 不得暗中扩大 `base` 的写入范围。
+- GPU 裸机基线关闭 SNC 和 CPU 虚拟化，保留 NUMA。SMC 的 EPB 由 OS 控制：
+  `PowerPerformanceTuning=OS Controls EPB`；不强制修改
+  `ENERGY_PERF_BIAS_CFGMode`，不把 OS 运行时 EPB 推断为该 BIOS 显示值。
+- BIOS 参数可参考 SPEC CPU 正式提交。优先同 CPU、同 OEM、同机型；
+  记录官方链接、报告编号、CPU、主板、BIOS 版本及实际采用的参数。
+  分清报告 Platform Notes 与通用 flags 说明；后者列出选项不代表报告启用了它。
+  明确单/双路、内存、SNC 和工作负载差异，不把 CPU 跑分配置标为 GPU 最优。
+- `opt` 复用共享 CLI/传输，机型参数、注册表检查与路径放在 OEM 适配器。
+  提供 `nodebios NODE opt --dry-run`；检查完整字段、类型和允许值后再暂存，
+  回读全部目标值。缺字段或不支持的值明确失败，不静默做部分配置。
+  新增 `opt` 不自动重启；暂存、重启后的 active 回读、性能验证分别记录。
+- **每个认证/复核机型必须留存脱敏实机样例、型号/固件清单、校验和与回放。**
+  base 与 opt 的写入/生效分别验证，记录来源、时间、代码版本、原值/目标值、
+  生效条件、回退方式及已知例外。纯软件测试不构成硬件写入或性能认证。
+  沿用前述归档门槛；样例缺失、注册表或写入未验证时必须列为未完成验收。
+
+SMC HGX `SYS-822GS-NBRT`（B200）和 `SYS-822GS-NB3RT`（B300）首批
+`opt` 目标为：WorkloadProfile/SNC/IntelVirtualizationTechnology=Disabled，
+PowerPerformanceTuning=OS Controls EPB，LatencyOptimizedMode=Enabled，
+LLCDeadLineAlloc=Disabled，KTIPrefetch=Enabled，StaleAtoS=Disabled。
+不改 C-state、SMT、内存频率和 MMIO；`base` 仍只有原先两项。
+其他机型和 SMC NVL 尚未实现 opt。opt 写入、生效和性能收益尚未实机验证。
+
+参考：SMC SYS-112H-TN / X14SBH，单路 Xeon 6760P，BIOS 1.2，
+SPEC CPU2017 报告 cpu2017-20250506-48072 与 cpu2017-20250506-48074：
+https://www.spec.org/cpu2017/results/res2025q2/cpu2017-20250506-48072.html
+该报告的 HPC/SNC=Enabled 不照搬；仅参考其缓存/预取候选。
+低延迟模式另参考 Intel 826934（Xeon 6 Performance and Power Profiles）。
+SMC opt 写入前须检查当前固件注册表，不能假定所有固件允许相同值。
+
 ## 6. 如何扩展
 
 ### 新增一个对象（fan/psu/temp 之外的 subject）

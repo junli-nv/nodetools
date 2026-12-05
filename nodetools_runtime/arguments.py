@@ -101,6 +101,8 @@ _COMMAND_HELP = {
            disabled. Supermicro SYS-822GS-NB3RT verifies pending values
            and requires a separate power cycle after 4 minutes.
            Aivres may also restart immediately.
+  opt      Stage a candidate SMC HGX B200/B300 optimization; OS controls EPB.
+           Use --dry-run to preview. Never reboots; performance not yet validated.
   bf3      Stage a BlueField-3 BIOS preset (EGM and PCIe option-ROM settings),
            where supported.""",
     "vm": """Inspect or control BMC virtual media.
@@ -290,6 +292,8 @@ def _add_info_opts(parser, subject, role):
             "--vm-password", default=None, help="virtual-media password"
         )
     if subject == "bios":
+        parser.add_argument("--dry-run", action="store_true",
+                            help="preview BIOS opt without writing")
         parser.add_argument(
             "--set", dest="bios_updates", action="append", metavar="KEY=VALUE",
             help="stage a BIOS attribute on supported OEMs without rebooting (repeatable)",
@@ -518,7 +522,9 @@ def build_parser():
         if subject == "inventory":
             examples = [f"{name} {hosts}", f"{name} {hosts} --details"]
         elif subject == "bios":
-            examples = [f"{name} {hosts} status", "nodebios HGX390 pending", "nodebios HGX504 base"]
+            examples = [f"{name} {hosts} status", "nodebios HGX390 pending", "nodebios HGX504 base",
+                        "nodebios HGX002 opt --dry-run", "nodebios HGX002 opt",
+                        "nodebios 'HGX[002-003]' opt --dry-run"]
         elif subject == "boot":
             examples = ["nodeboot HGX504 bios", "nodeboot HGX390 disk --backend ipmi",
                         "nodeboot HGX390 pxe --backend redfish"]

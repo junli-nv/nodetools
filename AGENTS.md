@@ -177,3 +177,11 @@ Keep nodebmc for BMC-interface operations. Test debug and help with each action.
 ## Keep the CLI concise
 
 Follow docs/DEVELOPMENT.md section 8 and its English counterpart for concise commands, positional inventory import, layered help and Bash completion. Do not restore inventory import -i/--apply/--from.
+
+## Model-specific BIOS baselines and optimization
+
+Follow the bilingual developer guide's BIOS base/opt contract. Implement each
+model incrementally; use SPEC CPU submissions with recorded provenance as
+references, never as GPU performance certification. Keep base and opt separate,
+SMC EPB under OS control, and unsupported opt explicit. Every model acceptance
+requires its own sanitized samples and replay; staging is not activation.

@@ -36,7 +36,7 @@ INFO_ACTIONS = {
     "bootorder": (),
     "netboot": ("status", "mac", "net", "pxe"),
     "macs": (),
-    "bios": ("status", "base", "pending", "bf3"),
+    "bios": ("status", "base", "pending", "bf3", "opt"),
     "vm": ("status", "enable", "mount", "umount", "insert", "eject", "stop", "media", "lic"),
 }
 # Action words that mean "just read" for the info commands (the legacy scripts

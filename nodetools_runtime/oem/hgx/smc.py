@@ -94,6 +94,10 @@ class Smc(Oem):
         if generation_for(device) == "b300":
             return "UEFI"
 
+    def bios_opt(self, device, dry_run=False):
+        from .smc_bios import apply_opt
+        return apply_opt(device, dry_run)
+
     def bios(self, device, action):
         if action == "base":
             identity = hardware_identity(device)
