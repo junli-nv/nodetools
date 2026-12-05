@@ -735,8 +735,11 @@ Targets: WorkloadProfile/SNC/IntelVirtualizationTechnology=Disabled;
 PowerPerformanceTuning=OS Controls EPB; LatencyOptimizedMode=Enabled;
 LLCDeadLineAlloc=Disabled; KTIPrefetch=Enabled; StaleAtoS=Disabled.
 Do not alter C-states, SMT, memory clocks or MMIO. Base retains its two controls.
-Other models and SMC NVL have no opt implementation. Real-device opt writes,
-activation and performance gains remain unverified.
+Other models and SMC NVL have no opt implementation. HGX125 (B200, BIOS 1.5)
+passed real opt staging and all eight active-value checks after power cycling.
+NUMA changed from 4 to 2; all eight B200 GPUs and Slurm registration were
+verified. DRAIN remains set. B300 real opt and GPU performance remain untested.
+See bios-profiles/smc/ for the sanitized evidence.
 
 Reference: SMC SYS-112H-TN / X14SBH, one Xeon 6760P, BIOS 1.2,
 SPEC CPU2017 cpu2017-20250506-48072 and cpu2017-20250506-48074:

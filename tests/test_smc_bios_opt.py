@@ -240,3 +240,38 @@ def test_opt_display_label_is_not_used_when_active_uses_registry_id():
     with pytest.raises(CapUnsupported, match="WorkloadProfile"):
         bios.collect(device(rf), "opt", None)
     assert all(call[0] == "GET" for call in rf.calls)
+
+def test_opt_hgx125_real_staging_sample():
+    import hashlib
+    import json
+    from pathlib import Path
+
+    folder = Path(__file__).resolve().parents[1] / "docs/bios-profiles/smc"
+    path = folder / "sys-822gs-nbrt-hgx125-opt-validation.json"
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    assert f"{digest}  {path.name}" in (folder / "SHA256SUMS").read_text().splitlines()
+    sample = json.loads(path.read_text())
+    assert sample["patch_count"] == 1
+    assert sample["patches"][0]["body"] == {"Attributes": OPT}
+    before = sample["states"]["before"]["resources"]
+    after = sample["states"]["after_stage"]["resources"]
+    assert before[SYSTEM + "/Bios"]["Attributes"]["SNC"] == "Auto"
+    assert before[SYSTEM + "/Bios"]["Attributes"]["IntelVirtualizationTechnology"] == "Enabled"
+    assert after[TARGET]["Attributes"] == OPT
+    assert sample["states"]["after_activation"]["resources"][SYSTEM + "/Bios"]["Attributes"] == OPT
+    assert before[SYSTEM + "/Bios"]["Attributes"] == after[SYSTEM + "/Bios"]["Attributes"]
+    rf = Redfish()
+    rf.data = copy.deepcopy(before)
+    bios.collect(device(rf), "opt", None)
+    assert [c for c in rf.calls if c[0] == "PATCH"] == [
+        ("PATCH", TARGET, {"Attributes": OPT}),
+    ]
+    assert rf.data[TARGET]["Attributes"] == OPT
+    rf.data.update(copy.deepcopy(sample["states"]["after_activation"]["resources"]))
+    rf.calls.clear()
+    assert bios.collect(device(rf), "opt", None) == ["HGX002: BIOS opt already active."]
+    assert all(call[0] == "GET" for call in rf.calls)
+    assert sample["os"]["before_numa_nodes"] == 4
+    assert sample["os"]["after_numa_nodes"] == 2
+    assert sample["os"]["same_gpu_uuids"]
+    assert sample["verification"]["unexpected_active_changes"] == []

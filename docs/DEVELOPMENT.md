@@ -631,7 +631,10 @@ SMC HGX `SYS-822GS-NBRT`（B200）和 `SYS-822GS-NB3RT`（B300）首批
 PowerPerformanceTuning=OS Controls EPB，LatencyOptimizedMode=Enabled，
 LLCDeadLineAlloc=Disabled，KTIPrefetch=Enabled，StaleAtoS=Disabled。
 不改 C-state、SMT、内存频率和 MMIO；`base` 仍只有原先两项。
-其他机型和 SMC NVL 尚未实现 opt。opt 写入、生效和性能收益尚未实机验证。
+其他机型和 SMC NVL 尚未实现 opt。HGX125（B200，BIOS 1.5）已验证
+opt 暂存回读及电源循环后的 8 项 active 值；NUMA 从 4 恢复为 2，
+8 张 B200 及 Slurm 注册通过验收，保留 DRAIN。
+B300 实机 opt、GPU 性能收益尚未验证。证据见 `bios-profiles/smc/`。
 
 参考：SMC SYS-112H-TN / X14SBH，单路 Xeon 6760P，BIOS 1.2，
 SPEC CPU2017 报告 cpu2017-20250506-48072 与 cpu2017-20250506-48074：
