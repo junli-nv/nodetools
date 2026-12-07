@@ -703,6 +703,19 @@ inside fields become `_`, so `grep -v ,OK` works. `--summary` prints
 
 ### BIOS base / opt per model (development contract)
 
+- **The common target is one NUMA domain per CPU socket, with CPU virtualization disabled.**
+  Intel uses SNC=Disabled and VMX / Intel Virtualization Technology=Disabled.
+  AMD uses NPS1 and SVM=Disabled, with L3 Cache as NUMA and other extra splitting
+  disabled. Never use NPS0 to merge sockets. After reboot, verify socket count,
+  NUMA domains and CPU/memory membership with lscpu / numactl. Fail explicitly when a required
+  control, meaning or disabled value cannot be confirmed; never silently skip it.
+  SPEC settings enabling either control cannot override this requirement.
+  Manual --set remains an explicit operator choice.
+- **CPU reference configurations can be found on the [SPEC CPU website](https://www.spec.org/cpu/).**
+  Prefer actual Platform Notes in formal results matched to CPU, OEM, model,
+  board and BIOS. Record report ID, URL, adopted values and reasons for exclusions.
+  Generic flags describe options and do not prove that a result used them.
+
 - Maintain separate `base` (baseline) and `opt` (candidate optimization) presets
   for each compute model. Implement OEM/model/platform/generation/CPU combinations
   incrementally. Unsupported optimization must fail explicitly, never silently
@@ -761,6 +774,17 @@ https://www.spec.org/cpu2017/results/res2025q2/cpu2017-20250506-48072.html
 Use its cache/prefetch settings as candidates; do not copy HPC/SNC=Enabled.
 Latency policy separately references Intel 826934 (Xeon 6 Performance and Power
 Profiles). Check the current firmware registry before staging any opt values.
+
+### Aivres / KAYTUS BIOS opt
+
+HGX profiles use CPU vendor and complete BIOS capabilities, without model whitelists.
+Intel candidates disable SNC, VMX and Hardware Prefetcher. AMD candidates use NPS1,
+disable SVM and L3 Cache as NUMA. Exposed node/socket interleaving and virtual NUMA
+controls must also be disabled. Validate every target using the firmware registry,
+stage with the parent BIOS ETag, read all targets back, and never reboot automatically.
+Observed KR9288 / BMC 2.03.ef lacks AttributeRegistry, so automatic opt is refused;
+manual --set remains available. Sources, policy overrides and acceptance gaps are in
+[the profile notes](bios-profiles/aivres/README.md).
 
 ## 6. How to extend
 

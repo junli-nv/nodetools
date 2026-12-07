@@ -185,3 +185,9 @@ model incrementally; use SPEC CPU submissions with recorded provenance as
 references, never as GPU performance certification. Keep base and opt separate,
 SMC EPB under OS control, and unsupported opt explicit. Every model acceptance
 requires its own sanitized samples and replay; staging is not activation.
+
+BIOS profile policy: one NUMA domain per CPU socket. Intel SNC must be disabled;
+AMD uses NPS1 with L3 Cache as NUMA disabled, never NPS0 across sockets.
+CPU virtualization must be disabled (Intel VMX / AMD SVM). CPU reference
+configurations can be found on the SPEC CPU website; record actual formal
+result provenance and policy overrides. Verify OS topology after activation.

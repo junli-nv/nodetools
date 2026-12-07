@@ -162,6 +162,10 @@ class Aivres(Oem):
         if status not in (200, 202, 204):
             raise RuntimeError("Thermal PATCH returned {}".format(status))
 
+    def bios_opt(self, device, dry_run=False):
+        from .aivres_bios import apply_opt
+        return apply_opt(device, dry_run=dry_run)
+
     # -- BIOS settings (nodebios.avr) -----------------------------------
     def bios(self, device, action):
         if action == "base":

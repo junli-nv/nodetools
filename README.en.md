@@ -517,6 +517,13 @@ remains independent and cannot be combined with `opt`.
 ```
 
 
+Aivres/KAYTUS HGX provides `nodebios NODE opt --dry-run` and `nodebios NODE opt`.
+Intel candidates disable SNC, VMX and hardware prefetch; AMD uses NPS1 with SVM
+and L3 NUMA splitting disabled. The target is one NUMA domain per socket.
+Every target requires a writable registry value and pending readback; opt never reboots.
+Observed KR9288 / BMC 2.03.ef lacks a registry and refuses opt; manual `--set` remains.
+See [sources and gaps](docs/bios-profiles/aivres/README.md).
+
 ### Network boot priority by adapter
 
 ```bash

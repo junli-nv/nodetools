@@ -606,6 +606,16 @@ GB200 和未知代际继续原有发现流程。
 
 ### 每种机型的 BIOS base / opt（开发约定）
 
+- **统一目标：每个 CPU 插槽一个 NUMA 域，并关闭 CPU 虚拟化。**
+  Intel 设置 SNC=Disabled、VMX / Intel Virtualization Technology=Disabled；
+  AMD 设置 NPS1、SVM=Disabled，并关闭 L3 Cache as NUMA 等额外拆分；禁止用 NPS0
+  合并跨插槽 NUMA。重启后用 lscpu / numactl 核对 CPU 插槽数、NUMA 域数和 CPU/内存归属。
+  字段缺失、含义或关闭值不能确认时，明确失败，不静默跳过。
+  SPEC 中启用 SNC 或 CPU 虚拟化的设置不得覆盖此要求。手动 --set 仍由操作者明确指定。
+- **CPU 参考配置可以到 [SPEC CPU 网站](https://www.spec.org/cpu/) 查找。**
+  优先正式结果报告中的实际 Platform Notes，匹配 CPU、OEM、机型、主板和 BIOS；
+  记录报告编号、URL、所采用参数及不采用项的原因。通用 flags 仅说明选项，不能证明实测启用。
+
 - 每种计算机型分别维护 `base`（基础配置）和 `opt`（候选性能优化）。
   按 OEM、实际型号、平台/代际和 CPU 架构逐个实现，不要求一次完成全部机型。
   未实现的优化必须明确报告不支持，不能回退为状态查询或套用其他机型。
@@ -653,6 +663,15 @@ https://www.spec.org/cpu2017/results/res2025q2/cpu2017-20250506-48072.html
 该报告的 HPC/SNC=Enabled 不照搬；仅参考其缓存/预取候选。
 低延迟模式另参考 Intel 826934（Xeon 6 Performance and Power Profiles）。
 SMC opt 写入前须检查当前固件注册表，不能假定所有固件允许相同值。
+
+### Aivres / KAYTUS BIOS opt
+
+HGX 按 CPU 厂商和完整 BIOS 能力选配置，不要求型号白名单。Intel 候选关闭 SNC、VMX
+和 Hardware Prefetcher；AMD 候选设置 NPS1、关闭 SVM 及 L3 Cache as NUMA。
+已公布的 Node/Socket Interleaving 和 Virtual NUMA 控制也须关闭。
+所有目标均须固件注册表确认可写及允许值；用父 BIOS ETag 暂存，逐项回读，不自动重启。
+当前 KR9288 / BMC 2.03.ef 未公布 AttributeRegistry，因此拒绝自动 opt；手动 --set 保留。
+SPEC 来源、采用与排除原因、归档证据及未验收范围见 [说明](bios-profiles/aivres/README.md)。
 
 ## 6. 如何扩展
 

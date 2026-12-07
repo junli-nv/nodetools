@@ -472,6 +472,12 @@ SMC NVL 不支持此配置。先预览，再按需暂存；不会自动重启。
 ```
 
 
+Aivres/KAYTUS HGX 也提供 `nodebios NODE opt --dry-run` 和 `nodebios NODE opt`。
+Intel 候选关闭 SNC、VMX 及硬件预取；AMD 设置 NPS1、关闭 SVM 和 L3 NUMA 拆分。
+目标是每插槽一个 NUMA 域。所有目标须注册表确认可写及允许值，暂存后逐项回读，不自动重启。
+已检查的 KR9288 / BMC 2.03.ef 缺少属性注册表，当前拒绝自动 opt；手动 `--set` 保留。
+SPEC 来源和未验收范围见 [参考说明](docs/bios-profiles/aivres/README.md)。
+
 ### 按网卡设置网络启动优先级
 
 ```bash

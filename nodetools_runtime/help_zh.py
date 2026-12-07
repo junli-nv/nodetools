@@ -1,5 +1,9 @@
 """Translations for help text. Keep executable examples in the parser."""
 MESSAGES = {
+    'Firmware registry required. Manual --set remains available.': '要求固件提供属性注册表；仍可使用 --set 手动修改。',
+    'Aivres/KAYTUS: Intel SNC off; AMD NPS1; CPU virtualization off.': 'Aivres/KAYTUS：Intel 关闭 SNC；AMD 设置 NPS1；关闭 CPU 虚拟化。',
+    'SMC: Intel only; OS controls EPB. SMC AMD opt is not implemented.': 'SMC：仅 Intel，EPB 由 OS 控制；SMC AMD 暂无 opt 配置。',
+    'opt      Stage a capability-checked OEM BIOS candidate profile.': 'opt      校验固件能力后暂存厂商 BIOS 候选配置。',
     "Intel CPU required; AMD opt is not implemented. Manual --set remains available.": "要求 Intel CPU；AMD 尚无 opt 配置，仍可使用 --set 手动修改。",
     "options": "选项",
     "optional arguments": "选项",

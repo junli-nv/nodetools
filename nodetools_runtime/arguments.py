@@ -101,8 +101,10 @@ _COMMAND_HELP = {
            disabled. Supermicro SYS-822GS-NB3RT verifies pending values
            and requires a separate power cycle after 4 minutes.
            Aivres may also restart immediately.
-  opt      Stage a capability-checked SMC Intel profile; OS controls EPB.
-           Intel CPU required; AMD opt is not implemented. Manual --set remains available.
+  opt      Stage a capability-checked OEM BIOS candidate profile.
+           SMC: Intel only; OS controls EPB. SMC AMD opt is not implemented.
+           Aivres/KAYTUS: Intel SNC off; AMD NPS1; CPU virtualization off.
+           Firmware registry required. Manual --set remains available.
            Use --dry-run to preview. Never reboots; performance not yet validated.
   bf3      Stage a BlueField-3 BIOS preset (EGM and PCIe option-ROM settings),
            where supported.""",
@@ -525,6 +527,7 @@ def build_parser():
         elif subject == "bios":
             examples = [f"{name} {hosts} status", "nodebios HGX390 pending", "nodebios HGX504 base",
                         "nodebios HGX002 opt --dry-run", "nodebios HGX002 opt",
+                        "nodebios HGX390 opt --dry-run", "nodebios HGX390 opt",
                         "nodebios 'HGX[002-003]' opt --dry-run"]
         elif subject == "boot":
             examples = ["nodeboot HGX504 bios", "nodeboot HGX390 disk --backend ipmi",
