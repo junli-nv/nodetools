@@ -101,7 +101,8 @@ _COMMAND_HELP = {
            disabled. Supermicro SYS-822GS-NB3RT verifies pending values
            and requires a separate power cycle after 4 minutes.
            Aivres may also restart immediately.
-  opt      Stage a candidate SMC HGX B200/B300 optimization; OS controls EPB.
+  opt      Stage a capability-checked SMC Intel profile; OS controls EPB.
+           Intel CPU required; AMD opt is not implemented. Manual --set remains available.
            Use --dry-run to preview. Never reboots; performance not yet validated.
   bf3      Stage a BlueField-3 BIOS preset (EGM and PCIe option-ROM settings),
            where supported.""",

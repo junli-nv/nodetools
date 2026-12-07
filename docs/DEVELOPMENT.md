@@ -631,7 +631,18 @@ SMC HGX `SYS-822GS-NBRT`（B200）和 `SYS-822GS-NB3RT`（B300）首批
 PowerPerformanceTuning=OS Controls EPB，LatencyOptimizedMode=Enabled，
 LLCDeadLineAlloc=Disabled，KTIPrefetch=Enabled，StaleAtoS=Disabled。
 不改 C-state、SMT、内存频率和 MMIO；`base` 仍只有原先两项。
-其他机型和 SMC NVL 尚未实现 opt。HGX125（B200，BIOS 1.5）已验证
+SMC HGX 的 Intel 配置现按能力选择，不再要求上述型号白名单。必须具备全部 8 项
+字符串属性，且当前固件注册表允许目标值、字段可写；缺项时整套拒绝。
+尊重显式 system_id，使用系统公布的 BIOS 和 @Redfish.Settings 暂存链接，
+链接必须位于所选资源之下。只有上述两款已有型号在 Systems/1 下允许沿用
+缺少链接时的 Bios/SD 兼容路径。固件若报告非 x86 架构则拒绝此配置；
+新型号还须确认 CPU 厂商为 Intel：优先读取 ProcessorSummary，必要时沿所选系统的
+Processors 链接读取全部 CPU。无法确认、列表不完整或混合厂商均拒绝写入。
+已有两款型号在缺少 CPU 信息时沿用实机证据确认的 Intel 身份。
+AMD 虽然也是 x86，仍明确报告尚无 AMD opt 配置，不能套用 Intel 参数。
+AMD 手动 --set 不受此限制。SMC NVL 仍不支持此配置。
+通用适配不等于新增机型认证；其他型号均待独立实机验证。手动 --set 保持独立。
+HGX125（B200，BIOS 1.5）已验证
 opt 暂存回读及电源循环后的 8 项 active 值；NUMA 从 4 恢复为 2，
 8 张 B200 及 Slurm 注册通过验收，保留 DRAIN。
 B300 实机 opt、GPU 性能收益尚未验证。证据见 `bios-profiles/smc/`。

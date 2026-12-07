@@ -1,5 +1,6 @@
 """Translations for help text. Keep executable examples in the parser."""
 MESSAGES = {
+    "Intel CPU required; AMD opt is not implemented. Manual --set remains available.": "要求 Intel CPU；AMD 尚无 opt 配置，仍可使用 --set 手动修改。",
     "options": "选项",
     "optional arguments": "选项",
     "positional arguments": "位置参数",
@@ -77,7 +78,7 @@ MESSAGES = {
     "and requires a separate power cycle after 4 minutes.": "后请等待 4 分钟，再单独执行电源循环。",
     "Aivres may also restart immediately.": "Aivres 可能立即重启。",
     "bf3      Stage a BlueField-3 BIOS preset (EGM and PCIe option-ROM settings),": "bf3      在支持的机型上写入 BlueField-3 BIOS 预设（EGM、PCIe Option ROM），",
-    "opt      Stage a candidate SMC HGX B200/B300 optimization; OS controls EPB.": "opt      暂存 SMC HGX B200/B300 候选优化配置；EPB 由 OS 控制。",
+    "opt      Stage a capability-checked SMC Intel profile; OS controls EPB.": "opt      校验 BIOS 能力后暂存 SMC Intel 候选配置；EPB 由 OS 控制。",
     "Use --dry-run to preview. Never reboots; performance not yet validated.": "使用 --dry-run 预览。不自动重启；性能收益尚未验证。",
     "preview BIOS opt without writing": "只读预览 BIOS opt，不写入设置",
     "where supported.": "等待生效。",

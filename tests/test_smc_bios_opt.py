@@ -18,9 +18,12 @@ class Redfish:
         self.calls = []
         self.reject = None
         self.data = {
-            SYSTEM: {"Manufacturer": "Supermicro", "Model": name},
+            SYSTEM: {"Manufacturer": "Supermicro", "Model": name,
+                     "Bios": {"@odata.id": SYSTEM + "/Bios"},
+                     "ProcessorSummary": {"Model": "Intel(R) Xeon(R)", "Architecture": "x86"}},
             SYSTEM + "/Bios": {
                 "AttributeRegistry": "BiosAttributeRegistry.v1_0_0",
+                "@Redfish.Settings": {"SettingsObject": {"@odata.id": TARGET}},
                 "Attributes": {**OPT, "LatencyOptimizedMode": "Disabled",
                                "ENERGY_PERF_BIAS_CFGMode": "Balanced Performance",
                                "ACPIC6xEnumeration": "Auto", "PackageCState": "Auto"},
@@ -61,7 +64,7 @@ def device(rf):
     return d
 
 
-@pytest.mark.parametrize("name", ["SYS-822GS-NBRT", "SYS-822GS-NB3RT"])
+@pytest.mark.parametrize("name", ["SYS-822GS-NBRT", "SYS-822GS-NB3RT", "NEW-SMC-INTEL-MODEL"])
 def test_opt_preview_and_complete_staging(name):
     rf = Redfish(name)
     d = device(rf)
@@ -80,18 +83,20 @@ def test_opt_preview_and_complete_staging(name):
     assert all(c[0] == "GET" for c in rf.calls)
 
 
+@pytest.mark.parametrize("name", list(OPT))
 @pytest.mark.parametrize("failure", ["missing", "enum", "readonly", "duplicate"])
-def test_opt_rejects_incomplete_or_invalid_preset_before_patch(failure):
+def test_opt_rejects_incomplete_or_invalid_preset_before_patch(failure, name):
     rf = Redfish()
     rows = rf.data[REGISTRY]["RegistryEntries"]["Attributes"]
+    entry = next(row for row in rows if row["AttributeName"] == name)
     if failure == "missing":
-        del rf.data[SYSTEM + "/Bios"]["Attributes"]["SNC"]
+        del rf.data[SYSTEM + "/Bios"]["Attributes"][name]
     elif failure == "enum":
-        rows[4]["Value"] = [{"ValueName": "Auto"}]
+        entry["Value"] = [{"ValueName": "Auto"}]
     elif failure == "readonly":
-        rows[4]["ReadOnly"] = True
+        entry["ReadOnly"] = True
     else:
-        rows.append(copy.deepcopy(rows[4]))
+        rows.append(copy.deepcopy(entry))
     with pytest.raises(CapUnsupported):
         bios.collect(device(rf), "opt", None)
     assert all(c[0] == "GET" for c in rf.calls)
@@ -121,10 +126,11 @@ def test_opt_rejects_wrong_scope_without_writing(kind):
     opts = None
     if kind == "model":
         rf.data[SYSTEM]["Model"] = "UNKNOWN"
+        del rf.data[SYSTEM]["Bios"]
     elif kind == "vendor":
         rf.data[SYSTEM]["Manufacturer"] = "Other"
     elif kind == "system":
-        d.vars["system_id"] = "2"
+        d.vars["system_id"] = "../2"
     elif kind == "oem":
         from nodetools_runtime.oem.nvl.smc import SmcNvl
         d.odm = SmcNvl()
@@ -162,8 +168,9 @@ def test_opt_cli_help_and_completion():
         bios.collect(device(Redfish()), "base", opts)
 
 
+@pytest.mark.parametrize("failure", ["missing_field", "amd"])
 @pytest.mark.parametrize("dry_run", [True, False])
-def test_opt_actual_cli_single_and_mixed_batch(tmp_path, monkeypatch, capsys, dry_run):
+def test_opt_actual_cli_single_and_mixed_batch(tmp_path, monkeypatch, capsys, dry_run, failure):
     from nodetools_runtime import runtime
     inv = tmp_path / "inventory.ini"
     inv.write_text("[compute]\nHGX002 host=192.0.2.2\nHGX003 host=192.0.2.3\n"
@@ -171,9 +178,13 @@ def test_opt_actual_cli_single_and_mixed_batch(tmp_path, monkeypatch, capsys, dr
     transports = {}
 
     def build(host, options, **kwargs):
-        rf = Redfish()
+        rf = Redfish("NEW-SMC-INTEL-MODEL")
         if host.name == "HGX003":
-            rf.data[SYSTEM]["Model"] = "UNSUPPORTED-SMC-MODEL"
+            rf.data[SYSTEM]["Model"] = "NEW-SMC-MODEL"
+            if failure == "amd":
+                rf.data[SYSTEM]["ProcessorSummary"]["Model"] = "AMD EPYC 9754"
+            else:
+                del rf.data[SYSTEM + "/Bios"]["Attributes"]["SNC"]
         d = model.Device(host, redfish_factory=lambda _: rf)
         d.identity = {"manufacturer": "Supermicro", "model": rf.data[SYSTEM]["Model"]}
         transports[host.name] = rf
@@ -198,6 +209,7 @@ def test_opt_help_examples_cover_preview_and_write():
     assert "nodebios HGX002 opt --dry-run" in help_text
     assert "nodebios HGX002 opt" in help_text
     assert "OS controls EPB" in help_text
+    assert "AMD opt is not implemented" in help_text
 
 
 def test_opt_dry_run_without_opt_is_rejected_before_inventory(capsys):
@@ -275,3 +287,137 @@ def test_opt_hgx125_real_staging_sample():
     assert sample["os"]["after_numa_nodes"] == 2
     assert sample["os"]["same_gpu_uuids"]
     assert sample["verification"]["unexpected_active_changes"] == []
+
+
+@pytest.mark.parametrize("dry_run", [True, False])
+def test_opt_advertised_paths_respect_explicit_system(dry_run):
+    rf = Redfish("NEW-SMC-INTEL-MODEL")
+    d = device(rf)
+    selected = "/redfish/v1/Systems/Node_2"
+    parent = selected + "/FirmwareBios"
+    target = parent + "/Settings"
+    rf.data[selected] = rf.data.pop(SYSTEM)
+    rf.data[selected]["Bios"] = {"@odata.id": parent}
+    rf.data[parent] = rf.data.pop(SYSTEM + "/Bios")
+    rf.data[parent]["@Redfish.Settings"]["SettingsObject"]["@odata.id"] = target
+    rf.data[target] = rf.data.pop(TARGET)
+    d.vars["system_id"] = "Node_2"
+    bios.collect(d, "opt", SimpleNamespace(bios_dry_run=dry_run))
+    assert rf.calls[:3] == [("GET", selected), ("GET", parent), ("GET", REGISTRY)]
+    patches = [c for c in rf.calls if c[0] == "PATCH"]
+    assert patches == ([] if dry_run else [("PATCH", target, {"Attributes": OPT})])
+    assert not any(c[1].startswith(SYSTEM + "/") for c in rf.calls)
+    if dry_run:
+        bios.collect(d, "opt", None)
+    rf.calls.clear()
+    bios.collect(d, "opt", None)
+    assert all(c[0] == "GET" for c in rf.calls)
+
+
+@pytest.mark.parametrize("architecture", ["ARM", "AArch64", ""])
+def test_opt_rejects_non_x86_before_writing(architecture):
+    rf = Redfish("NEW-SMC-MODEL")
+    rf.data[SYSTEM]["ProcessorSummary"] = {"Architecture": architecture}
+    with pytest.raises(CapUnsupported, match="Intel x86"):
+        bios.collect(device(rf), "opt", None)
+    assert rf.calls == [("GET", SYSTEM)]
+
+
+@pytest.mark.parametrize("field", ["bios", "settings"])
+@pytest.mark.parametrize("bad", [
+    None, "", "https://other/Bios", "//other/Bios",
+    SYSTEM + "/Other", SYSTEM + "/Bios/../Settings",
+    SYSTEM + "/Bios/%2e%2e/Settings", SYSTEM + "/Bios/Settings?x=1",
+    SYSTEM + "/Bios/Settings#x", SYSTEM + "/Bios//Settings",
+])
+def test_opt_rejects_invalid_advertised_links(field, bad):
+    rf = Redfish("NEW-SMC-MODEL")
+    if field == "bios":
+        # A sibling of the selected system must never be accessed.
+        if bad == SYSTEM + "/Other":
+            bad = "/redfish/v1/Systems/2/Bios"
+        rf.data[SYSTEM]["Bios"] = {"@odata.id": bad}
+    else:
+        rf.data[SYSTEM + "/Bios"]["@Redfish.Settings"] = {
+            "SettingsObject": {"@odata.id": bad}}
+    with pytest.raises(CapUnsupported, match="local child"):
+        bios.collect(device(rf), "opt", None)
+    assert all(c[0] == "GET" for c in rf.calls)
+    assert not any(c[1] == bad for c in rf.calls)
+
+
+@pytest.mark.parametrize("name", ["SYS-822GS-NBRT", "NEW-SMC-MODEL"])
+def test_opt_missing_settings_only_has_verified_legacy_fallback(name):
+    rf = Redfish(name)
+    del rf.data[SYSTEM + "/Bios"]["@Redfish.Settings"]
+    if name == "SYS-822GS-NBRT":
+        bios.collect(device(rf), "opt", SimpleNamespace(bios_dry_run=True))
+        assert ("GET", TARGET) in rf.calls
+    else:
+        with pytest.raises(CapUnsupported, match="local child"):
+            bios.collect(device(rf), "opt", None)
+        assert all(c[0] == "GET" for c in rf.calls)
+        assert ("GET", TARGET) not in rf.calls
+
+
+def test_manual_set_on_new_smc_does_not_apply_opt():
+    rf = Redfish("NEW-SMC-MODEL")
+    bios.collect(device(rf), "status", SimpleNamespace(bios_updates=["SNC=Enabled"]))
+    assert [c for c in rf.calls if c[0] == "PATCH"] == [
+        ("PATCH", TARGET, {"Attributes": {"SNC": "Enabled"}})]
+
+
+@pytest.mark.parametrize("name", ["SYS-822GS-NBRT", "NEW-SMC-MODEL"])
+@pytest.mark.parametrize("summary", [
+    {"Model": "AMD EPYC 9754", "Architecture": "x86"},
+    {"Manufacturer": "Advanced Micro Devices, Inc.", "Architecture": "x86"},
+])
+def test_amd_never_receives_intel_profile_even_with_matching_fields(name, summary):
+    rf = Redfish(name)
+    rf.data[SYSTEM]["ProcessorSummary"] = summary
+    with pytest.raises(CapUnsupported, match="SMC AMD BIOS opt is not implemented"):
+        bios.collect(device(rf), "opt", None)
+    assert rf.calls == [("GET", SYSTEM)]
+
+
+@pytest.mark.parametrize("vendors", [
+    ["Intel", "Intel"], ["Intel", "AMD"], ["AMD", "AMD"], ["Intel", None],
+])
+def test_opt_scoped_processor_discovery(vendors):
+    rf = Redfish("NEW-SMC-MODEL")
+    rf.data[SYSTEM].pop("ProcessorSummary")
+    path = SYSTEM + "/Processors"
+    rf.data[SYSTEM]["Processors"] = {"@odata.id": path}
+    ids = [path + "/" + str(i) for i in range(len(vendors))]
+    rf.data[path] = {"Members": [{"@odata.id": oid} for oid in ids],
+                     "Members@odata.count": len(ids)}
+    for oid, vendor in zip(ids, vendors):
+        rf.data[oid] = {"ProcessorType": "CPU", "Manufacturer": vendor,
+                        "ProcessorArchitecture": "x86"}
+    if vendors == ["Intel", "Intel"]:
+        bios.collect(device(rf), "opt", None)
+        assert [c for c in rf.calls if c[0] == "PATCH"] == [
+            ("PATCH", TARGET, {"Attributes": OPT})]
+    else:
+        with pytest.raises(CapUnsupported):
+            bios.collect(device(rf), "opt", None)
+        assert all(c[0] == "GET" for c in rf.calls)
+    assert rf.calls[:4] == [("GET", SYSTEM), ("GET", path),
+                             ("GET", ids[0]), ("GET", ids[1])]
+
+
+def test_new_model_with_unknown_cpu_is_not_guessed_from_bios_attributes():
+    rf = Redfish("NEW-SMC-MODEL")
+    del rf.data[SYSTEM]["ProcessorSummary"]
+    with pytest.raises(CapUnsupported, match="Cannot identify CPU vendor"):
+        bios.collect(device(rf), "opt", None)
+    assert rf.calls == [("GET", SYSTEM)]
+
+
+def test_manual_set_remains_available_on_smc_amd():
+    rf = Redfish("NEW-SMC-AMD-MODEL")
+    rf.data[SYSTEM]["ProcessorSummary"] = {"Model": "AMD EPYC 9754"}
+    rf.data[SYSTEM + "/Bios"]["Attributes"] = {"SVMMode": "Enabled"}
+    bios.collect(device(rf), "status", SimpleNamespace(bios_updates=["SVMMode=Disabled"]))
+    assert [c for c in rf.calls if c[0] == "PATCH"] == [
+        ("PATCH", TARGET, {"Attributes": {"SVMMode": "Disabled"}})]

@@ -458,6 +458,20 @@ Redfish 读响应设 `redfish_timeout`（秒），建连设 `redfish_connect_tim
 提交待生效设置。KR9288 的嵌套设置使用 `组.属性=值`。先用 `nodebios NODE`
 确认属性名称和类型。提交后由操作者单独安排重启。
 
+SMC HGX 的 `opt` 按 BIOS 能力选择 Intel 候选配置，不再限制为两个型号。
+须完整支持 8 项目标属性及注册表允许值；新型号还须公布 BIOS 暂存路径。
+还须确认 CPU 为 Intel；AMD 尚无对应 opt 配置，仍可用 `--set` 手动修改。
+SMC NVL 不支持此配置。先预览，再按需暂存；不会自动重启。
+通用适配不代表新型号已经过实机或性能验证。手动 `--set` 保持独立，不能与 `opt` 混用。
+
+```bash
+./nodebios NODE opt --dry-run
+./nodebios NODE opt
+./nodebios NODE --set SNC=Disabled
+./nodebios NODE pending
+```
+
+
 ### 按网卡设置网络启动优先级
 
 ```bash

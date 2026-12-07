@@ -735,7 +735,21 @@ Targets: WorkloadProfile/SNC/IntelVirtualizationTechnology=Disabled;
 PowerPerformanceTuning=OS Controls EPB; LatencyOptimizedMode=Enabled;
 LLCDeadLineAlloc=Disabled; KTIPrefetch=Enabled; StaleAtoS=Disabled.
 Do not alter C-states, SMT, memory clocks or MMIO. Base retains its two controls.
-Other models and SMC NVL have no opt implementation. HGX125 (B200, BIOS 1.5)
+SMC HGX now selects this Intel profile by capability rather than model name.
+All eight string attributes must exist and the firmware registry must permit
+every writable target; incomplete profiles fail before any write. Honor
+explicit system_id and advertised Bios / @Redfish.Settings links, restricted
+to children of the selected resource. Only the two legacy models above on
+Systems/1 may use Bios/SD when links are absent. Reject a reported non-x86
+architecture. New models also require positive Intel CPU identification from
+ProcessorSummary or a complete collection of CPUs linked by the selected
+system. Reject unknown or mixed vendors and incomplete collections. Only
+the two legacy models may use established Intel hardware evidence when CPU
+information is absent. AMD is x86 too: explicitly reject Intel opt on AMD;
+AMD opt needs its own profile. Manual --set remains available on AMD.
+SMC NVL remains unsupported. Generic compatibility does not
+certify additional models; each needs hardware evidence. Manual --set remains
+independent. HGX125 (B200, BIOS 1.5)
 passed real opt staging and all eight active-value checks after power cycling.
 NUMA changed from 4 to 2; all eight B200 GPUs and Slurm registration were
 verified. DRAIN remains set. B300 real opt and GPU performance remain untested.

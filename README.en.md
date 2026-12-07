@@ -501,6 +501,22 @@ On Supermicro and Aivres/KAYTUS, `nodebios NODE --set KEY=VALUE` stages
 a pending BIOS setting. Use `Group.Attribute=value` for nested KR9288 settings.
 Check attribute names and types with `nodebios NODE`. Schedule the reboot separately.
 
+SMC HGX `opt` selects a candidate Intel profile by BIOS capability, without a
+model whitelist. All eight target attributes and registry values must be
+supported; new models must advertise their BIOS settings resource. SMC NVL is
+unsupported. Intel CPU identification is required; AMD opt is not implemented,
+but manual `--set` remains available on AMD. Preview before staging; opt never reboots automatically. Generic
+compatibility does not certify new hardware or performance. Manual `--set`
+remains independent and cannot be combined with `opt`.
+
+```bash
+./nodebios NODE opt --dry-run
+./nodebios NODE opt
+./nodebios NODE --set SNC=Disabled
+./nodebios NODE pending
+```
+
+
 ### Network boot priority by adapter
 
 ```bash

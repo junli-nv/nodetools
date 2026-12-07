@@ -1,5 +1,6 @@
-"""Candidate HGX BIOS optimization; staging is not performance certification."""
+"""Capability-checked SMC Intel BIOS profile; staging is not certification."""
 
+import re
 from urllib.parse import quote
 
 from ...errors import CapUnsupported
@@ -7,7 +8,8 @@ from ...subjects import bios, common
 
 SYSTEM = "/redfish/v1/Systems/1"
 TARGET = SYSTEM + "/Bios/SD"
-MODELS = {"SYS-822GS-NBRT", "SYS-822GS-NB3RT"}
+# Only these legacy layouts may omit advertised BIOS/settings links.
+LEGACY_MODELS = {"SYS-822GS-NBRT", "SYS-822GS-NB3RT"}
 OPT = {
     "WorkloadProfile": "Disabled",
     "SNC": "Disabled",
@@ -60,21 +62,109 @@ def _registry(device, active):
             raise CapUnsupported("BIOS opt does not support {}={}".format(name, value))
 
 
+def _child_path(path, parent):
+    if (not isinstance(path, str) or not path.startswith(parent + "/")
+            or not re.fullmatch(r"/[A-Za-z0-9_.~/-]+", path)
+            or any(part in ("", ".", "..") for part in path[1:].split("/"))):
+        raise CapUnsupported("BIOS opt requires a local child resource of " + parent)
+    return path
+
+
+def _cpu_vendor(data):
+    text = " ".join(str(data.get(key) or "") for key in ("Manufacturer", "Model")).lower()
+    intel = bool(re.search(r"\bintel\b|genuineintel", text))
+    amd = bool(re.search(r"\bamd\b|advanced micro devices|authenticamd", text))
+    if intel and amd:
+        return "ambiguous"
+    architecture = data.get("ProcessorArchitecture", data.get("Architecture"))
+    if architecture is not None and architecture not in ("x86", "x86-64", "x86_64"):
+        return "other"
+    return "amd" if amd else "intel" if intel else None
+
+
+def _require_intel(device, system_path, system, legacy):
+    summary = system.get("ProcessorSummary") or {}
+    if not isinstance(summary, dict):
+        raise CapUnsupported("Cannot identify CPU vendor for BIOS opt")
+    vendor = _cpu_vendor(summary)
+    if vendor is None:
+        advertised = system.get("Processors")
+        if advertised is None and legacy:
+            # Existing model evidence establishes Intel CPUs on these layouts.
+            return
+        if advertised is None:
+            raise CapUnsupported("Cannot identify CPU vendor for BIOS opt")
+        path = advertised.get("@odata.id") if isinstance(advertised, dict) else None
+        path = _child_path(path, system_path)
+        collection = common.resource(device, path, required=True)
+        members = collection.get("Members")
+        if (not isinstance(members, list) or not members
+                or collection.get("Members@odata.nextLink")
+                or collection.get("Members@odata.count", len(members)) != len(members)):
+            raise CapUnsupported("BIOS opt requires complete CPU identification")
+        vendors, seen = [], set()
+        for member in members:
+            oid = member.get("@odata.id") if isinstance(member, dict) else None
+            oid = _child_path(oid, path)
+            if oid in seen:
+                raise CapUnsupported("BIOS opt requires unique processor resources")
+            seen.add(oid)
+            cpu = common.resource(device, oid, required=True)
+            if (cpu.get("Status") or {}).get("State") == "Absent":
+                continue
+            if cpu.get("ProcessorType", "CPU") != "CPU":
+                continue
+            vendors.append(_cpu_vendor(cpu))
+        vendor = "intel" if vendors and all(v == "intel" for v in vendors) else (
+            "amd" if "amd" in vendors else None)
+    if vendor == "amd":
+        raise CapUnsupported("SMC AMD BIOS opt is not implemented; Intel settings are not applicable. "
+                             "Use nodebios NODE --set KEY=VALUE for manual settings.")
+    if vendor != "intel":
+        raise CapUnsupported("BIOS opt requires a positively identified Intel CPU")
+
+
+def _resources(device):
+    system_path = common.system_path(
+        device, device.vars.get("system_id") or device.odm.bios_system)
+    system = common.resource(device, system_path, required=True)
+    vendor = re.sub(r"[^a-z0-9]", "", str(system.get("Manufacturer") or "").lower())
+    if vendor not in {"supermicro", "supermicroinc", "supermicrocomputer",
+                      "supermicrocomputerinc"}:
+        raise CapUnsupported("BIOS opt requires a Supermicro system")
+    summary = system.get("ProcessorSummary") or {}
+    if not isinstance(summary, dict):
+        raise CapUnsupported("Cannot identify CPU vendor for BIOS opt")
+    architecture = summary.get("Architecture")
+    if architecture is not None and architecture not in ("x86", "x86-64", "x86_64"):
+        raise CapUnsupported("SMC BIOS opt requires the Intel x86 profile")
+    legacy = (system_path == SYSTEM
+              and str(system.get("Model") or "").upper() in LEGACY_MODELS)
+    _require_intel(device, system_path, system, legacy)
+    advertised = system.get("Bios")
+    if advertised is None and legacy:
+        path = SYSTEM + "/Bios"
+    else:
+        path = advertised.get("@odata.id") if isinstance(advertised, dict) else None
+    path = _child_path(path, system_path)
+    active = common.resource(device, path, required=True)
+    settings = active.get("@Redfish.Settings")
+    if settings is None and legacy and path == SYSTEM + "/Bios":
+        target = TARGET
+    else:
+        obj = settings.get("SettingsObject") if isinstance(settings, dict) else None
+        target = obj.get("@odata.id") if isinstance(obj, dict) else None
+    return active, _child_path(target, path)
+
+
 def apply_opt(device, dry_run=False):
-    if common.system_path(device, device.vars.get("system_id") or "1") != SYSTEM:
-        raise CapUnsupported("SMC BIOS opt requires Systems/1")
-    system = common.resource(device, SYSTEM, required=True)
-    vendor = str(system.get("Manufacturer") or "").lower().replace(" ", "")
-    if (str(system.get("Model") or "").upper() not in MODELS
-            or "supermicro" not in vendor):
-        raise CapUnsupported("BIOS opt is implemented only for SMC SYS-822GS-NBRT/NB3RT")
-    active = common.resource(device, SYSTEM + "/Bios", required=True)
+    active, target = _resources(device)
     current = active.get("Attributes") or {}
     missing = [k for k in OPT if not isinstance(current.get(k), str)]
     if missing:
         raise CapUnsupported("Missing BIOS opt fields: " + ", ".join(missing))
     _registry(device, active)
-    pending = common.resource(device, TARGET, required=True).get("Attributes") or {}
+    pending = common.resource(device, target, required=True).get("Attributes") or {}
     rows = ["{}: {}: active={}, pending={}, target={}".format(
         device.name, k, current[k], pending.get(k, "<none>"), v) for k, v in OPT.items()]
     if dry_run:
@@ -82,7 +172,7 @@ def apply_opt(device, dry_run=False):
     if all(current[k] == v and pending.get(k, v) == v for k, v in OPT.items()):
         return [device.name + ": BIOS opt already active."]
     if any(pending.get(k) != v for k, v in OPT.items()):
-        bios.stage_flat_base(device, TARGET, dict(OPT))
+        bios.stage_flat_base(device, target, dict(OPT))
     return rows + [
         device.name + ": BIOS opt pending settings verified; active BIOS may differ.",
         device.name + ": Allow 4 minutes, then power-cycle separately and verify active BIOS.",
