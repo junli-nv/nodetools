@@ -703,6 +703,40 @@ inside fields become `_`, so `grep -v ,OK` works. `--summary` prints
 
 ### BIOS base / opt per model (development contract)
 
+#### Consistent profile structure and shared execution logic (mandatory)
+
+- All OEMs use `OPT_INTEL` / `OPT_AMD` dictionaries of
+  `{canonical attribute name: target value}`, with field aliases in `ALIASES`.
+  Unsupported CPU profiles must fail explicitly, never pretend support with
+  empty dictionaries.
+- **Share policy and execution logic; do not require different vendors or CPUs
+  to use identical BIOS field names or values.** OEM adapters retain targets,
+  field/value mappings, resource paths and justified firmware differences.
+- Reuse shared CPU/target identification, field discovery, completeness and type
+  checks, registry writability/allowed-value validation, preview, idempotence,
+  staging, error handling and complete target readback. Do not copy entire
+  workflows for new OEMs. Consolidate existing variants through explicit,
+  tested extension points.
+- Preserve `nodebios NODE opt --dry-run` and `nodebios NODE opt`. Preview never
+  writes. Missing controls, unsupported values or ambiguous identity reject the
+  entire profile. Missing required metadata must fail; never guess enum IDs.
+- Preserve real ETag, settings-path and display-value/numeric-ID differences.
+  Shared code must not remove required vendor checks. Regression-test existing
+  OEM request, output and failure semantics when changing shared behavior.
+- Keep one NUMA domain per CPU socket and disable CPU virtualization:
+  Intel SNC/VMX disabled; AMD NPS1/SVM disabled, with extra NUMA splitting
+  checked. Formal SPEC results supply candidates, not authority to override
+  operator policy or replace hardware acceptance.
+- Keep base, opt and explicit manual --set separate. Consolidation must not
+  expand base writes or silently override manual settings. Opt never reboots.
+  Validate staging, activation, OS topology and performance separately.
+
+Current state: SMC and Aivres/KAYTUS target dictionary naming is unified;
+CPU and path checks are shared. Registry handling, preview, staging and
+readback still have separate implementations and remain consolidation work.
+
+#### NUMA, virtualization and reference sources
+
 - **The common target is one NUMA domain per CPU socket, with CPU virtualization disabled.**
   Intel uses SNC=Disabled and VMX / Intel Virtualization Technology=Disabled.
   AMD uses NPS1 and SVM=Disabled, with L3 Cache as NUMA and other extra splitting

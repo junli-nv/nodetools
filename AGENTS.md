@@ -191,3 +191,11 @@ AMD uses NPS1 with L3 Cache as NUMA disabled, never NPS0 across sockets.
 CPU virtualization must be disabled (Intel VMX / AMD SVM). CPU reference
 configurations can be found on the SPEC CPU website; record actual formal
 result provenance and policy overrides. Verify OS topology after activation.
+
+BIOS profiles must use consistent OPT_INTEL / OPT_AMD target dictionaries,
+with field aliases separate. Share identity, capability/registry validation,
+preview, idempotence, staging and complete readback logic across OEMs.
+Keep only targets, mappings, paths and justified firmware differences in OEM
+adapters. Do not copy full workflows or equate shared policy with identical
+hardware values. Preserve base / opt / manual --set separation and evidence gates.
+Track incomplete workflow consolidation explicitly in the developer guides.

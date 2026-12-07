@@ -8,17 +8,25 @@ from ...subjects import common
 from ..bios_checks import child_path, processor_vendor
 
 # Formal sources and exclusions are recorded in docs/bios-profiles/aivres/README.md.
-INTEL = (
-    (("SNC", "SubNumaCluster", "SubNumaClustering"), "Disabled"),
-    (("VMX", "IntelVirtualizationTechnology"), "Disabled"),
-    (("Hardware Prefetcher", "HardwarePrefetch"), "Disabled"),
-)
-AMD = (
-    (("NUMA nodes per socket", "NumaNodePerSocket", "NPS"), "NPS1"),
-    (("SVM Mode", "SVM"), "Disabled"),
-    (("L3 Cache as NUMA Domain", "ACPI SRAT L3 Cache as NUMA Domain",
-      "LLC as NUMA Domain"), "Disabled"),
-)
+OPT_INTEL = {
+    "SNC": "Disabled",
+    "IntelVirtualizationTechnology": "Disabled",
+    "HardwarePrefetcher": "Disabled",
+}
+OPT_AMD = {
+    "NumaNodesPerSocket": "NPS1",
+    "SVMMode": "Disabled",
+    "L3CacheAsNumaDomain": "Disabled",
+}
+ALIASES = {
+    "SNC": ("SNC", "SubNumaCluster", "SubNumaClustering"),
+    "IntelVirtualizationTechnology": ("VMX", "IntelVirtualizationTechnology"),
+    "HardwarePrefetcher": ("Hardware Prefetcher", "HardwarePrefetch"),
+    "NumaNodesPerSocket": ("NUMA nodes per socket", "NumaNodePerSocket", "NPS"),
+    "SVMMode": ("SVM Mode", "SVM"),
+    "L3CacheAsNumaDomain": ("L3 Cache as NUMA Domain",
+                          "ACPI SRAT L3 Cache as NUMA Domain", "LLC as NUMA Domain"),
+}
 EXTRA_TOPOLOGY = ("NodeInterleaving", "SocketInterleaving", "VirtualNuma")
 
 
@@ -42,9 +50,10 @@ def leaves(data, prefix=()):
 
 
 def choose_fields(current, vendor):
-    profile = INTEL if vendor == "intel" else AMD
+    profile = OPT_INTEL if vendor == "intel" else OPT_AMD
     selected = {}
-    for aliases, target in profile:
+    for control, target in profile.items():
+        aliases = ALIASES.get(control, (control,))
         names = {normalized(name) for name in aliases}
         matches = [path for path in current if normalized(path[-1]) in names]
         if len(matches) != 1:

@@ -11,7 +11,7 @@ SYSTEM = "/redfish/v1/Systems/1"
 TARGET = SYSTEM + "/Bios/SD"
 # Only these legacy layouts may omit advertised BIOS/settings links.
 LEGACY_MODELS = {"SYS-822GS-NBRT", "SYS-822GS-NB3RT"}
-OPT = {
+OPT_INTEL = {
     "WorkloadProfile": "Disabled",
     "SNC": "Disabled",
     "IntelVirtualizationTechnology": "Disabled",
@@ -46,11 +46,11 @@ def _registry(device, active):
         if not isinstance(row, dict):
             continue
         name = row.get("AttributeName")
-        if name in OPT:
+        if name in OPT_INTEL:
             if name in entries:
                 raise CapUnsupported("Ambiguous BIOS registry field: " + name)
             entries[name] = row
-    for name, value in OPT.items():
+    for name, value in OPT_INTEL.items():
         row = entries.get(name, {})
         values = [v for v in row.get("Value", []) if isinstance(v, dict)]
         allowed = [v.get("ValueName") for v in values]
@@ -99,19 +99,19 @@ def _resources(device):
 def apply_opt(device, dry_run=False):
     active, target = _resources(device)
     current = active.get("Attributes") or {}
-    missing = [k for k in OPT if not isinstance(current.get(k), str)]
+    missing = [k for k in OPT_INTEL if not isinstance(current.get(k), str)]
     if missing:
         raise CapUnsupported("Missing BIOS opt fields: " + ", ".join(missing))
     _registry(device, active)
     pending = common.resource(device, target, required=True).get("Attributes") or {}
     rows = ["{}: {}: active={}, pending={}, target={}".format(
-        device.name, k, current[k], pending.get(k, "<none>"), v) for k, v in OPT.items()]
+        device.name, k, current[k], pending.get(k, "<none>"), v) for k, v in OPT_INTEL.items()]
     if dry_run:
         return rows + [device.name + ": BIOS opt preview only; no settings written."]
-    if all(current[k] == v and pending.get(k, v) == v for k, v in OPT.items()):
+    if all(current[k] == v and pending.get(k, v) == v for k, v in OPT_INTEL.items()):
         return [device.name + ": BIOS opt already active."]
-    if any(pending.get(k) != v for k, v in OPT.items()):
-        bios.stage_flat_base(device, target, dict(OPT))
+    if any(pending.get(k) != v for k, v in OPT_INTEL.items()):
+        bios.stage_flat_base(device, target, dict(OPT_INTEL))
     return rows + [
         device.name + ": BIOS opt pending settings verified; active BIOS may differ.",
         device.name + ": Allow 4 minutes, then power-cycle separately and verify active BIOS.",

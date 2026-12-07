@@ -7,7 +7,7 @@ from nodetools_runtime import cli, completion, model, oem
 from nodetools_runtime.errors import CapUnsupported, NodetoolsError, TransportError
 from nodetools_runtime.inventory import Host
 from nodetools_runtime.oem.hgx.smc import _BIOS_BASE
-from nodetools_runtime.oem.hgx.smc_bios import OPT, SYSTEM, TARGET
+from nodetools_runtime.oem.hgx.smc_bios import OPT_INTEL, SYSTEM, TARGET
 from nodetools_runtime.subjects import bios
 
 REGISTRY = "/redfish/v1/Registries/BiosAttributeRegistry"
@@ -24,14 +24,14 @@ class Redfish:
             SYSTEM + "/Bios": {
                 "AttributeRegistry": "BiosAttributeRegistry.v1_0_0",
                 "@Redfish.Settings": {"SettingsObject": {"@odata.id": TARGET}},
-                "Attributes": {**OPT, "LatencyOptimizedMode": "Disabled",
+                "Attributes": {**OPT_INTEL, "LatencyOptimizedMode": "Disabled",
                                "ENERGY_PERF_BIAS_CFGMode": "Balanced Performance",
                                "ACPIC6xEnumeration": "Auto", "PackageCState": "Auto"},
             },
             TARGET: {"Attributes": {}},
             REGISTRY: {"RegistryEntries": {"Attributes": [
                 {"AttributeName": k, "Type": "Enumeration", "ReadOnly": False,
-                 "Value": [{"ValueName": v}]} for k, v in OPT.items()
+                 "Value": [{"ValueName": v}]} for k, v in OPT_INTEL.items()
             ]}},
         }
 
@@ -73,17 +73,17 @@ def test_opt_preview_and_complete_staging(name):
     assert all(call[0] == "GET" for call in rf.calls)
     bios.collect(d, "opt", None)
     patches = [c for c in rf.calls if c[0] == "PATCH"]
-    assert patches == [("PATCH", TARGET, {"Attributes": OPT})]
-    assert rf.data[TARGET]["Attributes"] == OPT
-    assert "ENERGY_PERF_BIAS_CFGMode" not in OPT
-    assert not any("CState" in key or "C6" in key for key in OPT)
-    assert OPT["PowerPerformanceTuning"] == "OS Controls EPB"
+    assert patches == [("PATCH", TARGET, {"Attributes": OPT_INTEL})]
+    assert rf.data[TARGET]["Attributes"] == OPT_INTEL
+    assert "ENERGY_PERF_BIAS_CFGMode" not in OPT_INTEL
+    assert not any("CState" in key or "C6" in key for key in OPT_INTEL)
+    assert OPT_INTEL["PowerPerformanceTuning"] == "OS Controls EPB"
     rf.calls.clear()
     bios.collect(d, "opt", None)
     assert all(c[0] == "GET" for c in rf.calls)
 
 
-@pytest.mark.parametrize("name", list(OPT))
+@pytest.mark.parametrize("name", list(OPT_INTEL))
 @pytest.mark.parametrize("failure", ["missing", "enum", "readonly", "duplicate"])
 def test_opt_rejects_incomplete_or_invalid_preset_before_patch(failure, name):
     rf = Redfish()
@@ -111,7 +111,7 @@ def test_opt_checks_pending_readback():
 
 def test_opt_already_active_and_base_unchanged():
     rf = Redfish()
-    rf.data[SYSTEM + "/Bios"]["Attributes"].update(OPT)
+    rf.data[SYSTEM + "/Bios"]["Attributes"].update(OPT_INTEL)
     assert bios.collect(device(rf), "opt", None) == ["HGX002: BIOS opt already active."]
     assert all(c[0] == "GET" for c in rf.calls)
     assert _BIOS_BASE == {"Attributes": {
@@ -231,7 +231,7 @@ def test_opt_real_b200_readonly_sample():
     rf = Redfish()
     rf.data = sample["resources"]
     rows = bios.collect(device(rf), "opt", SimpleNamespace(bios_dry_run=True))
-    assert len(rows) == len(OPT) + 1
+    assert len(rows) == len(OPT_INTEL) + 1
     assert "no settings written" in rows[-1]
     assert rf.calls == [
         ("GET", SYSTEM),
@@ -240,14 +240,14 @@ def test_opt_real_b200_readonly_sample():
         ("GET", "/registries/BiosAttributeRegistry.1.0.0.json"),
         ("GET", TARGET),
     ]
-    for name, value in OPT.items():
+    for name, value in OPT_INTEL.items():
         assert any(f"{name}:" in row and f"target={value}" in row for row in rows)
 
 
 def test_opt_display_label_is_not_used_when_active_uses_registry_id():
     rf = Redfish()
     entry = rf.data[REGISTRY]["RegistryEntries"]["Attributes"][0]
-    entry["Value"] = [{"ValueName": "0", "ValueDisplayName": OPT["WorkloadProfile"]}]
+    entry["Value"] = [{"ValueName": "0", "ValueDisplayName": OPT_INTEL["WorkloadProfile"]}]
     rf.data[SYSTEM + "/Bios"]["Attributes"]["WorkloadProfile"] = "0"
     with pytest.raises(CapUnsupported, match="WorkloadProfile"):
         bios.collect(device(rf), "opt", None)
@@ -264,21 +264,21 @@ def test_opt_hgx125_real_staging_sample():
     assert f"{digest}  {path.name}" in (folder / "SHA256SUMS").read_text().splitlines()
     sample = json.loads(path.read_text())
     assert sample["patch_count"] == 1
-    assert sample["patches"][0]["body"] == {"Attributes": OPT}
+    assert sample["patches"][0]["body"] == {"Attributes": OPT_INTEL}
     before = sample["states"]["before"]["resources"]
     after = sample["states"]["after_stage"]["resources"]
     assert before[SYSTEM + "/Bios"]["Attributes"]["SNC"] == "Auto"
     assert before[SYSTEM + "/Bios"]["Attributes"]["IntelVirtualizationTechnology"] == "Enabled"
-    assert after[TARGET]["Attributes"] == OPT
-    assert sample["states"]["after_activation"]["resources"][SYSTEM + "/Bios"]["Attributes"] == OPT
+    assert after[TARGET]["Attributes"] == OPT_INTEL
+    assert sample["states"]["after_activation"]["resources"][SYSTEM + "/Bios"]["Attributes"] == OPT_INTEL
     assert before[SYSTEM + "/Bios"]["Attributes"] == after[SYSTEM + "/Bios"]["Attributes"]
     rf = Redfish()
     rf.data = copy.deepcopy(before)
     bios.collect(device(rf), "opt", None)
     assert [c for c in rf.calls if c[0] == "PATCH"] == [
-        ("PATCH", TARGET, {"Attributes": OPT}),
+        ("PATCH", TARGET, {"Attributes": OPT_INTEL}),
     ]
-    assert rf.data[TARGET]["Attributes"] == OPT
+    assert rf.data[TARGET]["Attributes"] == OPT_INTEL
     rf.data.update(copy.deepcopy(sample["states"]["after_activation"]["resources"]))
     rf.calls.clear()
     assert bios.collect(device(rf), "opt", None) == ["HGX002: BIOS opt already active."]
@@ -305,7 +305,7 @@ def test_opt_advertised_paths_respect_explicit_system(dry_run):
     bios.collect(d, "opt", SimpleNamespace(bios_dry_run=dry_run))
     assert rf.calls[:3] == [("GET", selected), ("GET", parent), ("GET", REGISTRY)]
     patches = [c for c in rf.calls if c[0] == "PATCH"]
-    assert patches == ([] if dry_run else [("PATCH", target, {"Attributes": OPT})])
+    assert patches == ([] if dry_run else [("PATCH", target, {"Attributes": OPT_INTEL})])
     assert not any(c[1].startswith(SYSTEM + "/") for c in rf.calls)
     if dry_run:
         bios.collect(d, "opt", None)
@@ -397,7 +397,7 @@ def test_opt_scoped_processor_discovery(vendors):
     if vendors == ["Intel", "Intel"]:
         bios.collect(device(rf), "opt", None)
         assert [c for c in rf.calls if c[0] == "PATCH"] == [
-            ("PATCH", TARGET, {"Attributes": OPT})]
+            ("PATCH", TARGET, {"Attributes": OPT_INTEL})]
     else:
         with pytest.raises(CapUnsupported):
             bios.collect(device(rf), "opt", None)
