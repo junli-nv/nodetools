@@ -44,3 +44,5 @@ git diff --check
 ```
 
 也可在对应平台/代际目录运行 `sha256sum -c SHA256SUMS`。
+
+Generic platform sample: [HPE DL325 Gen10 Plus / iLO 5 v2.96](generic/gen10plus/MANIFEST.json). Independent of HGX/NVL; certification covers only the model manifest's listed capabilities.

@@ -25,7 +25,7 @@ def _number(value):
 def _node_power(items, field, source, names=_NODE_POWER):
     for item in items:
         value = _number(item.get(field))
-        name = item.get("Name") or item.get("Id")
+        name = item.get("Name") or item.get("Id") or item.get("MemberId")
         if value is not None and _key(name) in names:
             return dict(kind="node_power", id=item.get("Id") or name, name=name,
                         value=value, unit="W", source=item.get("@odata.id") or source)
@@ -50,6 +50,9 @@ def _power(device):
     suffix = getattr(device.odm, "monitor_sensor_collection", None)
     control_name = getattr(device.odm, "monitor_power_control", None)
     names = _NODE_POWER | {_key(control_name)} if control_name else _NODE_POWER
+    control_member = getattr(device.odm, "monitor_power_member", None)
+    if control_member is not None:
+        names = names | {_key(control_member)}
     def read_power(cid):
         base = "/redfish/v1/Chassis/{}".format(cid)
         path = base + "/Power"
@@ -204,6 +207,13 @@ def collect(device):
         missing = sorted(set(expected) - valid)
         if missing:
             raise NodetoolsError("incomplete monitor data: unavailable readings=" + ", ".join(missing))
+    required = getattr(device.odm, "monitor_required_kinds", ())
+    available = {row["kind"] for row in readings if _number(row.get("value")) is not None}
+    if set(required) - available:
+        raise NodetoolsError("incomplete monitor data: missing " + ", ".join(sorted(set(required) - available)))
+    supply_count = getattr(device.odm, "monitor_psu_count", None)
+    if supply_count is not None and sum(row["kind"] == "psu" for row in readings) != supply_count:
+        raise NodetoolsError("incomplete monitor data: physical PSU count mismatch")
     if failures and not readings:
         raise NodetoolsError("; ".join(failures))
     return readings

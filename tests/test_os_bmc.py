@@ -155,3 +155,68 @@ def test_verification_direct_or_scoped_discovery(monkeypatch, fixed):
     assert tool.verify(NS(name="sw", address="192.0.2.1"), "test", "test", path if fixed else None, 10).startswith("HTTP 200")
     assert calls == ([path] if fixed else ["/redfish/v1/Systems", path])
     assert closed == [True]
+
+
+def test_hpe_empty_user_placeholder_crud():
+    import re
+    fake = Ipmi()
+    def hpe(argv, **kwargs):
+        result = fake(argv, **kwargs)
+        result.stdout = re.sub(r"(?m)^(\d+)\s{2,}(false)",
+                               r"\1 (Empty User) \2", result.stdout)
+        return result
+    listing = agent.provision(request("list", ""), hpe)
+    assert [row["name"] for row in listing["users"]] == ["root", "nvis"]
+    result = agent.provision(request("upsert", "tester"), hpe)
+    assert result["ok"] and result["slot"] == 8
+    assert fake.names[2] == "nvis" and fake.names[1] == "root"
+    result = agent.provision(request("delete", "tester"), hpe)
+    assert result["ok"] and not fake.names[8] and not fake.rights[8]
+    assert fake.names[2] == "nvis" and fake.names[1] == "root"
+
+
+def test_hpe_delete_revokes_access_before_redfish_cleanup():
+    fake = Ipmi()
+    def hpe(argv, **kwargs):
+        result = fake(argv, **kwargs)
+        result.stdout = result.stdout.replace("false false false NO ACCESS",
+                                              "true true true NO ACCESS")
+        return result
+    result = agent.provision(request("delete", "nvis", defer_name_clear=True), hpe)
+    assert result["ok"] and result["deleted"] is False
+    assert result["completed"] == ["disable user", "revoke access"]
+    assert fake.names[2] == "nvis" and not fake.rights[2]
+    assert not any(row[:3] == ["user", "set", "name"] for row in fake.calls)
+
+
+def test_no_sol_is_explicitly_preserved(tmp_path, monkeypatch, capsys):
+    inv = tmp_path / "inventory.ini"
+    inv.write_text("[compute]\ncp host=192.0.2.1\n")
+    fake = Ipmi()
+    def ssh(host, options, command, deadline, **kwargs):
+        data = json.loads(kwargs["input_text"])
+        assert data["sol"] is False
+        result = agent.provision(data, fake)
+        return NS(returncode=0, stdout=json.dumps(result))
+    monkeypatch.setattr(tool.ssh, "run", ssh)
+    monkeypatch.setattr(tool, "verify", lambda *a: "HTTP 200")
+    assert cli.main(["nodeos", "cp", "bmc", "adduser", "tester", "ExamplePass1!",
+                     "--no-sol", "-i", str(inv)]) == 0
+
+
+def test_hpe_default_cli_does_not_configure_sol(tmp_path, monkeypatch, capsys):
+    inv = tmp_path / "inventory.ini"
+    inv.write_text("[compute]\ncp host=192.0.2.1\n[compute:vars]\n"
+                   "platform=generic\noem=hpe\ngeneration=gen10plus\n"
+                   "system_model=ProLiant DL325 Gen10 Plus\n")
+    fake = Ipmi()
+    def ssh(host, options, command, deadline, **kwargs):
+        data = json.loads(kwargs["input_text"])
+        assert data["sol"] is False
+        result = agent.provision(data, fake)
+        return NS(returncode=0, stdout=json.dumps(result))
+    monkeypatch.setattr(tool.ssh, "run", ssh)
+    monkeypatch.setattr(tool, "verify", lambda *a: "HTTP 200")
+    assert cli.main(["nodeos", "cp", "bmc", "adduser", "tester", "ExamplePass1!",
+                     "-i", str(inv)]) == 0
+    assert not any(args[0] == "sol" for args in fake.calls)

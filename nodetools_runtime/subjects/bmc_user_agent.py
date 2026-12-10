@@ -23,7 +23,10 @@ def users(text):
         ident = int(ident)
         if ident in result:
             raise ValueError("duplicate IPMI user ID")
-        result[ident] = dict(name=name.strip(), callin=callin.lower() == "true",
+        name = name.strip()
+        if name.casefold() == "(empty user)":
+            name = ""
+        result[ident] = dict(name=name, callin=callin.lower() == "true",
                              link=link.lower() == "true", ipmi=ipmi.lower() == "true",
                              privilege=privilege.strip())
     if not result:
@@ -124,18 +127,26 @@ def provision(payload, call=subprocess.run):
                  "callin=off", "ipmi=off", "link=off", "privilege=15"]),
                 ("clear name", ["user", "set", "name", ident, ""]),
             ]
+            if payload.get("defer_name_clear"):
+                steps = steps[:2]
             if not payload.get("apply"):
                 return answer(ok=True, applied=False, completed=[], plan=[v[0] for v in steps])
             for stage, argv in steps:
                 ipmi(stage, *argv)
                 completed.append(stage)
             after = users(ipmi("read back users", "user", "list", channel))
-            if ident in after and (after[ident]["name"] or after[ident]["link"] or after[ident]["ipmi"]):
+            if payload.get("defer_name_clear"):
+                remaining = [row for row in after.values() if row["name"] == name]
+                if len(remaining) > 1 or any(row["privilege"] != "NO ACCESS" for row in remaining):
+                    raise RuntimeError("HPE user access revocation failed readback")
+            elif ident in after and (after[ident]["name"] or after[ident]["link"] or after[ident]["ipmi"]):
                 raise RuntimeError("user deletion failed readback")
-            return answer(ok=True, applied=True, completed=completed, deleted=True)
+            return answer(ok=True, applied=True, completed=completed, deleted=not payload.get("defer_name_clear", False))
         if ident is None:
             empty = [k for k, v in before.items() if k >= 2 and not v["name"]]
             ident = named[0] if named else 8 if 8 in empty else next(iter(empty), None)
+        if ident is None:
+            raise ValueError("no empty BMC user slot available")
         if ident is not None and ident < 2:
             raise ValueError("reserved user ID cannot be modified")
         if ident not in before:

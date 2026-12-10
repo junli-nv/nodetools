@@ -2083,6 +2083,290 @@
       "live_validation": "2026-11-28: real CLI default, node-first, legacy and debug reads; 31 complete components, three GETs.",
       "unverified_scope": "Other firmware and writes; this single-node result does not certify bulk reads.",
       "adapter": "nodetools_runtime.oem.nvl.smc.SmcGb300"
+    },
+    {
+      "id": "hpe_dl325_gen10plus_fan",
+      "status": "verified",
+      "model": "ProLiant DL325 Gen10 Plus",
+      "bmc_firmware": "iLO 5 v2.96",
+      "configuration": {
+        "chassis_id": "1",
+        "generation": "gen10plus",
+        "manager_id": "1",
+        "oem": "hpe",
+        "platform": "generic",
+        "role": "compute",
+        "system_id": "1",
+        "system_model": "ProLiant DL325 Gen10 Plus"
+      },
+      "command": "nodefan",
+      "capability": "fan",
+      "direct_requests": [
+        "/redfish/v1/Chassis/1/Thermal"
+      ],
+      "request_count": 1,
+      "expected_rows": 8,
+      "options": [],
+      "interpretation": "Fan Percent; PSU output watts only (input watts unavailable); preserve absent temperatures and zero readings.",
+      "fallback": "Reject incomplete fixed sensor sets; honor explicit resource selection. Other models are not covered.",
+      "fixture": "generic_gen10plus_hpe_dl325",
+      "test": "tests/test_hpe_dl325.py",
+      "live_validation": "2026-12-10: actual nodeos CRUD and nine read-only CLI checks; exact paths replayed from matching hardware.",
+      "unverified_scope": [
+        "other models and firmware",
+        "physical multi-node scale",
+        "device-control writes"
+      ],
+      "adapter": "nodetools_runtime.oem.generic.hpe.HpeDl325"
+    },
+    {
+      "id": "hpe_dl325_gen10plus_psu",
+      "status": "verified",
+      "model": "ProLiant DL325 Gen10 Plus",
+      "bmc_firmware": "iLO 5 v2.96",
+      "configuration": {
+        "chassis_id": "1",
+        "generation": "gen10plus",
+        "manager_id": "1",
+        "oem": "hpe",
+        "platform": "generic",
+        "role": "compute",
+        "system_id": "1",
+        "system_model": "ProLiant DL325 Gen10 Plus"
+      },
+      "command": "nodepsu",
+      "capability": "psu",
+      "direct_requests": [
+        "/redfish/v1/Chassis/1/Power"
+      ],
+      "request_count": 1,
+      "expected_rows": 2,
+      "options": [],
+      "interpretation": "Fan Percent; PSU output watts only (input watts unavailable); preserve absent temperatures and zero readings.",
+      "fallback": "Reject incomplete fixed sensor sets; honor explicit resource selection. Other models are not covered.",
+      "fixture": "generic_gen10plus_hpe_dl325",
+      "test": "tests/test_hpe_dl325.py",
+      "live_validation": "2026-12-10: actual nodeos CRUD and nine read-only CLI checks; exact paths replayed from matching hardware.",
+      "unverified_scope": [
+        "other models and firmware",
+        "physical multi-node scale",
+        "device-control writes"
+      ],
+      "adapter": "nodetools_runtime.oem.generic.hpe.HpeDl325"
+    },
+    {
+      "id": "hpe_dl325_gen10plus_psu_details",
+      "status": "verified",
+      "model": "ProLiant DL325 Gen10 Plus",
+      "bmc_firmware": "iLO 5 v2.96",
+      "configuration": {
+        "chassis_id": "1",
+        "generation": "gen10plus",
+        "manager_id": "1",
+        "oem": "hpe",
+        "platform": "generic",
+        "role": "compute",
+        "system_id": "1",
+        "system_model": "ProLiant DL325 Gen10 Plus"
+      },
+      "command": "nodepsu",
+      "capability": "psu",
+      "direct_requests": [
+        "/redfish/v1/Chassis/1/Power"
+      ],
+      "request_count": 1,
+      "expected_rows": 2,
+      "options": [
+        "--details"
+      ],
+      "interpretation": "Fan Percent; PSU output watts only (input watts unavailable); preserve absent temperatures and zero readings.",
+      "fallback": "Reject incomplete fixed sensor sets; honor explicit resource selection. Other models are not covered.",
+      "fixture": "generic_gen10plus_hpe_dl325",
+      "test": "tests/test_hpe_dl325.py",
+      "live_validation": "2026-12-10: actual nodeos CRUD and nine read-only CLI checks; exact paths replayed from matching hardware.",
+      "unverified_scope": [
+        "other models and firmware",
+        "physical multi-node scale",
+        "device-control writes"
+      ],
+      "adapter": "nodetools_runtime.oem.generic.hpe.HpeDl325"
+    },
+    {
+      "id": "hpe_dl325_gen10plus_temp",
+      "status": "verified",
+      "model": "ProLiant DL325 Gen10 Plus",
+      "bmc_firmware": "iLO 5 v2.96",
+      "configuration": {
+        "chassis_id": "1",
+        "generation": "gen10plus",
+        "manager_id": "1",
+        "oem": "hpe",
+        "platform": "generic",
+        "role": "compute",
+        "system_id": "1",
+        "system_model": "ProLiant DL325 Gen10 Plus"
+      },
+      "command": "nodetemp",
+      "capability": "temp",
+      "direct_requests": [
+        "/redfish/v1/Chassis/1/Thermal"
+      ],
+      "request_count": 1,
+      "expected_rows": 35,
+      "options": [],
+      "interpretation": "Fan Percent; PSU output watts only (input watts unavailable); preserve absent temperatures and zero readings.",
+      "fallback": "Reject incomplete fixed sensor sets; honor explicit resource selection. Other models are not covered.",
+      "fixture": "generic_gen10plus_hpe_dl325",
+      "test": "tests/test_hpe_dl325.py",
+      "live_validation": "2026-12-10: actual nodeos CRUD and nine read-only CLI checks; exact paths replayed from matching hardware.",
+      "unverified_scope": [
+        "other models and firmware",
+        "physical multi-node scale",
+        "device-control writes"
+      ],
+      "adapter": "nodetools_runtime.oem.generic.hpe.HpeDl325"
+    },
+    {
+      "id": "hpe_dl325_gen10plus_inlet",
+      "status": "verified",
+      "model": "ProLiant DL325 Gen10 Plus",
+      "bmc_firmware": "iLO 5 v2.96",
+      "configuration": {
+        "chassis_id": "1",
+        "generation": "gen10plus",
+        "manager_id": "1",
+        "oem": "hpe",
+        "platform": "generic",
+        "role": "compute",
+        "system_id": "1",
+        "system_model": "ProLiant DL325 Gen10 Plus"
+      },
+      "command": "nodeinlet",
+      "capability": "inlet",
+      "direct_requests": [
+        "/redfish/v1/Chassis/1/Thermal"
+      ],
+      "request_count": 1,
+      "expected_rows": 1,
+      "options": [],
+      "interpretation": "Fan Percent; PSU output watts only (input watts unavailable); preserve absent temperatures and zero readings.",
+      "fallback": "Reject incomplete fixed sensor sets; honor explicit resource selection. Other models are not covered.",
+      "fixture": "generic_gen10plus_hpe_dl325",
+      "test": "tests/test_hpe_dl325.py",
+      "live_validation": "2026-12-10: actual nodeos CRUD and nine read-only CLI checks; exact paths replayed from matching hardware.",
+      "unverified_scope": [
+        "other models and firmware",
+        "physical multi-node scale",
+        "device-control writes"
+      ],
+      "adapter": "nodetools_runtime.oem.generic.hpe.HpeDl325"
+    },
+    {
+      "id": "hpe_dl325_gen10plus_power",
+      "status": "verified",
+      "model": "ProLiant DL325 Gen10 Plus",
+      "bmc_firmware": "iLO 5 v2.96",
+      "configuration": {
+        "chassis_id": "1",
+        "generation": "gen10plus",
+        "manager_id": "1",
+        "oem": "hpe",
+        "platform": "generic",
+        "role": "compute",
+        "system_id": "1",
+        "system_model": "ProLiant DL325 Gen10 Plus"
+      },
+      "command": "nodepower",
+      "capability": "power",
+      "direct_requests": [
+        "/redfish/v1/Systems/1"
+      ],
+      "request_count": 1,
+      "expected_rows": 1,
+      "options": [],
+      "interpretation": "Fan Percent; PSU output watts only (input watts unavailable); preserve absent temperatures and zero readings.",
+      "fallback": "Reject incomplete fixed sensor sets; honor explicit resource selection. Other models are not covered.",
+      "fixture": "generic_gen10plus_hpe_dl325",
+      "test": "tests/test_hpe_dl325.py",
+      "live_validation": "2026-12-10: actual nodeos CRUD and nine read-only CLI checks; exact paths replayed from matching hardware.",
+      "unverified_scope": [
+        "other models and firmware",
+        "physical multi-node scale",
+        "device-control writes"
+      ],
+      "adapter": "nodetools_runtime.oem.generic.hpe.HpeDl325"
+    },
+    {
+      "id": "hpe_dl325_gen10plus_macs",
+      "status": "verified",
+      "model": "ProLiant DL325 Gen10 Plus",
+      "bmc_firmware": "iLO 5 v2.96",
+      "configuration": {
+        "chassis_id": "1",
+        "generation": "gen10plus",
+        "manager_id": "1",
+        "oem": "hpe",
+        "platform": "generic",
+        "role": "compute",
+        "system_id": "1",
+        "system_model": "ProLiant DL325 Gen10 Plus"
+      },
+      "command": "nodemacs",
+      "capability": "macs",
+      "direct_requests": [
+        "/redfish/v1/Systems/1/BaseNetworkAdapters",
+        "/redfish/v1/Systems/1/BaseNetworkAdapters/1"
+      ],
+      "request_count": 2,
+      "expected_rows": 2,
+      "options": [],
+      "interpretation": "Fan Percent; PSU output watts only (input watts unavailable); preserve absent temperatures and zero readings.",
+      "fallback": "Reject incomplete fixed sensor sets; honor explicit resource selection. Other models are not covered.",
+      "fixture": "generic_gen10plus_hpe_dl325",
+      "test": "tests/test_hpe_dl325.py",
+      "live_validation": "2026-12-10: actual nodeos CRUD and nine read-only CLI checks; exact paths replayed from matching hardware.",
+      "unverified_scope": [
+        "other models and firmware",
+        "physical multi-node scale",
+        "device-control writes"
+      ],
+      "adapter": "nodetools_runtime.oem.generic.hpe.HpeDl325"
+    },
+    {
+      "id": "hpe_dl325_gen10plus_monitor",
+      "status": "verified",
+      "model": "ProLiant DL325 Gen10 Plus",
+      "bmc_firmware": "iLO 5 v2.96",
+      "configuration": {
+        "chassis_id": "1",
+        "generation": "gen10plus",
+        "manager_id": "1",
+        "oem": "hpe",
+        "platform": "generic",
+        "role": "compute",
+        "system_id": "1",
+        "system_model": "ProLiant DL325 Gen10 Plus"
+      },
+      "command": "nodemon",
+      "capability": "monitor",
+      "direct_requests": [
+        "/redfish/v1/Chassis/1/Power",
+        "/redfish/v1/Chassis/1/Thermal"
+      ],
+      "request_count": 2,
+      "expected_rows": 4,
+      "options": [],
+      "interpretation": "Whole-node watts and inlet; two physical PSU input-watt rows explicitly null. No estimates.",
+      "fallback": "Reject incomplete fixed sensor sets; honor explicit resource selection. Other models are not covered.",
+      "fixture": "generic_gen10plus_hpe_dl325",
+      "test": "tests/test_hpe_dl325.py",
+      "live_validation": "2026-12-10: actual nodeos CRUD and nine read-only CLI checks; exact paths replayed from matching hardware.",
+      "unverified_scope": [
+        "other models and firmware",
+        "physical multi-node scale",
+        "device-control writes"
+      ],
+      "adapter": "nodetools_runtime.oem.generic.hpe.HpeDl325"
     }
   ],
   "legacy_baseline_commit": "f6373fe63f6ea7b162b13d82f2699c0aaa9968ec",

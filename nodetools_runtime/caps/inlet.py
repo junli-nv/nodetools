@@ -70,7 +70,9 @@ def _find(device):
     preferred = getattr(getattr(device, "odm", None), "monitor_preferred_chassis", None)
     if preferred:
         chassis = device.vars.get("chassis_id") or preferred
-        readings = [r for r in temp._from_thermal(device, (chassis,)) if _is_inlet(r)]
+        member = getattr(device.odm, "inlet_thermal_id", None)
+        readings = [r for r in temp._from_thermal(device, (chassis,))
+                    if (str(r["id"]) == member if member is not None else _is_inlet(r))]
         if any(r["value"] is not None for r in readings):
             return readings
 

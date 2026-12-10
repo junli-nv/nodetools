@@ -194,7 +194,7 @@ def verify_firmware_redfish(snapshot, record, tmp_path, monkeypatch, capsys):
 
 
 def test_all_certification_records_name_existing_contract_tests():
-    supported = {"tests/test_direct_read_contract.py", "tests/test_smc_nvl_firmware.py"}
+    supported = {"tests/test_direct_read_contract.py", "tests/test_smc_nvl_firmware.py", "tests/test_hpe_dl325.py"}
     for record in CERTIFICATES:
         assert record["test"] in supported
         assert (DOCS.parent / record["test"]).is_file()

@@ -1165,3 +1165,17 @@ NVSwitch HSC 来自 NVOS，不把它当作 Redfish 回放成功。
 认证清单新增或修改后，自动测试要求相应型号/固件已有归档或明确列出的补采缺口，
 防止只增加认证结论而遗漏归档。生产设备构造的身份读取异常现在也关闭已创建的连接；
 异常语义不变，认证失败和中断均有回归测试。
+
+### generic 平台
+
+传统服务器放在 `oem/generic/`，按实报型号及已注册代际选择。
+`inventory platforms` 区分适配代码与实机验证；同步 `support-evidence.json`，
+并运行 `tests/test_support_catalog.py`。型号含空格时使用组变量。
+
+HPE 复用固定读取和 PSU 解析，通过 `psu_legacy_power_field`、
+`psu_reading_field` 区分输出瓦数，默认输入瓦数契约不变。
+`psu_scoped_fallback` 拒绝残缺集合；`inlet_thermal_id` 排除 PSU 下游进风。
+`delete_bmc_user` 仅在本地 IPMI 撤权后执行；iLO 的权限布尔值不可靠，
+必须读回账户不存在才完成删除。`bmc_user_auto_sol=False` 保留 SOL 独立验证。
+GET 断连最多重试一次且遵守原 deadline；DELETE 不重试，仅核实结果。
+详见英文对应小节及 SUPPORTED_PLATFORMS.md 的实机边界。

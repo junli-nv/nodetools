@@ -88,6 +88,14 @@ def one(host, args, password, os_password):
                    operation=getattr(args, "operation", "upsert"),
                    apply=args.apply, password=password, sol=args.sol and host.role == "compute",
                    debug=getattr(args, "debug", False), seconds=max(0.1, deadline-time.monotonic()))
+    adapter = oem.for_device(model.Device(host))
+    payload["sol"] = payload["sol"] and getattr(adapter, "bmc_user_auto_sol", True)
+    cleanup = getattr(adapter, "delete_bmc_user", None)
+    payload["defer_name_clear"] = payload["operation"] == "delete" and cleanup is not None
+    if payload["defer_name_clear"]:
+        admin = host.get("bmc_user") or host.get("bmc_username")
+        if not admin or args.name == admin:
+            raise ValueError("HPE deletion needs a separate BMC administrator account")
     path = verify_path(host, args.verify_path)
     agent.validate(payload)
     source = Path(agent.__file__).read_text()
@@ -117,6 +125,13 @@ def one(host, args, password, os_password):
     if response.returncode or not result.get("ok"):
         raise ValueError("{}; completed={}".format(result.get("error", "OS SSH failed"),
                                                   result.get("completed", [])))
+    if payload["defer_name_clear"] and args.apply:
+        try:
+            result["account_cleanup"] = cleanup(host, args.name, deadline)
+        except ValueError as exc:
+            raise ValueError("{}; completed={}".format(exc, result["completed"])) from None
+        result["completed"].append("delete iLO account and verify absence")
+        result["deleted"] = True
     result["host"] = host.name
     if "sol" in result:
         result["sol"] = result["sol"] if host.role == "compute" else "unsupported; skipped"
@@ -220,7 +235,7 @@ def simple_action(args, parser):
     args.simple_output = True
     args.apply = operation in ("upsert", "modify", "delete")
     args.verify_only = operation == "verify"
-    args.sol = operation == "upsert"
+    args.sol = operation == "upsert" and not getattr(args, "no_sol", False)
 
 
 def simple_help(parser):
@@ -254,7 +269,7 @@ def simple_help(parser):
   nodeos nvsw01 bmc listuser
 
 User slots, channels and verification paths are automatic.
-Compute SOL is automatic; NVSwitch skips SOL."""
+Compute SOL follows the adapter policy; use --no-sol for account-only provisioning. HPE DL325 and NVSwitch skip automatic SOL."""
     advanced_examples = parser.epilog.removeprefix("Examples\n")
     parser.full_epilog = basic + "\n\n" + advanced_examples
     parser.epilog = basic
@@ -277,6 +292,7 @@ def configure_parser(parser):
     parser.add_argument("--jobs", type=int)
     parser.add_argument("--id", type=int)
     parser.add_argument("--channel", type=int)
+    parser.add_argument("--no-sol", action="store_true", help="manage the account without changing SOL settings")
     parser.add_argument("--os-user")
     parser.add_argument("--os-password-env")
     parser.add_argument("--verify-path")

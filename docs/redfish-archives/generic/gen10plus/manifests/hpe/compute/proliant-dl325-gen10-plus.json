@@ -1,0 +1,104 @@
+{
+  "schema": 2,
+  "capture_date": "2026-12-10",
+  "platform": "generic",
+  "generation": "gen10plus",
+  "oem": "hpe",
+  "role": "compute",
+  "model": "ProLiant DL325 Gen10 Plus",
+  "samples": [
+    {
+      "file": "hpe-generic-gen10plus-proliant-dl325-gen10-plus-bmc-ilo5-2.96-20261210.redfish.json.gz",
+      "oem": "hpe",
+      "role": "compute",
+      "model": "ProLiant DL325 Gen10 Plus",
+      "bmc_version": "iLO 5 v2.96",
+      "capture": {
+        "complete": true,
+        "measurement_note": "Merged targeted batches; duration and retries were not aggregated.",
+        "pending": 0,
+        "scope": "Required read paths only; not a complete BMC crawl.",
+        "seconds": null,
+        "stop_reason": "targeted capability capture",
+        "transport_errors": null
+      },
+      "resource_count": 51,
+      "verified_replays": [
+        {
+          "capability": "fan",
+          "readings": 8,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/1/Thermal"
+          ],
+          "options": []
+        },
+        {
+          "capability": "psu",
+          "readings": 2,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/1/Power"
+          ],
+          "options": []
+        },
+        {
+          "capability": "psu",
+          "readings": 2,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/1/Power"
+          ],
+          "options": [
+            "--details"
+          ]
+        },
+        {
+          "capability": "temp",
+          "readings": 35,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/1/Thermal"
+          ],
+          "options": []
+        },
+        {
+          "capability": "inlet",
+          "readings": 1,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/1/Thermal"
+          ],
+          "options": []
+        },
+        {
+          "capability": "power",
+          "readings": 1,
+          "exact_get_paths": [
+            "/redfish/v1/Systems/1"
+          ],
+          "options": []
+        },
+        {
+          "capability": "macs",
+          "readings": 2,
+          "exact_get_paths": [
+            "/redfish/v1/Systems/1/BaseNetworkAdapters",
+            "/redfish/v1/Systems/1/BaseNetworkAdapters/1"
+          ],
+          "options": []
+        },
+        {
+          "capability": "monitor",
+          "readings": 4,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/1/Power",
+            "/redfish/v1/Chassis/1/Thermal"
+          ],
+          "options": []
+        }
+      ]
+    }
+  ],
+  "unverified_scope": [
+    "other models and firmware",
+    "physical multi-node scale",
+    "power/BIOS/firmware/SOL writes",
+    "PSU input watts not exposed by observed resources"
+  ]
+}

@@ -300,7 +300,8 @@ def _from_legacy_slots(device, specification):
         if not isinstance(supply, dict):
             return []
         ident = supply.get("MemberId")
-        value = supply.get("PowerInputWatts")
+        field = getattr(device.odm, "psu_legacy_power_field", "PowerInputWatts")
+        value = supply.get(field)
         if (ident not in expected or ident in found
                 or not isinstance(value, (int, float)) or isinstance(value, bool)
                 or not math.isfinite(value) or value < 0):
@@ -319,9 +320,13 @@ def _from_legacy_slots(device, specification):
 def collect(device):
     steps = []
     legacy_slots = getattr(getattr(device, "odm", None), "psu_legacy_slots", None)
-    if legacy_slots and not getattr(getattr(device, "options", None), "details", False):
+    if legacy_slots and (not getattr(getattr(device, "options", None), "details", False)
+                         or getattr(device.odm, "psu_scoped_fallback", False)):
         steps.append(("oem_legacy_slots", lambda: _from_legacy_slots(device, legacy_slots)))
     adapter = getattr(device, "odm", None)
+    if (legacy_slots and getattr(adapter, "psu_scoped_fallback", False)
+            and device.vars.get("chassis_id") in (None, legacy_slots[0])):
+        return first(steps, default=[])
     direct = getattr(adapter, "psu_read_sensors", ())
     expected = getattr(adapter, "psu_sensor_chassis", None)
     details = getattr(getattr(device, "options", None), "details", False)

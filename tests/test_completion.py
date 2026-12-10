@@ -67,6 +67,6 @@ def test_install_preserves_profile_and_is_idempotent(tmp_path, monkeypatch, caps
 
 
 def test_removed_inventory_entries_and_flags_are_not_completed():
-    assert completion.candidates(["nodetools", "inventory", ""], 2) == ["import", "show"]
+    assert completion.candidates(["nodetools", "inventory", ""], 2) == ["import", "platforms", "show"]
     flags = completion.candidates(["nodetools", "inventory", "import", "-"], 3)
     assert not {"-i", "--inventory", "--apply", "--from"} & set(flags)

@@ -658,3 +658,7 @@ source ~/.local/share/nodetools/completion.bash
 凭据文件也可以叫 `password.sh`，文件名不限。需要其他输出文件时添加第三个
 位置参数，例如 `inventory import hosts.list password.sh lab.ini`。
 导入会同时写入主机和独立的 Redfish/IPMI 凭据，缺少目标文件时直接创建。
+
+## Supported inventory platforms
+
+Run `./nodetools inventory platforms` before configuring hosts. Use `--platform generic --examples` for HPE DL325 configuration. See [platform/model support and validation](docs/SUPPORTED_PLATFORMS.md) and [generic inventory example](inventory.generic.example.ini).

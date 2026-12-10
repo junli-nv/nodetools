@@ -1,0 +1,17 @@
+{
+  "schema": 2,
+  "capture_date": "2026-12-10",
+  "platform": "generic",
+  "generation": "gen10plus",
+  "models": [
+    {
+      "oem": "hpe",
+      "role": "compute",
+      "model": "ProLiant DL325 Gen10 Plus",
+      "firmware": [
+        "iLO 5 v2.96"
+      ],
+      "manifest": "manifests/hpe/compute/proliant-dl325-gen10-plus.json"
+    }
+  ]
+}

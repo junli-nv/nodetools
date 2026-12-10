@@ -69,6 +69,7 @@ class Device:
 
 
 _PLATFORM_PATTERNS = (
+    ("generic", re.compile(r"generic", re.I)),
     ("nvl", re.compile(r"\b(?:gb[ -]?(?:200|300)|nvl(?:72|36)?)\b", re.I)),
     ("hgx", re.compile(r"\b(?:hgx(?:[-_]?\d+)?|b[ -]?(?:200|300))\b", re.I)),
 )
@@ -109,6 +110,7 @@ _GENERATION = re.compile(r"\b(gb|b)[ _-]?(200|300)\b", re.I)
 
 
 _MODEL_GENERATIONS = {
+    ("hpe", "PROLIANT DL325 GEN10 PLUS"): "gen10plus",
     ("cisco", "UCS C880A M8"): "b300",
     ("cisco", "UCS C880A M8 RACK SERVER"): "b300",
     ("cisco", "UCSC-C880A-M8"): "b300",
@@ -126,8 +128,13 @@ def generation_for(device):
     override = device.vars.get("generation", "").strip().lower()
     if override == "unknown":
         return override
-    if override and not _GENERATION.fullmatch(override):
-        raise ValueError("Unsupported inventory generation: " + override)
+    if override:
+        match = _GENERATION.fullmatch(override)
+        if match:
+            return match.group(1).lower() + match.group(2)
+        if override not in _MODEL_GENERATIONS.values():
+            raise ValueError("Unsupported inventory generation: " + override)
+        return override
     platform = device.vars.get("platform", "").strip()
     platform_generation = platform if _GENERATION.fullmatch(platform) else ""
     source = override or platform_generation or hardware_identity(device).get("model") or ""
@@ -140,6 +147,7 @@ def generation_for(device):
 
 # Platform-only aliases for product names that omit the accelerator generation.
 _MODEL_PLATFORMS = {
+    ("hpe", "PROLIANT DL325 GEN10 PLUS"): "generic",
     ("hpe", "XD685"): "hgx",
     ("hpe", "XD690"): "hgx",
     ("hpe", "PROLIANT COMPUTE XD685"): "hgx",
@@ -161,7 +169,7 @@ def platform_for(device):
             raise ValueError("Unsupported inventory platform: " + override)
         return override
     generation = generation_for(device)
-    if generation != "unknown":
+    if _GENERATION.fullmatch(generation):
         return "nvl" if generation.startswith("gb") else "hgx"
     identity = hardware_identity(device)
     product = str(identity.get("model") or "").strip().upper()

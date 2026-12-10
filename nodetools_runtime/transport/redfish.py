@@ -5,6 +5,7 @@ import shlex
 import ssl
 import sys
 import time
+from http.client import RemoteDisconnected
 from urllib.parse import unquote, urlsplit
 
 import urllib3
@@ -34,6 +35,22 @@ class _UnverifiedAdapter(requests.adapters.HTTPAdapter):
     def proxy_manager_for(self, proxy, **kwargs):
         kwargs["ssl_context"] = _UNVERIFIED_CONTEXT
         return super().proxy_manager_for(proxy, **kwargs)
+
+
+def _remote_disconnected(exc):
+    """Recognize wrapped peer disconnects without inspecting/logging secrets."""
+    pending, seen = [exc], set()
+    while pending:
+        error = pending.pop()
+        if not isinstance(error, BaseException) or id(error) in seen:
+            continue
+        seen.add(id(error))
+        if isinstance(error, RemoteDisconnected):
+            return True
+        pending.extend(error.args)
+        pending.extend((error.__cause__, error.__context__,
+                        getattr(error, "reason", None)))
+    return False
 
 
 class Redfish:
@@ -183,11 +200,28 @@ class Redfish:
         self._debug_request("GET", url, follow_redirects=follow_redirects)
         try:
             flags = {} if follow_redirects else {"allow_redirects": False}
-            resp = self._session.get(url, timeout=self._timeout(timeout), **flags)
+            for attempt in range(2):
+                try:
+                    resp = self._session.get(url, timeout=self._timeout(timeout), **flags)
+                    break
+                except requests.ConnectionError as exc:
+                    if attempt or not _remote_disconnected(exc):
+                        raise
+                    self.transport_errors += 1
+                    # Drop stale pooled sockets; retain auth, TLS and headers.
+                    self._session.close()
+                    if self._expired():
+                        self.timeout_reason = "node deadline exceeded before Redfish GET retry"
+                        return None, None
+                    self._debug("GET", path, "RemoteDisconnected; retrying once with fresh connection")
+                    self._debug_request("GET", url, follow_redirects=follow_redirects)
         except requests.RequestException as exc:
             self.transport_errors += 1
             if isinstance(exc, (requests.ConnectionError, requests.ConnectTimeout)):
-                self.read_error = TransportError("BMC connection failed: " + type(exc).__name__)
+                detail = type(exc).__name__
+                if _remote_disconnected(exc):
+                    detail += " (remote end closed connection without response)"
+                self.read_error = TransportError("BMC connection failed: " + detail)
                 self.read_error.abort_node = True
             self._debug("GET", path, type(exc).__name__)
             if isinstance(exc, requests.Timeout) or any(

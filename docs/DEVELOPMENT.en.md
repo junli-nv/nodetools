@@ -1373,3 +1373,23 @@ Archive tests now require every certified model/firmware to have an archive
 or an explicit capture gap. Identity-read exceptions during device construction
 also close the transport and preserve the original error; authentication and
 interrupt cleanup have regression tests.
+
+### Generic server support and compatibility extensions
+
+Keep conventional models in `oem/generic/`, independently of HGX/NVL. Select the actual
+model and registered generation (`gen10plus` for the sampled DL325).
+`inventory platforms` separates registry entries from hardware evidence packaged in
+`support-evidence.json`. Synchronize that artifact with certified-reads.json and run
+tests/test_support_catalog.py. Group variables preserve model names containing spaces.
+
+HPE reuses fixed sensor sets, FixedManagementReads and PSU parsing. Optional
+psu_legacy_power_field and psu_reading_field select output watts; input-watt defaults
+remain unchanged for existing adapters. psu_scoped_fallback rejects incomplete verified
+sets, and inlet_thermal_id excludes downstream PSU inlets. Real samples and production
+Runner regressions cover all new extensions.
+
+The model-specific delete_bmc_user hook runs after local IPMI revocation. iLO permission
+booleans remain true at NO ACCESS; final success requires verified account absence.
+bmc_user_auto_sol=False keeps HPE SOL validation separate. DELETE is never retried;
+an ambiguous response is read back. RemoteDisconnected GETs clear the pool and retry
+once within the existing node deadline.

@@ -1,0 +1,837 @@
+[
+  {
+    "configuration": {
+      "platform": "nvl",
+      "oem": "smc",
+      "role": "compute",
+      "generation": "gb300"
+    },
+    "model": "GB NVL",
+    "bmc_firmware": "70.02.02.01",
+    "capability": "psu"
+  },
+  {
+    "configuration": {
+      "platform": "nvl",
+      "oem": "liteon",
+      "role": "powershelf",
+      "generation": "gb300"
+    },
+    "model": "PF-1333-9RB",
+    "bmc_firmware": "r1.3.9",
+    "capability": "psu"
+  },
+  {
+    "configuration": {
+      "platform": "nvl",
+      "oem": "smc",
+      "role": "compute",
+      "generation": "gb300"
+    },
+    "model": "GB NVL",
+    "bmc_firmware": "70.02.02.01",
+    "capability": "fan"
+  },
+  {
+    "configuration": {
+      "platform": "nvl",
+      "oem": "smc",
+      "role": "compute",
+      "generation": "gb300"
+    },
+    "model": "GB NVL",
+    "bmc_firmware": "70.02.02.01",
+    "capability": "temp"
+  },
+  {
+    "configuration": {
+      "platform": "nvl",
+      "oem": "liteon",
+      "role": "powershelf",
+      "generation": "gb300"
+    },
+    "model": "PF-1333-9RB",
+    "bmc_firmware": "r1.3.9",
+    "capability": "fan"
+  },
+  {
+    "configuration": {
+      "platform": "nvl",
+      "oem": "liteon",
+      "role": "powershelf",
+      "generation": "gb300"
+    },
+    "model": "PF-1333-9RB",
+    "bmc_firmware": "r1.3.9",
+    "capability": "temp"
+  },
+  {
+    "configuration": {
+      "platform": "nvl",
+      "oem": "smc",
+      "role": "compute",
+      "generation": "gb300"
+    },
+    "model": "GB NVL",
+    "bmc_firmware": "70.02.02.01",
+    "capability": "inlet"
+  },
+  {
+    "configuration": {
+      "platform": "nvl",
+      "oem": "smc",
+      "role": "compute",
+      "generation": "gb300"
+    },
+    "model": "GB NVL",
+    "bmc_firmware": "70.02.02.01",
+    "capability": "monitor"
+  },
+  {
+    "configuration": {
+      "platform": "nvl",
+      "oem": "liteon",
+      "role": "powershelf",
+      "generation": "gb300"
+    },
+    "model": "PF-1333-9RB",
+    "bmc_firmware": "r1.3.9",
+    "capability": "psu"
+  },
+  {
+    "configuration": {
+      "platform": "nvl",
+      "oem": "nvidia",
+      "role": "nvswitch",
+      "generation": "gb300",
+      "nvswitch_sensor_backend": "bmc"
+    },
+    "model": "N5500_LD",
+    "bmc_firmware": "88.0002.1962",
+    "capability": "temp"
+  },
+  {
+    "configuration": {
+      "platform": "nvl",
+      "oem": "nvidia",
+      "role": "nvswitch",
+      "generation": "gb300",
+      "nvswitch_sensor_backend": "bmc",
+      "nvswitch_psu_backend": "nvos"
+    },
+    "model": "N5500_LD",
+    "bmc_firmware": "88.0002.1962",
+    "capability": "psu"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "kaytus",
+      "role": "compute",
+      "generation": "b300",
+      "system_model": "KR9288-X3-A0-F0-01"
+    },
+    "model": "KR9288-X3-A0-F0-01",
+    "bmc_firmware": "2.03.ef",
+    "capability": "fan"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "kaytus",
+      "role": "compute",
+      "generation": "b300",
+      "system_model": "KR9288-X3-A0-F0-01"
+    },
+    "model": "KR9288-X3-A0-F0-01",
+    "bmc_firmware": "2.03.ef",
+    "capability": "psu"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "kaytus",
+      "role": "compute",
+      "generation": "b300",
+      "system_model": "KR9288-X3-A0-F0-01"
+    },
+    "model": "KR9288-X3-A0-F0-01",
+    "bmc_firmware": "2.03.ef",
+    "capability": "temp"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "kaytus",
+      "role": "compute",
+      "generation": "b300",
+      "system_model": "KR9288-X3-A0-F0-01"
+    },
+    "model": "KR9288-X3-A0-F0-01",
+    "bmc_firmware": "2.03.ef",
+    "capability": "inlet"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "kaytus",
+      "role": "compute",
+      "generation": "b300",
+      "system_model": "KR9288-X3-A0-F0-01"
+    },
+    "model": "KR9288-X3-A0-F0-01",
+    "bmc_firmware": "2.03.ef",
+    "capability": "monitor"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "kaytus",
+      "role": "compute",
+      "generation": "b300",
+      "system_model": "KR9288-X3-A0-F0-01"
+    },
+    "model": "KR9288-X3-A0-F0-01",
+    "bmc_firmware": "2.03.ef",
+    "capability": "macs"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "kaytus",
+      "role": "compute",
+      "generation": "b300",
+      "system_model": "KR9288-X3-A0-F0-01"
+    },
+    "model": "KR9288-X3-A0-F0-01",
+    "bmc_firmware": "2.03.ee",
+    "capability": "fan"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "kaytus",
+      "role": "compute",
+      "generation": "b300",
+      "system_model": "KR9288-X3-A0-F0-01"
+    },
+    "model": "KR9288-X3-A0-F0-01",
+    "bmc_firmware": "2.03.ee",
+    "capability": "psu"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "kaytus",
+      "role": "compute",
+      "generation": "b300",
+      "system_model": "KR9288-X3-A0-F0-01"
+    },
+    "model": "KR9288-X3-A0-F0-01",
+    "bmc_firmware": "2.03.ee",
+    "capability": "temp"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "kaytus",
+      "role": "compute",
+      "generation": "b300",
+      "system_model": "KR9288-X3-A0-F0-01"
+    },
+    "model": "KR9288-X3-A0-F0-01",
+    "bmc_firmware": "2.03.ee",
+    "capability": "inlet"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "kaytus",
+      "role": "compute",
+      "generation": "b300",
+      "system_model": "KR9288-X3-A0-F0-01"
+    },
+    "model": "KR9288-X3-A0-F0-01",
+    "bmc_firmware": "2.03.ee",
+    "capability": "monitor"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "kaytus",
+      "role": "compute",
+      "generation": "b300",
+      "system_model": "KR9288-X3-A0-F0-01"
+    },
+    "model": "KR9288-X3-A0-F0-01",
+    "bmc_firmware": "2.03.ee",
+    "capability": "macs"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "smc",
+      "role": "compute",
+      "generation": "b300",
+      "system_model": "SYS-822GS-NB3RT"
+    },
+    "model": "SYS-822GS-NB3RT",
+    "bmc_firmware": "01.12.02.03",
+    "capability": "fan"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "smc",
+      "role": "compute",
+      "generation": "b300",
+      "system_model": "SYS-822GS-NB3RT"
+    },
+    "model": "SYS-822GS-NB3RT",
+    "bmc_firmware": "01.12.02.03",
+    "capability": "psu"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "smc",
+      "role": "compute",
+      "generation": "b300",
+      "system_model": "SYS-822GS-NB3RT"
+    },
+    "model": "SYS-822GS-NB3RT",
+    "bmc_firmware": "01.12.02.03",
+    "capability": "temp"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "smc",
+      "role": "compute",
+      "generation": "b300",
+      "system_model": "SYS-822GS-NB3RT"
+    },
+    "model": "SYS-822GS-NB3RT",
+    "bmc_firmware": "01.12.02.03",
+    "capability": "inlet"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "smc",
+      "role": "compute",
+      "generation": "b300",
+      "system_model": "SYS-822GS-NB3RT"
+    },
+    "model": "SYS-822GS-NB3RT",
+    "bmc_firmware": "01.12.02.03",
+    "capability": "monitor"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "smc",
+      "role": "compute",
+      "generation": "b300",
+      "system_model": "SYS-822GS-NB3RT"
+    },
+    "model": "SYS-822GS-NB3RT",
+    "bmc_firmware": "01.12.02.03",
+    "capability": "macs"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "smc",
+      "role": "compute",
+      "generation": "b300",
+      "system_model": "SYS-822GS-NB3RT"
+    },
+    "model": "SYS-822GS-NB3RT",
+    "bmc_firmware": "01.07.04.00",
+    "capability": "fan"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "smc",
+      "role": "compute",
+      "generation": "b300",
+      "system_model": "SYS-822GS-NB3RT"
+    },
+    "model": "SYS-822GS-NB3RT",
+    "bmc_firmware": "01.07.04.00",
+    "capability": "psu"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "smc",
+      "role": "compute",
+      "generation": "b300",
+      "system_model": "SYS-822GS-NB3RT"
+    },
+    "model": "SYS-822GS-NB3RT",
+    "bmc_firmware": "01.07.04.00",
+    "capability": "temp"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "smc",
+      "role": "compute",
+      "generation": "b300",
+      "system_model": "SYS-822GS-NB3RT"
+    },
+    "model": "SYS-822GS-NB3RT",
+    "bmc_firmware": "01.07.04.00",
+    "capability": "inlet"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "smc",
+      "role": "compute",
+      "generation": "b300",
+      "system_model": "SYS-822GS-NB3RT"
+    },
+    "model": "SYS-822GS-NB3RT",
+    "bmc_firmware": "01.07.04.00",
+    "capability": "monitor"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "smc",
+      "role": "compute",
+      "generation": "b300",
+      "system_model": "SYS-822GS-NB3RT"
+    },
+    "model": "SYS-822GS-NB3RT",
+    "bmc_firmware": "01.07.04.00",
+    "capability": "macs"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "smc",
+      "role": "compute",
+      "generation": "b300",
+      "system_model": "SYS-822GS-NB3RT"
+    },
+    "model": "SYS-822GS-NB3RT",
+    "bmc_firmware": "01.12.05.00",
+    "capability": "fan"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "smc",
+      "role": "compute",
+      "generation": "b300",
+      "system_model": "SYS-822GS-NB3RT"
+    },
+    "model": "SYS-822GS-NB3RT",
+    "bmc_firmware": "01.12.05.00",
+    "capability": "psu"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "smc",
+      "role": "compute",
+      "generation": "b300",
+      "system_model": "SYS-822GS-NB3RT"
+    },
+    "model": "SYS-822GS-NB3RT",
+    "bmc_firmware": "01.12.05.00",
+    "capability": "temp"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "smc",
+      "role": "compute",
+      "generation": "b300",
+      "system_model": "SYS-822GS-NB3RT"
+    },
+    "model": "SYS-822GS-NB3RT",
+    "bmc_firmware": "01.12.05.00",
+    "capability": "inlet"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "smc",
+      "role": "compute",
+      "generation": "b300",
+      "system_model": "SYS-822GS-NB3RT"
+    },
+    "model": "SYS-822GS-NB3RT",
+    "bmc_firmware": "01.12.05.00",
+    "capability": "monitor"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "smc",
+      "role": "compute",
+      "generation": "b300",
+      "system_model": "SYS-822GS-NB3RT"
+    },
+    "model": "SYS-822GS-NB3RT",
+    "bmc_firmware": "01.12.05.00",
+    "capability": "macs"
+  },
+  {
+    "configuration": {
+      "platform": "nvl",
+      "oem": "wistron",
+      "role": "compute",
+      "generation": "gb300"
+    },
+    "model": "GB300 Bianca PDB",
+    "bmc_firmware": "01.05.26.0305",
+    "capability": "fan"
+  },
+  {
+    "configuration": {
+      "platform": "nvl",
+      "oem": "wistron",
+      "role": "compute",
+      "generation": "gb300"
+    },
+    "model": "GB300 Bianca PDB",
+    "bmc_firmware": "01.05.26.0305",
+    "capability": "psu"
+  },
+  {
+    "configuration": {
+      "platform": "nvl",
+      "oem": "wistron",
+      "role": "compute",
+      "generation": "gb300"
+    },
+    "model": "GB300 Bianca PDB",
+    "bmc_firmware": "01.05.26.0305",
+    "capability": "inlet"
+  },
+  {
+    "configuration": {
+      "platform": "nvl",
+      "oem": "wistron",
+      "role": "compute",
+      "generation": "gb300"
+    },
+    "model": "GB300 Bianca PDB",
+    "bmc_firmware": "01.05.26.0305",
+    "capability": "monitor"
+  },
+  {
+    "configuration": {
+      "platform": "nvl",
+      "oem": "delta",
+      "role": "powershelf",
+      "generation": "gb300"
+    },
+    "model": "NVIDIA_PMC",
+    "bmc_firmware": "3.1.6",
+    "capability": "fan"
+  },
+  {
+    "configuration": {
+      "platform": "nvl",
+      "oem": "delta",
+      "role": "powershelf",
+      "generation": "gb300"
+    },
+    "model": "NVIDIA_PMC",
+    "bmc_firmware": "3.1.6",
+    "capability": "psu"
+  },
+  {
+    "configuration": {
+      "platform": "nvl",
+      "oem": "wistron",
+      "role": "compute",
+      "generation": "gb300"
+    },
+    "model": "GB300 Bianca PDB",
+    "bmc_firmware": "01.05.26.0305",
+    "capability": "macs"
+  },
+  {
+    "configuration": {
+      "platform": "nvl",
+      "oem": "nvidia",
+      "role": "nvswitch",
+      "generation": "gb300"
+    },
+    "model": "N5500_LD",
+    "bmc_firmware": "88.0002.1961",
+    "capability": "psu"
+  },
+  {
+    "configuration": {
+      "platform": "nvl",
+      "oem": "nvidia",
+      "role": "nvswitch",
+      "generation": "gb300"
+    },
+    "model": "N5500_LD",
+    "bmc_firmware": "88.0002.1961",
+    "capability": "temp"
+  },
+  {
+    "configuration": {
+      "platform": "nvl",
+      "oem": "wistron",
+      "role": "compute",
+      "generation": "gb300"
+    },
+    "model": "GB300 Bianca PDB",
+    "bmc_firmware": "01.05.26.0305",
+    "capability": "temp"
+  },
+  {
+    "configuration": {
+      "platform": "nvl",
+      "oem": "wistron",
+      "role": "compute",
+      "generation": "gb300"
+    },
+    "model": "GB300 Bianca PDB",
+    "bmc_firmware": "01.05.26.0305",
+    "capability": "eventlog"
+  },
+  {
+    "configuration": {
+      "platform": "nvl",
+      "oem": "delta",
+      "role": "powershelf",
+      "generation": "gb300"
+    },
+    "model": "NVIDIA_PMC",
+    "bmc_firmware": "3.1.6",
+    "capability": "temp"
+  },
+  {
+    "configuration": {
+      "platform": "nvl",
+      "oem": "delta",
+      "role": "powershelf",
+      "generation": "gb300"
+    },
+    "model": "NVIDIA_PMC",
+    "bmc_firmware": "3.1.6",
+    "capability": "power"
+  },
+  {
+    "configuration": {
+      "platform": "nvl",
+      "oem": "delta",
+      "role": "powershelf",
+      "generation": "gb300"
+    },
+    "model": "NVIDIA_PMC",
+    "bmc_firmware": "3.1.6",
+    "capability": "eventlog"
+  },
+  {
+    "configuration": {
+      "platform": "nvl",
+      "oem": "delta",
+      "role": "powershelf",
+      "generation": "gb300"
+    },
+    "model": "NVIDIA_PMC",
+    "bmc_firmware": "3.1.6",
+    "capability": "inventory"
+  },
+  {
+    "configuration": {
+      "platform": "nvl",
+      "oem": "wistron",
+      "role": "compute",
+      "generation": "gb300"
+    },
+    "model": "GB300 Bianca PDB",
+    "bmc_firmware": "01.05.26.0305",
+    "capability": "inventory"
+  },
+  {
+    "configuration": {
+      "platform": "nvl",
+      "oem": "liteon",
+      "role": "powershelf",
+      "generation": "gb300"
+    },
+    "model": "PF-1333-7RB",
+    "bmc_firmware": "r1.3.9",
+    "capability": "psu"
+  },
+  {
+    "configuration": {
+      "platform": "nvl",
+      "oem": "liteon",
+      "role": "powershelf",
+      "generation": "gb300"
+    },
+    "model": "PF-1333-7RB",
+    "bmc_firmware": "r1.3.9",
+    "capability": "fan"
+  },
+  {
+    "configuration": {
+      "platform": "nvl",
+      "oem": "liteon",
+      "role": "powershelf",
+      "generation": "gb300"
+    },
+    "model": "PF-1333-7RB",
+    "bmc_firmware": "r1.3.9",
+    "capability": "temp"
+  },
+  {
+    "configuration": {
+      "platform": "nvl",
+      "oem": "liteon",
+      "role": "powershelf",
+      "generation": "gb300"
+    },
+    "model": "PF-1333-7RB",
+    "bmc_firmware": "r1.3.9",
+    "capability": "psu"
+  },
+  {
+    "configuration": {
+      "platform": "nvl",
+      "oem": "smc",
+      "role": "compute",
+      "generation": "gb300"
+    },
+    "model": "GB NVL",
+    "bmc_firmware": "70.02.02.01",
+    "capability": "firmware"
+  },
+  {
+    "configuration": {
+      "chassis_id": "1",
+      "generation": "gen10plus",
+      "manager_id": "1",
+      "oem": "hpe",
+      "platform": "generic",
+      "role": "compute",
+      "system_id": "1",
+      "system_model": "ProLiant DL325 Gen10 Plus"
+    },
+    "model": "ProLiant DL325 Gen10 Plus",
+    "bmc_firmware": "iLO 5 v2.96",
+    "capability": "fan"
+  },
+  {
+    "configuration": {
+      "chassis_id": "1",
+      "generation": "gen10plus",
+      "manager_id": "1",
+      "oem": "hpe",
+      "platform": "generic",
+      "role": "compute",
+      "system_id": "1",
+      "system_model": "ProLiant DL325 Gen10 Plus"
+    },
+    "model": "ProLiant DL325 Gen10 Plus",
+    "bmc_firmware": "iLO 5 v2.96",
+    "capability": "psu"
+  },
+  {
+    "configuration": {
+      "chassis_id": "1",
+      "generation": "gen10plus",
+      "manager_id": "1",
+      "oem": "hpe",
+      "platform": "generic",
+      "role": "compute",
+      "system_id": "1",
+      "system_model": "ProLiant DL325 Gen10 Plus"
+    },
+    "model": "ProLiant DL325 Gen10 Plus",
+    "bmc_firmware": "iLO 5 v2.96",
+    "capability": "psu"
+  },
+  {
+    "configuration": {
+      "chassis_id": "1",
+      "generation": "gen10plus",
+      "manager_id": "1",
+      "oem": "hpe",
+      "platform": "generic",
+      "role": "compute",
+      "system_id": "1",
+      "system_model": "ProLiant DL325 Gen10 Plus"
+    },
+    "model": "ProLiant DL325 Gen10 Plus",
+    "bmc_firmware": "iLO 5 v2.96",
+    "capability": "temp"
+  },
+  {
+    "configuration": {
+      "chassis_id": "1",
+      "generation": "gen10plus",
+      "manager_id": "1",
+      "oem": "hpe",
+      "platform": "generic",
+      "role": "compute",
+      "system_id": "1",
+      "system_model": "ProLiant DL325 Gen10 Plus"
+    },
+    "model": "ProLiant DL325 Gen10 Plus",
+    "bmc_firmware": "iLO 5 v2.96",
+    "capability": "inlet"
+  },
+  {
+    "configuration": {
+      "chassis_id": "1",
+      "generation": "gen10plus",
+      "manager_id": "1",
+      "oem": "hpe",
+      "platform": "generic",
+      "role": "compute",
+      "system_id": "1",
+      "system_model": "ProLiant DL325 Gen10 Plus"
+    },
+    "model": "ProLiant DL325 Gen10 Plus",
+    "bmc_firmware": "iLO 5 v2.96",
+    "capability": "power"
+  },
+  {
+    "configuration": {
+      "chassis_id": "1",
+      "generation": "gen10plus",
+      "manager_id": "1",
+      "oem": "hpe",
+      "platform": "generic",
+      "role": "compute",
+      "system_id": "1",
+      "system_model": "ProLiant DL325 Gen10 Plus"
+    },
+    "model": "ProLiant DL325 Gen10 Plus",
+    "bmc_firmware": "iLO 5 v2.96",
+    "capability": "macs"
+  },
+  {
+    "configuration": {
+      "chassis_id": "1",
+      "generation": "gen10plus",
+      "manager_id": "1",
+      "oem": "hpe",
+      "platform": "generic",
+      "role": "compute",
+      "system_id": "1",
+      "system_model": "ProLiant DL325 Gen10 Plus"
+    },
+    "model": "ProLiant DL325 Gen10 Plus",
+    "bmc_firmware": "iLO 5 v2.96",
+    "capability": "monitor"
+  }
+]

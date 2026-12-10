@@ -20,7 +20,8 @@ def collect(device, capability):
                 and getattr(device.odm, "temp_scoped_fallback", False)
                 and getattr(device.redfish, "timeout_reason", None)):
             data = device.redfish.get(path)
-        if not isinstance(data, dict) or "error" in data:
+        if (not isinstance(data, dict) or "error" in data
+                or data.get("@odata.id", path.split("?")[0]) != path.split("?")[0]):
             valid = False
             continue
         entries = data.get(kind)
@@ -117,7 +118,8 @@ def completeness_error(device, capability, rows):
              for ident, rule in spec["readings"].items()}
     for row in rows:
         ident = str(row.get("id") or "")
-        value = row.get("input_watts") if capability == "psu" else row.get("value")
+        value = (row.get(getattr(adapter, "psu_reading_field", "input_watts"))
+                 if capability == "psu" else row.get("value"))
         rule = rules.get(ident, {})
         if (value is None or value == "NA") and rule.get("nullable") and row.get("available") is False:
             continue

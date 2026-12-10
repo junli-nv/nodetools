@@ -399,6 +399,15 @@ def build_parser():
     add_examples(merge,
                  "nodetools inventory import hosts.list passwd.sh",
                  "nodetools inventory import /path/to/hosts.list /path/to/passwd.sh lab.ini")
+    platforms = inv_sub.add_parser("platforms", help="list inventory platforms, generations and model validation",
+        description="Show registered adapters and separately identified hardware-verified capabilities. No BMC access is needed.")
+    platforms.add_argument("--platform", choices=("generic", "hgx", "nvl"), help="filter platform")
+    platforms.add_argument("--oem", help="filter manufacturer")
+    platforms.add_argument("--json", action="store_true", help="print structured support records")
+    platforms.add_argument("--examples", action="store_true", help="print inventory sections for matching models")
+    add_examples(platforms, "nodetools inventory platforms",
+                 "nodetools inventory platforms --platform generic --examples",
+                 "nodetools inventory platforms --oem hpe --json")
     show = inv_sub.add_parser("show", help="show parsed inventory")
     show.add_argument("inventory_file", nargs="?", metavar="INVENTORY",
                       help="inventory file (default: inventory.ini)")
@@ -422,7 +431,7 @@ def build_parser():
                  "--expect-path '/redfish/v1/Systems/system/BootOptions?$expand=.'",
                  "nodetools redfish replay hgx390.json.gz nodepsu --expect-rows 8 "
                  "--expect-path /redfish/v1/Chassis/1/Power")
-    add_examples(inv, "nodetools inventory import hosts.list passwd.sh", "nodetools inventory show")
+    add_examples(inv, "nodetools inventory platforms", "nodetools inventory import hosts.list passwd.sh", "nodetools inventory show")
     add_examples(show, "nodetools inventory show", "nodetools inventory show lab.ini")
 
     lst = sub.add_parser("nodelist", aliases=["list"], help="list hosts",

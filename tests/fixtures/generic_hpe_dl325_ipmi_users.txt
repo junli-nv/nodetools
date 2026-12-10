@@ -1,0 +1,14 @@
+ID  Name	     Callin  Link Auth	IPMI Msg   Channel Priv Limit
+1                    true false false NO ACCESS
+2 existing2          true false true ADMINISTRATOR
+3 existing3          true false true ADMINISTRATOR
+4 (Empty User)       true true true NO ACCESS
+5 (Empty User)       true true true NO ACCESS
+6 (Empty User)       true true true NO ACCESS
+7 (Empty User)       true false true NO ACCESS
+8 existing8          true true true ADMINISTRATOR
+9 (Empty User)       true false true NO ACCESS
+10 (Empty User)       true false true NO ACCESS
+11 (Empty User)       true false true NO ACCESS
+12 (Empty User)       true false true NO ACCESS
+13 (Empty User)       true false true NO ACCESS

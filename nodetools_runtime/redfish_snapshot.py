@@ -52,7 +52,7 @@ def resource_path(value, origin=None):
     if (parts[:3] != ["", "redfish", "v1"]
             or any(part in ("", ".", "..") or "\\" in part for part in parts[3:])
             or any(part.casefold() in _BLOCKED for part in parts[3:])
-            or (len(parts) > 3 and parts[3] not in ROOTS)):
+            or (len(parts) > 3 and parts[3].casefold() not in {root.casefold() for root in ROOTS})):
         return None
     return path + ("?" + parsed.query if parsed.query else "")
 

@@ -154,7 +154,7 @@ def test_inventory_has_one_import_entry_and_no_init_alias():
     inventory = commands["inventory"]
     entries = next(a.choices for a in inventory._actions
                    if isinstance(a, argparse._SubParsersAction))
-    assert set(entries) == {"import", "show"}
+    assert set(entries) == {"import", "platforms", "show"}
     with pytest.raises(SystemExit) as exc:
         parse_args(["inventory", "init"])
     assert exc.value.code == 2

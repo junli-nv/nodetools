@@ -1,0 +1,86 @@
+# Inventory platform and generation support
+
+Run `./nodetools inventory platforms` without an inventory or BMC connection.
+Filter with `--platform generic` or `--oem hpe`; use `--examples` for ready-to-copy
+configuration sections and `--json` for structured records.
+
+Keep platform, OEM, generation and system_model separate. Do not combine unrelated rows.
+`unknown` means discovery. `adapter_only` means code exists, without model certification.
+`hardware_verified` covers only the listed model, firmware and read capabilities, not writes.
+
+| platform | oem | role | generation | model | firmware | status | verified reads |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| generic | hpe | compute | gen10plus | ProLiant DL325 Gen10 Plus | - | adapter_only |  |
+| generic | hpe | compute | gen10plus | ProLiant DL325 Gen10 Plus | iLO 5 v2.96 | hardware_verified | fan,inlet,macs,monitor,power,psu,temp |
+| hgx | aivres | compute | unknown | * | - | adapter_only |  |
+| hgx | ami | compute | unknown | * | - | adapter_only |  |
+| hgx | byd | compute | unknown | * | - | adapter_only |  |
+| hgx | cisco | compute | unknown | * | - | adapter_only |  |
+| hgx | compal | compute | unknown | * | - | adapter_only |  |
+| hgx | dell | compute | unknown | * | - | adapter_only |  |
+| hgx | dgx | compute | b200 | * | - | adapter_only |  |
+| hgx | dgx | compute | b300 | * | - | adapter_only |  |
+| hgx | dgx | compute | unknown | * | - | adapter_only |  |
+| hgx | gigabyte | compute | unknown | * | - | adapter_only |  |
+| hgx | hpe | compute | unknown | * | - | adapter_only |  |
+| hgx | kaytus | compute | b300 | KR9288-X3-A0-F0-01 | 2.03.ee | hardware_verified | fan,inlet,macs,monitor,psu,temp |
+| hgx | kaytus | compute | b300 | KR9288-X3-A0-F0-01 | 2.03.ef | hardware_verified | fan,inlet,macs,monitor,psu,temp |
+| hgx | lenovo | compute | unknown | * | - | adapter_only |  |
+| hgx | netweb | compute | unknown | * | - | adapter_only |  |
+| hgx | smc | compute | b300 | SYS-822GS-NB3RT | 01.07.04.00 | hardware_verified | fan,inlet,macs,monitor,psu,temp |
+| hgx | smc | compute | b300 | SYS-822GS-NB3RT | 01.12.02.03 | hardware_verified | fan,inlet,macs,monitor,psu,temp |
+| hgx | smc | compute | b300 | SYS-822GS-NB3RT | 01.12.05.00 | hardware_verified | fan,inlet,macs,monitor,psu,temp |
+| hgx | smc | compute | unknown | * | - | adapter_only |  |
+| nvl | aivres | compute | unknown | * | - | adapter_only |  |
+| nvl | dell | compute | unknown | * | - | adapter_only |  |
+| nvl | delta | powershelf | gb300 | * | - | adapter_only |  |
+| nvl | delta | powershelf | gb300 | NVIDIA_PMC | 3.1.6 | hardware_verified | eventlog,fan,inventory,power,psu,temp |
+| nvl | delta | powershelf | unknown | * | - | adapter_only |  |
+| nvl | flex | powershelf | unknown | * | - | adapter_only |  |
+| nvl | hpe | compute | gb200 | * | - | adapter_only |  |
+| nvl | hpe | compute | gb300 | * | - | adapter_only |  |
+| nvl | inventec | compute | unknown | * | - | adapter_only |  |
+| nvl | kaytus | compute | unknown | * | - | adapter_only |  |
+| nvl | lenovo | compute | gb300 | * | - | adapter_only |  |
+| nvl | liteon | powershelf | gb300 | PF-1333-7RB | r1.3.9 | hardware_verified | fan,psu,temp |
+| nvl | liteon | powershelf | gb300 | PF-1333-9RB | r1.3.9 | hardware_verified | fan,psu,temp |
+| nvl | liteon | powershelf | unknown | * | - | adapter_only |  |
+| nvl | megmeet | powershelf | unknown | * | - | adapter_only |  |
+| nvl | nvidia | nvswitch | gb300 | * | - | adapter_only |  |
+| nvl | nvidia | nvswitch | gb300 | N5500_LD | 88.0002.1961 | hardware_verified | psu,temp |
+| nvl | nvidia | nvswitch | gb300 | N5500_LD | 88.0002.1962 | hardware_verified | psu,temp |
+| nvl | nvidia | compute | unknown | * | - | adapter_only |  |
+| nvl | smc | compute | gb300 | * | - | adapter_only |  |
+| nvl | smc | compute | gb300 | GB NVL | 70.02.02.01 | hardware_verified | fan,firmware,inlet,monitor,psu,temp |
+| nvl | smc | compute | unknown | * | - | adapter_only |  |
+| nvl | wistron | compute | gb300 | * | - | adapter_only |  |
+| nvl | wistron | compute | gb300 | GB300 Bianca PDB | 01.05.26.0305 | hardware_verified | eventlog,fan,inlet,inventory,macs,monitor,psu,temp |
+| nvl | wistron | compute | unknown | * | - | adapter_only |  |
+| nvl | wiwynn | compute | unknown | * | - | adapter_only |  |
+
+## HPE DL325 Gen10 Plus / iLO 5 v2.96
+
+The independent adapter is `oem/generic/hpe.py`; samples are under
+`docs/redfish-archives/generic/gen10plus/`. See `inventory.generic.example.ini`.
+Put model strings containing spaces in group `:vars`, not inline host tokens.
+
+Observed: 8 fan Percent readings (not RPM), 2 PSU output-watt readings with input voltage,
+35 temperatures preserving Absent states and zero values, one inlet, one system power
+state, and two physical Ethernet MACs. Sensors and power use one GET each; MACs use two.
+Current BIOS values, boot order and virtual-media status also passed actual CLI reads.
+
+`nodeos srv01 bmc adduser USER PASSWORD` needs OS SSH and root or passwordless sudo.
+HPE `(Empty User)` slots are recognized. This model does not auto-configure SOL.
+Deletion first revokes local IPMI access, then uses a separate BMC administrator from
+inventory to delete the exact iLO username and confirm absence. The authenticated
+management account is protected. Temporary creation, authenticated Redfish login,
+deletion and absence checks passed. Existing accounts were preserved.
+Other platforms can use `--no-sol` for account-only provisioning.
+
+Only one physical sample was provided. A 205-node mocked batch at jobs=200 exercises
+fan/PSU completeness, failure isolation and transport closure; this is not physical
+cluster acceptance. Other models, firmware and power/BIOS/firmware/SOL writes remain
+unverified. Per-PSU input watts were not exposed by the observed resources.
+No whole-platform or all-capability certification is claimed.
+
+Single-sample nodemon also passed: whole-node watts and inlet are reported; PSU input watts stay explicitly null.

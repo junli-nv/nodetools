@@ -264,7 +264,7 @@ def test_new_fixed_capabilities_require_executable_certification():
     certified = {(r["adapter"], r["capability"]) for r in manifest["records"]
                  if r["status"] == "verified" and r["capability"] not in {"macs", "power", "eventlog", "inventory", "firmware"}}
     declared = set()
-    for registry in (oem._MODULES, oem._PLATFORM_MODULES, oem._ROLE_MODULES, oem._HGX_READ_MODELS):
+    for registry in (oem._MODULES, oem._PLATFORM_MODULES, oem._ROLE_MODULES, oem._HGX_READ_MODELS, oem._GENERIC_READ_MODELS):
         for adapter in registry.values():
             name = type(adapter).__module__ + "." + type(adapter).__name__
             declared.update((name, cap) for cap in (*getattr(adapter, "inventory_fixed_caps", ()),
@@ -273,7 +273,7 @@ def test_new_fixed_capabilities_require_executable_certification():
     assert declared == legacy | certified
     # Standalone firmware CLI contracts are separate from sensor Runner caps.
     firmware_declared = set()
-    for registry in (oem._MODULES, oem._PLATFORM_MODULES, oem._ROLE_MODULES, oem._HGX_READ_MODELS):
+    for registry in (oem._MODULES, oem._PLATFORM_MODULES, oem._ROLE_MODULES, oem._HGX_READ_MODELS, oem._GENERIC_READ_MODELS):
         for adapter in registry.values():
             if hasattr(adapter, "firmware_page_size"):
                 name = type(adapter).__module__ + "." + type(adapter).__name__

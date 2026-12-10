@@ -116,6 +116,9 @@ def _apply_defaults(options, inv, args):
 
 
 def _cmd_inventory(args):
+    if args.inventory_command == "platforms":
+        from .support import show
+        return show(args)
     if args.inventory_command == "import":
         from .inventory_import import import_hostslist
 
@@ -149,7 +152,7 @@ def _cmd_inventory(args):
                 host.get("generation") or "auto", host.address or "-",
             ))
         return 0
-    print("usage: nodetools inventory {import|show}", file=sys.stderr)
+    print("usage: nodetools inventory {platforms|import|show}", file=sys.stderr)
     return 2
 
 
