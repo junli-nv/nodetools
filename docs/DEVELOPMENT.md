@@ -1197,3 +1197,11 @@ DL380 Gen11 RemoteMedia 在同一 iLO 6 v1.80 上分别完成 HTTP 与 HTTPS
 `error` 外形封装 `Base.*.Success`；只接受明确成功消息，再核对最终状态。
 `ResetInProgress`、混合失败和未知消息不能当作成功。写入不自动重试，
 占用槽不替换，弹出必须匹配镜像 URL；其他型号的响应处理不变。
+
+DL380 Gen11 的风扇控制在 `ThermalSubsystem` 上保留 ETag，读取实际
+6 路风扇验证 max/auto。此固件冷却模式变更会重置 iLO，主机不重启；
+状态改变前须有至少 180 秒剩余预算，示例显式使用 `--node-timeout 210`。
+`ResetInProgress` 只视为待确认；响应丢失后不重发 PATCH，仅在原 deadline
+内建立新连接读回。认证拒绝立即失败，缺读数或未达到目标不报成功。
+真实 max/auto、恢复与响应证据位于该型号清单的 `write_validation`；
+先前短预算失败保留为失败，不能用后续成功改写。物理集群规模仍未验证。

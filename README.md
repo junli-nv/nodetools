@@ -666,4 +666,5 @@ Run `./nodetools inventory platforms` before configuring hosts. Use `--platform 
 HPE ProLiant DL380 Gen11（iLO 6 v1.80）已有独立实机样本和只读验收。
 配置见 [inventory.dl380.example.ini](inventory.dl380.example.ini)，
 能力和未验证范围见 [支持清单](docs/SUPPORTED_PLATFORMS.md)。
-RemoteMedia HTTP/HTTPS 挂载、回读、弹出和清理已独立实测通过；风扇调速仍待验收。
+RemoteMedia HTTP/HTTPS 挂载/弹出、风扇 max/auto 均已独立实测通过。
+该固件切换冷却模式会重置 iLO；风扇控制显式使用 `--node-timeout 210`，并验证配置及实际读数。

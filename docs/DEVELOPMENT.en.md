@@ -1413,3 +1413,13 @@ iLO can place Base.*.Success in an error-shaped HTTP 200 body; accept only
 explicit success messages and require state readback. ResetInProgress, mixed
 failures and unknown messages remain failures. Never retry a write or replace
 occupied media automatically; eject requires the matching image URL.
+
+DL380 Gen11 fan controls retain ETag on ThermalSubsystem and verify all six
+physical fans. Cooling-mode changes reset iLO on the sampled firmware, without
+rebooting the host. Require 180 seconds remaining before a change; examples
+explicitly use --node-timeout 210. ResetInProgress is pending; lost responses
+trigger readback with fresh connections within the existing deadline, never
+another PATCH. Authorization failure aborts immediately; incomplete or wrong
+readings cannot succeed. Actual max/auto/restoration evidence is indexed under
+write_validation. Earlier short-budget failures remain failures; physical
+cluster scale remains unverified.

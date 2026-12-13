@@ -91,8 +91,11 @@ class HpeDl380Gen11(HpeDl325):
         },),
     }
 
-    # Read-only acceptance is independent of device-control acceptance.
-    fan_actions = ()
+    fan_actions = ("auto", "max")
+
+    def fan_control(self, device, action):
+        from . import hpe_controls
+        return hpe_controls.fan_control(device, action)
     vm_write_supported = True
     vm_protocols = ("http", "https")
     vm_mount_steps = ("insert",)

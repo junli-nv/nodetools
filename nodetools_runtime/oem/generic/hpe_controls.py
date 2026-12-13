@@ -1,7 +1,11 @@
 """Read-only resource validation for the sampled HPE DL380 Gen11."""
 import re
+import math
+import time
 
-from ...errors import CapUnsupported, TransportError
+from requests.exceptions import ReadTimeout, ConnectionError
+
+from ...errors import AuthError, CapUnsupported, TransportError
 from ...subjects import common, vm
 
 
@@ -99,3 +103,100 @@ def require_write(result):
                        or not mid.endswith(".Success") for mid in messages)):
             raise TransportError("HPE write is not confirmed: " + str(messages))
     return body
+
+def fan_control(device, action):
+    identity(device)
+    target = {"max": "MaximumCooling", "auto": "OptimalCooling"}.get(action)
+    if target is None:
+        raise CapUnsupported("HPE supports fan auto/max, not fixed PWM")
+    uri = path(device, "Chassis", "chassis_id", "/ThermalSubsystem")
+    data = resource(device, uri)
+    settings = (data.get("Oem") or {}).get("Hpe") or {}
+    if not all(k in settings for k in ("ThermalConfiguration", "FanPercentMinimum")):
+        raise CapUnsupported("HPE thermal configuration is unavailable")
+    desired = {"ThermalConfiguration": target}
+    if action == "auto":
+        desired["FanPercentMinimum"] = 0
+    restart_expected = False
+    if not all(settings.get(k) == v for k, v in desired.items()):
+        deadline = getattr(device.redfish, "_deadline", None)
+        remaining = (deadline - time.monotonic()) if deadline is not None else 0
+        if remaining < 180:
+            raise CapUnsupported("HPE cooling changes can reset iLO; use "
+                                 "--node-timeout 210 before issuing a change")
+        device.redfish.close()
+        try:
+            result = common.patch(device, uri, {"Oem": {"Hpe": desired}})
+        except TransportError as exc:
+            if not isinstance(exc.__cause__, (ReadTimeout, ConnectionError)):
+                raise
+            # The request may have applied before its response was lost.
+            # Do not repeat it. Confirm the intended physical state below.
+            restart_expected = True
+        else:
+            try:
+                require_write(result)
+            except TransportError:
+                code, body = result
+                error = body.get("error") if isinstance(body, dict) else None
+                entries = error.get("@Message.ExtendedInfo") if isinstance(error, dict) else None
+                if not (code == 200 and isinstance(entries, list) and entries
+                        and all(isinstance(e, dict)
+                                and re.fullmatch(r"iLO\.\d+\.\d+\.ResetInProgress",
+                                                 str(e.get("MessageId"))) for e in entries)):
+                    raise
+                restart_expected = True
+    _fan_readback(device, uri, desired, action, restart_expected=restart_expected)
+
+
+def _fan_readback(device, uri, desired, action, *, restart_expected=False):
+    rf = device.redfish
+    deadline = getattr(rf, "_deadline", None) or (time.monotonic() + 30)
+    thermal_uri = path(device, "Chassis", "chassis_id", "/Thermal")
+    if restart_expected:
+        # Avoid accepting the brief pre-reset window as completed recovery.
+        time.sleep(min(30, max(0, deadline - time.monotonic())))
+    for attempt in range(64):
+        if time.monotonic() >= deadline:
+            break
+        if attempt:
+            time.sleep(min(5, max(0, deadline - time.monotonic())))
+        probe = rf.fork()
+        try:
+            code, config = probe.get_raw(uri)
+            if code in (401, 403):
+                raise AuthError("HPE fan readback authorization rejected")
+            if code != 200 or not isinstance(config, dict):
+                continue
+            if str(config.get("@odata.id", uri)).rstrip("/") != uri:
+                raise CapUnsupported("HPE thermal configuration identity mismatch")
+            actual = (config.get("Oem") or {}).get("Hpe") or {}
+            if not all(actual.get(k) == v for k, v in desired.items()):
+                continue
+            code, data = probe.get_raw(thermal_uri)
+            if code in (401, 403):
+                raise AuthError("HPE fan readback authorization rejected")
+            if code != 200 or not isinstance(data, dict):
+                continue
+            if str(data.get("@odata.id", thermal_uri)).rstrip("/") != thermal_uri:
+                raise CapUnsupported("HPE fan readback identity mismatch")
+            fans = data.get("Fans")
+            if not isinstance(fans, list) or len(fans) != 6:
+                continue
+            if {f.get("MemberId") for f in fans if isinstance(f, dict)} != {str(i) for i in range(6)}:
+                continue
+            if any(not isinstance(f.get("Reading"), (int,float))
+                   or isinstance(f.get("Reading"), bool)
+                   or not math.isfinite(f["Reading"]) or not 0 <= f["Reading"] <= 100
+                   or f.get("ReadingUnits") != "Percent"
+                   or (f.get("Status") or {}).get("Health") != "OK" for f in fans):
+                continue
+            if action == "max" and not all(f["Reading"] == 100 for f in fans):
+                continue
+            return
+        finally:
+            if probe is not rf:
+                rf.transport_errors += getattr(probe, "transport_errors", 0)
+            probe.close()
+    raise TransportError("HPE fan change is not confirmed within the node budget; "
+                         "read fan status before retrying any write")

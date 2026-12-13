@@ -1,4 +1,6 @@
 import copy
+import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -17,17 +19,25 @@ def control(monkeypatch, tmp_path):
     class RF:
         def __init__(self):
             self.data = copy.deepcopy(snapshot["resources"])
+            self.data.update(json.loads((Path(__file__).parent/"fixtures/hpe_dl380_thermal_control.json").read_text()))
             self.writes = []
         def set_deadline(self, deadline):
-            pass
+            self._deadline = deadline
         def close(self):
             pass
         def get(self, path):
             return copy.deepcopy(self.data.get(path, {}).get("body"))
+        def fork(self):
+            return self
+        def get_raw(self, path):
+            return 200, self.get(path)
         def patch(self, path, body, use_etag=True):
-            assert use_etag is False
             self.writes.append(("PATCH", path, body))
             self.data[path]["body"]["Oem"]["Hpe"].update(body["Oem"]["Hpe"])
+            self.data[THERMAL]["body"]["Oem"]["Hpe"].update(body["Oem"]["Hpe"])
+            maximum = body["Oem"]["Hpe"]["ThermalConfiguration"] == "MaximumCooling"
+            for fan in self.data[THERMAL]["body"]["Fans"]:
+                fan["Reading"] = 100 if maximum else 13
             return 200, {}
         def post(self, path, body):
             self.writes.append(("POST", path, body))
@@ -49,7 +59,8 @@ def control(monkeypatch, tmp_path):
     inv.write_text("[compute]\nfixture host=192.0.2.1\n[compute:vars]\n" +
                    "\n".join(k+"="+str(v) for k,v in config.items())+"\n")
     def run(command, *args):
-        return cli.main([command,"fixture",*args,"-i",str(inv)])
+        budget = ["--node-timeout","210"] if command=="nodefan" and "--node-timeout" not in args else []
+        return cli.main([command,"fixture",*args,"-i",str(inv),*budget])
     return rf, run
 
 
@@ -137,7 +148,7 @@ def test_published_media_write_evidence_matches_manifest():
     from pathlib import Path
     root=Path(__file__).resolve().parents[1]
     manifest=json.loads((root/"docs/redfish-archives/generic/gen11/manifests/hpe/compute/proliant-dl380-gen11.json").read_text())
-    entries=manifest["write_validation"]
+    entries=[r for r in manifest["write_validation"] if r["capability"]=="vm"]
     assert {r["protocol"] for r in entries}=={"http","https"}
     for record in entries:
         path=root/record["fixture"]
@@ -147,8 +158,110 @@ def test_published_media_write_evidence_matches_manifest():
         assert record["protocol"] in fixture["protocols"]
 
 
-@pytest.mark.parametrize("action",["max","auto"])
-def test_fan_control_stays_disabled_until_independent_acceptance(action,control):
+def test_fan_max_auto_and_idempotence(control):
     rf,run=control
-    assert run("nodefan",action)==1
+    assert run("nodefan","max")==0
+    assert rf.writes[-1]==("PATCH","/redfish/v1/Chassis/1/ThermalSubsystem",
+                           {"Oem":{"Hpe":{"ThermalConfiguration":"MaximumCooling"}}})
+    assert run("nodefan","max")==0 and len(rf.writes)==1
+    assert run("nodefan","auto")==0
+    assert all(f["Reading"]==13 for f in rf.data[THERMAL]["body"]["Fans"])
+
+
+def test_fan_small_budget_rejected_before_write(control):
+    rf,run=control
+    assert run("nodefan","max","--node-timeout","30")==1
+    assert not rf.writes
+
+
+@pytest.mark.parametrize("outcome",["reset","lost-response"])
+def test_fan_pending_or_lost_response_requires_readback_without_rewrite(outcome,control,monkeypatch):
+    from requests.exceptions import ReadTimeout
+    from nodetools_runtime.errors import TransportError
+    from nodetools_runtime.oem.generic import hpe_controls
+    rf,run=control
+    original=rf.patch
+    def patch(path,body):
+        result=original(path,body)
+        if outcome=="reset":
+            return 200,{"error":{"@Message.ExtendedInfo":[{"MessageId":"iLO.2.37.ResetInProgress"}]}}
+        try:
+            raise ReadTimeout("simulated response loss")
+        except ReadTimeout as exc:
+            raise TransportError("ambiguous write") from exc
+    rf.patch=patch
+    pauses=[]
+    monkeypatch.setattr(hpe_controls.time,"sleep",lambda seconds:pauses.append(seconds))
+    assert run("nodefan","max")==0
+    assert len(rf.writes)==1
+    assert pauses==[30]
+
+
+def test_fan_invalid_readback_never_reports_success(control,monkeypatch):
+    from nodetools_runtime.oem.generic import hpe_controls
+    rf,run=control
+    original=rf.patch
+    def patch(path,body):
+        result=original(path,body)
+        rf.data[THERMAL]["body"]["Fans"][0]["Reading"]=99
+        return result
+    rf.patch=patch
+    monkeypatch.setattr(hpe_controls.time,"sleep",lambda seconds:None)
+    assert run("nodefan","max")==1
+    assert len(rf.writes)==1
+
+
+def test_actual_fan_hardware_write_sequence(control,monkeypatch):
+    import hashlib
+    from nodetools_runtime.oem.generic import hpe_controls
+    rf,run=control
+    root=Path(__file__).resolve().parents[1]
+    manifest=json.loads((root/"docs/redfish-archives/generic/gen11/manifests/hpe/compute/proliant-dl380-gen11.json").read_text())
+    record=next(r for r in manifest["write_validation"] if r["capability"]=="fan")
+    path=root/record["fixture"]
+    assert hashlib.sha256(path.read_bytes()).hexdigest()==record["fixture_sha256"]
+    evidence=json.loads(path.read_text())
+    assert evidence["model"]==manifest["model"] and evidence["bmc_firmware"]==record["bmc_version"]
+    config="/redfish/v1/Chassis/1/ThermalSubsystem"
+    for key,uri in (("config",config),("thermal",THERMAL)):
+        rf.data[uri]["body"]=copy.deepcopy(evidence["states"]["baseline"][key])
+    calls=[]
+    def patch(uri,body):
+        expected=evidence["steps"][len(calls)]
+        assert (uri,body)==(expected["path"],expected["request"])
+        assert expected["if_match_used"] is True
+        calls.append((uri,body))
+        stage=expected["stage"]
+        for key,path in (("config",config),("thermal",THERMAL)):
+            rf.data[path]["body"]=copy.deepcopy(evidence["states"][stage][key])
+        return expected["status"],copy.deepcopy(expected["body"])
+    rf.patch=patch
+    monkeypatch.setattr(hpe_controls.time,"sleep",lambda seconds:None)
+    assert run("nodefan","max")==0
+    assert run("nodefan","max")==0 and len(calls)==1
+    assert run("nodefan","auto")==0
+    assert len(calls)==2
+    assert evidence["host_rebooted"] is False and evidence["boot_and_power_preserved"] is True
+
+
+@pytest.mark.parametrize("status",[401,403])
+def test_fan_readback_auth_failure_does_not_poll_or_rewrite(status,control):
+    rf,run=control
+    original=rf.patch
+    probes=[]
+    def patch(path,body):
+        result=original(path,body)
+        def rejected(uri):
+            probes.append(uri)
+            return status,None
+        rf.get_raw=rejected
+        return result
+    rf.patch=patch
+    assert run("nodefan","max")==1
+    assert len(probes)==1 and len(rf.writes)==1
+
+
+def test_fan_preview_never_writes(control):
+    rf,run=control
+    assert run("nodefan","max","--dry-run","--node-timeout","30")==0
     assert not rf.writes

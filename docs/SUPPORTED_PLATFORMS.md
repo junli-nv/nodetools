@@ -85,7 +85,7 @@ No whole-platform or all-capability certification is claimed.
 
 Single-sample nodemon also passed: whole-node watts and inlet are reported; PSU input watts stay explicitly null.
 
-### HPE ProLiant DL380 Gen11 — read-only acceptance
+### HPE ProLiant DL380 Gen11 — independently accepted capabilities
 
 Independently sampled on iLO 6 v1.80 / U54 v3.00. Configure
 `platform=generic`, `oem=hpe`, `generation=gen11`,
@@ -105,7 +105,16 @@ hardware acceptance. Both tests exposed NODETOOLS_TEST to the host, preserved
 other slots/boot/power, and cleaned up the media and temporary services.
 HTTPS was exercised with a temporary self-signed test certificate; share
 credentials and CIFS remain unverified. Eject requires the exact mounted URL.
-Fan control remains disabled pending successful hardware acceptance. BIOS/boot-order/firmware/power/account/SOL writes, other firmware,
+Fan max/auto passed production CLI hardware acceptance using ThermalSubsystem:
+six fans reached 100%, then returned to OptimalCooling with minimum 0 and fell
+below maximum; all remained healthy. Host boot identity, boot overrides and
+power state were preserved. The sampled firmware resets iLO during a cooling
+mode change, temporarily interrupting BMC access. Use --node-timeout 210;
+a budget below 180 seconds remaining is rejected before a state-changing write.
+The request is never repeated after response loss. ResetInProgress is pending
+until configuration and physical fan readback confirm the requested state.
+The earlier 110-second trial was incomplete; the final separate max/auto
+CLI checks passed in 96.437/86.393 seconds with this explicit budget. BIOS/boot-order/firmware/power/account/SOL writes, other firmware,
 and physical multi-node scale remain unverified. Simulated paired fan/PSU bulk
 tests do not certify physical cluster scale. This is per-capability acceptance,
 not a model-complete certification.

@@ -168,6 +168,25 @@
       "slot": "2",
       "os_volume_label": "NODETOOLS_TEST",
       "other_slots_boot_and_power_preserved": true
+    },
+    {
+      "capability": "fan",
+      "actions": [
+        "max",
+        "auto"
+      ],
+      "status": "verified",
+      "bmc_version": "iLO 6 v1.80",
+      "fixture": "tests/fixtures/hpe_dl380_fan_writes.json",
+      "fixture_sha256": "fc98d016c9a10b21abed8612d8905f41fd463ef23f676c831706ea46eed23236",
+      "node_timeout": 210,
+      "writes_per_action": 1,
+      "fan_count": 6,
+      "fan_units": "Percent",
+      "max_percent": 100,
+      "restored_mode": "OptimalCooling",
+      "restored_minimum_percent": 0,
+      "host_rebooted": false
     }
   ]
 }

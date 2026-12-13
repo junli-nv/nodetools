@@ -62,7 +62,7 @@ _COMMAND_HELP = {
     "fan": """Read fan speeds or set an OEM fan mode.
   status   Show speeds (default).
   check    Show each fan's speed and health.
-  auto     Restore BMC fan control (Supermicro: Optimal or Standard).
+  auto     Restore BMC control (SMC: Optimal/Standard; HPE: OptimalCooling, minimum 0%).
   max      Select the highest supported fan mode.
   low      Netweb: fixed 50% PWM on all fan channels.
   opt      Netweb: fixed 80% PWM on all fan channels.""",
@@ -492,6 +492,9 @@ def build_parser():
             examples.append(f"{name} {hosts} check")
             if role == "compute":
                 examples.append("nodefan HGX390 max --dry-run")
+                examples.extend(["nodefan dl380 max --dry-run",
+                                 "nodefan dl380 max --node-timeout 210",
+                                 "nodefan dl380 auto --node-timeout 210"])
         elif subject == "psu":
             examples.append(f"{name} {hosts} --details")
         elif subject == "temp":
