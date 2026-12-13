@@ -93,12 +93,14 @@ class HpeDl380Gen11(HpeDl325):
 
     # Read-only acceptance is independent of device-control acceptance.
     fan_actions = ()
-    vm_write_supported = False
+    vm_write_supported = True
+    vm_protocols = ("http", "https")
+    vm_mount_steps = ("insert",)
+    vm_extra_actions = ()
 
     def vm(self, device, action, options=None):
         from . import hpe_controls
-        self._require_status(device, action or "status")
-        return self._label_lines(device, hpe_controls.status(device))
+        return self._label_lines(device, hpe_controls.media(device, action or "status", options))
 
     def macs(self, device, action):
         from . import hpe_reads

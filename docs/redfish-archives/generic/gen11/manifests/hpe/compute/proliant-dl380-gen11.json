@@ -133,5 +133,41 @@
     "physical multi-node scale",
     "PSU input watts",
     "BIOS/boot-order/firmware/power/SOL writes"
+  ],
+  "write_validation": [
+    {
+      "capability": "vm",
+      "protocol": "http",
+      "actions": [
+        "mount",
+        "status",
+        "eject",
+        "status"
+      ],
+      "status": "verified",
+      "bmc_version": "iLO 6 v1.80",
+      "fixture": "tests/fixtures/hpe_dl380_media_writes.json",
+      "fixture_sha256": "cc54bc5903671921382f3ff5c6e61bffd16b23469a9a3d1fe89e0df1eee5bd5a",
+      "slot": "2",
+      "os_volume_label": "NODETOOLS_TEST",
+      "other_slots_boot_and_power_preserved": true
+    },
+    {
+      "capability": "vm",
+      "protocol": "https",
+      "actions": [
+        "mount",
+        "status",
+        "eject",
+        "status"
+      ],
+      "status": "verified",
+      "bmc_version": "iLO 6 v1.80",
+      "fixture": "tests/fixtures/hpe_dl380_media_writes.json",
+      "fixture_sha256": "cc54bc5903671921382f3ff5c6e61bffd16b23469a9a3d1fe89e0df1eee5bd5a",
+      "slot": "2",
+      "os_volume_label": "NODETOOLS_TEST",
+      "other_slots_boot_and_power_preserved": true
+    }
   ]
 }

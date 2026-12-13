@@ -100,8 +100,12 @@ Each capability has an independent sanitized sample and strict production replay
 Logical GET counts are 1 for fan/PSU/temp/inlet/power, 2 for monitor/media status,
 7 for MACs and 13 for boot order; peer-disconnect retries are recorded separately.
 
-Fan control and media mount/eject are disabled pending successful hardware
-acceptance. BIOS/boot-order/firmware/power/account/SOL writes, other firmware,
+HTTP and HTTPS optical media mount/status/eject/status passed production CLI
+hardware acceptance. Both tests exposed NODETOOLS_TEST to the host, preserved
+other slots/boot/power, and cleaned up the media and temporary services.
+HTTPS was exercised with a temporary self-signed test certificate; share
+credentials and CIFS remain unverified. Eject requires the exact mounted URL.
+Fan control remains disabled pending successful hardware acceptance. BIOS/boot-order/firmware/power/account/SOL writes, other firmware,
 and physical multi-node scale remain unverified. Simulated paired fan/PSU bulk
 tests do not certify physical cluster scale. This is per-capability acceptance,
 not a model-complete certification.

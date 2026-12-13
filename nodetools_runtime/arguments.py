@@ -136,8 +136,12 @@ Prefer moves all matching entries ahead in their current order. Remove
     "vm": """Examples
   nodevm HGX390 status
   nodevm dl380 status
+  nodevm dl380 mount http://files.example.com/probe.iso
+  nodevm dl380 eject http://files.example.com/probe.iso
 
-HPE DL380 Gen11 currently verifies status only; mount/eject remain unverified.
+HPE DL380 Gen11 supports verified HTTP/HTTPS optical media. Eject requires
+its exact mounted URL; occupied media is never replaced automatically.
+Separate share credentials and CIFS are not verified on this model.
 
 Lenovo GB300 CIFS example
   node=gb300-ctr-01

@@ -1,0 +1,701 @@
+{
+  "bmc_firmware": "iLO 6 v1.80",
+  "model": "ProLiant DL380 Gen11",
+  "protocols": {
+    "http": {
+      "baseline": {
+        "1": {
+          "@odata.context": "/redfish/v1/$metadata#VirtualMedia.VirtualMedia",
+          "@odata.etag": "W/\"3065CCB2\"",
+          "@odata.id": "/redfish/v1/Managers/1/VirtualMedia/1",
+          "@odata.type": "#VirtualMedia.v1_3_0.VirtualMedia",
+          "Actions": {
+            "#VirtualMedia.EjectMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/1/Actions/VirtualMedia.EjectMedia"
+            },
+            "#VirtualMedia.InsertMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/1/Actions/VirtualMedia.InsertMedia"
+            }
+          },
+          "ConnectedVia": "NotConnected",
+          "Description": "Virtual Removable Media",
+          "Id": "1",
+          "Image": "",
+          "Inserted": false,
+          "MediaTypes": [
+            "Floppy",
+            "USBStick"
+          ],
+          "Name": "VirtualMedia",
+          "Oem": {
+            "Hpe": {
+              "@odata.context": "/redfish/v1/$metadata#HpeiLOVirtualMedia.HpeiLOVirtualMedia",
+              "@odata.type": "#HpeiLOVirtualMedia.v2_2_0.HpeiLOVirtualMedia",
+              "Actions": {
+                "#HpeiLOVirtualMedia.EjectVirtualMedia": {
+                  "target": "/redfish/v1/Managers/1/VirtualMedia/1/Actions/Oem/Hpe/HpeiLOVirtualMedia.EjectVirtualMedia"
+                },
+                "#HpeiLOVirtualMedia.InsertVirtualMedia": {
+                  "target": "/redfish/v1/Managers/1/VirtualMedia/1/Actions/Oem/Hpe/HpeiLOVirtualMedia.InsertVirtualMedia"
+                }
+              }
+            }
+          },
+          "WriteProtected": true
+        },
+        "2": {
+          "@odata.context": "/redfish/v1/$metadata#VirtualMedia.VirtualMedia",
+          "@odata.etag": "W/\"869A7318\"",
+          "@odata.id": "/redfish/v1/Managers/1/VirtualMedia/2",
+          "@odata.type": "#VirtualMedia.v1_3_0.VirtualMedia",
+          "Actions": {
+            "#VirtualMedia.EjectMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/VirtualMedia.EjectMedia"
+            },
+            "#VirtualMedia.InsertMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/VirtualMedia.InsertMedia"
+            }
+          },
+          "ConnectedVia": "NotConnected",
+          "Description": "Virtual Removable Media",
+          "Id": "2",
+          "Image": "",
+          "Inserted": false,
+          "MediaTypes": [
+            "CD",
+            "DVD"
+          ],
+          "Name": "VirtualMedia",
+          "Oem": {
+            "Hpe": {
+              "@odata.context": "/redfish/v1/$metadata#HpeiLOVirtualMedia.HpeiLOVirtualMedia",
+              "@odata.type": "#HpeiLOVirtualMedia.v2_2_0.HpeiLOVirtualMedia",
+              "Actions": {
+                "#HpeiLOVirtualMedia.EjectVirtualMedia": {
+                  "target": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/Oem/Hpe/HpeiLOVirtualMedia.EjectVirtualMedia"
+                },
+                "#HpeiLOVirtualMedia.InsertVirtualMedia": {
+                  "target": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/Oem/Hpe/HpeiLOVirtualMedia.InsertVirtualMedia"
+                }
+              },
+              "BootOnNextServerReset": false
+            }
+          },
+          "WriteProtected": true
+        }
+      },
+      "final": {
+        "1": {
+          "@odata.context": "/redfish/v1/$metadata#VirtualMedia.VirtualMedia",
+          "@odata.etag": "W/\"3065CCB2\"",
+          "@odata.id": "/redfish/v1/Managers/1/VirtualMedia/1",
+          "@odata.type": "#VirtualMedia.v1_3_0.VirtualMedia",
+          "Actions": {
+            "#VirtualMedia.EjectMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/1/Actions/VirtualMedia.EjectMedia"
+            },
+            "#VirtualMedia.InsertMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/1/Actions/VirtualMedia.InsertMedia"
+            }
+          },
+          "ConnectedVia": "NotConnected",
+          "Description": "Virtual Removable Media",
+          "Id": "1",
+          "Image": "",
+          "Inserted": false,
+          "MediaTypes": [
+            "Floppy",
+            "USBStick"
+          ],
+          "Name": "VirtualMedia",
+          "Oem": {
+            "Hpe": {
+              "@odata.context": "/redfish/v1/$metadata#HpeiLOVirtualMedia.HpeiLOVirtualMedia",
+              "@odata.type": "#HpeiLOVirtualMedia.v2_2_0.HpeiLOVirtualMedia",
+              "Actions": {
+                "#HpeiLOVirtualMedia.EjectVirtualMedia": {
+                  "target": "/redfish/v1/Managers/1/VirtualMedia/1/Actions/Oem/Hpe/HpeiLOVirtualMedia.EjectVirtualMedia"
+                },
+                "#HpeiLOVirtualMedia.InsertVirtualMedia": {
+                  "target": "/redfish/v1/Managers/1/VirtualMedia/1/Actions/Oem/Hpe/HpeiLOVirtualMedia.InsertVirtualMedia"
+                }
+              }
+            }
+          },
+          "WriteProtected": true
+        },
+        "2": {
+          "@odata.context": "/redfish/v1/$metadata#VirtualMedia.VirtualMedia",
+          "@odata.etag": "W/\"869A7318\"",
+          "@odata.id": "/redfish/v1/Managers/1/VirtualMedia/2",
+          "@odata.type": "#VirtualMedia.v1_3_0.VirtualMedia",
+          "Actions": {
+            "#VirtualMedia.EjectMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/VirtualMedia.EjectMedia"
+            },
+            "#VirtualMedia.InsertMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/VirtualMedia.InsertMedia"
+            }
+          },
+          "ConnectedVia": "NotConnected",
+          "Description": "Virtual Removable Media",
+          "Id": "2",
+          "Image": "",
+          "Inserted": false,
+          "MediaTypes": [
+            "CD",
+            "DVD"
+          ],
+          "Name": "VirtualMedia",
+          "Oem": {
+            "Hpe": {
+              "@odata.context": "/redfish/v1/$metadata#HpeiLOVirtualMedia.HpeiLOVirtualMedia",
+              "@odata.type": "#HpeiLOVirtualMedia.v2_2_0.HpeiLOVirtualMedia",
+              "Actions": {
+                "#HpeiLOVirtualMedia.EjectVirtualMedia": {
+                  "target": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/Oem/Hpe/HpeiLOVirtualMedia.EjectVirtualMedia"
+                },
+                "#HpeiLOVirtualMedia.InsertVirtualMedia": {
+                  "target": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/Oem/Hpe/HpeiLOVirtualMedia.InsertVirtualMedia"
+                }
+              },
+              "BootOnNextServerReset": false
+            }
+          },
+          "WriteProtected": true
+        }
+      },
+      "image_bytes": 358400,
+      "image_requests": [
+        {
+          "bytes": 0,
+          "method": "HEAD",
+          "range": null,
+          "status": 200
+        },
+        {
+          "bytes": 262144,
+          "method": "GET",
+          "range": "bytes=00000000000000000000-00000000000000262143",
+          "status": 206
+        },
+        {
+          "bytes": 96256,
+          "method": "GET",
+          "range": "bytes=00000000000000262144-00000000000000358399",
+          "status": 206
+        },
+        {
+          "bytes": 262144,
+          "method": "GET",
+          "range": "bytes=00000000000000028672-00000000000000290815",
+          "status": 206
+        },
+        {
+          "bytes": 262144,
+          "method": "GET",
+          "range": "bytes=00000000000000008192-00000000000000270335",
+          "status": 206
+        },
+        {
+          "bytes": 262144,
+          "method": "GET",
+          "range": "bytes=00000000000000000000-00000000000000262143",
+          "status": 206
+        },
+        {
+          "bytes": 96256,
+          "method": "GET",
+          "range": "bytes=00000000000000262144-00000000000000358399",
+          "status": 206
+        },
+        {
+          "bytes": 262144,
+          "method": "GET",
+          "range": "bytes=00000000000000028672-00000000000000290815",
+          "status": 206
+        },
+        {
+          "bytes": 262144,
+          "method": "GET",
+          "range": "bytes=00000000000000008192-00000000000000270335",
+          "status": 206
+        }
+      ],
+      "mounted": {
+        "1": {
+          "@odata.context": "/redfish/v1/$metadata#VirtualMedia.VirtualMedia",
+          "@odata.etag": "W/\"3065CCB2\"",
+          "@odata.id": "/redfish/v1/Managers/1/VirtualMedia/1",
+          "@odata.type": "#VirtualMedia.v1_3_0.VirtualMedia",
+          "Actions": {
+            "#VirtualMedia.EjectMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/1/Actions/VirtualMedia.EjectMedia"
+            },
+            "#VirtualMedia.InsertMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/1/Actions/VirtualMedia.InsertMedia"
+            }
+          },
+          "ConnectedVia": "NotConnected",
+          "Description": "Virtual Removable Media",
+          "Id": "1",
+          "Image": "",
+          "Inserted": false,
+          "MediaTypes": [
+            "Floppy",
+            "USBStick"
+          ],
+          "Name": "VirtualMedia",
+          "Oem": {
+            "Hpe": {
+              "@odata.context": "/redfish/v1/$metadata#HpeiLOVirtualMedia.HpeiLOVirtualMedia",
+              "@odata.type": "#HpeiLOVirtualMedia.v2_2_0.HpeiLOVirtualMedia",
+              "Actions": {
+                "#HpeiLOVirtualMedia.EjectVirtualMedia": {
+                  "target": "/redfish/v1/Managers/1/VirtualMedia/1/Actions/Oem/Hpe/HpeiLOVirtualMedia.EjectVirtualMedia"
+                },
+                "#HpeiLOVirtualMedia.InsertVirtualMedia": {
+                  "target": "/redfish/v1/Managers/1/VirtualMedia/1/Actions/Oem/Hpe/HpeiLOVirtualMedia.InsertVirtualMedia"
+                }
+              }
+            }
+          },
+          "WriteProtected": true
+        },
+        "2": {
+          "@odata.context": "/redfish/v1/$metadata#VirtualMedia.VirtualMedia",
+          "@odata.etag": "W/\"822000ED\"",
+          "@odata.id": "/redfish/v1/Managers/1/VirtualMedia/2",
+          "@odata.type": "#VirtualMedia.v1_3_0.VirtualMedia",
+          "Actions": {
+            "#VirtualMedia.EjectMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/VirtualMedia.EjectMedia"
+            },
+            "#VirtualMedia.InsertMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/VirtualMedia.InsertMedia"
+            }
+          },
+          "ConnectedVia": "URI",
+          "Description": "Virtual Removable Media",
+          "Id": "2",
+          "Image": "http://192.0.2.10/probe.iso",
+          "ImageName": "probe.iso",
+          "Inserted": true,
+          "MediaTypes": [
+            "CD",
+            "DVD"
+          ],
+          "Name": "VirtualMedia",
+          "Oem": {
+            "Hpe": {
+              "@odata.context": "/redfish/v1/$metadata#HpeiLOVirtualMedia.HpeiLOVirtualMedia",
+              "@odata.type": "#HpeiLOVirtualMedia.v2_2_0.HpeiLOVirtualMedia",
+              "Actions": {
+                "#HpeiLOVirtualMedia.EjectVirtualMedia": {
+                  "target": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/Oem/Hpe/HpeiLOVirtualMedia.EjectVirtualMedia"
+                },
+                "#HpeiLOVirtualMedia.InsertVirtualMedia": {
+                  "target": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/Oem/Hpe/HpeiLOVirtualMedia.InsertVirtualMedia"
+                }
+              },
+              "BootOnNextServerReset": false
+            }
+          },
+          "TransferProtocolType": "HTTP",
+          "WriteProtected": true
+        }
+      },
+      "os_volume_label": "NODETOOLS_TEST",
+      "power_and_boot_preserved": true,
+      "url": "http://192.0.2.10/probe.iso",
+      "writes": [
+        {
+          "body": {
+            "error": {
+              "@Message.ExtendedInfo": [
+                {
+                  "MessageId": "Base.1.19.Success"
+                }
+              ],
+              "code": "iLO.0.10.ExtendedInfo",
+              "message": "See @Message.ExtendedInfo for more information."
+            }
+          },
+          "method": "POST",
+          "path": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/VirtualMedia.InsertMedia",
+          "request": {
+            "Image": "http://192.0.2.10/probe.iso",
+            "Inserted": true,
+            "WriteProtected": true
+          },
+          "status": 200
+        },
+        {
+          "body": {
+            "error": {
+              "@Message.ExtendedInfo": [
+                {
+                  "MessageId": "Base.1.19.Success"
+                }
+              ],
+              "code": "iLO.0.10.ExtendedInfo",
+              "message": "See @Message.ExtendedInfo for more information."
+            }
+          },
+          "method": "POST",
+          "path": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/VirtualMedia.EjectMedia",
+          "request": {},
+          "status": 200
+        }
+      ]
+    },
+    "https": {
+      "baseline": {
+        "1": {
+          "@odata.context": "/redfish/v1/$metadata#VirtualMedia.VirtualMedia",
+          "@odata.etag": "W/\"3065CCB2\"",
+          "@odata.id": "/redfish/v1/Managers/1/VirtualMedia/1",
+          "@odata.type": "#VirtualMedia.v1_3_0.VirtualMedia",
+          "Actions": {
+            "#VirtualMedia.EjectMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/1/Actions/VirtualMedia.EjectMedia"
+            },
+            "#VirtualMedia.InsertMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/1/Actions/VirtualMedia.InsertMedia"
+            }
+          },
+          "ConnectedVia": "NotConnected",
+          "Description": "Virtual Removable Media",
+          "Id": "1",
+          "Image": "",
+          "Inserted": false,
+          "MediaTypes": [
+            "Floppy",
+            "USBStick"
+          ],
+          "Name": "VirtualMedia",
+          "Oem": {
+            "Hpe": {
+              "@odata.context": "/redfish/v1/$metadata#HpeiLOVirtualMedia.HpeiLOVirtualMedia",
+              "@odata.type": "#HpeiLOVirtualMedia.v2_2_0.HpeiLOVirtualMedia",
+              "Actions": {
+                "#HpeiLOVirtualMedia.EjectVirtualMedia": {
+                  "target": "/redfish/v1/Managers/1/VirtualMedia/1/Actions/Oem/Hpe/HpeiLOVirtualMedia.EjectVirtualMedia"
+                },
+                "#HpeiLOVirtualMedia.InsertVirtualMedia": {
+                  "target": "/redfish/v1/Managers/1/VirtualMedia/1/Actions/Oem/Hpe/HpeiLOVirtualMedia.InsertVirtualMedia"
+                }
+              }
+            }
+          },
+          "WriteProtected": true
+        },
+        "2": {
+          "@odata.context": "/redfish/v1/$metadata#VirtualMedia.VirtualMedia",
+          "@odata.etag": "W/\"869A7318\"",
+          "@odata.id": "/redfish/v1/Managers/1/VirtualMedia/2",
+          "@odata.type": "#VirtualMedia.v1_3_0.VirtualMedia",
+          "Actions": {
+            "#VirtualMedia.EjectMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/VirtualMedia.EjectMedia"
+            },
+            "#VirtualMedia.InsertMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/VirtualMedia.InsertMedia"
+            }
+          },
+          "ConnectedVia": "NotConnected",
+          "Description": "Virtual Removable Media",
+          "Id": "2",
+          "Image": "",
+          "Inserted": false,
+          "MediaTypes": [
+            "CD",
+            "DVD"
+          ],
+          "Name": "VirtualMedia",
+          "Oem": {
+            "Hpe": {
+              "@odata.context": "/redfish/v1/$metadata#HpeiLOVirtualMedia.HpeiLOVirtualMedia",
+              "@odata.type": "#HpeiLOVirtualMedia.v2_2_0.HpeiLOVirtualMedia",
+              "Actions": {
+                "#HpeiLOVirtualMedia.EjectVirtualMedia": {
+                  "target": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/Oem/Hpe/HpeiLOVirtualMedia.EjectVirtualMedia"
+                },
+                "#HpeiLOVirtualMedia.InsertVirtualMedia": {
+                  "target": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/Oem/Hpe/HpeiLOVirtualMedia.InsertVirtualMedia"
+                }
+              },
+              "BootOnNextServerReset": false
+            }
+          },
+          "WriteProtected": true
+        }
+      },
+      "final": {
+        "1": {
+          "@odata.context": "/redfish/v1/$metadata#VirtualMedia.VirtualMedia",
+          "@odata.etag": "W/\"3065CCB2\"",
+          "@odata.id": "/redfish/v1/Managers/1/VirtualMedia/1",
+          "@odata.type": "#VirtualMedia.v1_3_0.VirtualMedia",
+          "Actions": {
+            "#VirtualMedia.EjectMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/1/Actions/VirtualMedia.EjectMedia"
+            },
+            "#VirtualMedia.InsertMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/1/Actions/VirtualMedia.InsertMedia"
+            }
+          },
+          "ConnectedVia": "NotConnected",
+          "Description": "Virtual Removable Media",
+          "Id": "1",
+          "Image": "",
+          "Inserted": false,
+          "MediaTypes": [
+            "Floppy",
+            "USBStick"
+          ],
+          "Name": "VirtualMedia",
+          "Oem": {
+            "Hpe": {
+              "@odata.context": "/redfish/v1/$metadata#HpeiLOVirtualMedia.HpeiLOVirtualMedia",
+              "@odata.type": "#HpeiLOVirtualMedia.v2_2_0.HpeiLOVirtualMedia",
+              "Actions": {
+                "#HpeiLOVirtualMedia.EjectVirtualMedia": {
+                  "target": "/redfish/v1/Managers/1/VirtualMedia/1/Actions/Oem/Hpe/HpeiLOVirtualMedia.EjectVirtualMedia"
+                },
+                "#HpeiLOVirtualMedia.InsertVirtualMedia": {
+                  "target": "/redfish/v1/Managers/1/VirtualMedia/1/Actions/Oem/Hpe/HpeiLOVirtualMedia.InsertVirtualMedia"
+                }
+              }
+            }
+          },
+          "WriteProtected": true
+        },
+        "2": {
+          "@odata.context": "/redfish/v1/$metadata#VirtualMedia.VirtualMedia",
+          "@odata.etag": "W/\"869A7318\"",
+          "@odata.id": "/redfish/v1/Managers/1/VirtualMedia/2",
+          "@odata.type": "#VirtualMedia.v1_3_0.VirtualMedia",
+          "Actions": {
+            "#VirtualMedia.EjectMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/VirtualMedia.EjectMedia"
+            },
+            "#VirtualMedia.InsertMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/VirtualMedia.InsertMedia"
+            }
+          },
+          "ConnectedVia": "NotConnected",
+          "Description": "Virtual Removable Media",
+          "Id": "2",
+          "Image": "",
+          "Inserted": false,
+          "MediaTypes": [
+            "CD",
+            "DVD"
+          ],
+          "Name": "VirtualMedia",
+          "Oem": {
+            "Hpe": {
+              "@odata.context": "/redfish/v1/$metadata#HpeiLOVirtualMedia.HpeiLOVirtualMedia",
+              "@odata.type": "#HpeiLOVirtualMedia.v2_2_0.HpeiLOVirtualMedia",
+              "Actions": {
+                "#HpeiLOVirtualMedia.EjectVirtualMedia": {
+                  "target": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/Oem/Hpe/HpeiLOVirtualMedia.EjectVirtualMedia"
+                },
+                "#HpeiLOVirtualMedia.InsertVirtualMedia": {
+                  "target": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/Oem/Hpe/HpeiLOVirtualMedia.InsertVirtualMedia"
+                }
+              },
+              "BootOnNextServerReset": false
+            }
+          },
+          "WriteProtected": true
+        }
+      },
+      "image_bytes": 358400,
+      "image_requests": [
+        {
+          "bytes": 0,
+          "method": "HEAD",
+          "range": null,
+          "status": 200
+        },
+        {
+          "bytes": 262144,
+          "method": "GET",
+          "range": "bytes=00000000000000000000-00000000000000262143",
+          "status": 206
+        },
+        {
+          "bytes": 96256,
+          "method": "GET",
+          "range": "bytes=00000000000000262144-00000000000000358399",
+          "status": 206
+        },
+        {
+          "bytes": 262144,
+          "method": "GET",
+          "range": "bytes=00000000000000028672-00000000000000290815",
+          "status": 206
+        },
+        {
+          "bytes": 262144,
+          "method": "GET",
+          "range": "bytes=00000000000000008192-00000000000000270335",
+          "status": 206
+        },
+        {
+          "bytes": 262144,
+          "method": "GET",
+          "range": "bytes=00000000000000000000-00000000000000262143",
+          "status": 206
+        },
+        {
+          "bytes": 96256,
+          "method": "GET",
+          "range": "bytes=00000000000000262144-00000000000000358399",
+          "status": 206
+        },
+        {
+          "bytes": 262144,
+          "method": "GET",
+          "range": "bytes=00000000000000028672-00000000000000290815",
+          "status": 206
+        },
+        {
+          "bytes": 262144,
+          "method": "GET",
+          "range": "bytes=00000000000000008192-00000000000000270335",
+          "status": 206
+        }
+      ],
+      "mounted": {
+        "1": {
+          "@odata.context": "/redfish/v1/$metadata#VirtualMedia.VirtualMedia",
+          "@odata.etag": "W/\"3065CCB2\"",
+          "@odata.id": "/redfish/v1/Managers/1/VirtualMedia/1",
+          "@odata.type": "#VirtualMedia.v1_3_0.VirtualMedia",
+          "Actions": {
+            "#VirtualMedia.EjectMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/1/Actions/VirtualMedia.EjectMedia"
+            },
+            "#VirtualMedia.InsertMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/1/Actions/VirtualMedia.InsertMedia"
+            }
+          },
+          "ConnectedVia": "NotConnected",
+          "Description": "Virtual Removable Media",
+          "Id": "1",
+          "Image": "",
+          "Inserted": false,
+          "MediaTypes": [
+            "Floppy",
+            "USBStick"
+          ],
+          "Name": "VirtualMedia",
+          "Oem": {
+            "Hpe": {
+              "@odata.context": "/redfish/v1/$metadata#HpeiLOVirtualMedia.HpeiLOVirtualMedia",
+              "@odata.type": "#HpeiLOVirtualMedia.v2_2_0.HpeiLOVirtualMedia",
+              "Actions": {
+                "#HpeiLOVirtualMedia.EjectVirtualMedia": {
+                  "target": "/redfish/v1/Managers/1/VirtualMedia/1/Actions/Oem/Hpe/HpeiLOVirtualMedia.EjectVirtualMedia"
+                },
+                "#HpeiLOVirtualMedia.InsertVirtualMedia": {
+                  "target": "/redfish/v1/Managers/1/VirtualMedia/1/Actions/Oem/Hpe/HpeiLOVirtualMedia.InsertVirtualMedia"
+                }
+              }
+            }
+          },
+          "WriteProtected": true
+        },
+        "2": {
+          "@odata.context": "/redfish/v1/$metadata#VirtualMedia.VirtualMedia",
+          "@odata.etag": "W/\"6E8CD28F\"",
+          "@odata.id": "/redfish/v1/Managers/1/VirtualMedia/2",
+          "@odata.type": "#VirtualMedia.v1_3_0.VirtualMedia",
+          "Actions": {
+            "#VirtualMedia.EjectMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/VirtualMedia.EjectMedia"
+            },
+            "#VirtualMedia.InsertMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/VirtualMedia.InsertMedia"
+            }
+          },
+          "ConnectedVia": "URI",
+          "Description": "Virtual Removable Media",
+          "Id": "2",
+          "Image": "https://192.0.2.10/probe.iso",
+          "ImageName": "probe.iso",
+          "Inserted": true,
+          "MediaTypes": [
+            "CD",
+            "DVD"
+          ],
+          "Name": "VirtualMedia",
+          "Oem": {
+            "Hpe": {
+              "@odata.context": "/redfish/v1/$metadata#HpeiLOVirtualMedia.HpeiLOVirtualMedia",
+              "@odata.type": "#HpeiLOVirtualMedia.v2_2_0.HpeiLOVirtualMedia",
+              "Actions": {
+                "#HpeiLOVirtualMedia.EjectVirtualMedia": {
+                  "target": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/Oem/Hpe/HpeiLOVirtualMedia.EjectVirtualMedia"
+                },
+                "#HpeiLOVirtualMedia.InsertVirtualMedia": {
+                  "target": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/Oem/Hpe/HpeiLOVirtualMedia.InsertVirtualMedia"
+                }
+              },
+              "BootOnNextServerReset": false
+            }
+          },
+          "TransferProtocolType": "HTTPS",
+          "WriteProtected": true
+        }
+      },
+      "os_volume_label": "NODETOOLS_TEST",
+      "power_and_boot_preserved": true,
+      "url": "https://192.0.2.10/probe.iso",
+      "writes": [
+        {
+          "body": {
+            "error": {
+              "@Message.ExtendedInfo": [
+                {
+                  "MessageId": "Base.1.19.Success"
+                }
+              ],
+              "code": "iLO.0.10.ExtendedInfo",
+              "message": "See @Message.ExtendedInfo for more information."
+            }
+          },
+          "method": "POST",
+          "path": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/VirtualMedia.InsertMedia",
+          "request": {
+            "Image": "https://192.0.2.10/probe.iso",
+            "Inserted": true,
+            "WriteProtected": true
+          },
+          "status": 200
+        },
+        {
+          "body": {
+            "error": {
+              "@Message.ExtendedInfo": [
+                {
+                  "MessageId": "Base.1.19.Success"
+                }
+              ],
+              "code": "iLO.0.10.ExtendedInfo",
+              "message": "See @Message.ExtendedInfo for more information."
+            }
+          },
+          "method": "POST",
+          "path": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/VirtualMedia.EjectMedia",
+          "request": {},
+          "status": 200
+        }
+      ]
+    }
+  },
+  "schema": 1
+}

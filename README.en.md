@@ -725,5 +725,5 @@ credential data atomically; no empty target file or confirmation flag is needed.
 
 HPE ProLiant DL380 Gen11 (iLO 6 v1.80) has independent samples and read-only
 acceptance. See [inventory.dl380.example.ini](inventory.dl380.example.ini) and
-[capability boundaries](docs/SUPPORTED_PLATFORMS.md). Fan controls and media
-mount/eject require independent hardware acceptance before activation.
+[capability boundaries](docs/SUPPORTED_PLATFORMS.md). HTTP/HTTPS media mount,
+readback, eject and cleanup passed independent hardware acceptance; fan controls remain pending.

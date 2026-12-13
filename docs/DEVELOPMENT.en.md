@@ -1406,3 +1406,10 @@ complete resource instead of losing identity/unit checks in loose legacy parsing
 Strict production replay now also accepts VirtualMedia status and boot-order reads;
 write replay remains unavailable. Existing models retain their normal request paths
 and write-transport contract.
+
+DL380 Gen11 media mount/readback/eject/readback passed independently over HTTP
+and HTTPS on iLO 6 v1.80, including host recognition of the test volume.
+iLO can place Base.*.Success in an error-shaped HTTP 200 body; accept only
+explicit success messages and require state readback. ResetInProgress, mixed
+failures and unknown messages remain failures. Never retry a write or replace
+occupied media automatically; eject requires the matching image URL.
