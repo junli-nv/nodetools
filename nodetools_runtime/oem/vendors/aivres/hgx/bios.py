@@ -9,11 +9,17 @@ from nodetools_runtime.subjects import common
 from nodetools_runtime.oem.bios_checks import child_path
 from nodetools_runtime.oem.bios_checks import processor_vendor
 
-# Formal sources and exclusions are recorded in docs/hardware/aivres/hgx/kr9288-x3-a0-f0-01/bios-profiles/README.md.
+# Sources and exclusions: docs/hardware/aivres/hgx/kr9288-x3/bios-profiles/README.md.
 OPT_INTEL = {
     "SNC": "Disabled",
     "IntelVirtualizationTechnology": "Disabled",
+    "Numa": "Enabled",
     "HardwarePrefetcher": "Disabled",
+    "LatencyOptimizedMode": "Enabled",
+    "KTIPrefetch": "Enabled",
+    "LLCDeadLineAlloc": "Disabled",
+    "StaleAtoS": "Disabled",
+    "EnergyPerfBias": "Performance",
 }
 OPT_AMD = {
     "NumaNodesPerSocket": "NPS1",
@@ -29,7 +35,31 @@ ALIASES = {
     "L3CacheAsNumaDomain": ("L3 Cache as NUMA Domain",
                           "ACPI SRAT L3 Cache as NUMA Domain", "LLC as NUMA Domain"),
 }
-EXTRA_TOPOLOGY = ("NodeInterleaving", "SocketInterleaving", "VirtualNuma")
+# Required policy is independent of optional SPEC performance candidates.
+OPTIONAL_INTEL = frozenset(OPT_INTEL) - {"SNC", "IntelVirtualizationTechnology", "Numa"}
+EXTRA_TOPOLOGY = {
+    "NodeInterleaving": "Disabled", "SocketInterleaving": "Disabled",
+    "VirtualNuma": "Disabled", "Numa": "Enabled",
+}
+ALIASES.update({
+    "LatencyOptimizedMode": ("Latency Optimized Mode", "LatencyOptimizedMode"),
+    "KTIPrefetch": ("KTI Prefetch", "KTIPrefetch"),
+    "LLCDeadLineAlloc": ("LLC Dead Line Alloc", "LLCDeadLineAlloc"),
+    "StaleAtoS": ("Stale AtoS", "StaleAtoS"),
+    "EnergyPerfBias": ("ENERGY_PERF_BIAS_CFG mode", "EnergyPerfBias"),
+})
+# Native string mappings for the saved KR9288 / BIOS 04.00.07 layout.
+# These are OEM adapter data, not a fabricated firmware option description.
+# Numeric EPB IDs deliberately have no fallback mapping.
+KNOWN_INTEL_VALUES = {
+    ("SocketMpLinkConfig", "SNC"): ("Enabled", "Disabled"),
+    ("SocketProcessorCoreConfig", "VMX"): ("Enabled", "Disabled"),
+    ("SocketProcessorCoreConfig", "Hardware Prefetcher"): ("Enabled", "Disabled"),
+    ("SocketPowerManagementConfig", "Latency Optimized Mode"): ("Enabled", "Disabled"),
+    ("SocketMpLinkConfig", "KTI Prefetch"): ("Auto", "Enabled", "Disabled"),
+    ("SocketCommonRcConfig", "Numa"): ("Enabled", "Disabled"),
+    ("SocketCommonRcConfig", "Virtual Numa"): ("Enabled", "Disabled"),
+}
 
 
 def normalized(value):
@@ -53,34 +83,44 @@ def leaves(data, prefix=()):
 
 def choose_fields(current, vendor):
     profile = OPT_INTEL if vendor == "intel" else OPT_AMD
-    selected = {}
+    optional_controls = OPTIONAL_INTEL if vendor == "intel" else ()
+    selected, optional, notes = {}, set(), []
     for control, target in profile.items():
         aliases = ALIASES.get(control, (control,))
         names = {normalized(name) for name in aliases}
         matches = [path for path in current if normalized(path[-1]) in names]
+        reason = None
         if len(matches) != 1:
-            raise CapUnsupported("Missing or ambiguous BIOS opt control: " + aliases[0])
+            reason = "field missing or ambiguous"
+        elif not isinstance(current[matches[0]], str):
+            reason = "field is not an enumerated string"
+        if reason:
+            if control in optional_controls:
+                notes.append("skipped optional " + control + ": " + reason)
+                continue
+            raise CapUnsupported("Required BIOS policy " + control + ": " + reason)
         path = matches[0]
-        if not isinstance(current[path], str):
-            raise CapUnsupported("BIOS opt requires an enumerated string: " + ".".join(path))
         selected[path] = target
-    # Published controls that merge sockets or split virtual NUMA must not
-    # override the operator's one-domain-per-socket policy.
-    for alias in EXTRA_TOPOLOGY:
+        if control in optional_controls:
+            optional.add(path)
+    # Exposed topology controls must not defeat one NUMA domain per socket.
+    for alias, target in EXTRA_TOPOLOGY.items():
         matches = [path for path in current if normalized(path[-1]) == normalized(alias)]
         if len(matches) > 1:
             raise CapUnsupported("Ambiguous BIOS topology control: " + alias)
         if matches:
-            selected[matches[0]] = "Disabled"
-    return selected
+            if not isinstance(current[matches[0]], str):
+                raise CapUnsupported("Invalid BIOS topology control: " + alias)
+            selected[matches[0]] = target
+    return selected, optional, notes
 
 
 def registry(device, active):
     name = active.get("AttributeRegistry")
-    if not isinstance(name, str) or not name:
-        raise CapUnsupported("Aivres/KAYTUS BIOS opt requires a firmware AttributeRegistry; "
-                             "no automatic staging without allowed-value metadata. "
-                             "Manual nodebios NODE --set KEY=VALUE remains available.")
+    if name in (None, ""):
+        return None
+    if not isinstance(name, str):
+        raise CapUnsupported("Invalid firmware BIOS option description identifier")
     path = "/redfish/v1/Registries/" + quote(name.split(".")[0], safe="")
     data = common.resource(device, path, required=True)
     if "RegistryEntries" not in data:
@@ -98,40 +138,69 @@ def registry(device, active):
     return rows
 
 
-def targets(device, active, current, selected):
+def registry_target(rows, path, current, desired):
+    full = {".".join(path), "/".join(path)}
+    exact = [r for r in rows if isinstance(r, dict) and r.get("AttributeName") in full]
+    matches = exact or [r for r in rows if isinstance(r, dict)
+                        and r.get("AttributeName") == path[-1]]
+    if len(matches) != 1:
+        raise CapUnsupported("missing or ambiguous BIOS option description")
+    row = matches[0]
+    if row.get("ReadOnly") is not False or row.get("Type") != "Enumeration":
+        raise CapUnsupported("BIOS option is not a writable enumeration")
+    values = [v for v in row.get("Value") or [] if isinstance(v, dict)]
+    ids = [v.get("ValueName") for v in values]
+    if any(not isinstance(v, str) for v in ids) or len(set(ids)) != len(ids):
+        raise CapUnsupported("BIOS option has invalid or duplicate enumeration IDs")
+    labels = [v.get("ValueDisplayName") for v in values]
+    aliases = {
+        "Disabled": {"disabled", "disable", "off"},
+        "Enabled": {"enabled", "enable", "on"},
+        "NPS1": {"nps1", "1"},
+        "Performance": {"performance", "maximumperformance", "maxperformance"},
+    }[desired]
+    candidates = [v for v in values if normalized(
+        v.get("ValueDisplayName") or v.get("ValueName")) in aliases]
+    if len(candidates) != 1:
+        raise CapUnsupported("BIOS option target is unsupported or ambiguous")
+    value = candidates[0]
+    if current in ids:
+        encoded = value.get("ValueName")
+    elif current in labels:
+        encoded = value.get("ValueDisplayName")
+    else:
+        raise CapUnsupported("BIOS option description does not describe its current value")
+    if not isinstance(encoded, str):
+        raise CapUnsupported("BIOS option target has an unsupported type")
+    return encoded
+
+
+def targets(device, active, current, selected, optional, system, vendor):
     rows = registry(device, active)
-    result = {}
+    known_layout = (vendor == "intel"
+                    and system.get("Model") == "KR9288-X3-A0-F0-01"
+                    and system.get("BiosVersion") == "04.00.07")
+    result, notes = {}, []
     for path, desired in selected.items():
-        full = {".".join(path), "/".join(path)}
-        exact = [r for r in rows if isinstance(r, dict) and r.get("AttributeName") in full]
-        matches = exact or [r for r in rows if isinstance(r, dict)
-                            and r.get("AttributeName") == path[-1]]
-        if len(matches) != 1:
-            raise CapUnsupported("Missing or ambiguous BIOS registry field: " + ".".join(path))
-        row = matches[0]
-        if row.get("ReadOnly") is not False or row.get("Type") != "Enumeration":
-            raise CapUnsupported("BIOS opt requires a writable enumeration: " + ".".join(path))
-        values = [v for v in row.get("Value") or [] if isinstance(v, dict)]
-        ids = [v.get("ValueName") for v in values]
-        if any(not isinstance(v, str) for v in ids) or len(set(ids)) != len(ids):
-            raise CapUnsupported("BIOS opt requires unique enumeration IDs: " + ".".join(path))
-        labels = [v.get("ValueDisplayName") for v in values]
-        aliases = {"disabled", "disable", "off"} if desired == "Disabled" else {"nps1", "1"}
-        candidates = [v for v in values if normalized(
-            v.get("ValueDisplayName") or v.get("ValueName")) in aliases]
-        if len(candidates) != 1:
-            raise CapUnsupported("BIOS opt target is unsupported or ambiguous: " + ".".join(path))
-        value = candidates[0]
-        if current[path] in ids:
-            encoded = value.get("ValueName")
-        elif current[path] in labels:
-            encoded = value.get("ValueDisplayName")
-        else:
-            raise CapUnsupported("BIOS registry does not describe current value: " + ".".join(path))
-        if not isinstance(encoded, str):
-            raise CapUnsupported("BIOS opt target has an unsupported type: " + ".".join(path))
-        result[path] = encoded
-    return result
+        try:
+            if rows is not None:
+                encoded = registry_target(rows, path, current[path], desired)
+            else:
+                values = KNOWN_INTEL_VALUES.get(path) if known_layout else None
+                if not values:
+                    raise CapUnsupported("no firmware option description or established OEM value mapping")
+                if current[path] not in values or desired not in values:
+                    raise CapUnsupported("value is outside the established OEM string mapping")
+                encoded = desired
+            result[path] = encoded
+        except CapUnsupported as error:
+            if path not in optional:
+                raise CapUnsupported("Required BIOS policy " + ".".join(path) + ": " + str(error)) from error
+            notes.append("skipped optional " + ".".join(path) + ": " + str(error))
+    if rows is None:
+        notes.append("using OEM string mapping for KR9288 / BIOS 04.00.07; "
+                     "live staging and activation require separate verification")
+    return result, notes
 
 
 def apply_opt(device, dry_run=False):
@@ -152,17 +221,19 @@ def apply_opt(device, dry_run=False):
     settings = settings.get("SettingsObject") if isinstance(settings, dict) else None
     target = child_path(settings.get("@odata.id") if isinstance(settings, dict) else None, parent)
     current = leaves(active.get("Attributes"))
-    selected = choose_fields(current, vendor)
-    expected = targets(device, active, current, selected)
+    selected, optional, notes = choose_fields(current, vendor)
+    expected, value_notes = targets(device, active, current, selected, optional, system, vendor)
+    notes.extend(value_notes)
+    notes = [device.name + ": " + note for note in notes]
     pending = leaves(common.resource(device, target, required=True).get("Attributes"))
     rows = ["{}: {}: active={}, pending={}, target={}".format(
         device.name, ".".join(p), current[p], pending.get(p, "<none>"), value)
         for p, value in expected.items()]
     if dry_run:
-        return rows + [device.name + ": BIOS opt preview only; no settings written."]
+        return rows + notes + [device.name + ": BIOS opt preview only; no settings written."]
     if all(current[p] == value and pending.get(p, value) == value
            for p, value in expected.items()):
-        return [device.name + ": BIOS opt already active."]
+        return [device.name + ": BIOS opt already active."] + notes
     if any(pending.get(p) != value for p, value in expected.items()):
         changes = {}
         for path, value in expected.items():
@@ -176,5 +247,5 @@ def apply_opt(device, dry_run=False):
         mismatch = [".".join(p) for p, value in expected.items() if readback.get(p) != value]
         if mismatch:
             raise TransportError("BIOS opt readback did not match: " + ", ".join(mismatch))
-    return rows + [device.name + ": BIOS opt pending settings verified; reboot separately, "
+    return rows + notes + [device.name + ": BIOS opt pending settings verified; reboot separately, "
                    "then verify active values and one NUMA domain per CPU socket."]

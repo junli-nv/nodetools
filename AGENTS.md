@@ -276,3 +276,13 @@ device limitations, exclusions and affected conclusions. Explicitly gapped
 evidence may be delivered; never claim complete coverage or acceptance of the
 affected capability. Publish reusable sanitized evidence, manifests, checksums
 and replays with the corresponding change; keep raw provenance restricted.
+
+## BIOS optimization candidates are independent
+
+Follow the developer guides' per-setting BIOS policy. Adopt individually
+supported SPEC candidates and report exclusions. Optional missing, read-only,
+ambiguous or unmapped settings must not block other supported candidates.
+Required topology/virtualization policy still blocks writes when unmet.
+Missing firmware option descriptions require investigating matching evidence
+and established OEM mappings, not abandoning adaptation or guessing values.
+Do not independently downgrade the user's request to an unsupported notice.

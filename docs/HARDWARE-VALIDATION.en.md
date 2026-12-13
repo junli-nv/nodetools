@@ -156,3 +156,5 @@ All 210 SMC systems had SNC and CPU virtualization disabled. Of these, 68 matche
 Retained limitations: SMC detailed inventory exceeded the default 60-second node budget on all four representatives; an initial KAYTUS inventory query timed out. Empty logs now require HTTP 200, empty Members and explicit zero count. Existing HMC log variants reuse the host log source and do not establish independent HMC coverage. Device controls, interactive features and performance were not tested.
 
 Existing saved evidence was sufficient for the requested reads and BIOS review; unrelated collection was stopped. A sanitized two-response PSU regression fixture preserves the observed alias defect and is explicitly not a full device backup.
+
+2026-12-13 follow-up: per-setting opt previews returned 0 on KAYTUS BMC 2.03.ef and 2.03.ee / BIOS 04.00.07, with 11 GETs each in 3.684/4.000s. Seven targets were planned; LLC Dead Line Alloc, Stale AtoS and unconfirmed EPB encoding were explicitly excluded. The earlier missing-description preview blocker is resolved. No live BIOS writes, reboot or performance testing occurred.

@@ -1,4 +1,4 @@
-"""Synthetic registry fixtures are not hardware certification."""
+"""Per-setting BIOS planning; saved responses do not certify live writes."""
 import copy
 from pathlib import Path
 from types import SimpleNamespace
@@ -24,6 +24,7 @@ class Redfish:
         attributes = ({
             "SocketMpLinkConfig": {"SNC": "Enabled"},
             "SocketProcessorCoreConfig": {"VMX": "Enabled", "Hardware Prefetcher": "Enabled"},
+            "SocketCommonRcConfig": {"Numa": "Disabled"},
         } if cpu == "intel" else {
             "AmdCbs": {"NUMA nodes per socket": "NPS4", "SVM Mode": "Enabled",
                        "L3 Cache as NUMA Domain": "Enabled"},
@@ -31,7 +32,7 @@ class Redfish:
         self.expected = copy.deepcopy(attributes)
         for group in self.expected.values():
             for key in group:
-                group[key] = "NPS1" if key == "NUMA nodes per socket" else "Disabled"
+                group[key] = "NPS1" if key == "NUMA nodes per socket" else "Enabled" if key == "Numa" else "Disabled"
         rows = []
         for path, current in leaves(attributes).items():
             values = ["NPS1", "NPS4"] if current == "NPS4" else ["Enabled", "Disabled"]
@@ -102,7 +103,7 @@ def test_opt_preview_staging_readback_and_idempotence(cpu, maker, product):
 @pytest.mark.parametrize("cpu", ["intel", "amd"])
 @pytest.mark.parametrize("index", [0, 1, 2])
 @pytest.mark.parametrize("failure", ["missing", "readonly", "enum", "duplicate"])
-def test_invalid_profile_is_rejected_before_any_patch(cpu, index, failure):
+def test_invalid_required_controls_fail_and_optional_controls_are_excluded(cpu, index, failure):
     rf = Redfish(cpu)
     rows = rf.data[REGISTRY]["RegistryEntries"]["Attributes"]
     row = rows[index]
@@ -115,9 +116,16 @@ def test_invalid_profile_is_rejected_before_any_patch(cpu, index, failure):
         row["Value"] = [{"ValueName": "Enabled"}]
     else:
         rows.append(copy.deepcopy(row))
-    with pytest.raises(CapUnsupported):
-        bios.collect(device(rf), "opt", None)
-    assert all(c[0] == "GET" for c in rf.calls)
+    if cpu == "intel" and index == 2:
+        output = bios.collect(device(rf), "opt", None)
+        assert any("skipped optional" in line for line in output)
+        patches = [c for c in rf.calls if c[0] == "PATCH"]
+        assert len(patches) == 1
+        assert "Hardware Prefetcher" not in patches[0][2]["Attributes"]["SocketProcessorCoreConfig"]
+    else:
+        with pytest.raises(CapUnsupported):
+            bios.collect(device(rf), "opt", None)
+        assert all(c[0] == "GET" for c in rf.calls)
 
 
 def test_nps1_uses_display_semantics_instead_of_numeric_registry_id():
@@ -153,7 +161,7 @@ def test_wrong_scope_and_missing_metadata_never_write(failure):
     assert all(c[0] == "GET" for c in rf.calls)
 
 
-def test_real_kaytus_archive_rejects_missing_registry_without_fabricating_metadata():
+def test_real_kaytus_archive_previews_supported_settings_without_fabricating_metadata():
     from nodetools_runtime import redfish_snapshot
     root = Path(__file__).resolve().parents[1]
     archive = next((root / "docs/hardware/aivres/hgx/kr9288-x3/redfish-archives").glob("aivres*.gz"))
@@ -161,8 +169,15 @@ def test_real_kaytus_archive_rejects_missing_registry_without_fabricating_metada
     rf = Redfish()
     rf.data = {path: row["body"] for path, row in snapshot["resources"].items()
                if isinstance(row, dict) and row.get("status") == 200 and "body" in row}
-    with pytest.raises(CapUnsupported, match="AttributeRegistry"):
-        bios.collect(device(rf), "opt", SimpleNamespace(bios_dry_run=True))
+    output = bios.collect(device(rf), "opt", SimpleNamespace(bios_dry_run=True))
+    planned = [line for line in output if ": active=" in line]
+    assert len(planned) == 7
+    assert any("Hardware Prefetcher" in line and "target=Disabled" in line for line in planned)
+    assert any("KTI Prefetch" in line and "target=Enabled" in line for line in planned)
+    assert any("Latency Optimized Mode" in line and "target=Enabled" in line for line in planned)
+    assert any("Numa: " in line and "target=Enabled" in line for line in planned)
+    assert any("EnergyPerf" in line or "ENERGY_PERF" in line for line in output if "skipped" in line)
+    assert "AttributeRegistry" not in rf.data[PARENT]
     assert all(c[0] == "GET" for c in rf.calls)
     assert ("GET", SYSTEM + "/Processors/CPU0") in rf.calls
     assert ("GET", SYSTEM + "/Processors/CPU1") in rf.calls
@@ -246,3 +261,106 @@ def test_exposed_topology_overrides_are_disabled(key):
         "Value": [{"ValueName": "Enabled"}, {"ValueName": "Disabled"}]})
     bios.collect(device(rf), "opt", None)
     assert rf.data[TARGET]["Attributes"]["Topology"][key] == "Disabled"
+
+
+@pytest.mark.parametrize("failure", ["model", "bios", "native-value"])
+def test_missing_option_description_only_uses_established_layout(failure):
+    rf = Redfish(product="KR9288-X3-A0-F0-01")
+    rf.data[SYSTEM]["BiosVersion"] = "04.00.07"
+    del rf.data[PARENT]["AttributeRegistry"]
+    if failure == "model":
+        rf.data[SYSTEM]["Model"] = "UNKNOWN-MODEL"
+    elif failure == "bios":
+        rf.data[SYSTEM]["BiosVersion"] = "99.00.00"
+    else:
+        rf.data[PARENT]["Attributes"]["SocketMpLinkConfig"]["SNC"] = "1"
+    with pytest.raises(CapUnsupported, match="Required BIOS policy"):
+        bios.collect(device(rf), "opt", None)
+    assert all(call[0] == "GET" for call in rf.calls)
+
+
+def test_supported_optional_settings_continue_when_another_candidate_is_readonly():
+    rf = Redfish()
+    attrs = rf.data[PARENT]["Attributes"]
+    attrs["SocketPowerManagementConfig"] = {"Latency Optimized Mode": "Disabled"}
+    rf.data[REGISTRY]["RegistryEntries"]["Attributes"].append({
+        "AttributeName": "SocketPowerManagementConfig.Latency Optimized Mode",
+        "Type": "Enumeration", "ReadOnly": False,
+        "Value": [{"ValueName": "Enabled"}, {"ValueName": "Disabled"}]})
+    rf.data[REGISTRY]["RegistryEntries"]["Attributes"][2]["ReadOnly"] = True
+    output = bios.collect(device(rf), "opt", None)
+    patch, = [call for call in rf.calls if call[0] == "PATCH"]
+    changes = patch[2]["Attributes"]
+    assert changes["SocketPowerManagementConfig"]["Latency Optimized Mode"] == "Enabled"
+    assert "Hardware Prefetcher" not in changes["SocketProcessorCoreConfig"]
+    assert any("skipped optional" in line and "writable" in line for line in output)
+
+
+def test_exposed_numa_is_enabled_instead_of_interleaving_sockets():
+    rf = Redfish()
+    rf.data[PARENT]["Attributes"]["SocketCommonRcConfig"] = {"Numa": "Disabled"}
+    bios.collect(device(rf), "opt", None)
+    assert rf.data[TARGET]["Attributes"]["SocketCommonRcConfig"]["Numa"] == "Enabled"
+
+
+def test_known_layout_staging_never_invents_epb_codes_or_changes_unrelated_settings():
+    from nodetools_runtime import redfish_snapshot
+    root = Path(__file__).resolve().parents[1]
+    archive = next((root / "docs/hardware/aivres/hgx/kr9288-x3/redfish-archives").glob("aivres*.gz"))
+    snapshot = redfish_snapshot.load(archive)
+    rf = Redfish()
+    rf.data = {path: row["body"] for path, row in snapshot["resources"].items()
+               if row.get("status") == 200 and isinstance(row.get("body"), dict)}
+    rf.data[TARGET]["Attributes"] = {"Unrelated": {"Keep": "Original"}}
+    output = bios.collect(device(rf), "opt", None)
+    patch, = [call for call in rf.calls if call[0] == "PATCH"]
+    changes = patch[2]["Attributes"]
+    assert len(leaves(changes)) == 7
+    assert "ENERGY_PERF_BIAS_CFG mode" not in changes.get("SocketPowerManagementConfig", {})
+    assert rf.data[TARGET]["Attributes"]["Unrelated"] == {"Keep": "Original"}
+    assert any("skipped optional" in line and "ENERGY_PERF" in line for line in output)
+    rf.calls.clear()
+    bios.collect(device(rf), "opt", None)
+    assert all(call[0] == "GET" for call in rf.calls)
+
+
+def test_saved_kaytus_layout_through_full_cli_without_live_transport(tmp_path, monkeypatch, capsys):
+    from nodetools_runtime import redfish_snapshot, runtime
+    root = Path(__file__).resolve().parents[1]
+    archive = next((root / "docs/hardware/aivres/hgx/kr9288-x3/redfish-archives").glob("aivres*.gz"))
+    replay = redfish_snapshot.Replay(redfish_snapshot.load(archive))
+    replay.set_deadline = lambda deadline: None
+    def forbidden(*args, **kwargs):
+        pytest.fail("BIOS preview attempted a device write or IPMI fallback")
+    replay.patch = replay.post = forbidden
+    monkeypatch.setattr(runtime, "Redfish", lambda *args, **kwargs: replay)
+    monkeypatch.setattr(runtime, "Ipmi", lambda *args, **kwargs: SimpleNamespace(
+        set_deadline=lambda deadline: None, close=lambda: None, run=forbidden))
+    inventory = tmp_path / "inventory.ini"
+    inventory.write_text("[compute]\nnode host=192.0.2.1\n[compute:vars]\n"
+                         "platform=hgx\noem=kaytus\ngeneration=b300\n"
+                         "system_model=KR9288-X3-A0-F0-01\n")
+    assert cli.main(["nodebios", "node", "opt", "--dry-run", "-i", str(inventory)]) == 0
+    output = capsys.readouterr()
+    assert output.out.count(": active=") == 7
+    assert "skipped optional LLCDeadLineAlloc" in output.out
+    assert "skipped optional StaleAtoS" in output.out
+    assert "no settings written" in output.out
+    assert not replay.missing and not replay.failed
+
+
+@pytest.mark.parametrize("failure", ["missing", "readonly", "unsupported"])
+def test_required_numa_policy_never_becomes_an_optional_exclusion(failure):
+    rf = Redfish()
+    if failure == "missing":
+        del rf.data[PARENT]["Attributes"]["SocketCommonRcConfig"]["Numa"]
+    else:
+        row = next(row for row in rf.data[REGISTRY]["RegistryEntries"]["Attributes"]
+                   if row["AttributeName"] == "SocketCommonRcConfig.Numa")
+        if failure == "readonly":
+            row["ReadOnly"] = True
+        else:
+            row["Value"] = [{"ValueName": "Disabled"}]
+    with pytest.raises(CapUnsupported, match="Required BIOS policy"):
+        bios.collect(device(rf), "opt", None)
+    assert all(call[0] == "GET" for call in rf.calls)

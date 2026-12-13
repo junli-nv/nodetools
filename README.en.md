@@ -762,3 +762,5 @@ also passed; cooling changes reset iLO on this firmware. Use --node-timeout 210
 for fan changes; configuration and physical fan state are verified.
 
 Check existing evidence before collecting. Fill only gaps affecting required capabilities; a live retest does not imply a full export. See the [developer guide](docs/DEVELOPMENT.en.md).
+
+Aivres/KAYTUS `nodebios NODE opt --dry-run` reports adopted settings and individual exclusions. KR9288 / BIOS 04.00.07 supports known value mappings when firmware option descriptions are absent. See the [settings and SPEC sources](docs/hardware/aivres/hgx/kr9288-x3/bios-profiles/README.md).

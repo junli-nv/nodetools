@@ -104,8 +104,11 @@ _COMMAND_HELP = {
   opt      Stage a capability-checked OEM BIOS candidate profile.
            SMC: Intel only; OS controls EPB. SMC AMD opt is not implemented.
            Aivres/KAYTUS: Intel SNC off; AMD NPS1; CPU virtualization off.
-           Firmware registry required. Manual --set remains available.
-           Use --dry-run to preview. Never reboots; performance not yet validated.
+           SMC requires firmware BIOS option descriptions.
+           KAYTUS KR9288 BIOS 04.00.07 also supports known value mappings.
+           Optional KAYTUS candidates are selected individually; exclusions are shown.
+           Manual --set remains available. Use --dry-run to preview.
+           Never reboots; performance not yet validated.
   bf3      Stage a BlueField-3 BIOS preset (EGM and PCIe option-ROM settings),
            where supported.""",
     "vm": """Inspect or control BMC virtual media.
@@ -309,7 +312,7 @@ def _add_info_opts(parser, subject, role):
         )
     if subject == "bios":
         parser.add_argument("--dry-run", action="store_true",
-                            help="preview BIOS opt without writing")
+                            help="preview BIOS opt targets and excluded optional settings without writing")
         parser.add_argument(
             "--set", dest="bios_updates", action="append", metavar="KEY=VALUE",
             help="stage a BIOS attribute on supported OEMs without rebooting (repeatable)",

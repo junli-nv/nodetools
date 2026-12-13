@@ -656,8 +656,10 @@ inside fields become `_`, so `grep -v ,OK` works. `--summary` prints
   workflows for new OEMs. Consolidate existing variants through explicit,
   tested extension points.
 - Preserve `nodebios NODE opt --dry-run` and `nodebios NODE opt`. Preview never
-  writes. Missing controls, unsupported values or ambiguous identity reject the
-  entire profile. Missing required metadata must fail; never guess enum IDs.
+  writes. Ambiguous identity or an unresolved required policy blocks writes.
+  Evaluate optional candidates individually and explain exclusions. Missing
+  firmware option descriptions requires checking matching evidence and established
+  OEM mappings; do not abandon supported settings or guess enumeration IDs.
 - Preserve real ETag, settings-path and display-value/numeric-ID differences.
   Shared code must not remove required vendor checks. Regression-test existing
   OEM request, output and failure semantics when changing shared behavior.
@@ -704,8 +706,8 @@ readback still have separate implementations and remain consolidation work.
   GPU-optimal profile.
 - Reuse the CLI/transports; keep settings, registry checks and paths in the OEM
   adapter. Provide `nodebios NODE opt --dry-run`. Validate all fields, types and
-  permitted values before staging, then read back every target value. Missing or
-  unsupported values must fail explicitly, never produce a partial preset.
+  permitted values for adopted settings before staging, then read every adopted target back.
+  An unmet required policy blocks writes; unavailable optional candidates are reported individually.
   New opt actions never reboot automatically. Track staging, active readback
   after reboot and performance validation separately.
 - Every certified/revalidated model MUST retain sanitized real-device samples,
@@ -747,16 +749,40 @@ Use its cache/prefetch settings as candidates; do not copy HPC/SNC=Enabled.
 Latency policy separately references Intel 826934 (Xeon 6 Performance and Power
 Profiles). Check the current firmware registry before staging any opt values.
 
+
+#### Adapt BIOS optimizations individually; do not abandon the entire request
+
+- Treat SPEC CPU settings as individual candidates, not an indivisible package. If a report lists 1, 2, 3 and 4, and the device supports 1, 2 and 3, adopt those three and explain why 4 was excluded.
+- Reuse saved evidence and offline results first. Investigate only actual gaps with focused research or read-only checks; one missing item does not require another full device export.
+- Separate required operator policy from optional performance candidates. One NUMA domain per socket and disabled CPU virtualization must not disappear silently. Name an unresolved required control explicitly rather than claiming compliance.
+- Evaluate optional settings by field availability, CPU/BIOS applicability, type, permitted values and provenance. Leave unavailable, read-only, ambiguous or unconfirmed encodings unchanged, report the reason, and continue with independently supported candidates.
+- A missing firmware BIOS option description does not imply that all controls are unusable and is not a reason to stop adaptation. Matching saved responses, vendor documentation and explicitly sourced OEM value mappings may establish support. State mapping scope and untested writes. Never guess internal enumeration IDs or fabricate firmware metadata.
+- Preview adopted settings, active/pending/target values and exclusions. Validate required and adopted settings before staging; submit only the adopted configuration, verify full readback and never reboot automatically. Distinguish a reference profile, staged values, activation and measured optimal performance.
+- Agents must not turn one missing candidate into abandonment of the request or finish merely by labeling it unsupported. Complete evidence-based adaptation and state the specific remaining issues.
+
 ### Aivres / KAYTUS BIOS opt
 
-HGX profiles use CPU vendor and complete BIOS capabilities, without model whitelists.
-Intel candidates disable SNC, VMX and Hardware Prefetcher. AMD candidates use NPS1,
-disable SVM and L3 Cache as NUMA. Exposed node/socket interleaving and virtual NUMA
-controls must also be disabled. Validate every target using the firmware registry,
-stage with the parent BIOS ETag, read all targets back, and never reboot automatically.
-Observed KR9288 / BMC 2.03.ef lacks AttributeRegistry, so automatic opt is refused;
-manual --set remains available. Sources, policy overrides and acceptance gaps are in
-[the profile notes](hardware/aivres/hgx/kr9288-x3/bios-profiles/README.md).
+Select settings individually by CPU and BIOS capabilities. Required Intel policy
+disables SNC/VMX and retains NUMA; AMD uses NPS1 with SVM/L3 NUMA splitting disabled.
+Exposed node/socket interleaving and virtual NUMA must be disabled. Optional
+performance candidates are adopted or excluded individually with reasons.
+
+Prefer firmware BIOS option descriptions. The Intel KR9288-X3-A0-F0-01 /
+BIOS 04.00.07 layout also has scoped native string mappings backed by saved
+evidence. Do not guess numeric IDs or fabricate firmware metadata. Read-only
+previews passed on BMC 2.03.ef and 2.03.ee. The seven adopted values disable
+SNC/VMX/virtual NUMA, enable NUMA, disable Hardware Prefetcher and enable
+Latency Optimized Mode/KTI Prefetch. Missing LLC Dead Line Alloc/Stale AtoS
+and unconfirmed EPB encodings are reported and left unchanged.
+Only unresolved required policy blocks writes; unavailable optional settings
+do not block independently supported candidates. Unknown model/BIOS layouts
+cannot reuse the native mapping, and AMD never uses the Intel mapping.
+
+Use advertised Settings links and the parent BIOS ETag, verify every adopted
+target and never reboot automatically. Live writes, activation, OS topology
+and performance remain untested. Base/manual --set are unchanged.
+See [the per-setting sources and scope](hardware/aivres/hgx/kr9288-x3/bios-profiles/README.md).
+
 
 ## 6. How to extend
 
