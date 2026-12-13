@@ -806,7 +806,8 @@ def test_vm_base_mount_cifs_payload():
 
 
 def test_vm_base_no_interface_message():
-    rf = FakeRedfish(data={"/redfish/v1/Managers": {"Members": []}})
+    rf = FakeRedfish(data=_ami_vm_data())
+    rf.data["/redfish/v1/Managers/BMC_0/VirtualMedia"]["Members"] = []
     from nodetools_runtime.errors import CapUnsupported
 
     with pytest.raises(CapUnsupported, match="No Virtual Media Interface found"):
@@ -867,7 +868,7 @@ def test_vm_smc_mount_http_payload():
     from nodetools_runtime.oem.hgx.smc import Smc
 
     path = "/redfish/v1/Managers/1/VirtualMedia/VirtualMedia1/Actions/VirtualMedia.InsertMedia"
-    rf = FakeRedfish()
+    rf = FakeRedfish({path.rsplit("/Actions/", 1)[0]: {"Inserted": False, "Actions": {"#VirtualMedia.InsertMedia": {"target": path}}}})
     vm.collect(_device(redfish=rf, odm=Smc()), "mount", Opts(image="http://h/x.iso"))
     assert rf.posts[path] == {
         "Image": "http://h/x.iso",
@@ -883,16 +884,23 @@ def test_vm_dell_mount_uses_racadm():
     class FakeDell(Dell):
         def __init__(self):
             self.calls = []
+            self.enabled = False
 
         def _racadm(self, device, *args):
             self.calls.append(args)
+            if args[0] == "get":
+                return "Enable=" + ("1" if self.enabled else "0")
+            if args[0] == "set":
+                self.enabled = True
             return "Remote Image is now Configured" if args[0] == "remoteimage" else "Enabled"
 
     odm = FakeDell()
     image = "https://images.example.test/site/custom.iso"
     lines = vm.collect(_device(redfish=FakeRedfish(), odm=odm), "mount", Opts(image=image))
     assert odm.calls == [
+        ("get", "iDRAC.VirtualMedia.Enable"),
         ("set", "iDRAC.VirtualMedia.Enable", "1"),
+        ("get", "iDRAC.VirtualMedia.Enable"),
         ("remoteimage", "-c", "-l", image),
     ]
     assert lines == ["cp-01: Enabled", "cp-01: Remote Image is now Configured"]
@@ -914,8 +922,8 @@ def test_vm_netweb_mount_uses_only_explicit_smb_address():
     rf = FakeRedfish(data=_ami_vm_data("BMC_0"))
     image = "smb://images.example.test/custom/unique.iso"
     vm.collect(_device(redfish=rf, odm=Netweb()), "mount", Opts(image=image))
-    enable, insert = rf.posts
-    assert enable.endswith("AMIVirtualMedia.EnableRMedia")
+    insert, = rf.posts
+    assert not any(path.endswith("AMIVirtualMedia.EnableRMedia") for path in rf.posts)
     assert insert.endswith("VirtualMedia.InsertMedia")
     payload = rf.posts[insert]
     assert payload["Image"] == image
@@ -980,6 +988,7 @@ def test_vm_failed_enable_does_not_insert(action):
             return 503, {"error": {}}
 
     rf = RefusedRedfish(data=_ami_vm_data("BMC"))
+    rf.data["/redfish/v1/Managers/BMC"]["Oem"]["Ami"]["VirtualMedia"]["RMediaStatus"] = "Disabled"
     with pytest.raises(TransportError, match="HTTP 503"):
         vm.collect(_device(redfish=rf, odm=Compal()), action, Opts(image="smb://h/share/x.iso"))
     assert len(rf.posts) == 1
@@ -1111,7 +1120,8 @@ def test_wistron_nvl_retains_its_existing_adapter():
     device = _device()
     device.identity = {"manufacturer": "Wistron", "model": "GB300 NVL72"}
     adapter = oem.for_device(device, "fan")
-    assert isinstance(adapter, Wistron)
+    from nodetools_runtime.oem.nvl.wistron import WistronGb300
+    assert type(adapter) is WistronGb300
     assert adapter.fan_profile == "wistron-nvl"
 
 
@@ -1369,7 +1379,7 @@ def test_smc_mount_checks_async_task_and_inserted_state(state, inserted, error):
     task = "/redfish/v1/TaskService/Tasks/4"
     rf = FakeRedfish(
         data={task: {"TaskState": state, "Messages": [{"Message": "File Not Found"}]},
-              slot: {"Inserted": inserted}},
+              slot: {"Inserted": inserted, "Actions": {"#VirtualMedia.InsertMedia": {"target": action}}}},
         post={action: (202, {"@odata.id": task})},
     )
     device = _device(redfish=rf, odm=Smc())

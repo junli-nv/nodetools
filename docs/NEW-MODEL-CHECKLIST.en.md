@@ -65,3 +65,8 @@ including media, temporary services and pending settings. Keep gaps unverified.
 One node or simulated bulk does not certify physical scale. Missing matching archives,
 required paired coverage or bulk evidence blocks model-complete/release claims.
 Commit/push only within task authorization.
+
+- [ ] RemoteMedia: pre-mount readiness; enabled/no-write; disabled/vendor enable/readback; unknown/failure blocks insert; live service/slot checks where no separate switch exists; global configuration impact/restoration.
+- [ ] Independent model class/registration; shared protocols are allowed, inheritance of another concrete model or its certification is not.
+
+- [ ] Distinguish a configured RemoteMedia flag from active service; record ResetRequired/pending settings. Block insertion while pending, including later invocations where the flag already reads true.

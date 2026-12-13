@@ -130,3 +130,6 @@ HTTP 2xx, acceptance or staging alone does not prove success or activation.
 | Remaining/failed item | Scope affected | Evidence | Next action/owner | Acceptance blocked |
 | --- | --- | --- | --- | --- |
 | | | | | |
+
+- [ ] RemoteMedia switch path/original value: ____; enabled/no-write: ____; disabled/enable/readback: ____; unknown/failure blocking: ____; restoration: ____.
+- [ ] Independent model class/registration: ____; shared protocol base: ____; independent capabilities/evidence: ____.

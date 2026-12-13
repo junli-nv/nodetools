@@ -73,7 +73,8 @@ def collect(device, action, options):
         _, image = image_source(options, *odm.vm_protocols)
         if image.scheme == "nfs" and not image.path.lower().endswith(".iso"):
             raise NodetoolsError("mount requires an NFS ISO file URL")
-        steps = odm.vm_mount_steps
+        prepared = odm.vm_prepare(device, options)
+        steps = tuple(step for step in odm.vm_mount_steps if step != "enable")
     elif action in ("eject", "umount") and action not in odm.vm_extra_actions:
         steps = (odm.vm_eject_action,)
     elif action == "status" or action in odm.vm_extra_actions:
@@ -81,7 +82,7 @@ def collect(device, action, options):
     else:
         raise CapUnsupported("virtual media action {!r} is unsupported for {}".format(action, odm.name))
 
-    lines = []
+    lines = prepared if action in ("mount", "insert") else []
     for step in steps:
         lines.extend(odm.vm(device, step, options))
     return lines
@@ -122,3 +123,48 @@ def status_lines(device, parent_paths):
     if not lines and not empty_collections:
         raise CapUnsupported("BMC did not return a usable VirtualMedia collection")
     return lines or list(empty_collections.values())
+
+
+def ami_state(device, manager):
+    parent = common.resource(device, manager, required=True)
+    value = ((parent.get("Oem") or {}).get("Ami") or {}).get("VirtualMedia") or {}
+    state = value.get("RMediaStatus")
+    if state not in ("Enabled", "Disabled"):
+        raise CapUnsupported("BMC did not report a known Remote Media state at " + manager)
+    return state
+
+
+def prepare_ami(device, manager, enable):
+    """Only enable a disabled AMI service; require fresh state before mounting."""
+    if ami_state(device, manager) == "Enabled":
+        return []
+    lines = enable()
+    fresh(device)
+    if ami_state(device, manager) != "Enabled":
+        raise TransportError("Remote Media did not become enabled; mount was not attempted")
+    return lines
+
+
+def fresh(device):
+    clear = getattr(device.redfish.get, "cache_clear", None)
+    if clear:
+        clear()
+
+
+def ready_resource(device, path):
+    data = common.resource(device, path, required=True)
+    if str(data.get("@odata.id", path)).rstrip("/") != path:
+        raise CapUnsupported("Virtual media resource identity mismatch at " + path)
+    status = data.get("Status") or {}
+    if status.get("State") in ("Disabled", "UnavailableOffline", "Absent"):
+        raise CapUnsupported("Virtual media service is unavailable at " + path)
+    return data
+
+
+def ready_slot(device, path):
+    data = ready_resource(device, path)
+    target = ((data.get("Actions") or {}).get("#VirtualMedia.InsertMedia") or {}).get("target")
+    if (not isinstance(data.get("Inserted"), bool)
+            or target != path + "/Actions/VirtualMedia.InsertMedia"):
+        raise CapUnsupported("BMC did not advertise a usable virtual media slot at " + path)
+    return data

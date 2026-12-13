@@ -38,6 +38,10 @@ class LenovoNvl(ReadOnlyCompute):
                 raise TransportError(f"{exc}; restoring automatic fan control failed: {restore_error}") from exc
             raise TransportError(f"{exc}; automatic fan control restore command accepted") from exc
 
+    def vm_prepare(self, device, options):
+        # This adapter already checks, conditionally enables and waits for slots.
+        return self.vm(device, "enable", options)
+
     def _host_manager(self, device):
         paths = management.managed_by(self._system(device))
         if len(paths) != 1:

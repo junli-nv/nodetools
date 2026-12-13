@@ -10,7 +10,7 @@ _HGX = "/redfish/v1/Systems/HGX_Baseboard_0/LogServices/EventLog"
 _AC_CYCLE = "/redfish/v1/Chassis/BMC/Actions/Oem/NvidiaChassis.AuxPowerReset"
 
 
-class Dgx(Oem):
+class DgxRedfish(Oem):
     name = "dgx"
     family = "hgx"
     fan_profile = "dgx-hgx"
@@ -74,7 +74,11 @@ class Dgx(Oem):
         return ["{}: {}".format(device.name, row) for row in rows]
 
 
-class DgxBlackwell(Dgx):
+class Dgx(DgxRedfish):
+    """Legacy vendor entrypoint; model layouts live in sibling adapters."""
+
+
+class DgxBlackwell(DgxRedfish):
     def _boot_order(self, device, quoted=False):
         system = "/redfish/v1/Systems/DGX"
         active = common.resource(device, system + "?$select=Boot/BootOrder")

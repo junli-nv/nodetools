@@ -2,6 +2,7 @@
 
 import re
 
+from ...errors import CapUnsupported, TransportError
 from ...subjects import common, power, vm
 from ...transport.racadm import Racadm
 from ..base import Oem
@@ -148,6 +149,20 @@ class Dell(Oem):
     vm_protocols = ("http", "https")
     vm_eject_action = "umount"
     vm_extra_actions = ("enable", "lic")
+
+    def vm_prepare(self, device, options):
+        def state():
+            text = self._racadm(device, "get", "iDRAC.VirtualMedia.Enable")
+            values = re.findall(r"(?im)^\s*Enable\s*=\s*([01])\s*$", text)
+            if len(values) != 1:
+                raise CapUnsupported("iDRAC did not report VirtualMedia Enable=0/1")
+            return values[0]
+        if state() == "1":
+            return []
+        lines = self.vm(device, "enable", options)
+        if state() != "1":
+            raise TransportError("iDRAC VirtualMedia did not become enabled")
+        return lines
 
     def vm(self, device, action, options=None):
         action = (action or "status").strip().lower() or "status"

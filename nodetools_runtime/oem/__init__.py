@@ -16,7 +16,7 @@ from .hgx.dgx import Dgx, DgxBlackwell
 from .hgx.hpe import HpeHgx
 from .nvl.n5500 import NvidiaN5500
 from .nvl.nvidia import NvidiaNvl
-from .nvl.hpe import HpeNvl
+from .nvl.hpe import HpeGb200, HpeGb300
 from .nvl.lenovo import LenovoNvl
 from .nvl.liteon import LiteOnPowerShelf
 from .hgx.gigabyte import Gigabyte
@@ -56,7 +56,6 @@ _GENERIC_READ_MODELS = {
     ("hpe", "PROLIANT DL325 GEN10 PLUS"): HpeDl325(),
     ("hpe", "PROLIANT DL380 GEN11"): HpeDl380Gen11(),
 }
-_HPE_NVL = HpeNvl()
 _DGX_BLACKWELL = DgxBlackwell()
 
 _PLATFORM_MODULES = {
@@ -65,8 +64,8 @@ _PLATFORM_MODULES = {
     ("nvl", "delta", "powershelf", "gb300"): DeltaPowerShelfGb300(),
     ("nvl", "dell", "compute", None): DellNvl(),
     ("nvl", "lenovo", "compute", "gb300"): LenovoNvl(),
-    ("nvl", "hpe", "compute", "gb200"): _HPE_NVL,
-    ("nvl", "hpe", "compute", "gb300"): _HPE_NVL,
+    ("nvl", "hpe", "compute", "gb200"): HpeGb200(),
+    ("nvl", "hpe", "compute", "gb300"): HpeGb300(),
     ("hgx", "hpe", "compute", None): HpeHgx(),
     ("hgx", "cisco", "compute", None): CiscoHgx(),
     ("hgx", "dgx", "compute", "b200"): _DGX_BLACKWELL,

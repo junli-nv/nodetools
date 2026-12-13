@@ -188,5 +188,20 @@
       "restored_minimum_percent": 0,
       "host_rebooted": false
     }
-  ]
+  ],
+  "virtual_media_readiness_validation": {
+    "fixture": "tests/fixtures/hpe_dl380_vm_readiness.json",
+    "fixture_sha256": "01724eba74fed68dc51e2a6bb6d1d8e4ff12603d821d9eb62c147e14a93fcad7",
+    "bmc_version": "iLO 6 v1.80",
+    "service_path": "/redfish/v1/Managers/1/NetworkProtocol",
+    "enabled_mount_gets": 10,
+    "enabled_mount_posts": 1,
+    "disabled_enable_result": "iLO.2.37.ResetRequired; blocked before InsertMedia",
+    "activation": "Separate test cleanup reset of iLO only; public mount never resets iLO",
+    "active_protocols": [
+      "http",
+      "https"
+    ],
+    "scope": "Single-device hardware; other vendors and bulk failure isolation automated only"
+  }
 }

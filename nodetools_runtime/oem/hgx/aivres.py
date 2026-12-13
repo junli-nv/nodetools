@@ -43,7 +43,7 @@ def _bbs_number(row):
         return (1, first)
 
 
-class Aivres(Oem):
+class AivresRedfish(Oem):
     name = "aivres"
     family = "hgx"
     bios_base_preset = True
@@ -351,6 +351,13 @@ class Aivres(Oem):
     vm_mount_steps = ("mount", "insert")
     vm_extra_actions = ("media", "umount")
 
+    def vm_prepare(self, device, options):
+        # RemoteMount remains a separate share setup step before media insert.
+        service = vm.ready_resource(device, _VMM)
+        if not isinstance(service.get("RemoteMount"), (dict, list)):
+            raise CapUnsupported("Aivres did not expose its remote mount service")
+        return []
+
     def vm(self, device, action, options=None):
         action = (action or "status").strip().lower() or "status"
         if action == "mount":
@@ -400,3 +407,7 @@ class Aivres(Oem):
                 out += _body_lines(item, pretty=True)
             return out
         return _body_lines(value, pretty=True)
+
+
+class Aivres(AivresRedfish):
+    """Legacy vendor entrypoint; model layouts live in sibling adapters."""

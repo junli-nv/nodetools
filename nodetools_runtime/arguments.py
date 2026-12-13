@@ -139,8 +139,14 @@ Prefer moves all matching entries ahead in their current order. Remove
   nodevm dl380 mount http://files.example.com/probe.iso
   nodevm dl380 eject http://files.example.com/probe.iso
 
+Mount/insert checks service readiness first and may enable RemoteMedia.
+An enabled service is left enabled; an unconfirmed enable stops the mount.
+Status and eject do not enable services.
+
 HPE DL380 Gen11 supports verified HTTP/HTTPS optical media. Eject requires
 its exact mounted URL; occupied media is never replaced automatically.
+If iLO reports pending network settings or ResetRequired after enabling media,
+mount stops. Reset iLO separately during an approved window, then retry.
 Separate share credentials and CIFS are not verified on this model.
 
 Lenovo GB300 CIFS example

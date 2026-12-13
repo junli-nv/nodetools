@@ -411,6 +411,15 @@ class Oem:
     vm_eject_action = "eject"
     vm_extra_actions = ("enable",)
 
+    def vm_prepare(self, device, options):
+        """Pre-mount contract: return only after this adapter confirms readiness."""
+        if "enable" not in self.vm_mount_steps:
+            raise CapUnsupported("no virtual media readiness adapter for " + self.name)
+        manager = getattr(self, "vm_ready_manager", None)
+        if manager is None:
+            manager = "/redfish/v1/Managers/" + self._vm_manager_id(device)
+        return vm.prepare_ami(device, manager, lambda: self.vm(device, "enable", options))
+
     def vm(self, device, action, options=None):
         action = (action or "status").strip().lower() or "status"
         payload = self._vm_cifs_payload(options) if action in ("mount", "insert") else None

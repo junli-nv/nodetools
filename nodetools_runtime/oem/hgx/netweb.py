@@ -96,6 +96,7 @@ class Netweb(Oem):
         return self._system_macs(device, "System_0")
 
     # -- virtual media (nodevm.nw) --------------------------------------
+    vm_ready_manager = _MANAGER
     vm_extra_actions = ("enable", "stop")
 
     def vm(self, device, action, options=None):

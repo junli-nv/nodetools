@@ -103,6 +103,7 @@ class Compal(Oem):
         return self._system_macs(device, "Self")
 
     # -- virtual media (nodevm.cpl) -------------------------------------
+    vm_ready_manager = _MANAGER
     vm_extra_actions = ("enable", "stop")
 
     def vm(self, device, action, options=None):

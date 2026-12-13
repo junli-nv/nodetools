@@ -205,3 +205,5 @@ Track incomplete workflow consolidation explicitly in the developer guides.
 For every model/firmware onboarding, complete docs/NEW-MODEL-CHECKLIST.md and docs/NEW-MODEL-CHECKLIST.en.md. Independently review paired fan/PSU, fan controls, RemoteMedia, BIOS/SPEC CPU, physical NIC MAC queries and boot-order reads/settings. Record evidence and unsupported/unverified scope per action/protocol; the checklist grants no write authorization.
 
 Use docs/templates/new-model-onboarding.md or its English counterpart as the reusable blank form. Keep command/evidence/restoration/gap fields. Creating a device-specific report depends on task scope; do not instantiate one when only the template is requested.
+
+Concrete models must have independent adapter entrypoints; share protocol bases/helpers, never another concrete model. Every nodevm mount/insert must complete vendor-specific vm_prepare before any mount write. Test already-enabled/no-write, disabled/enable/readback, unknown/failure/no-insert, and restoration. Status/eject remain read-only with respect to service enablement.

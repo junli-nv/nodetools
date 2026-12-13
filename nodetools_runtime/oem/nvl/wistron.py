@@ -10,7 +10,7 @@ from ..base import Oem
 from .reading_layouts import WISTRON_GB300_TEMP
 
 
-class Wistron(Oem):
+class WistronRedfish(Oem):
     name = "wistron"
     family = "nvl"
     fan_profile = "wistron-nvl"
@@ -52,6 +52,24 @@ class Wistron(Oem):
         if not rows:
             return self._label_lines(device, ["No pending BIOS attributes reported"])
         return self._label_lines(device, rows, spaced=False)
+
+    def vm_prepare(self, device, options):
+        # This firmware exposes system-scoped slots, without a service toggle.
+        system = netboot.system_path(device)
+        parent = vm.ready_resource(device, system)
+        collection = local_link(parent.get("VirtualMedia"))
+        if not collection or not collection.startswith(system + "/"):
+            raise CapUnsupported("Wistron system did not advertise VirtualMedia")
+        slots = list(members(device, collection, required=True))
+        if not slots:
+            raise CapUnsupported("Wistron VirtualMedia has no usable slots or enable interface")
+        candidates = [(path, data) for path, data in slots
+                      if data.get("Inserted") is False or self._vm_matches_image(data, options.image)]
+        if not candidates:
+            raise CapUnsupported("no empty Wistron VirtualMedia slot")
+        for path, _ in candidates:
+            vm.ready_slot(device, path)
+        return []
 
     def vm(self, device, action, options=None):
         system = netboot.system_path(device)
@@ -122,7 +140,11 @@ class Wistron(Oem):
 
 
 
-class WistronGb300(Wistron):
+class Wistron(WistronRedfish):
+    """Legacy vendor entrypoint; model layouts live in sibling adapters."""
+
+
+class WistronGb300(WistronRedfish):
     inventory_fixed_caps = (*Wistron.inventory_fixed_caps, "inlet", "monitor", "temp")
     direct_read_sets = WISTRON_GB300_TEMP
     temp_scoped_fallback = True

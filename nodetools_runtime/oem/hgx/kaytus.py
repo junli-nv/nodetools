@@ -2,12 +2,12 @@
 
 from ...errors import CapUnsupported
 from ...subjects import common, power
-from .aivres import Aivres, _IDL, _SEL, _SYSTEM
+from .aivres import AivresRedfish, _IDL, _SEL, _SYSTEM
 
 
-class KaytusKr9288(Aivres):
+class KaytusKr9288(AivresRedfish):
     network_bbs_write = True
-    inventory_fixed_caps = (*Aivres.inventory_fixed_caps, "temp", "inlet", "monitor")
+    inventory_fixed_caps = (*AivresRedfish.inventory_fixed_caps, "temp", "inlet", "monitor")
     temp_read_chassis = "1"
     read_system_id = "1"
     read_manager_id = "1"

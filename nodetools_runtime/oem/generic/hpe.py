@@ -6,7 +6,21 @@ from ..redfish import ReadOnlyCompute
 _THERMAL = "/redfish/v1/Chassis/1/Thermal"
 
 
-class HpeDl325(FixedManagementReads, ReadOnlyCompute):
+class HpeIlo(FixedManagementReads, ReadOnlyCompute):
+    """Shared iLO mechanisms; concrete models declare their own layouts."""
+
+    def __init__(self):
+        super().__init__(name="hpe", system_id="1", family="generic")
+
+    def inventory(self, device):
+        return self.infrastructure_inventory(device)
+
+    def delete_bmc_user(self, host, name, deadline):
+        from ...subjects.hpe_accounts import delete
+        return delete(host, name, deadline)
+
+
+class HpeDl325(HpeIlo):
     product_name = "ProLiant DL325 Gen10 Plus"
     system_id = "1"
     bmc_id = "1"
@@ -42,16 +56,6 @@ class HpeDl325(FixedManagementReads, ReadOnlyCompute):
         },),
     }
 
-    def __init__(self):
-        super().__init__(name="hpe", system_id="1", family="generic")
-
-    def inventory(self, device):
-        return self.infrastructure_inventory(device)
-
-    def delete_bmc_user(self, host, name, deadline):
-        from ...subjects.hpe_accounts import delete
-        return delete(host, name, deadline)
-
     def macs(self, device, action):
         import re
         from ...errors import CapUnsupported
@@ -75,10 +79,32 @@ class HpeDl325(FixedManagementReads, ReadOnlyCompute):
         return self._label_lines(device, [label + "," + mac for label, mac in rows])
 
 
-class HpeDl380Gen11(HpeDl325):
+class HpeDl380Gen11(HpeIlo):
     """DL380 Gen11 / iLO 6 v1.80; shares iLO paths, not DL325 evidence."""
 
     product_name = "ProLiant DL380 Gen11"
+    system_id = "1"
+    bmc_id = "1"
+    read_manager_id = "1"
+    read_chassis_id = "1"
+    bios_system = "1"
+    bootorder_system = "1"
+    bmc_user_auto_sol = False
+    inventory_fixed_caps = ("fan", "psu", "temp", "inlet", "monitor")
+    fan_read_chassis = ("1",)
+    temp_read_chassis = "1"
+    temp_scoped_fallback = True
+    psu_scoped_fallback = True
+    monitor_preferred_chassis = "1"
+    monitor_power_member = "0"
+    monitor_required_kinds = ("node_power", "inlet")
+    monitor_psu_count = 2
+    inlet_thermal_id = "0"
+    psu_read_chassis = ("1",)
+    psu_read_endpoint = ("1", "legacy")
+    psu_legacy_slots = ("1", "", 2)
+    psu_legacy_power_field = "LastPowerOutputWatts"
+    psu_reading_field = "output_watts"
     fan_scoped_fallback = True
     direct_read_sets = {
         "fan": ({
@@ -100,6 +126,11 @@ class HpeDl380Gen11(HpeDl325):
     vm_protocols = ("http", "https")
     vm_mount_steps = ("insert",)
     vm_extra_actions = ()
+
+    def vm_prepare(self, device, options):
+        from . import hpe_controls
+        hpe_controls.prepare_media(device, options)
+        return []
 
     def vm(self, device, action, options=None):
         from . import hpe_controls

@@ -33,7 +33,7 @@ _MAC_FIELDS = (
 )
 
 
-class Smc(Oem):
+class SmcRedfish(Oem):
     name = "smc"
     family = "hgx"
     bios_base_preset = True
@@ -171,6 +171,11 @@ class Smc(Oem):
     vm_mount_steps = ("insert",)
     vm_extra_actions = ("stop",)
 
+    def vm_prepare(self, device, options):
+        # No separate service switch is declared by this adapter.
+        vm.ready_slot(device, _VM + "/" + _VM_IFACE)
+        return []
+
     def vm(self, device, action, options=None):
         action = (action or "status").strip().lower() or "status"
         if action in ("mount", "insert"):
@@ -258,7 +263,11 @@ class Smc(Oem):
         raise TransportError("virtual media task is still pending: " + path)
 
 
-class SmcB300(Smc):
+class Smc(SmcRedfish):
+    """Legacy vendor entrypoint; model layouts live in sibling adapters."""
+
+
+class SmcB300(SmcRedfish):
     """Verified SYS-822GS-NB3RT read layout."""
 
     inventory_fixed_caps = (*Smc.inventory_fixed_caps, "temp", "inlet", "monitor")

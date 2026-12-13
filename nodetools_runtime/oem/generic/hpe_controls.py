@@ -1,4 +1,4 @@
-"""Read-only resource validation for the sampled HPE DL380 Gen11."""
+"""Validated resources and controls for the sampled HPE DL380 Gen11."""
 import re
 import math
 import time
@@ -47,6 +47,61 @@ def identity(device):
     if (data.get("Manufacturer") != "HPE"
             or data.get("Model") != "ProLiant DL380 Gen11"):
         raise CapUnsupported("control requires an identified HPE ProLiant DL380 Gen11")
+
+
+def prepare_media(device, options):
+    identity(device)
+    requested, _ = vm.image_source(options, "http", "https")
+    if getattr(options, "vm_user", None) or getattr(options, "vm_password", None):
+        raise CapUnsupported("HPE HTTP(S) media does not accept separate share credentials")
+    uri, current = slots(device)[1]
+    if current["Inserted"] and current.get("Image") != requested:
+        raise CapUnsupported("HPE optical slot is occupied; eject the existing image explicitly")
+    target = ((current.get("Actions") or {}).get("#VirtualMedia.InsertMedia") or {}).get("target")
+    if target != uri + "/Actions/VirtualMedia.InsertMedia":
+        raise CapUnsupported("HPE virtual media action target mismatch")
+    service = path(device, "Managers", "manager_id", "/NetworkProtocol")
+    def enabled():
+        data = resource(device, service)
+        value = (data.get("VirtualMedia") or {}).get("ProtocolEnabled")
+        if not isinstance(value, bool):
+            raise CapUnsupported("HPE did not report VirtualMedia.ProtocolEnabled as boolean")
+        configuration = ((data.get("Oem") or {}).get("Hpe") or {}).get("ConfigurationSettings")
+        if configuration not in ("Current", "SomePendingReset"):
+            raise CapUnsupported("HPE did not confirm whether network settings are active")
+        if value and configuration == "SomePendingReset":
+            raise TransportError("HPE VirtualMedia requires an iLO reset because network settings are pending; "
+                                 "mount was not attempted. Reset iLO separately, then retry mount.")
+        return value
+    if enabled():
+        return
+    device.redfish.close()
+    try:
+        result = device.redfish.patch(service, {"VirtualMedia": {"ProtocolEnabled": True}})
+    except AuthError:
+        raise
+    except TransportError as exc:
+        if not isinstance(exc.__cause__, (ReadTimeout, ConnectionError)):
+            raise
+        # A lost response is uncertain, not permission to repeat the PATCH.
+        device.redfish.close()
+        vm.fresh(device)
+        if enabled():
+            return
+        raise TransportError("HPE VirtualMedia enable outcome was not confirmed; mount was not attempted") from exc
+    code, body = result
+    info = (body.get("error") or {}).get("@Message.ExtendedInfo", []) if isinstance(body, dict) else []
+    reset = any(isinstance(item, dict) and str(item.get("MessageId", "")).split(".")[-1]
+                in ("ResetRequired", "InterfaceDisabledResetRequired") for item in info)
+    if isinstance(code, int) and 200 <= code < 300 and reset:
+        vm.fresh(device)
+        resource(device, service)  # Read staged state without treating it as activation.
+        raise TransportError("HPE VirtualMedia enable requires an iLO reset; mount was not attempted. "
+                             "Reset iLO separately during an approved window, then retry mount.")
+    require_write(result)
+    vm.fresh(device)
+    if not enabled():
+        raise TransportError("HPE VirtualMedia service did not become enabled; mount was not attempted")
 
 
 def media(device, action, options):

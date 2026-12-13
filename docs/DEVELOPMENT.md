@@ -1205,3 +1205,17 @@ DL380 Gen11 的风扇控制在 `ThermalSubsystem` 上保留 ETag，读取实际
 内建立新连接读回。认证拒绝立即失败，缺读数或未达到目标不报成功。
 真实 max/auto、恢复与响应证据位于该型号清单的 `write_validation`；
 先前短预算失败保留为失败，不能用后续成功改写。物理集群规模仍未验证。
+
+### 机型入口与 RemoteMedia 准备检查
+
+每个明确注册的机型/代际使用独立适配器类，公共命令接口一致。具体机型不得继承另一个具体机型来取得能力；厂商协议、传输和流程抽到公共基类/辅助函数。机型分别声明端点、布局、控制能力和证据。厂商级历史回退不是机型认证，不因新建类而获得认证。
+
+`nodevm mount/insert` 的公共入口先调用 `vm_prepare(device, options)`，成功后才执行厂商的挂载步骤。原有步骤列表无法为没有 `enable` 动作的厂商表达准备条件，因此增加此钩子；公共层不选择厂商接口。AMI 按 RMediaStatus 检查，Disabled 才开启并回读；Lenovo NVL 保留其任务和槽位等待；HPE DL380 按 NetworkProtocol.VirtualMedia.ProtocolEnabled 检查并按需 PATCH、回读；Dell 使用 racadm get/set/get。SMC/Wistron 验证实时槽位和 InsertMedia 声明，Aivres 验证 VMMService 后保留 RemoteMount→Insert；这些适配器没有声明独立服务开关，不得猜测 AMI/HPE 开启接口。缺少可确认的就绪状态则停止。
+
+开启是全局服务配置变更，挂载后保持开启；status/eject 不开启。未知状态、开启失败或回读不符不得继续插入，也不自动重试写入、修改启动项或重启主机。新机型必须验证已开启免写、关闭后自动开启、失败阻断，以及原配置恢复。除另附实机证据的机型外，其他厂商此次仅有自动回归，不能声称实机认证。
+
+本次继承审计覆盖全部 OEM 类及注册表：DL325/DL380 改为并列 HpeIlo；Kaytus/Aivres、SMC 通用/B300、Wistron 通用/GB300 改为公共协议基类下的并列入口；HPE NVL GB200/GB300 拆为各自入口。DGX B200/B300 暂保留公共 Blackwell 入口：现有 fan/PSU 固定读仅在历史未复核记录中，缺少独立认证证据，不能通过拆类扩展历史例外；逐型号分离仍需补证据。DeltaPowerShelf、SmcNvl 等厂商/角色回退可作协议父类，其存在不代表未知型号已验证。
+
+HPE DL380/iLO 6 v1.80 实测：开关 PATCH 返回 InterfaceDisabledResetRequired/ResetRequired，标志值不是已生效证明；SomePendingReset 即使开关为 true 也阻断。挂载命令不自动重置 iLO。测试单独 GracefulRestart 管理器后确认 Current，再完成 HTTP/HTTPS mount→主机 NODETOOLS_TEST→eject；每次已开启挂载为 10 GET + 1 POST。原开关已恢复 true、两槽为空，主机 Boot/PowerState 一致。证据见 tests/fixtures/hpe_dl380_vm_readiness.json 及模型 manifest 的 virtual_media_readiness_validation。
+
+[HPE 官方字段定义](https://servermanagementportal.ext.hpe.com/docs/redfishservices/ilos/ilo6/ilo6_179/ilo6_manager_resourcedefns179)：`VirtualMedia.ProtocolEnabled`, `Oem.Hpe.ConfigurationSettings`.

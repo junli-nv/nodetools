@@ -1423,3 +1423,17 @@ another PATCH. Authorization failure aborts immediately; incomplete or wrong
 readings cannot succeed. Actual max/auto/restoration evidence is indexed under
 write_validation. Earlier short-budget failures remain failures; physical
 cluster scale remains unverified.
+
+### Model entrypoints and RemoteMedia preparation
+
+Each explicitly registered model/generation has its own adapter class with consistent public interfaces. Concrete models must not inherit another concrete model's capabilities. Share vendor protocols, transports and workflows through common bases/helpers; declare model endpoints, layouts, controls and evidence independently. Legacy vendor fallbacks are not model certification.
+
+The shared `nodevm mount/insert` entrypoint calls `vm_prepare(device, options)` before any mount step. A hook is needed because a step list cannot express readiness for vendors without an enable action. AMI checks RMediaStatus and enables only Disabled, then reads back. Lenovo NVL retains task/slot waiting. HPE DL380 checks NetworkProtocol.VirtualMedia.ProtocolEnabled and conditionally PATCHes/readbacks. Dell uses racadm get/set/get. SMC/Wistron require live slots and advertised InsertMedia; Aivres checks VMMService before RemoteMount/Insert. These adapters declare no separate service switch: never guess an AMI/HPE enable endpoint. Unconfirmed readiness stops mounting.
+
+Enabling changes persistent service configuration and leaves it enabled. Status/eject do not enable. Unknown state, failed enable or failed readback blocks insertion; do not retry writes blindly, alter boot settings or reboot the host. Onboarding must test enabled/no-write, disabled/enable, failure blocking and configuration restoration. Other vendors have automated coverage only unless separate real-device evidence is attached.
+
+The audit covered every OEM class and registry: DL325/DL380 are sibling HpeIlo adapters; Kaytus/Aivres, SMC fallback/B300 and Wistron fallback/GB300 share named protocol bases. HPE NVL GB200/GB300 have separate entrypoint classes. DGX B200/B300 retain the shared Blackwell entrypoint: fan/PSU fixed reads are legacy-unreviewed and splitting must not expand that exception without per-model evidence. Per-model separation remains pending that evidence. Vendor/role fallbacks such as DeltaPowerShelf and SmcNvl may be protocol parents; they do not certify unknown models.
+
+HPE DL380/iLO 6 v1.80 hardware: switch PATCH returns InterfaceDisabledResetRequired/ResetRequired; the flag alone does not prove activation. SomePendingReset blocks even when true. Mount never resets iLO automatically. A separate test cleanup GracefulRestart confirmed Current, followed by HTTP/HTTPS mount, host NODETOOLS_TEST visibility and eject. Each already-enabled mount uses 10 GET + 1 POST. Original enabled flag restored, both slots empty, host Boot/PowerState preserved. See tests/fixtures/hpe_dl380_vm_readiness.json and the model manifest virtual_media_readiness_validation entry.
+
+[HPE field reference](https://servermanagementportal.ext.hpe.com/docs/redfishservices/ilos/ilo6/ilo6_179/ilo6_manager_resourcedefns179)：`VirtualMedia.ProtocolEnabled`, `Oem.Hpe.ConfigurationSettings`.

@@ -118,3 +118,5 @@ CLI checks passed in 96.437/86.393 seconds with this explicit budget. BIOS/boot-
 and physical multi-node scale remain unverified. Simulated paired fan/PSU bulk
 tests do not certify physical cluster scale. This is per-capability acceptance,
 not a model-complete certification.
+
+DL380 Gen11 RemoteMedia preflight (iLO 6 v1.80): verifies NetworkProtocol.VirtualMedia.ProtocolEnabled and active ConfigurationSettings. Disabled attempts one enable PATCH; ResetRequired or SomePendingReset blocks InsertMedia and requests a separate iLO reset. No automatic manager/host reset. Active HTTP/HTTPS mount/readback/eject revalidated, 10 GET + 1 POST per mount. Sanitized readiness evidence and replay: tests/fixtures/hpe_dl380_vm_readiness.json; tests/test_hpe_dl380_controls.py. Other vendor readiness changes have automated coverage only; no additional hardware certification is claimed.

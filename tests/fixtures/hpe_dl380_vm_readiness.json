@@ -1,0 +1,745 @@
+{
+  "schema": 1,
+  "capture_date": "2026-12-13",
+  "model": "ProLiant DL380 Gen11",
+  "bmc_firmware": "iLO 6 v1.80",
+  "pending_enable": {
+    "network_baseline": {
+      "@odata.id": "/redfish/v1/Managers/1/NetworkProtocol",
+      "VirtualMedia": {
+        "Port": 17988,
+        "ProtocolEnabled": true
+      },
+      "Oem": {
+        "Hpe": {
+          "ConfigurationSettings": "SomePendingReset"
+        }
+      }
+    },
+    "network_disabled": {
+      "@odata.id": "/redfish/v1/Managers/1/NetworkProtocol",
+      "VirtualMedia": {
+        "Port": 17988,
+        "ProtocolEnabled": false
+      },
+      "Oem": {
+        "Hpe": {
+          "ConfigurationSettings": "SomePendingReset"
+        }
+      }
+    },
+    "network_staged": {
+      "@odata.id": "/redfish/v1/Managers/1/NetworkProtocol",
+      "VirtualMedia": {
+        "Port": 17988,
+        "ProtocolEnabled": true
+      },
+      "Oem": {
+        "Hpe": {
+          "ConfigurationSettings": "SomePendingReset"
+        }
+      }
+    },
+    "network_final": {
+      "@odata.id": "/redfish/v1/Managers/1/NetworkProtocol",
+      "VirtualMedia": {
+        "Port": 17988,
+        "ProtocolEnabled": true
+      },
+      "Oem": {
+        "Hpe": {
+          "ConfigurationSettings": "SomePendingReset"
+        }
+      }
+    },
+    "enable_write": {
+      "method": "PATCH",
+      "path": "/redfish/v1/Managers/1/NetworkProtocol",
+      "status": 200,
+      "request": {
+        "VirtualMedia": {
+          "ProtocolEnabled": true
+        }
+      },
+      "body": {
+        "error": {
+          "code": "iLO.0.10.ExtendedInfo",
+          "message": "See @Message.ExtendedInfo for more information.",
+          "@Message.ExtendedInfo": [
+            {
+              "MessageId": "iLO.2.37.ResetRequired"
+            }
+          ]
+        }
+      }
+    },
+    "mount_exit": 1,
+    "reset_required_blocked_insert": true,
+    "network_preserved": true,
+    "host_boot_power_preserved": true,
+    "manager_reset_by_mount": false,
+    "insert_requests": 0
+  },
+  "enabled_protocols": {
+    "http": {
+      "network": {
+        "@odata.id": "/redfish/v1/Managers/1/NetworkProtocol",
+        "VirtualMedia": {
+          "Port": 17988,
+          "ProtocolEnabled": true
+        },
+        "Oem": {
+          "Hpe": {
+            "ConfigurationSettings": "Current"
+          }
+        }
+      },
+      "url": "http://192.0.2.10:18080/probe.iso",
+      "mount_requests": [
+        {
+          "method": "GET",
+          "path": "/redfish/v1/Systems/1",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/redfish/v1/Managers/1/VirtualMedia/1",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/redfish/v1/Managers/1/VirtualMedia/2",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/redfish/v1/Managers/1/NetworkProtocol",
+          "status": 200,
+          "body": {
+            "@odata.id": "/redfish/v1/Managers/1/NetworkProtocol",
+            "VirtualMedia": {
+              "Port": 17988,
+              "ProtocolEnabled": true
+            },
+            "Oem": {
+              "Hpe": {
+                "ConfigurationSettings": "Current"
+              }
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/redfish/v1/Systems/1",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/redfish/v1/Managers/1/VirtualMedia/1",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/redfish/v1/Managers/1/VirtualMedia/2",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/VirtualMedia.InsertMedia",
+          "status": 200,
+          "request": {
+            "Image": "http://192.0.2.10:18080/probe.iso",
+            "Inserted": true,
+            "WriteProtected": true
+          },
+          "body": {
+            "error": {
+              "code": "iLO.0.10.ExtendedInfo",
+              "message": "See @Message.ExtendedInfo for more information.",
+              "@Message.ExtendedInfo": [
+                {
+                  "MessageId": "Base.1.19.Success"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/redfish/v1/Managers/1/VirtualMedia/2",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/redfish/v1/Managers/1/VirtualMedia/1",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/redfish/v1/Managers/1/VirtualMedia/2",
+          "status": 200
+        }
+      ],
+      "writes": [
+        {
+          "method": "POST",
+          "path": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/VirtualMedia.InsertMedia",
+          "status": 200,
+          "request": {
+            "Image": "http://192.0.2.10:18080/probe.iso",
+            "Inserted": true,
+            "WriteProtected": true
+          },
+          "body": {
+            "error": {
+              "code": "iLO.0.10.ExtendedInfo",
+              "message": "See @Message.ExtendedInfo for more information.",
+              "@Message.ExtendedInfo": [
+                {
+                  "MessageId": "Base.1.19.Success"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/VirtualMedia.EjectMedia",
+          "status": 200,
+          "request": {},
+          "body": {
+            "error": {
+              "code": "iLO.0.10.ExtendedInfo",
+              "message": "See @Message.ExtendedInfo for more information.",
+              "@Message.ExtendedInfo": [
+                {
+                  "MessageId": "Base.1.19.Success"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "image_requests": [
+        {
+          "method": "HEAD",
+          "status": 200,
+          "range": null,
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "status": 206,
+          "range": "bytes=00000000000000000000-00000000000000262143",
+          "bytes": 262144
+        },
+        {
+          "method": "GET",
+          "status": 206,
+          "range": "bytes=00000000000000262144-00000000000000358399",
+          "bytes": 96256
+        },
+        {
+          "method": "GET",
+          "status": 206,
+          "range": "bytes=00000000000000028672-00000000000000290815",
+          "bytes": 262144
+        },
+        {
+          "method": "GET",
+          "status": 206,
+          "range": "bytes=00000000000000008192-00000000000000270335",
+          "bytes": 262144
+        },
+        {
+          "method": "GET",
+          "status": 206,
+          "range": "bytes=00000000000000000000-00000000000000262143",
+          "bytes": 262144
+        },
+        {
+          "method": "GET",
+          "status": 206,
+          "range": "bytes=00000000000000262144-00000000000000358399",
+          "bytes": 96256
+        },
+        {
+          "method": "GET",
+          "status": 206,
+          "range": "bytes=00000000000000028672-00000000000000290815",
+          "bytes": 262144
+        },
+        {
+          "method": "GET",
+          "status": 206,
+          "range": "bytes=00000000000000008192-00000000000000270335",
+          "bytes": 262144
+        }
+      ],
+      "host_boot_power_preserved": true,
+      "baseline": {
+        "1": {
+          "Id": "1",
+          "MediaTypes": [
+            "Floppy",
+            "USBStick"
+          ],
+          "Inserted": false,
+          "Image": "",
+          "WriteProtected": true,
+          "Actions": {
+            "#VirtualMedia.EjectMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/1/Actions/VirtualMedia.EjectMedia"
+            },
+            "#VirtualMedia.InsertMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/1/Actions/VirtualMedia.InsertMedia"
+            }
+          }
+        },
+        "2": {
+          "Id": "2",
+          "MediaTypes": [
+            "CD",
+            "DVD"
+          ],
+          "Inserted": false,
+          "Image": "",
+          "WriteProtected": true,
+          "Actions": {
+            "#VirtualMedia.EjectMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/VirtualMedia.EjectMedia"
+            },
+            "#VirtualMedia.InsertMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/VirtualMedia.InsertMedia"
+            }
+          }
+        }
+      },
+      "mounted": {
+        "1": {
+          "Id": "1",
+          "MediaTypes": [
+            "Floppy",
+            "USBStick"
+          ],
+          "Inserted": false,
+          "Image": "",
+          "WriteProtected": true,
+          "Actions": {
+            "#VirtualMedia.EjectMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/1/Actions/VirtualMedia.EjectMedia"
+            },
+            "#VirtualMedia.InsertMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/1/Actions/VirtualMedia.InsertMedia"
+            }
+          }
+        },
+        "2": {
+          "Id": "2",
+          "MediaTypes": [
+            "CD",
+            "DVD"
+          ],
+          "Inserted": true,
+          "Image": "http://192.0.2.10:18080/probe.iso",
+          "ImageName": "probe.iso",
+          "WriteProtected": true,
+          "Actions": {
+            "#VirtualMedia.EjectMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/VirtualMedia.EjectMedia"
+            },
+            "#VirtualMedia.InsertMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/VirtualMedia.InsertMedia"
+            }
+          }
+        }
+      },
+      "final": {
+        "1": {
+          "Id": "1",
+          "MediaTypes": [
+            "Floppy",
+            "USBStick"
+          ],
+          "Inserted": false,
+          "Image": "",
+          "WriteProtected": true,
+          "Actions": {
+            "#VirtualMedia.EjectMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/1/Actions/VirtualMedia.EjectMedia"
+            },
+            "#VirtualMedia.InsertMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/1/Actions/VirtualMedia.InsertMedia"
+            }
+          }
+        },
+        "2": {
+          "Id": "2",
+          "MediaTypes": [
+            "CD",
+            "DVD"
+          ],
+          "Inserted": false,
+          "Image": "",
+          "WriteProtected": true,
+          "Actions": {
+            "#VirtualMedia.EjectMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/VirtualMedia.EjectMedia"
+            },
+            "#VirtualMedia.InsertMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/VirtualMedia.InsertMedia"
+            }
+          }
+        }
+      }
+    },
+    "https": {
+      "network": {
+        "@odata.id": "/redfish/v1/Managers/1/NetworkProtocol",
+        "VirtualMedia": {
+          "Port": 17988,
+          "ProtocolEnabled": true
+        },
+        "Oem": {
+          "Hpe": {
+            "ConfigurationSettings": "Current"
+          }
+        }
+      },
+      "url": "https://192.0.2.10:18443/probe.iso",
+      "mount_requests": [
+        {
+          "method": "GET",
+          "path": "/redfish/v1/Systems/1",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/redfish/v1/Managers/1/VirtualMedia/1",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/redfish/v1/Managers/1/VirtualMedia/2",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/redfish/v1/Managers/1/NetworkProtocol",
+          "status": 200,
+          "body": {
+            "@odata.id": "/redfish/v1/Managers/1/NetworkProtocol",
+            "VirtualMedia": {
+              "Port": 17988,
+              "ProtocolEnabled": true
+            },
+            "Oem": {
+              "Hpe": {
+                "ConfigurationSettings": "Current"
+              }
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/redfish/v1/Systems/1",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/redfish/v1/Managers/1/VirtualMedia/1",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/redfish/v1/Managers/1/VirtualMedia/2",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/VirtualMedia.InsertMedia",
+          "status": 200,
+          "request": {
+            "Image": "https://192.0.2.10:18443/probe.iso",
+            "Inserted": true,
+            "WriteProtected": true
+          },
+          "body": {
+            "error": {
+              "code": "iLO.0.10.ExtendedInfo",
+              "message": "See @Message.ExtendedInfo for more information.",
+              "@Message.ExtendedInfo": [
+                {
+                  "MessageId": "Base.1.19.Success"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/redfish/v1/Managers/1/VirtualMedia/2",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/redfish/v1/Managers/1/VirtualMedia/1",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/redfish/v1/Managers/1/VirtualMedia/2",
+          "status": 200
+        }
+      ],
+      "writes": [
+        {
+          "method": "POST",
+          "path": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/VirtualMedia.InsertMedia",
+          "status": 200,
+          "request": {
+            "Image": "https://192.0.2.10:18443/probe.iso",
+            "Inserted": true,
+            "WriteProtected": true
+          },
+          "body": {
+            "error": {
+              "code": "iLO.0.10.ExtendedInfo",
+              "message": "See @Message.ExtendedInfo for more information.",
+              "@Message.ExtendedInfo": [
+                {
+                  "MessageId": "Base.1.19.Success"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/VirtualMedia.EjectMedia",
+          "status": 200,
+          "request": {},
+          "body": {
+            "error": {
+              "code": "iLO.0.10.ExtendedInfo",
+              "message": "See @Message.ExtendedInfo for more information.",
+              "@Message.ExtendedInfo": [
+                {
+                  "MessageId": "Base.1.19.Success"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "image_requests": [
+        {
+          "method": "HEAD",
+          "status": 200,
+          "range": null,
+          "bytes": 0
+        },
+        {
+          "method": "GET",
+          "status": 206,
+          "range": "bytes=00000000000000000000-00000000000000262143",
+          "bytes": 262144
+        },
+        {
+          "method": "GET",
+          "status": 206,
+          "range": "bytes=00000000000000262144-00000000000000358399",
+          "bytes": 96256
+        },
+        {
+          "method": "GET",
+          "status": 206,
+          "range": "bytes=00000000000000028672-00000000000000290815",
+          "bytes": 262144
+        },
+        {
+          "method": "GET",
+          "status": 206,
+          "range": "bytes=00000000000000008192-00000000000000270335",
+          "bytes": 262144
+        },
+        {
+          "method": "GET",
+          "status": 206,
+          "range": "bytes=00000000000000000000-00000000000000262143",
+          "bytes": 262144
+        },
+        {
+          "method": "GET",
+          "status": 206,
+          "range": "bytes=00000000000000262144-00000000000000358399",
+          "bytes": 96256
+        },
+        {
+          "method": "GET",
+          "status": 206,
+          "range": "bytes=00000000000000028672-00000000000000290815",
+          "bytes": 262144
+        },
+        {
+          "method": "GET",
+          "status": 206,
+          "range": "bytes=00000000000000008192-00000000000000270335",
+          "bytes": 262144
+        }
+      ],
+      "host_boot_power_preserved": true,
+      "baseline": {
+        "1": {
+          "Id": "1",
+          "MediaTypes": [
+            "Floppy",
+            "USBStick"
+          ],
+          "Inserted": false,
+          "Image": "",
+          "WriteProtected": true,
+          "Actions": {
+            "#VirtualMedia.EjectMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/1/Actions/VirtualMedia.EjectMedia"
+            },
+            "#VirtualMedia.InsertMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/1/Actions/VirtualMedia.InsertMedia"
+            }
+          }
+        },
+        "2": {
+          "Id": "2",
+          "MediaTypes": [
+            "CD",
+            "DVD"
+          ],
+          "Inserted": false,
+          "Image": "",
+          "WriteProtected": true,
+          "Actions": {
+            "#VirtualMedia.EjectMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/VirtualMedia.EjectMedia"
+            },
+            "#VirtualMedia.InsertMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/VirtualMedia.InsertMedia"
+            }
+          }
+        }
+      },
+      "mounted": {
+        "1": {
+          "Id": "1",
+          "MediaTypes": [
+            "Floppy",
+            "USBStick"
+          ],
+          "Inserted": false,
+          "Image": "",
+          "WriteProtected": true,
+          "Actions": {
+            "#VirtualMedia.EjectMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/1/Actions/VirtualMedia.EjectMedia"
+            },
+            "#VirtualMedia.InsertMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/1/Actions/VirtualMedia.InsertMedia"
+            }
+          }
+        },
+        "2": {
+          "Id": "2",
+          "MediaTypes": [
+            "CD",
+            "DVD"
+          ],
+          "Inserted": true,
+          "Image": "https://192.0.2.10:18443/probe.iso",
+          "ImageName": "probe.iso",
+          "WriteProtected": true,
+          "Actions": {
+            "#VirtualMedia.EjectMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/VirtualMedia.EjectMedia"
+            },
+            "#VirtualMedia.InsertMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/VirtualMedia.InsertMedia"
+            }
+          }
+        }
+      },
+      "final": {
+        "1": {
+          "Id": "1",
+          "MediaTypes": [
+            "Floppy",
+            "USBStick"
+          ],
+          "Inserted": false,
+          "Image": "",
+          "WriteProtected": true,
+          "Actions": {
+            "#VirtualMedia.EjectMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/1/Actions/VirtualMedia.EjectMedia"
+            },
+            "#VirtualMedia.InsertMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/1/Actions/VirtualMedia.InsertMedia"
+            }
+          }
+        },
+        "2": {
+          "Id": "2",
+          "MediaTypes": [
+            "CD",
+            "DVD"
+          ],
+          "Inserted": false,
+          "Image": "",
+          "WriteProtected": true,
+          "Actions": {
+            "#VirtualMedia.EjectMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/VirtualMedia.EjectMedia"
+            },
+            "#VirtualMedia.InsertMedia": {
+              "target": "/redfish/v1/Managers/1/VirtualMedia/2/Actions/VirtualMedia.InsertMedia"
+            }
+          }
+        }
+      }
+    }
+  },
+  "cleanup": {
+    "ready": true,
+    "reset_write": {
+      "method": "POST",
+      "path": "/redfish/v1/Managers/1/Actions/Manager.Reset",
+      "status": 200,
+      "request": {
+        "ResetType": "GracefulRestart"
+      },
+      "body": {
+        "error": {
+          "code": "iLO.0.10.ExtendedInfo",
+          "message": "See @Message.ExtendedInfo for more information.",
+          "@Message.ExtendedInfo": [
+            {
+              "MessageId": "iLO.2.37.ResetInProgress"
+            }
+          ]
+        }
+      }
+    },
+    "network": {
+      "@odata.id": "/redfish/v1/Managers/1/NetworkProtocol",
+      "VirtualMedia": {
+        "Port": 17988,
+        "ProtocolEnabled": true
+      },
+      "Oem": {
+        "Hpe": {
+          "ConfigurationSettings": "Current"
+        }
+      }
+    },
+    "host_boot_power_preserved": true,
+    "media_empty": true
+  }
+}
