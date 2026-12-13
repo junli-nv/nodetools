@@ -159,6 +159,9 @@ class Runner:
             "readings": readings or [],
             "error": error,
         }
+        if self.capability == "fan" and host.role == "compute":
+            adapter = getattr(device, "odm", None)
+            result["fan_display_unit"] = getattr(adapter, "fan_display_unit", "RPM")
         if self.capability == "monitor":
             identity = model.hardware_identity(device)
             result["model"] = str(identity.get("model") or host.get("system_model") or "").strip() or None

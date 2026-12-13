@@ -2,7 +2,7 @@
 
 Sensor lines are ``<node>: <field>,<field>,...`` so ``grep -v ,OK`` still works:
 
-* ``nodefan``/``nodesensors`` fans: ``Id,Name,SpeedRPM,Health``
+* ``nodefan``/``nodesensors`` fans: ``Id,Name,Speed,Health``
 * ``nodepsu``:                        ``Id,Health,Reading``
 * ``nodetemp``:                       ``Id,Name,Health,Reading``
 
@@ -66,9 +66,12 @@ def format_readings(result, details=False):
         return lines
     fields = _fields(result["cap"])
     for reading in result["readings"]:
-        if result["cap"] == "fan" and reading.get("unit") == "%":
+        if not details and result["cap"] == "fan" and _fan_unit(reading) == "%":
             reading = {**reading, "value": _fan_speed(reading)}
-        if details and result["cap"] == "psu" and reading["id"] == "HSC-DC-IN":
+        if details and result["cap"] == "fan":
+            cells = _csv_fields({**reading, "unit": _fan_unit(reading)},
+                                ("id", "name", "value", "unit", "health"))
+        elif details and result["cap"] == "psu" and reading["id"] == "HSC-DC-IN":
             cells = _csv_fields(reading, ("id", "input_volts", "input_amps", "input_watts"))
         elif details and result["cap"] == "psu":
             cells = _csv_fields(reading, (
@@ -91,17 +94,33 @@ def format_inlet_temperature(result):
     return "{}: NA".format(result["name"])
 
 
+def _fan_unit(reading):
+    unit = str(reading.get("unit") or "").lower()
+    if unit in ("percent", "percentage", "%"):
+        return "%"
+    if unit in ("rpm", "r/min", "rev/min"):
+        return "RPM"
+    return reading.get("unit") or "NA"
+
+
 def _fan_speed(reading):
     value = reading["value"]
-    if value != "NA" and reading.get("unit") == "%":
+    if value in (None, "", "NA"):
+        return "NA"
+    if _fan_unit(reading) == "%":
         return "{}%".format(value)
     return str(value)
+
+
+def fan_display_rows(result):
+    unit = result.get("fan_display_unit", "RPM")
+    return [row for row in result["readings"] if _fan_unit(row) == unit]
 
 
 def format_fan_speeds(result):
     if result.get("error"):
         return format_readings(result)
-    speeds = ",".join(_fan_speed(reading) for reading in result["readings"])
+    speeds = ",".join(_fan_speed(row) for row in fan_display_rows(result)) or "NA"
     return ["{}: {}".format(result["name"], speeds)]
 
 

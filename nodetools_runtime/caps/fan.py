@@ -21,7 +21,10 @@ def _fan_unit(detail):
             return "RPM"
         if speed.get("Reading") is not None:
             return "%"
-    return _speed_unit(detail) or "RPM"
+    unit = _speed_unit(detail)
+    if not unit and "pwm" in str(detail.get("Name") or detail.get("FanName")).lower():
+        return "%"
+    return unit or "RPM"
 
 
 def _from_thermal_subsystem(device, chassis=None, *, expand_only=False, retry_expanded_timeout=False):
@@ -120,7 +123,13 @@ def _from_ipmi(device):
         if "fan" not in name.lower() and "rpm" not in (name + value).lower():
             continue
         health = {"ok": "OK", "ns": "Unknown", "na": "Unknown"}.get(health.lower(), health)
-        out.append(common.reading(name, name, common.num(value), health, unit="RPM"))
+        if "%" in value or "percent" in value.lower():
+            unit = "%"
+        elif "rpm" in (name + value).lower():
+            unit = "RPM"
+        else:
+            unit = None
+        out.append(common.reading(name, name, common.num(value), health, unit=unit))
     return out
 
 

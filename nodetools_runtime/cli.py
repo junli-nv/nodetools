@@ -430,8 +430,10 @@ def _cmd_sensor(args):
     if (options.fan_dry_run or profile_path) and options.action is None:
         raise NodetoolsError("--fan-profiles and --dry-run require a fan control action")
     options.fan_profiles = fan_profiles.load(profile_path, local=True) if profile_path else None
+    if command == "nodefan" and options.details and options.action is not None:
+        raise NodetoolsError("--details requires a read-only fan query")
     fan_speeds = (
-        command == "nodefan" and action in ("", "status", "read") and not args.errors_only
+        command == "nodefan" and action in ("", "status", "read") and not args.errors_only and not options.details
     )
     _apply_defaults(options, inv, args)
 
@@ -473,6 +475,12 @@ def _cmd_sensor(args):
                     print("{}: ERROR {}".format(result["name"], result["error"]), file=sys.stderr)
             elif not (options.action is None and not result.get("readings")
                       and emit_timeout(result["name"], result.get("error"))):
+                if fan_speeds and not options.summary and not result.get("error") and not result.get("notice"):
+                    from .report import fan_display_rows
+                    if not any(row.get("value") not in (None, "", "NA") for row in fan_display_rows(result)):
+                        unit = result.get("fan_display_unit", "RPM")
+                        print(f"{result['name']}: missing {unit} fan readings", file=sys.stderr)
+                        exit_code = 1
                 for line in render(
                     [result], summary=options.summary, errors_only=args.errors_only,
                     details=getattr(args, "details", False), fan_speeds=fan_speeds,

@@ -914,12 +914,17 @@ Run the normal CLI without `-i` so the check exercises default inventory loading
 ```bash
 git check-ignore -v inventory.ini
 ./nodefan dl380
+./nodefan dl380 --details
 ./nodepsu dl380
 ./nodetemp dl380 --summary
 ```
 
 **Note**: `--action` (fan `auto/max`) really changes device
 state; test on a single, known-reversible machine first, never the whole batch.
+
+### Fan telemetry
+
+Choose the `nodefan` display unit during model onboarding. RPM is the default. Declare `fan_display_unit = "%"` only for models verified to expose only PWM or percentage. Missing RPM stays NA or an explicit error even when PWM is present. Never convert PWM or percentages to RPM. `nodefan NODE --details` lists all channels including PWM as ID, name, value, unit and health. Keep zero and missing RPM readings distinct. Health checks, summaries and JSON retain all channels.
 
 ### Hardware validation for fan speed control
 

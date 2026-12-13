@@ -184,6 +184,15 @@ def test_certified_read_uses_exact_runtime_request_contract(record, monkeypatch)
         }
         key = record["fixture"] if record["id"].startswith("liteon_pf1333_7rb_") else record["id"]
         assert units == expected[key]
+        if key == "smc_gb300_fan":
+            from nodetools_runtime.report import render
+            speeds = render([result], fan_speeds=True)[0].split(": ", 1)[1].split(",")
+            assert len(speeds) == 16
+            assert speeds == [str(r["value"]) for r in rows if r["unit"] == "RPM"]
+            details = render([result], details=True)
+            assert len(details) == 24
+            assert sum(",%," in line for line in details) == 8
+            assert sum(",RPM," in line for line in details) == 16
 
 
 @pytest.mark.parametrize("fault", [

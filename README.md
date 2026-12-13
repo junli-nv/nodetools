@@ -209,7 +209,7 @@ nodetemp --group compute --summary
 命令名 = 前缀 + 对象，与旧脚本一致：`node` = compute tray，`nvsw` = NVSwitch，
 `ps` = power shelf。GBXX 三个前缀都要；BXX 只用 `node*`。
 
-计算节点 `nodefan` 默认每节点一行列出转速。数字单位为 RPM，百分比带 `%`。`check` 逐风扇显示健康状态，配合 `--errors-only` 可只看异常。`auto` 和 `max` 由 OEM 适配器处理，Netweb 的 `low` 和 `opt` 分别固定为 50% 和 80% PWM。用各工具的 `--help` 查看动作含义，通用参数见下文。
+计算节点 `nodefan` 默认每节点一行列出转速。接入时按机型固定 `nodefan` 显示单位。默认 RPM，确认仅提供 PWM 或百分比的机型声明 `fan_display_unit = "%"`。RPM 缺失时显示 NA 或明确报错，即使仍有 PWM 也不切换单位。禁止把 PWM 或百分比换算成 RPM。`nodefan NODE --details` 按编号、名称、数值、单位、健康状态列出全部通道（含 PWM）。保留零转速和缺失值的区别。健康检查、汇总和 JSON 保留全部通道。`check` 逐风扇显示健康状态，配合 `--errors-only` 可只看异常。`auto` 和 `max` 由 OEM 适配器处理，Netweb 的 `low` 和 `opt` 分别固定为 50% 和 80% PWM。用各工具的 `--help` 查看动作含义，通用参数见下文。
 
 `nodemon` 只读采集进风温度、整机功耗和各 PSU 的输入读数。整机和 PSU 功耗统一以 W 为单位，只在列名标单位。优先使用 BMC 直接报告的输入功耗，换算所需读数不足时填 NA。JSON 用 estimated 标记换算值。默认采样一次，CSV 每节点一行，采完立即输出。缺测填 NA，额外槽位进入 PSU_OTHER_W。用 --count 和 --interval 指定轮数和轮间等待（默认 5 秒），用 --format json 输出 JSON Lines。风扇转速用 nodefan 查询。
 

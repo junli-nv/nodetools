@@ -31,6 +31,7 @@ class HpeDl325(HpeIlo):
     fan_actions = ()
     bmc_user_auto_sol = False
     inventory_fixed_caps = ("fan", "psu", "temp", "inlet", "monitor")
+    fan_display_unit = "%"
     fan_read_chassis = ("1",)
     temp_read_chassis = "1"
     temp_scoped_fallback = True
@@ -91,6 +92,7 @@ class HpeDl380Gen11(HpeIlo):
     bootorder_system = "1"
     bmc_user_auto_sol = False
     inventory_fixed_caps = ("fan", "psu", "temp", "inlet", "monitor")
+    fan_display_unit = "%"
     fan_read_chassis = ("1",)
     temp_read_chassis = "1"
     temp_scoped_fallback = True

@@ -25,7 +25,7 @@
 | [ROUTE-01](BMC-ADAPTATION-STANDARD.md#ROUTE-01) | 核对读写入口一致、显式资源、缓存冲突和能力范围内回退。 |
 | [CATALOG-01](BMC-ADAPTATION-STANDARD.md#CATALOG-01) | 分别核对必须/基础应具备/增强项及其他已有能力，标出全部缺口。 |
 | [CAP-MAC](BMC-ADAPTATION-STANDARD.md#CAP-MAC) | 默认查询完整主机物理端口地址与映射，核对来源和分页。 |
-| [CAP-FAN](BMC-ADAPTATION-STANDARD.md#CAP-FAN) | 默认只读转速/健康/配置；授权后才做 max/auto、稳定回读及约定恢复。 |
+| [CAP-FAN](BMC-ADAPTATION-STANDARD.md#CAP-FAN) | 默认只读转速/健康/配置；授权后才做 max/auto、稳定回读及约定恢复。 核对 机型固定单位、RPM 缺失时不切换到 PWM及 `--details` 全部通道。 |
 | [CAP-PSU](BMC-ADAPTATION-STANDARD.md#CAP-PSU) | 与 fan 成对检查物理 PSU 或明确 HSC 代理；未知不当健康。 |
 | [CAP-POWER](BMC-ADAPTATION-STANDARD.md#CAP-POWER) | 默认仅查状态；开机/关机实现、自动回归及实际操作证据分开。 |
 | [CAP-BIOS](BMC-ADAPTATION-STANDARD.md#CAP-BIOS) | 默认查当前/pending/registry 和无写预览；设置与激活按授权验证，保留 SPEC CPU 来源。 |

@@ -55,13 +55,18 @@ def test_summary_counts():
     ]
 
 
-def test_fan_speed_line_keeps_rpm_percent_and_unknown():
+def test_fan_default_prefers_rpm_and_details_keep_all_channels():
     result = _result([
         {"id": "1", "name": "Fan 1", "value": 1600, "unit": "RPM", "health": "OK"},
         {"id": "2", "name": "Fan 2", "value": 50, "unit": "%", "health": "Warning"},
         {"id": "3", "name": "Fan 3", "value": "NA", "health": "Unknown"},
     ])
-    assert render([result], fan_speeds=True) == ["cp-01: 1600,50%,NA"]
+    assert render([result], fan_speeds=True) == ["cp-01: 1600"]
+    assert render([result], details=True) == [
+        "cp-01: 1,Fan 1,1600,RPM,OK",
+        "cp-01: 2,Fan 2,50,%,Warning",
+        "cp-01: 3,Fan 3,NA,NA,Unknown",
+    ]
     assert "cp-01: 2,Fan_2,50%,Warning" in render([result])
 
 
@@ -79,3 +84,31 @@ def test_inlet_only_prints_first_available_temperature():
     result = _result([{"value": "NA"}, {"value": 0.0}, {"value": 27}])
     assert format_inlet_temperature(result) == "cp-01: 0"
     assert format_inlet_temperature(_result([], error="offline")) == "cp-01: NA"
+
+
+def test_percent_only_and_missing_rotor_readings():
+    rows = [{"value": 0, "unit": "Percent"}, {"value": 13, "unit": "%"}]
+    assert render([_result(rows)], fan_speeds=True) == ["cp-01: NA"]
+    percent = dict(_result(rows), fan_display_unit="%")
+    assert render([percent], fan_speeds=True) == ["cp-01: 0%,13%"]
+    rows.extend([{"value": 0, "unit": "RPM"}, {"value": "NA", "unit": "RPM"}])
+    assert render([_result(rows)], fan_speeds=True) == ["cp-01: 0,NA"]
+
+
+def test_nodefan_never_substitutes_pwm_for_missing_rpm(monkeypatch, tmp_path, capsys):
+    from nodetools_runtime import cli
+    inventory = tmp_path / "inventory.ini"
+    inventory.write_text("[compute]\ncp-01 host=192.0.2.1\n")
+    rows = [{"id": "PWM", "name": "Fan PWM", "unit": "%", "value": 42, "health": "OK"}]
+    monkeypatch.setattr(cli.Runner, "stream", lambda self, hosts: iter([_result(rows)]))
+    argv = ["nodefan", "cp-01", "-i", str(inventory)]
+    assert cli.main(argv) == 1
+    output = capsys.readouterr()
+    assert output.out.strip() == "cp-01: NA"
+    assert "missing RPM" in output.err
+    rows.extend([{"unit": "RPM", "value": "NA"}] * 2)
+    assert cli.main(argv) == 1
+    assert capsys.readouterr().out.strip() == "cp-01: NA,NA"
+    rows[1] = {"unit": "RPM", "value": 0}
+    assert cli.main(argv) == 0
+    assert capsys.readouterr().out.strip() == "cp-01: 0,NA"

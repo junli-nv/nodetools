@@ -36,6 +36,8 @@ MESSAGES = {
     "Read NVSwitch power state or control power on supported adapters.": "查询 NVSwitch 电源状态，或在支持的硬件上控制电源。",
     "Read each PSU's health and available power readings. Use --details for identification and input/output watts.": "查看各 PSU 健康与功率读数。用 --details 查看型号和输入、输出功率。",
     "Read fan speeds and health for the selected devices.": "查看选定设备的风扇转速和健康状态。",
+    "status   Show the model-defined unit (RPM or percent), without switching on missing data.": "status   按机型固定显示 RPM 或百分比，缺失时不切换单位。",
+    "show all fan sensors including PWM, with units and health": "显示含 PWM 在内的所有风扇传感器、单位及健康状态",
     "Read fan speeds or set an OEM fan mode.": "查询风扇转速或设置厂商风扇模式。",
     "Read inlet temperature, whole-node power, and per-PSU input watts.": "采集入风温度、整机功耗和各 PSU 输入功率。",
     "Read or change BIOS settings.": "查看或更改 BIOS 设置。",

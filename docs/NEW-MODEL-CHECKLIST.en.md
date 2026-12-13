@@ -31,7 +31,7 @@ do not automatically create a hardware report.
 | [ROUTE-01](BMC-ADAPTATION-STANDARD.en.md#ROUTE-01) | Check consistent read/write selection, explicit IDs, cache conflicts and scoped fallback. |
 | [CATALOG-01](BMC-ADAPTATION-STANDARD.en.md#CATALOG-01) | Account for required/expected/enhancement and other existing capabilities; keep every gap explicit. |
 | [CAP-MAC](BMC-ADAPTATION-STANDARD.en.md#CAP-MAC) | Query complete physical host port addresses/mapping; verify sources and pages. |
-| [CAP-FAN](BMC-ADAPTATION-STANDARD.en.md#CAP-FAN) | Read readings/health/configuration by default; authorized max/auto, stable readback and agreed restoration separately. |
+| [CAP-FAN](BMC-ADAPTATION-STANDARD.en.md#CAP-FAN) | Read readings/health/configuration by default; authorized max/auto, stable readback and agreed restoration separately. Verify fixed model units, missing RPM with PWM still present and all channels with `--details`. |
 | [CAP-PSU](BMC-ADAPTATION-STANDARD.en.md#CAP-PSU) | Pair with fan checks; identify physical PSU versus HSC proxies; unknown is not healthy. |
 | [CAP-POWER](BMC-ADAPTATION-STANDARD.en.md#CAP-POWER) | Default is state query only; separate on/off implementation, automated tests and hardware evidence. |
 | [CAP-BIOS](BMC-ADAPTATION-STANDARD.en.md#CAP-BIOS) | Read current/pending/registry and read-only preview; authorize settings/activation; retain SPEC CPU provenance. |

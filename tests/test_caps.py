@@ -594,3 +594,12 @@ def test_hgx_psu_uses_oem_collection_and_falls_back(monkeypatch):
     data[alternate] = {"PowerSupplies": [{"MemberId": "backup", "Name": "PSU 2"}]}
     assert psu.collect(device)[0]["id"] == "backup"
     assert alternate in requests
+
+
+def test_fan_ipmi_duty_cycle_is_not_rpm():
+    from types import SimpleNamespace
+    from nodetools_runtime.caps import fan
+    ipmi = SimpleNamespace(run=lambda *args: "Fan 1 DutyCycle | 01h | ok | 29.1 | 99.82 percent\nFan 2 | 02h | ok | 29.2 | 15000 RPM")
+    rows = fan._from_ipmi(SimpleNamespace(ipmi=ipmi))
+    assert [row["unit"] for row in rows] == ["%", "RPM"]
+    assert fan._fan_unit({"Name": "FAN0_PWM", "Reading": 36}) == "%"

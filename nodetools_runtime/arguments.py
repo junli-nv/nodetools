@@ -60,7 +60,7 @@ NODE_PROGRAMS = (
 
 _COMMAND_HELP = {
     "fan": """Read fan speeds or set an OEM fan mode.
-  status   Show speeds (default).
+  status   Show the model-defined unit (RPM or percent), without switching on missing data.
   check    Show each fan's speed and health.
   auto     Restore BMC control (SMC: Optimal/Standard; HPE: OptimalCooling, minimum 0%).
   max      Select the highest supported fan mode.
@@ -500,6 +500,9 @@ def build_parser():
         if subject == "fan":
             examples.append(f"{name} {hosts} check")
             if role == "compute":
+                sensor.add_argument("--details", action="store_true",
+                                    help="show all fan sensors including PWM, with units and health")
+                examples.append("nodefan dl380 --details")
                 examples.append("nodefan HGX390 max --dry-run")
                 examples.extend(["nodefan dl380 max --dry-run",
                                  "nodefan dl380 max --node-timeout 210",

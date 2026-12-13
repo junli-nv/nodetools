@@ -111,6 +111,8 @@ substituting management addresses.
 
 ### CAP-FAN: Readings and controls
 
+Choose the `nodefan` display unit during model onboarding. RPM is the default. Declare `fan_display_unit = "%"` only for models verified to expose only PWM or percentage. Missing RPM stays NA or an explicit error even when PWM is present. Never convert PWM or percentages to RPM. `nodefan NODE --details` lists all channels including PWM as ID, name, value, unit and health. Keep zero and missing RPM readings distinct. Health checks, summaries and JSON retain all channels.
+
 Read every real fan with explicit PWM-percent/RPM units. Implement at least auto
 and max. Explain whether max means a cooling profile, minimum-speed limit or fixed
 full speed. Authorized tests compare the same fans, stability, health and restored

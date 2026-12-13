@@ -798,12 +798,17 @@ Aivres HGX390（IPMI 报告 BMC 固件 2.03）SSH 认证与断开通过。登录
 ```bash
 git check-ignore -v inventory.ini
 ./nodefan dl380
+./nodefan dl380 --details
 ./nodepsu dl380
 ./nodetemp dl380 --summary
 ```
 
 **注意**：`--action`（fan `auto/max`）会真正改动设备状态，
 测试时先在单台、且确认可回退的机器上做，不要整批跑。
+
+### 风扇读数
+
+接入时按机型固定 `nodefan` 显示单位。默认 RPM，确认仅提供 PWM 或百分比的机型声明 `fan_display_unit = "%"`。RPM 缺失时显示 NA 或明确报错，即使仍有 PWM 也不切换单位。禁止把 PWM 或百分比换算成 RPM。`nodefan NODE --details` 按编号、名称、数值、单位、健康状态列出全部通道（含 PWM）。保留零转速和缺失值的区别。健康检查、汇总和 JSON 保留全部通道。
 
 ### 风扇调速实机验收
 
