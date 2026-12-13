@@ -1,5 +1,7 @@
 # New model onboarding template
 
+Standard: [BMC adaptation v1.0](../BMC-ADAPTATION-STANDARD.en.md). Default inspection is read-only; power defaults to state only. Controls run under applicable authorization/windows.
+
 Copy before filling in; this file contains no device results.
 See the [requirements](../NEW-MODEL-CHECKLIST.en.md) and
 [Chinese template](new-model-onboarding.md).
@@ -8,6 +10,7 @@ See the [requirements](../NEW-MODEL-CHECKLIST.en.md) and
 
 | Field | Fill in |
 | --- | --- |
+| Standard version / clauses / justified exceptions | |
 | OEM / actual model / role / platform / generation | |
 | CPU / sockets / cores / memory / NICs / storage / cooling topology | |
 | BMC / BIOS / NIC firmware and observed layout | |
@@ -17,7 +20,8 @@ See the [requirements](../NEW-MODEL-CHECKLIST.en.md) and
 | Restricted raw evidence location (no credentials) | |
 | Matching sanitized samples / manifest / checksums / replay | |
 
-States: verified, failed, unverified, unsupported, not applicable.
+Implementation: absent, partial, implemented. Automated: not run, passed, failed.
+Hardware states: verified, failed, unverified, unsupported, not applicable.
 Blank means unverified. Failed means an executed check found a problem.
 Unsupported needs model-specific interface/vendor evidence; not applicable needs
 a topology/role reason.
@@ -27,29 +31,33 @@ a topology/role reason.
 Add rows for each action, backend, protocol and layout.
 Automated success does not replace hardware acceptance.
 
-| Capability / action / backend / protocol | State | Command / expected / actual / evidence | Gap / next step |
-| --- | --- | --- | --- |
-| Identity / topology / adapter selection | | | |
-| Authentication / transport / disconnects / budgets / cleanup | | | |
-| Complete fan readings | | | |
-| PSU / HSC readings and input/output sources | | | |
-| Fan max / auto / restoration | | | |
-| Temperature / Absent / inlet / monitor | | | |
-| RemoteMedia slots / status | | | |
-| RemoteMedia mount / readback / eject / readback (each protocol) | | | |
-| BIOS current / pending / registry / base | | | |
-| BIOS opt / SPEC CPU provenance and differences | | | |
-| BIOS preview / staging / activation / restoration | | | |
-| Physical host NIC MAC / port mapping / completeness | | | |
-| Current / pending persistent boot order / one-time override | | | |
-| Boot-order preview / staging / activation / restoration | | | |
-| Power / boot target / network boot | | | |
-| Inventory / FRU / firmware reads and upgrades | | | |
-| Event logs / BMC accounts / tasks | | | |
-| Console / SOL / OS operations | | | |
-| Fixed reads / fallback / explicit resource selection | | | |
-| Bulk / failure isolation / incremental results / resources | | | |
-| CLI help / debug / examples / regression / delivery | | | |
+| Clause / capability / action / backend / protocol | Implementation | Automated | Hardware reads | Hardware controls/interactive | Physical bulk | Command/evidence/gaps |
+| --- | --- | --- | --- | --- | --- | --- |
+| Identity / topology / adapter selection | | | | | | |
+| Authentication / transport / disconnects / budgets / cleanup | | | | | | |
+| Complete fan readings | | | | | | |
+| PSU / HSC readings and input/output sources | | | | | | |
+| Fan max / auto / restoration | | | | | | |
+| Temperature / Absent / inlet / monitor | | | | | | |
+| RemoteMedia slots / status | | | | | | |
+| RemoteMedia mount / readback / eject / readback (each protocol) | | | | | | |
+| BIOS current / pending / registry / base | | | | | | |
+| BIOS opt / SPEC CPU provenance and differences | | | | | | |
+| BIOS preview / staging / activation / restoration | | | | | | |
+| Physical host NIC MAC / port mapping / completeness | | | | | | |
+| Current / pending persistent boot order / one-time override | | | | | | |
+| Boot-order preview / staging / activation / restoration | | | | | | |
+| CAP-POWER State query (default read-only) | | | | | | |
+| CAP-POWER On / off (authorized hardware test) | | | | | | |
+| CAP-BOOT One-time / network boot | | | | | | |
+| Inventory / FRU / firmware reads and upgrades | | | | | | |
+| Event logs / BMC accounts / tasks | | | | | | |
+| Console / SOL / OS operations | | | | | | |
+| Fixed reads / fallback / explicit resource selection | | | | | | |
+| Bulk / failure isolation / incremental results / resources | | | | | | |
+| CLI help / debug / examples / regression / delivery | | | | | | |
+
+Record implementation, automated and hardware results independently. Power-state success does not certify on/off.
 
 ## 3. Per-capability record (copy for each row)
 
@@ -133,3 +141,9 @@ HTTP 2xx, acceptance or staging alone does not prove success or activation.
 
 - [ ] RemoteMedia switch path/original value: ____; enabled/no-write: ____; disabled/enable/readback: ____; unknown/failure blocking: ____; restoration: ____.
 - [ ] Independent model class/registration: ____; shared protocol base: ____; independent capabilities/evidence: ____.
+
+## Standard clause mapping
+
+Map each applicable clause to results; uncovered clauses stay explicit gaps.
+
+[MODEL-01](../BMC-ADAPTATION-STANDARD.en.md#MODEL-01) · [ARCH-01](../BMC-ADAPTATION-STANDARD.en.md#ARCH-01) · [ROUTE-01](../BMC-ADAPTATION-STANDARD.en.md#ROUTE-01) · [CATALOG-01](../BMC-ADAPTATION-STANDARD.en.md#CATALOG-01) · [CAP-MAC](../BMC-ADAPTATION-STANDARD.en.md#CAP-MAC) · [CAP-FAN](../BMC-ADAPTATION-STANDARD.en.md#CAP-FAN) · [CAP-PSU](../BMC-ADAPTATION-STANDARD.en.md#CAP-PSU) · [CAP-POWER](../BMC-ADAPTATION-STANDARD.en.md#CAP-POWER) · [CAP-BIOS](../BMC-ADAPTATION-STANDARD.en.md#CAP-BIOS) · [CAP-LOG](../BMC-ADAPTATION-STANDARD.en.md#CAP-LOG) · [CAP-BOOT](../BMC-ADAPTATION-STANDARD.en.md#CAP-BOOT) · [CAP-VM](../BMC-ADAPTATION-STANDARD.en.md#CAP-VM) · [READ-01](../BMC-ADAPTATION-STANDARD.en.md#READ-01) · [WRITE-01](../BMC-ADAPTATION-STANDARD.en.md#WRITE-01) · [WRITE-02](../BMC-ADAPTATION-STANDARD.en.md#WRITE-02) · [WRITE-03](../BMC-ADAPTATION-STANDARD.en.md#WRITE-03) · [TRANSPORT-01](../BMC-ADAPTATION-STANDARD.en.md#TRANSPORT-01) · [BULK-01](../BMC-ADAPTATION-STANDARD.en.md#BULK-01) · [CLI-01](../BMC-ADAPTATION-STANDARD.en.md#CLI-01) · [EVIDENCE-01](../BMC-ADAPTATION-STANDARD.en.md#EVIDENCE-01) · [MAINT-01](../BMC-ADAPTATION-STANDARD.en.md#MAINT-01) · [GOVERN-01](../BMC-ADAPTATION-STANDARD.en.md#GOVERN-01)

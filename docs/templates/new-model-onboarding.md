@@ -1,5 +1,7 @@
 # 新机型接入核查模板
 
+规范：[BMC 机型适配标准 v1.0](../BMC-ADAPTATION-STANDARD.md)。默认核查只读，电源默认仅查状态；控制操作按已有授权和测试窗口执行。
+
 复制本模板后填写；本文件不记录具体设备结果。
 要求见[检查表](../NEW-MODEL-CHECKLIST.md)；
 [English template](new-model-onboarding.en.md)。
@@ -8,6 +10,7 @@
 
 | 字段 | 待填写内容 |
 | --- | --- |
+| 适用标准版本 / 条目 / 例外依据 | |
 | OEM / 实报型号 / 角色 / 平台 / 代际 | |
 | CPU / 插槽与核数 / 内存 / NIC / 存储 / 散热拓扑 | |
 | BMC / BIOS / NIC 等固件与布局 | |
@@ -17,7 +20,8 @@
 | 受限原始证据位置（不填凭据） | |
 | 匹配脱敏样本 / 清单 / 校验和 / 回放 | |
 
-状态：已验证、失败、未验证、不支持、不适用。
+实现：未实现、部分实现、已实现；自动回归：未运行、通过、失败。
+实机状态：已验证、失败、未验证、不支持、不适用。
 未填项视为未验证；失败项必须记录现象与缺口。
 不支持须有该机型接口或厂商证据；不适用须说明拓扑/角色依据。
 
@@ -25,29 +29,33 @@
 
 每个动作、后端、协议及布局分别增行。自动测试不能代替实机结果。
 
-| 能力 / 动作 / 后端 / 协议 | 状态 | 命令 / 预期与实际 / 证据 | 缺口 / 下一步 |
-| --- | --- | --- | --- |
-| 身份识别、拓扑与适配器选择 | | | |
-| 认证、传输、断连、预算、连接释放 | | | |
-| 风扇读取与完整性 | | | |
-| PSU / HSC 读取及输入输出来源 | | | |
-| 风扇控制 max / auto / 恢复 | | | |
-| 温度 / Absent / 进风口 / 监控 | | | |
-| RemoteMedia 槽位与状态 | | | |
-| RemoteMedia 挂载 / 回读 / 弹出 / 回读（各协议） | | | |
-| BIOS 当前 / pending / registry / base | | | |
-| BIOS opt / SPEC CPU 来源与差异 | | | |
-| BIOS 预览 / 暂存 / 生效 / 恢复 | | | |
-| 主机物理网卡 MAC / 端口映射 / 完整性 | | | |
-| 当前与 pending 启动顺序 / 一次性覆盖 | | | |
-| 启动顺序设置预览 / 提交 / 生效 / 恢复 | | | |
-| 电源 / 启动目标 / 网络启动 | | | |
-| inventory / FRU / 固件查询与升级 | | | |
-| 日志 / BMC 账号 / task | | | |
-| 控制台 / SOL / OS 操作 | | | |
-| 固定端点 / 回退 / 显式资源选择 | | | |
-| 批量、故障隔离、增量结果与资源使用 | | | |
-| CLI help / debug / 示例 / 回归 / 交付 | | | |
+| 条目 / 能力 / 动作 / 后端 / 协议 | 实现 | 自动回归 | 只读实机 | 控制/交互实机 | 物理批量 | 命令/证据/缺口 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 身份识别、拓扑与适配器选择 | | | | | | |
+| 认证、传输、断连、预算、连接释放 | | | | | | |
+| 风扇读取与完整性 | | | | | | |
+| PSU / HSC 读取及输入输出来源 | | | | | | |
+| 风扇控制 max / auto / 恢复 | | | | | | |
+| 温度 / Absent / 进风口 / 监控 | | | | | | |
+| RemoteMedia 槽位与状态 | | | | | | |
+| RemoteMedia 挂载 / 回读 / 弹出 / 回读（各协议） | | | | | | |
+| BIOS 当前 / pending / registry / base | | | | | | |
+| BIOS opt / SPEC CPU 来源与差异 | | | | | | |
+| BIOS 预览 / 暂存 / 生效 / 恢复 | | | | | | |
+| 主机物理网卡 MAC / 端口映射 / 完整性 | | | | | | |
+| 当前与 pending 启动顺序 / 一次性覆盖 | | | | | | |
+| 启动顺序设置预览 / 提交 / 生效 / 恢复 | | | | | | |
+| CAP-POWER 电源状态（默认只读） | | | | | | |
+| CAP-POWER 开机 / 关机（授权后实测） | | | | | | |
+| CAP-BOOT 一次性启动 / 网络启动 | | | | | | |
+| inventory / FRU / 固件查询与升级 | | | | | | |
+| 日志 / BMC 账号 / task | | | | | | |
+| 控制台 / SOL / OS 操作 | | | | | | |
+| 固定端点 / 回退 / 显式资源选择 | | | | | | |
+| 批量、故障隔离、增量结果与资源使用 | | | | | | |
+| CLI help / debug / 示例 / 回归 / 交付 | | | | | | |
+
+实现、自动回归与各类实机结果独立填写，不能互相代替。电源状态通过不代表开机/关机实测通过。
 
 ## 3. 单项核查记录（每个矩阵行复制一次）
 
@@ -131,3 +139,9 @@
 
 - [ ] RemoteMedia 开关路径/原值：____；已开启免写：____；关闭→开启→回读：____；未知/失败阻断：____；恢复：____。
 - [ ] 独立机型类/注册：____；公共协议基类：____；独立能力与证据：____。
+
+## 标准条目对应
+
+按本次范围逐项关联以下条目；未覆盖项标明缺口，不能留作隐含通过。
+
+[MODEL-01](../BMC-ADAPTATION-STANDARD.md#MODEL-01) · [ARCH-01](../BMC-ADAPTATION-STANDARD.md#ARCH-01) · [ROUTE-01](../BMC-ADAPTATION-STANDARD.md#ROUTE-01) · [CATALOG-01](../BMC-ADAPTATION-STANDARD.md#CATALOG-01) · [CAP-MAC](../BMC-ADAPTATION-STANDARD.md#CAP-MAC) · [CAP-FAN](../BMC-ADAPTATION-STANDARD.md#CAP-FAN) · [CAP-PSU](../BMC-ADAPTATION-STANDARD.md#CAP-PSU) · [CAP-POWER](../BMC-ADAPTATION-STANDARD.md#CAP-POWER) · [CAP-BIOS](../BMC-ADAPTATION-STANDARD.md#CAP-BIOS) · [CAP-LOG](../BMC-ADAPTATION-STANDARD.md#CAP-LOG) · [CAP-BOOT](../BMC-ADAPTATION-STANDARD.md#CAP-BOOT) · [CAP-VM](../BMC-ADAPTATION-STANDARD.md#CAP-VM) · [READ-01](../BMC-ADAPTATION-STANDARD.md#READ-01) · [WRITE-01](../BMC-ADAPTATION-STANDARD.md#WRITE-01) · [WRITE-02](../BMC-ADAPTATION-STANDARD.md#WRITE-02) · [WRITE-03](../BMC-ADAPTATION-STANDARD.md#WRITE-03) · [TRANSPORT-01](../BMC-ADAPTATION-STANDARD.md#TRANSPORT-01) · [BULK-01](../BMC-ADAPTATION-STANDARD.md#BULK-01) · [CLI-01](../BMC-ADAPTATION-STANDARD.md#CLI-01) · [EVIDENCE-01](../BMC-ADAPTATION-STANDARD.md#EVIDENCE-01) · [MAINT-01](../BMC-ADAPTATION-STANDARD.md#MAINT-01) · [GOVERN-01](../BMC-ADAPTATION-STANDARD.md#GOVERN-01)

@@ -200,10 +200,22 @@ adapters. Do not copy full workflows or equate shared policy with identical
 hardware values. Preserve base / opt / manual --set separation and evidence gates.
 Track incomplete workflow consolidation explicitly in the developer guides.
 
-## New model onboarding
+## BMC model adaptation standard
 
-For every model/firmware onboarding, complete docs/NEW-MODEL-CHECKLIST.md and docs/NEW-MODEL-CHECKLIST.en.md. Independently review paired fan/PSU, fan controls, RemoteMedia, BIOS/SPEC CPU, physical NIC MAC queries and boot-order reads/settings. Record evidence and unsupported/unverified scope per action/protocol; the checklist grants no write authorization.
+Before adding models, auditing vendors, changing shared device behavior or reviewing
+firmware compatibility, follow docs/BMC-ADAPTATION-STANDARD.md (canonical v1.0)
+and docs/BMC-ADAPTATION-STANDARD.en.md. Use the clause-linked
+docs/NEW-MODEL-CHECKLIST.md and its English counterpart. The standard is the
+normative source; this file retains project-specific execution/certification rules.
 
-Use docs/templates/new-model-onboarding.md or its English counterpart as the reusable blank form. Keep command/evidence/restoration/gap fields. Creating a device-specific report depends on task scope; do not instantiate one when only the template is requested.
+Distinguish implementation, automated tests, read-only hardware, control/interactive
+hardware and physical bulk. Default hardware inspection is read-only.
+Power defaults to state queries only: implement on/off and test automatically,
+but actual on/off needs applicable authorization/window; state success does not
+certify control. Do not repeat approval for already-authorized work.
+Missing control tests remain explicit gaps, not a reason to perform unrequested writes.
 
-Concrete models must have independent adapter entrypoints; share protocol bases/helpers, never another concrete model. Every nodevm mount/insert must complete vendor-specific vm_prepare before any mount write. Test already-enabled/no-write, disabled/enable/readback, unknown/failure/no-insert, and restoration. Status/eject remain read-only with respect to service enablement.
+Use the blank docs/templates/new-model-onboarding.md or English counterpart only
+when a report is in scope; do not instantiate a device report automatically.
+Keep standard IDs/version, independent result/evidence fields and restoration gaps.
+Every nodevm mount/insert must complete vendor-specific vm_prepare before mount writes.

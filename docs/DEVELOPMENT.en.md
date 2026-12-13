@@ -313,6 +313,10 @@ before the info-command check). `console.py` depends only on `transport` and
   operations) and SLURM-style **compact** (`compact`, the default `list`
   output), with `expand(compact(x)) == x`.
 
+### BMC model adaptation standard
+
+Normative requirements live in the [BMC adaptation standard v1.0](BMC-ADAPTATION-STANDARD.en.md) for new models, existing cleanup, shared optimizations and firmware review. Use the [checklist](NEW-MODEL-CHECKLIST.en.md) and [blank template](templates/new-model-onboarding.en.md) by clause. Separate implementation, automated, read/control hardware and physical bulk acceptance. Default inspection is read-only; power defaults to state queries only. Keep implementation details here and in code rather than duplicating gates.
+
 ### Shared framework and vendor adapters
 
 - **The shared layer defines the compatibility contract.** Command dispatch,

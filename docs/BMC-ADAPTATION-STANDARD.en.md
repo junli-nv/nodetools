@@ -1,0 +1,312 @@
+# BMC model onboarding and adaptation standard
+
+Version: 1.0. Effective: 2026-12-13.
+[Canonical Chinese standard](BMC-ADAPTATION-STANDARD.md).
+Maintain normative requirements in the canonical standard; this translation must
+have the same version, clause IDs and meaning. Implementation guidance:
+[DEVELOPMENT.en.md](DEVELOPMENT.en.md). Execution:
+[checklist](NEW-MODEL-CHECKLIST.en.md) and [blank template](templates/new-model-onboarding.en.md).
+
+Applies to new models, existing vendor/model cleanup, shared optimizations and
+firmware compatibility reviews. Apply each clause by scope, implementation,
+default inspection, further validation, success criteria and failure handling.
+This standard grants no device write, reset, reboot, power-off or file-transfer
+authorization. Existing task authorization retains its scope.
+
+## 1. Model identity and code organization
+
+<a id="MODEL-01"></a>
+
+### MODEL-01: Model and validation scope
+
+Identify a model by the vendor's concrete product model. CPU, memory, NIC and
+storage differences are configurations, not new models. Different firmware
+normally uses the same adapter; add compatibility branches for observed interface
+or semantic changes. Record OEM, reported model/aliases, platform, generation,
+role, BMC/BIOS firmware and management layout. Identify compute/switch trays,
+power shelves, host/subordinate controllers and resource instances separately.
+
+<a id="ARCH-01"></a>
+
+### ARCH-01: Shared mechanisms and model entrypoints
+
+The framework owns commands, transports, credentials, output, errors, budgets and
+bulk execution. Vendor/BMC implementations share protocols and workflows.
+Register each model independently with an entrypoint declaring matching,
+capabilities, default resources and differences. Thin classes or declarative
+configuration may carry model information; an empty class cannot replace scope
+and capability declarations. Concrete models must not inherit another concrete
+model's capabilities. Fix shared behavior once and regress affected models,
+rather than copying complete workflows.
+
+<a id="ROUTE-01"></a>
+
+### ROUTE-01: Identity, routing and fallback
+
+Reads and writes for a model use the same model entrypoint; writes must not fall
+back to a different generic vendor implementation. Normalize OEM rebadges and
+model aliases without broad matching. Discovery of an unknown model is not
+certification. Honor explicit system_id, manager_id, chassis_id and slots.
+Confirm actual write targets; configuration/cache conflicts stop writes.
+Use verified direct layouts first and capability-scoped discovery after failure.
+Authentication/permission failures must not silently change targets/backends.
+Declare transport and firmware branch rules and preserve CLI compatibility.
+
+## 2. Capability catalog and gates
+
+<a id="CATALOG-01"></a>
+
+### CATALOG-01: Implementation gates and inspection scope
+
+| Capability | Implementation level | Default hardware inspection | Further validation |
+| --- | --- | --- | --- |
+| MAC | Required | Physical host NIC/port addresses and mapping | Independent complete-port acceptance |
+| Fan | Required | Complete readings, units, health, readable control settings | Authorized max/auto/readback/restoration |
+| PSU | Required where physically applicable | All real modules: presence/health/supply/redundancy and available readings | Fault scenarios independently when available |
+| Power | Required | Power-state query only | Actual on/off needs applicable authorization and a window |
+| BIOS | Expected baseline | Current/pending/registry, supported attributes, truly read-only preview | Authorized setting/staging/activation/restoration |
+| Eventlog | Expected baseline | Complete logs, sources, pages and empty logs | Clear is a separate control capability |
+| Bootorder | Prioritized enhancement | Available persistent/pending order and one-time override | Implement modification where possible; authorized readback/activation/restoration |
+| RemoteMedia | Prioritized enhancement | Service/slot/action queries only | Authorized prepare/mount/confirm/eject/cleanup per protocol |
+
+A missing required implementation leaves baseline functionality incomplete.
+Missing expected-baseline functionality is an explicit baseline gap, not a claim
+of complete baseline functionality. Missing enhancements alone do not block a
+baseline-functionality conclusion. Evidence-based unsupported/not-applicable
+cases are role-scoped exceptions, not passes. Report implementation completeness,
+automated tests, read-only hardware, control hardware and physical bulk separately.
+A read-only conclusion is allowed without control hardware testing, but must not
+claim control or whole-model certification.
+
+Also catalog existing temperature/inlet/power/monitoring, Inventory/FRU, firmware
+reads/upgrades, one-time/network boot, clear-log, BMC accounts, tasks, console/SOL
+and OS operations. This standard does not silently promote these ungraded
+capabilities to new hard gates; they must still be accounted for.
+
+<a id="CAP-MAC"></a>
+
+### CAP-MAC: Physical addresses
+
+Distinguish BMC management, physical host, virtual and BootOptions sources.
+Check validity, nonzero/nonbroadcast addresses, uniqueness among physical ports,
+complete pagination and port mapping. Apply other network types' own address
+semantics; do not fabricate Ethernet MACs. Report missing ports rather than
+substituting management addresses.
+
+<a id="CAP-FAN"></a>
+
+### CAP-FAN: Readings and controls
+
+Read every real fan with explicit PWM-percent/RPM units. Implement at least auto
+and max. Explain whether max means a cooling profile, minimum-speed limit or fixed
+full speed. Authorized tests compare the same fans, stability, health and restored
+state; auto is not necessarily the original configuration.
+Compute-tray fan reads are mandatory on HGX and NVL; missing adaptation is not
+not-applicable. Do not register NVSwitch fan commands or routine probes. Retain
+AGENTS.md scope restrictions; reconsider another switch model only with independent
+evidence and an explicit scope change.
+
+<a id="CAP-PSU"></a>
+
+### CAP-PSU: Physical modules and HSC
+
+Review fan and PSU/HSC together. HGX compute trays contain physical PSUs.
+NVL compute trays and NVSwitch trays do not; rack PSUs are on power shelves.
+NVL nodepsu may report HSC power proxies with explicit source/scope. Distinguish
+health from power, input from output watts and voltage; HSC readings do not
+certify physical PSU health. Investigate switch HSC/PDB telemetry too; an empty
+PSU collection does not establish absent telemetry. Missing redundancy, power
+or health fields remain unknown/unavailable, never inferred healthy.
+
+<a id="CAP-POWER"></a>
+
+### CAP-POWER: Power control
+
+Implement state, on and off; declare graceful and forced shutdown separately,
+without substituting forced power-off for every shutdown. Reset/cycle are
+independent capabilities. Default onboarding checks query state only and never
+power-cycle a host for acceptance. With state-only evidence record: hardware
+state query verified; control implementation/automated results; control hardware
+unverified. Reuse control evidence within matching model/firmware/layout scope;
+do not repeat physical on/off on every machine.
+
+<a id="CAP-BIOS"></a>
+
+### CAP-BIOS: Settings, optimization and activation
+
+Declare writable attributes, values, dependencies, settings objects,
+current/pending state and activation. Not every BIOS property must be writable.
+Share validation, preview, idempotence, staging and complete readback.
+Separate base/opt/manual. Retain OPT_INTEL/OPT_AMD and project policy: one NUMA
+domain per socket; Intel SNC disabled; AMD NPS1 and L3 Cache as NUMA disabled;
+CPU virtualization disabled. Retain vendor policies such as OS-controlled SMC EPB.
+Formal SPEC CPU references need URL, result ID, date, workload, configuration
+differences and policy overrides. No universal-optimality or GPU-certification
+claim without target-workload evidence. After authorized activation verify OS
+NUMA/virtualization; staging is not activation.
+
+<a id="CAP-LOG"></a>
+
+### CAP-LOG: Event logs
+
+Identify host/subordinate controller sources. Paginate completely and preserve
+available device timestamps, timezone and severity; explain absent fields and
+retain diagnostic identifiers. Valid empty logs may pass read acceptance.
+Query success neither certifies nor authorizes clear-log actions.
+
+<a id="CAP-BOOT"></a>
+
+### CAP-BOOT: Boot order
+
+Distinguish UEFI/Legacy, current/pending persistent order, one-time overrides and
+actual boot results. Map disks, NICs/ports/MACs and virtual media; check duplicates,
+completeness and pages. Modification needs preview, supported-value checks,
+preservation of unselected entries, idempotence and full readback. Verify actual
+activation/restoration after an authorized reboot. Routine inspection cannot
+change the live boot path.
+
+<a id="CAP-VM"></a>
+
+### CAP-VM: Remote media
+
+Declare protocols, slots and media types separately. Check readiness before mount.
+Service enablement belongs to mount preparation; status/eject do not enable it.
+Skip redundant enable writes; enable a disabled service through its supported
+vendor interface and confirm activation. Unknown, failed or pending-reset states
+block insertion, including later attempts where a configured flag reads enabled.
+Adapters without a separate switch check their actual service/slot readiness;
+never guess another vendor's enable API. Protect existing media and validate
+image identity and credential routing. Distinguish configured URLs, BMC image
+fetch and host visibility. Authorized hardware tests cover mount/readback/eject/
+readback and cleanup. Mount authorization does not imply BMC-reset authorization.
+
+## 3. Shared execution requirements
+
+<a id="READ-01"></a>
+
+### READ-01: Completeness and precise reads
+
+Validate identity, expected objects, readings, units, zero/null/Absent/nonfinite
+values, alarms, duplicates and pagination. Unknown is not healthy. Enumerate
+configuration differences; fixed counts need layout evidence and must not be
+copied blindly from another configuration. Exercise exact normal path/order/count,
+default arguments, explicit IDs, failures and scoped fallback through production
+Runner/CLI, not parsing alone.
+
+<a id="WRITE-01"></a>
+
+### WRITE-01: Authorization and default read-only inspection
+
+Required implementation does not require routine execution of controls.
+Default hardware inspection is read-only; previews/prechecks must really avoid
+writes. Execute under existing task authorization; separately establish scope for
+unauthorized writes/resets/reboots/power-offs/upgrades. Do not request approval
+again for already-authorized work. Checklists/examples grant no authorization.
+Normal operations achieve the requested target; validation restores the agreed
+state and does not automatically undo user-requested changes.
+
+<a id="WRITE-02"></a>
+
+### WRITE-02: Write lifecycle, conflicts and restoration
+
+Use prerequisites/identity/permission/license/occupancy checks, baseline,
+validation/preview, execution, task/state waiting, fresh readback, activation
+assessment and agreed restoration/cleanup.
+Avoid redundant writes; handle same-device conflicts and applicable ETag/version
+conditions without silently overwriting others. Report partial success/current
+state. Restoration must be safe and authorized; report restoration failure and
+never substitute defaults for the original configuration.
+
+<a id="WRITE-03"></a>
+
+### WRITE-03: Asynchrony, lost responses and activation
+
+HTTP 2xx/202, configured flags and matching staged values do not alone prove
+completion. Check terminal task results and distinguish ready, task pending,
+BMC reset pending and host reboot pending. Write readback must not use stale
+cache. After lost responses inspect tasks/state before considering another write.
+Bounded retries, waits and fallback share the node deadline. Stop uncertain
+operations and report recovery options.
+
+<a id="TRANSPORT-01"></a>
+
+### TRANSPORT-01: Backends, credentials and failure classification
+
+Record Redfish, IPMI, BMC SSH, OS SSH/NVOS and image-service evidence separately.
+Route credentials correctly, minimize exposure, release connections and redact
+logs/debug/errors/samples. Distinguish hardware limitations, permission/license/
+configuration prerequisites, implementation gaps, transport failure and device
+faults. Missing prerequisites remain unverified with reasons, not unsupported.
+Preserve explicitly selected backends/resources.
+
+<a id="BULK-01"></a>
+
+### BULK-01: Scale, isolation and resources
+
+Run nodes at requested concurrency; queued nodes get individual execution
+budgets. Per-node waits/retries share the total budget. Slow/failed nodes must not
+suppress others. Cover rate limits, cancellation/interruption, connection cleanup
+and incremental results. Reproduce selectors and requested concurrency for paired
+fan/PSU; never silently reduce jobs=200 when requested. Account for every node,
+reading, failure/timeout, request, elapsed time and process resource use.
+Separate simulated bulk, single hardware and physical bulk. Do not inflate
+timeouts to hide regressions.
+
+<a id="CLI-01"></a>
+
+### CLI-01: Interfaces and diagnostics
+
+Preserve node-first syntax, read-only defaults, exit status and compatibility.
+Each public command/subcommand needs runnable help examples and actual debug
+coverage. Debug goes to stderr, preserves structured output and does not expose
+secrets in reproducible diagnostics. Follow developer help-layout, Chinese-help
+and Bash-completion rules.
+
+## 4. Acceptance, evidence and maintenance
+
+<a id="EVIDENCE-01"></a>
+
+### EVIDENCE-01: Independent states and evidence
+
+Record implementation, automated regression and hardware read/control/interactive/
+physical-bulk states separately.
+Implementation: absent, partial, implemented. Automated regression: not run, passed, failed. Hardware states are verified, failed, unverified,
+unsupported and not applicable. Blank means unverified. Keep failures; unsupported/
+not-applicable conclusions need model/topology evidence.
+Scope evidence by OEM/model/role/firmware/layout/action/backend/protocol; never
+inherit certification. Publish sanitized samples, schema-2 model manifests/index,
+checksums, strict replays and corresponding support/certification records.
+Restricted records retain source, capture time, raw evidence and code revision;
+never commit site secrets. Missing samples/readback/required paired or bulk
+coverage blocks corresponding capability or whole-model certification claims.
+
+<a id="MAINT-01"></a>
+
+### MAINT-01: Firmware, regressions and compatibility
+
+Reuse established layouts across firmware; extend only for observed changes
+rather than copying implementations by version. Revalidate affected capabilities.
+Shared framework/vendor changes regress multiple affected models. Preserve CLI,
+output and default-path compatibility; explain regressions, deprecations and
+migration effects. Legacy unreviewed code gains no certification and the
+legacy_unreviewed exception must not grow to make tests pass.
+
+<a id="GOVERN-01"></a>
+
+### GOVERN-01: Versioning, traceability and gradual remediation
+
+Maintain the canonical standard/translation, developer links, checklist and
+template using the same clause IDs. Update version/changelog for semantic or gate
+changes. Exceptions need scope, reason, evidence and follow-up.
+Gradually automate executable contracts; document checks do not certify code or
+hardware. Audit/remediate existing models clause by clause, separating structural
+compliance, baseline capabilities, enhancements and evidence scope.
+Adopting this standard does not relabel historical acceptance, enable capabilities
+or execute device operations. Run full pytest and git diff --check before completion;
+commit/push within task scope.
+
+## Changelog
+
+- 1.0: Model/shared implementation rules, capability levels, default read-only
+  inspection, control authorization, power-state-only default validation,
+  evidence layers, topology exceptions, bulk and maintenance requirements.

@@ -1,72 +1,68 @@
-# New model onboarding checklist
+# New model onboarding and existing-model review checklist
 
-Apply to new models, generations, roles and firmware revalidation.
-Check matching hardware samples first; never inherit another model's certification.
+Normative source: [BMC adaptation standard v1.0](BMC-ADAPTATION-STANDARD.en.md);
 [Chinese checklist](NEW-MODEL-CHECKLIST.md).
+Applies to new models, existing implementation cleanup and firmware review.
+The standard defines gates; this checklist maps execution to its clauses.
+Use the [blank template](templates/new-model-onboarding.en.md) when requested;
+do not automatically create a hardware report.
 
-Copy the [blank template](templates/new-model-onboarding.en.md) when needed by the task.
-Do not automatically create a hardware report.
+## Execution stages
 
-Record each command/action/backend/protocol:
-`capability | status | model/firmware/layout | command/selector/concurrency |
-expected/actual rows and requests | evidence/replay | restoration | gaps/next step`.
+1. Check model, role, firmware, samples and scope; review implementation,
+   automated coverage and gaps.
+2. Default to read-only hardware inspection: MAC, fans, PSU/HSC, power state
+   and available BIOS/log/boot/media queries. Truly read-only previews are allowed.
+   Do not default to on/off, fan control, BIOS/boot changes, media mount,
+   log clear, reset or upgrade.
+3. Run controls/interactive checks under existing task authorization; establish
+   missing scope separately and do not request existing approval again.
+   Missing permission/windows leave actions untested, not production interrupted.
+4. Report structure, baseline/enhancements, automated/hardware/physical bulk
+   evidence and restoration separately. Read success is not control success;
+   missing paired/required bulk evidence blocks whole-model-complete claims.
 
-States: verified (matching hardware, readback and automated evidence);
-failed (an executed check or restoration did not meet requirements; preserve failure evidence);
-unverified (missing access/equipment/image/scale/readback);
-unsupported (model-specific vendor/interface evidence);
-not applicable (documented role/topology reason).
-Report automated, hardware reads, hardware writes/interactive and physical bulk separately.
+## Clause mapping
 
-## Required review
+| Standard clause | Inspection |
+| --- | --- |
+| [MODEL-01](BMC-ADAPTATION-STANDARD.en.md#MODEL-01) | Check reported model/aliases, firmware, role, topology and controllers; configurations do not split models. |
+| [ARCH-01](BMC-ADAPTATION-STANDARD.en.md#ARCH-01) | Independent model entrypoint and declared scope/capabilities; share vendor workflows, not another concrete model. |
+| [ROUTE-01](BMC-ADAPTATION-STANDARD.en.md#ROUTE-01) | Check consistent read/write selection, explicit IDs, cache conflicts and scoped fallback. |
+| [CATALOG-01](BMC-ADAPTATION-STANDARD.en.md#CATALOG-01) | Account for required/expected/enhancement and other existing capabilities; keep every gap explicit. |
+| [CAP-MAC](BMC-ADAPTATION-STANDARD.en.md#CAP-MAC) | Query complete physical host port addresses/mapping; verify sources and pages. |
+| [CAP-FAN](BMC-ADAPTATION-STANDARD.en.md#CAP-FAN) | Read readings/health/configuration by default; authorized max/auto, stable readback and agreed restoration separately. |
+| [CAP-PSU](BMC-ADAPTATION-STANDARD.en.md#CAP-PSU) | Pair with fan checks; identify physical PSU versus HSC proxies; unknown is not healthy. |
+| [CAP-POWER](BMC-ADAPTATION-STANDARD.en.md#CAP-POWER) | Default is state query only; separate on/off implementation, automated tests and hardware evidence. |
+| [CAP-BIOS](BMC-ADAPTATION-STANDARD.en.md#CAP-BIOS) | Read current/pending/registry and read-only preview; authorize settings/activation; retain SPEC CPU provenance. |
+| [CAP-LOG](BMC-ADAPTATION-STANDARD.en.md#CAP-LOG) | Query sources, complete pages, time/severity and valid empty logs; clear separately. |
+| [CAP-BOOT](BMC-ADAPTATION-STANDARD.en.md#CAP-BOOT) | Inspect persistent/pending/one-time boot; separately authorize modification, reboot activation and restoration. |
+| [CAP-VM](BMC-ADAPTATION-STANDARD.en.md#CAP-VM) | Inspect service/slots; authorized mounting checks active readiness and occupancy, with per-protocol verification/cleanup. |
+| [READ-01](BMC-ADAPTATION-STANDARD.en.md#READ-01) | Use production Runner/CLI for exact paths/counts, configuration, units, zero/missing values, pages and fallback. |
+| [WRITE-01](BMC-ADAPTATION-STANDARD.en.md#WRITE-01) | Record read-only scope and existing authorization; unauthorized controls remain untested; no repeated approval. |
+| [WRITE-02](BMC-ADAPTATION-STANDARD.en.md#WRITE-02) | Regress prerequisites, idempotence, conflicts, partial success and restoration; hardware execution needs applicable authorization. |
+| [WRITE-03](BMC-ADAPTATION-STANDARD.en.md#WRITE-03) | Cover tasks/stale cache/lost responses/staging versus activation; no blind rewrite or deadline bypass. |
+| [TRANSPORT-01](BMC-ADAPTATION-STANDARD.en.md#TRANSPORT-01) | Separate backends/credential routing; classify permission/license/configuration/faults; check closure/redaction. |
+| [BULK-01](BMC-ADAPTATION-STANDARD.en.md#BULK-01) | Check requested selectors/concurrency, paired fan/PSU, isolation, queued budgets, incremental evidence and real scale. |
+| [CLI-01](BMC-ADAPTATION-STANDARD.en.md#CLI-01) | Check syntax, read-only defaults, exit status, help/debug, structured output and compatibility. |
+| [EVIDENCE-01](BMC-ADAPTATION-STANDARD.en.md#EVIDENCE-01) | Record implementation/automated/read/control-interactive/physical-bulk independently; match samples, index, checksums and replay. |
+| [MAINT-01](BMC-ADAPTATION-STANDARD.en.md#MAINT-01) | Review firmware compatibility, cross-model regressions, degradation and legacy evidence gaps. |
+| [GOVERN-01](BMC-ADAPTATION-STANDARD.en.md#GOVERN-01) | Record standard version, justified exceptions and remediation; synchronize languages, full pytest, diff checks and delivery scope. |
 
-- Identity: actual OEM/model, role/generation, CPU, BMC/BIOS, topology and adapter selection.
-- Transport: defaults/overrides, resource IDs, credentials, auth failure,
-  disconnects, deadlines and cleanup. No site secrets in Git.
-- Paired fan/PSU: complete physical counts, units, zeros, alarms and missing data;
-  distinguish input/output watts and NVL HSC proxies; retain NVSwitch fan exceptions.
-- Fan control: research vendor and actual interfaces. Separate cooling modes,
-  minimum percentage and fixed PWM/RPM. Test max/auto, the same fans and restoration.
-- Temperature/inlet/monitor: complete IDs, Absent states, zeros and genuine sources.
-- RemoteMedia: review every model's slots/types/actions. Test each protocol with
-  mount/status/eject/status, image identity, credentials, occupied-slot protection,
-  errors/timeouts and cleanup. Do not replace media or change boot/reboot state.
-- BIOS: current/pending/settings/registry; separate base/opt/manual. Research formal
-  SPEC CPU submissions with URLs/result IDs and CPU/memory/firmware/workload differences.
-  Record policy overrides; no universal-optimality or GPU-performance claims.
-  Validate preview, supported values, idempotence, staging and complete readback.
-  After authorized activation verify OS topology; staging is not activation.
-  Intel SNC disabled; AMD NPS1 with L3 Cache as NUMA disabled; CPU virtualization disabled.
-- MAC query: independently verify physical NIC/port mapping, complete count, valid
-  nonzero/nonbroadcast unique addresses, multiple NICs, empty ports, missing/duplicate
-  data, pagination and explicit selection. Distinguish BMC, host and BootOptions sources.
-- Boot order/settings: independently read current/pending persistent order, one-time
-  overrides and UEFI/Legacy mode. Map entries to disks, NIC ports/MACs and virtual
-  media; check validity, duplicates, counts and pagination. Test preview, target/value
-  validation, preservation of unselected entries, idempotence, staging and full readback.
-  Verify activation/restoration after an authorized reboot. Staging and one-time boot
-  do not prove persistent activation. Do not change the live boot path during review.
-- Other commands: power, boot/order/netboot, inventory/FRU/firmware, logs, accounts,
-  tasks, console/SOL and OS operations. Queries do not certify upgrades or SOL.
-- Fixed reads: exact default requests/rows through production Runner; missing/wrong
-  IDs/units/nonfinite/incomplete pages, explicit selection and scoped fallback.
-- Bulk: paired fan/PSU, requested selectors/concurrency, slow/failed-node isolation,
-  queued budgets, deadlines, closed transports and incremental per-node evidence.
-  Report counts/requests/time/process resources; never silently reduce concurrency.
-- Delivery: runnable help/debug examples, inventory, bilingual docs, sanitized model
-  archives/schema-2 index/manifests/checksums/strict replay and synchronized
-  certification/support catalogs. Run full pytest and git diff --check.
+## Records and conclusions
 
-## Acceptance and authorization
+Add rows by capability/action/backend/protocol/firmware/layout. Record implementation,
+automated regression, read-only hardware, control/interactive hardware, physical bulk,
+commands/expected/actual results, exact requests/readings/time, evidence, restoration,
+gaps and next steps separately.
 
-The checklist does not authorize writes. Finish reviewable code/previews/reads before
-requesting concrete write approval. Record authorization and restore agreed state,
-including media, temporary services and pending settings. Keep gaps unverified.
-One node or simulated bulk does not certify physical scale. Missing matching archives,
-required paired coverage or bulk evidence blocks model-complete/release claims.
-Commit/push only within task authorization.
+Hardware states: verified, failed, unverified, unsupported, not applicable.
+Blank means unverified. Preserve failures; unsupported/not-applicable needs evidence.
+Permission/license/configuration prerequisites are not automatically unsupported.
+Power may say: state hardware verified; on/off implemented and automated tests passed;
+control hardware untested. Reuse evidence only in matching model/firmware/layout scope,
+without repeating on/off on every machine.
 
-- [ ] RemoteMedia: pre-mount readiness; enabled/no-write; disabled/vendor enable/readback; unknown/failure blocks insert; live service/slot checks where no separate switch exists; global configuration impact/restoration.
-- [ ] Independent model class/registration; shared protocols are allowed, inheritance of another concrete model or its certification is not.
-
-- [ ] Distinguish a configured RemoteMedia flag from active service; record ResetRequired/pending settings. Block insertion while pending, including later invocations where the flag already reads true.
+Redact published samples and trace restricted raw records to code revisions.
+Also catalog other implemented temperature/power/accounts/upgrades/tasks/SOL capabilities.
+This checklist grants no writes/transfers and does not relabel historical gaps as passes.
