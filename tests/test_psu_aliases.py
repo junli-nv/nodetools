@@ -5,7 +5,7 @@ import pytest
 from nodetools_runtime.caps import common, psu
 from nodetools_runtime.inventory import Host
 from nodetools_runtime.model import Device
-from nodetools_runtime.oem.protocols.liteon import LiteOnPowerShelf
+from nodetools_runtime.oem.vendors.smc.nvl.gb300.powershelf import LiteOnPowerShelf
 
 BASE = "/redfish/v1/Chassis/"
 

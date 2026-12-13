@@ -12,9 +12,9 @@ from nodetools_runtime.oem.vendors.cisco.hgx import CiscoHgx
 from nodetools_runtime.oem.vendors.compal.hgx import Compal
 from nodetools_runtime.oem.vendors.dell.hgx import Dell
 from nodetools_runtime.oem.vendors.dell.nvl.common import DellNvl
-from nodetools_runtime.oem.protocols.delta.common import DeltaPowerShelf
-from nodetools_runtime.oem.protocols.delta.gb300 import DeltaPowerShelfGb300
-from nodetools_runtime.oem.protocols.delta.common import legacy_psu_readings
+from nodetools_runtime.oem.vendors.wistron.nvl.gb300.powershelf import DeltaPowerShelf
+from nodetools_runtime.oem.vendors.wistron.nvl.gb300.powershelf import DeltaPowerShelfGb300
+from nodetools_runtime.oem.vendors.wistron.nvl.gb300.powershelf import legacy_psu_readings
 from nodetools_runtime.oem.vendors.nvidia.hgx.dgx import Dgx
 from nodetools_runtime.oem.vendors.nvidia.hgx.dgx import DgxBlackwell
 from nodetools_runtime.oem.vendors.hpe.hgx import HpeHgx
@@ -23,7 +23,7 @@ from nodetools_runtime.oem.vendors.nvidia.nvl.common import NvidiaNvl
 from nodetools_runtime.oem.vendors.hpe.nvl.gb200.compute_tray import HpeGb200
 from nodetools_runtime.oem.vendors.hpe.nvl.gb300.compute_tray import HpeGb300
 from nodetools_runtime.oem.vendors.lenovo.nvl.gb300.compute_tray import LenovoNvl
-from nodetools_runtime.oem.protocols.liteon import LiteOnPowerShelf
+from nodetools_runtime.oem.vendors.smc.nvl.gb300.powershelf import LiteOnPowerShelf
 from nodetools_runtime.oem.vendors.gigabyte.hgx import Gigabyte
 from .redfish import ReadOnlyCompute, RedfishDiscovery
 from nodetools_runtime.oem.vendors.inventec.nvl.common import Inventec
@@ -37,8 +37,8 @@ from nodetools_runtime.oem.vendors.smc.nvl.common import SmcNvl
 from nodetools_runtime.oem.vendors.aivres.nvl.common import AivresNvl
 from nodetools_runtime.oem.vendors.kaytus.nvl.common import KaytusNvl
 from nodetools_runtime.oem.vendors.wiwynn.nvl.common import WiwynnNvl
-from nodetools_runtime.oem.protocols.megmeet import MegmeetPowerShelf
-from nodetools_runtime.oem.protocols.flex import FlexPowerShelf
+from nodetools_runtime.oem.vendors.smc.nvl.gb300.powershelf import MegmeetPowerShelf
+from nodetools_runtime.oem.vendors.smc.nvl.gb300.powershelf import FlexPowerShelf
 from nodetools_runtime.oem.vendors.wistron.nvl.common import Wistron
 from nodetools_runtime.oem.vendors.wistron.nvl.gb300.compute_tray import WistronGb300
 
@@ -185,9 +185,16 @@ def for_device(device, capability=None, *, configured_read=False):
 
 
 def powershelf_psu_fallback(device):
+    if device.vars.get("product_vendor"):
+        reader = getattr(device.odm, "legacy_psu_reader", None)
+        return reader(device) if reader else []
     reader = _POWER_SHELF_PSU_FALLBACKS.get(model.odm_for(device))
     return reader(device) if reader else []
 
 
 def names():
     return sorted(_MODULES)
+
+# Vendor drivers implement the common collect(host, capability, options) contract.
+from .vendors.nvidia.nvl import nvos as _nvos_backend
+CAPABILITY_BACKENDS = {"nvos": _nvos_backend}

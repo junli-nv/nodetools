@@ -16,7 +16,7 @@ class HpeIlo(FixedManagementReads, ReadOnlyCompute):
         return self.infrastructure_inventory(device)
 
     def delete_bmc_user(self, host, name, deadline):
-        from nodetools_runtime.subjects.hpe_accounts import delete
+        from nodetools_runtime.oem.vendors.hpe.accounts import delete
         return delete(host, name, deadline)
 
 

@@ -1479,7 +1479,7 @@ def test_powershelf_oem_recognition_uses_standard_adapter(identity, vendor):
     assert model.odm_for(device) == vendor
     adapter = oem.for_device(device)
     assert isinstance(adapter, RedfishDiscovery)
-    assert type(adapter).__module__ == f'nodetools_runtime.oem.protocols.{vendor}'
+    assert type(adapter).__module__ == 'nodetools_runtime.oem.vendors.smc.nvl.gb300.powershelf'
 
 
 @pytest.mark.parametrize("pending_snc", ["Disabled", "Enabled", None])

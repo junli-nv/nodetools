@@ -454,9 +454,9 @@ def test_fixed_event_log_reads_next_page_and_resolves_members():
     assert transport.requests == [path, next_page, detail]
 
 
-def test_mixed_nvl_inventory_example_selects_direct_shelf_reads():
+def test_mixed_nvl_shelf_inventory_selects_direct_reads():
     from nodetools_runtime.inventory import Inventory
-    inv = Inventory.from_file(str(ROOT / "inventory.nvl.example.ini"))
+    inv = Inventory.from_file(str(ROOT / "tests/fixtures/mixed_powershelves.ini"))
     hosts = [host for host in inv.hosts.values() if host.role == "powershelf"]
     assert {host.vars["oem"] for host in hosts} == {"liteon", "delta"}
     assert {"liteon-7rb", "liteon-9rb"} <= {host.name for host in hosts}

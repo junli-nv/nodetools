@@ -11,10 +11,15 @@ BASE = "/redfish/v1/UpdateService/FirmwareInventory"
 
 
 def archive(platform="nvl", generation="gb300", oem="smc", model="gb-nvl", version="70.02.02.01"):
-    directory = ROOT / "docs/redfish-archives" / platform / generation
-    manifest = json.loads((directory / "manifests" / oem / "compute" / (model + ".json")).read_text())
-    sample = next(s for s in manifest["samples"] if s["bmc_version"] == version)
-    return redfish_snapshot.load(directory / sample["file"])
+    base = ROOT / "docs/hardware"
+    index = json.loads((base/"MANIFEST.json").read_text())
+    record = next(r for r in index["archives"] if r["platform"]==platform
+                  and r["generation"]==generation and r["source_oem"]==oem
+                  and r["model_slug"]==model)
+    directory = (base/record["index"]).parent
+    manifest = json.loads((base/record["manifest"]).read_text())
+    sample = next(s for s in manifest["samples"] if s["bmc_version"]==version)
+    return redfish_snapshot.load(directory/sample["file"])
 
 
 def invoke(snapshot, tmp_path, monkeypatch, capsys, argv=None):

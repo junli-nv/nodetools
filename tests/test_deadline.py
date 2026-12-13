@@ -226,7 +226,8 @@ def test_command_backend_debug_shows_credentials(monkeypatch, capsys):
     from types import SimpleNamespace
 
     from nodetools_runtime import console
-    from nodetools_runtime.transport import ipmi, racadm
+    from nodetools_runtime.transport import ipmi
+    from nodetools_runtime.oem.vendors.dell import racadm
 
     monkeypatch.setattr(ipmi.subprocess, "run",
                         lambda *args, **kwargs: SimpleNamespace(returncode=0, stdout="payload"))

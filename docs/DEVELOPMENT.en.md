@@ -1,5 +1,9 @@
 # Developer guide
 
+[Documentation index](README.md) · [中文](DEVELOPMENT.md)
+
+This guide explains current implementation and extension methods. The [standard](BMC-ADAPTATION-STANDARD.en.md) owns requirements, [AGENTS.md](../AGENTS.md) owns agent execution checks, and the [checklist](NEW-MODEL-CHECKLIST.en.md) maps the work. Historical observations live in [hardware validation notes](HARDWARE-VALIDATION.en.md), not in the normative rules. Use a report template only when a report is requested.
+
 > **Mandatory certification gate: no matching real-device sample, no completed acceptance.**
 > Check samples FIRST during platform audits. Every new certification or
 > revalidation needs evidence for its OEM, role, platform, generation, actual
@@ -17,6 +21,8 @@ English | [中文](DEVELOPMENT.md)
 
 This document explains nodetools' design, module responsibilities, how to extend
 it, and how to verify changes, for future development.
+
+Use stable product models for directory/adapter names; retain raw reported identity and BIOS/BMC versions separately. See [MODEL-01](BMC-ADAPTATION-STANDARD.en.md#MODEL-01).
 
 ## 1. Background and goals
 
@@ -98,8 +104,8 @@ nodetools (launcher)
        │    ├─ model.py       role/ODM lookup (odm_for) + classify
        │    ├─ caps/*.py      sensor collectors (fallback ladders)
        │    ├─ subjects/*.py  info subjects (power/eventlog/inventory, line output)
-       │    ├─ oem/{hgx,nvl}/*.py       ODM differences (extra paths + control + info overrides)
-       │    └─ transport/*.py Redfish / IPMI / racadm
+       │    ├─ oem/vendors/<vendor>/generic|hgx|nvl/*       ODM differences (extra paths + control + info overrides)
+       │    └─ transport/*.py Redfish / IPMI / SSH primitives
        └─ report.py      output formatting (sensor CSV/summary + info lines)
 ```
 
@@ -132,7 +138,7 @@ argv
 | `ladder.py` | "try in order, return the first non-empty" | core control flow of collectors |
 | `transport/redfish.py` | Redfish `get/get_raw/post/patch` | `verify=False`, 3s connect timeout |
 | `transport/ipmi.py` | ipmitool wrapper, `sdr` / `raw` | two password modes, see §5 |
-| `transport/racadm.py` | Dell racadm | `available()` returns False when missing |
+| `oem/vendors/dell/racadm.py` | Dell racadm | `available()` returns False when missing |
 | `caps/common.py` | Reading construction, health/speed/num, collection/sensor enumeration, `rung_chassis` | shared helpers |
 | `caps/{fan,psu,temp}.py` | fallback ladders for the three sensor caps | see §4 |
 | `subjects/common.py` | info helpers: `resource`/`entries`/`log_lines`/`column_t`/`jq`/`post`/`patch` | shared line-output helpers |
@@ -140,15 +146,14 @@ argv
 | `subjects/{boot,bootorder,netboot,macs,bios}.py` | handlers for the five boot subjects (compute only), dispatching to `device.odm.<subject>` | see §4c |
 | `console.py` | `nodeconsole`: `_argv`/`open_one`/`close_all`/`attach` (IPMI SOL: legacy port + pty session) | see §4d |
 | `oem/base.py` | `Oem` base (GBXX reference) + `power`/`nvswitch_power`/`eventlog`/`firmware_inventory`/`boot`/`bootorder`/`macs`/`bios`/`netboot`/`vm` + `_ipmi_raw` | vendors fall back here when an endpoint is absent |
-| `oem/{hgx,nvl}/<odm>.py` | per-ODM control actions / extra chassis / info overrides | reading mostly uses the generic ladder |
+| `oem/vendors/<vendor>/generic|hgx|nvl/<model>.py` | per-ODM control actions / extra chassis / info overrides | reading mostly uses the generic ladder |
 | `runtime.py` | `build_device` (+ scan profile), parallel `Runner`/`InfoRunner`, `Scanner`, error isolation | per-host try/except |
 | `report.py` | sensor lines/summary (field order per subject) + info lines (`format_lines`) | keeps `grep -v ,OK` working |
 
 ## 4. Collection ladders (fallback order)
 
 Each capability "tries in turn and returns the first backend that has data",
-implemented with `ladder.first`. So even if the ODM is wrong, any working
-generic path still yields data.
+implemented with `ladder.first`. Fallback must preserve capability scope and validate resource identity and complete results.
 
 - **fan**: `ThermalSubsystem/Fans` (per member `.SpeedPercent.SpeedRPM|Reading`)
   → `Thermal.Fans[].Reading` → `Sensors` (name contains `fan`) → IPMI
@@ -218,54 +223,16 @@ between `jq -r` and `jq`, e.g. the quoted `PowerState` in SMC/NVSwitch).
 
 ## 4c. Boot subjects (boot / bootorder / netboot / macs / bios / vm)
 
-Boot subjects **only make sense for compute trays**: `config.INFO_SUBJECTS`
-marks `boot/bootorder/netboot/macs/bios/vm` as `("compute",)`, so only `node*`
-commands are generated and `nvsw*`/`ps*` produce none. Output rules match the
-info subjects (line-oriented, already prefixed with `<node>: `).
+Compute-only subjects dispatch through adapter interfaces. Proprietary endpoints and response semantics belong to vendor implementations.
 
-- **boot** — `nodeboot` defaults to IPMI `chassis bootdev`. With `--backend redfish`, validate the system and the advertised `Once` override. Internal adapter calls may still use `Oem.boot`. For Supermicro B300, `bios` sets UEFI mode and verifies the one-time override.
-- **bootorder** — `Oem.bootorder`: `BootOptions?$expand` for `Id`/`DisplayName`/
-  `UefiDevicePath`, then match each entry of `Systems/<id>`'s `Boot/BootOrder`
-  (first `grep -w` on the number with the `Boot` prefix stripped, then on the
-  whole string). The base class keeps JSON quoting (matching `jq` without
-  `-r`); ODMs set `bootorder_quoted=False` / `bootorder_sep=","` /
-  `bootorder_expand` to get bare fields.
-- **macs** — `Oem.macs`: pick the PXE entries out of the BootOptions
-  `UefiDevicePath` and take MAC/bus using the legacy `sed`/`awk` field order
-  (note: the legacy pipeline actually treats the **IPv4 field** as macA, so the
-  "mac" in the output is only a real MAC when the `UefiDevicePath` lists MAC
-  before IPv4); then add the `Managers/<bmc>/EthernetInterfaces` BMC MACs.
-- **bios** — `Oem.bios`: `Systems/<id>/Bios` `Attributes` as `key=value` per
-  key, grepping out vendor noise keys. `base`/`pending` are write paths only on
-  Lenovo/SMC.
-- **netboot** — `subjects.netboot` lists PXE entries and joins them to hardware
-  discovered by `boot_nics` using valid MACs. `prefer` updates persistent
-  priority after batch preflight. Supermicro uses `FixedBootOrder` and
-  `UEFINetwork`. NVL uses the advertised settings resource or system
-  `BootOrder`. Check for changed order before writing and verify it afterward.
-  Legacy `pxe` uses the OEM action.
-- **vm** — `Oem.vm(device, action, options)`: virtual media (**a write**). The
-  base class is NVIDIA/AMI: it discovers the non-`HGX` `BMC_ID` and the first
-  `CD*`/`USB*` interface, `enable` goes through `AMIVirtualMedia.EnableRMedia`,
-  and `mount`/`eject` through `VirtualMedia.InsertMedia`/`EjectMedia`;
-  Compal/Netweb/Aivres/SMC/Dell override their endpoints and action sets (Dell
-  goes through `racadm remoteimage`). `options.image`/`vm_user`/`vm_password`
-  come from `nodevm`'s positional `image` plus `--vm-user`/`--vm-password`
-  (`arguments._add_info_opts` extends the `vm` subject).
+- `nodeboot`: one-time override, IPMI by default; explicit Redfish checks the selected System and supported targets.
+- `nodebootorder`: persistent order and option names/paths; pending and one-time overrides remain distinct.
+- `nodemacs`: physical host ports with valid MACs; exclude BMC management interfaces. Complete coverage is model-specific.
+- `nodebios`: active/pending queries; set/base/opt are separate controls with capability/registry checks, staging and complete readback.
+- `nodenetboot`: read-only PXE listing by default; prefer preflights the selection and checks conflicts/readback. Common Plan defines read/request/description/comparison; SMC/Aivres own vendor plans.
+- `nodevm`: status is read-only; every mount/insert first completes vendor vm_prepare, confirming an active service and safe slot. Enable/mount/eject are writes; ambiguous responses do not permit blind retries.
 
-> Known deviations from the legacy scripts:
-> - SMC `nodenetboot` and `nodebios base` had **no** `<node>: ` prefix; the
->   framework prefixes every line;
-> - Lenovo `nodebios base` pretty-prints with `json.dumps(indent=2)`,
->   approximating `jq`'s formatting;
-> - `nodevm`'s AMI `EnableRMedia` carries an `If-None-Match: not_match` header in
->   the legacy script, which the current transport cannot send (custom headers
->   are unsupported); Aivres `media`/`insert`/`eject` raw responses use compact
->   JSON instead of the legacy script's verbatim curl body.
-
-> `nodebootorder`/`nodemacs`/`nodebios`/`nodevm status` are read-only;
-> `nodenetboot prefer`/`pxe`, `nodebios base` and `nodevm`'s
-> `enable`/`mount`/`insert`/`eject`/`umount`/`stop` **modify** the BMC/BIOS.
+Redfish transport supports request headers; preserve ETag and required preconditions. See the BIOS and RemoteMedia preparation sections for the full workflows.
 
 ## 4d. Console (nodeconsole)
 
@@ -315,7 +282,7 @@ before the info-command check). `console.py` depends only on `transport` and
 
 ### BMC model adaptation standard
 
-Normative requirements live in the [BMC adaptation standard v1.3](BMC-ADAPTATION-STANDARD.en.md) for new models, existing cleanup, shared optimizations and firmware review. Use the [checklist](NEW-MODEL-CHECKLIST.en.md) and [blank template](templates/new-model-onboarding.en.md) by clause. Separate implementation, automated, read/control hardware and physical bulk acceptance. Default inspection is read-only; power defaults to state queries only. Keep implementation details here and in code rather than duplicating gates.
+Normative requirements live in the [BMC adaptation standard v1.4](BMC-ADAPTATION-STANDARD.en.md) for new models, existing cleanup, shared optimizations and firmware review. Use the [checklist](NEW-MODEL-CHECKLIST.en.md) and [blank template](templates/new-model-onboarding.en.md) by clause. Separate implementation, automated, read/control hardware and physical bulk acceptance. Default inspection is read-only; power defaults to state queries only. Keep implementation details here and in code rather than duplicating gates.
 
 Future additions, remediation and refactoring must follow vendor-first organization and the [migration plan](BMC-ADAPTATION-PLAN.en.md): NVL GB200/GB300 each account for all three roles, with compatibility, coverage and existing-sample replay gates.
 
@@ -336,19 +303,12 @@ Report which samples/capabilities were replayed, results and remaining evidence 
 
 ### Agreed directory and change constraints
 
-Future additions, remediation and refactoring must use `vendors/<vendor>/generic|hgx|nvl`:
-- `generic` contains ordinary server models; `hgx` contains confirmed HGX products, not every GPU server.
-- `nvl` uses concrete models such as `gb200` and `gb300`, each accounting for `compute_tray`, `nvswitch_tray` and `powershelf`. Create executable entries only for implemented roles; record gaps without empty implementations or invented support.
-- Each concrete model has an independent registration and implementation entrypoint. CPU, memory and card differences do not split models. Share protocols/workflows without concrete-model inheritance.
-- Delta, Flex, LiteOn and Megmeet are powershelf component suppliers within existing scope. Their shared mechanisms belong to the protocol layer; product-owned powershelf entrypoints belong under the system vendor NVL model. Register generations/models only from confirmed information, not all as GB300.
-- An NVL system vendor may reference an evidenced component implementation through its powershelf entrypoint. Record product ownership, actual component supplier and BMC stack separately. Do not infer switch/power suppliers from compute vendors or invent assembly bindings. Shared workflows may remain generation-neutral without certifying a particular model.
-- Remove old top-level `oem/generic`, `oem/hgx` and `oem/nvl` trees, updating internal imports, tests and active evidence indexes. Keep no directory shells, virtual namespaces or fabricated class module identities. The new standard takes priority. Keep existing usage only where it adds no burden; migrate conflicting interfaces and tests explicitly rather than adding compatibility scaffolding.
-- Map active evidence class identifiers one-to-one without expanding certification or legacy exceptions. Preserve raw archives and evidence scope.
-- Do not independently rename categories to `server`/`gpu` or change agreed categories, names, hierarchy or support boundaries. Explain reasons, impact and migration, discuss with the user and obtain explicit agreement before such changes. Already-authorized work within these agreements needs no repeated approval.
-
-Directories express code organization, not actual resources, product ownership or capability evidence. Unimplemented categories need no empty directories.
+Follow [ARCH-01](BMC-ADAPTATION-STANDARD.en.md#ARCH-01), [LAYER-01](BMC-ADAPTATION-STANDARD.en.md#LAYER-01), [DATA-01](BMC-ADAPTATION-STANDARD.en.md#DATA-01) and [INVENTORY-01](BMC-ADAPTATION-STANDARD.en.md#INVENTORY-01). The standard owns layout and change-governance rules. The migration plan tracks implementation work; historical results are not current requirements.
 
 ### Shared framework and vendor adapters
+
+Follow standard v1.4 LAYER-01, DATA-01 and INVENTORY-01. Keep vendor implementation out of common layers; powershelf is model-local. Use docs/hardware/ and the single inventory.example.ini.
+
 
 - **The shared layer defines the compatibility contract.** Command dispatch,
   adapter base classes, shared transports, and data models form the framework.
@@ -372,10 +332,10 @@ Directories express code organization, not actual resources, product ownership o
 
 ```
 [compute]
-vdc1-pro2-t10-gpu-cp-01 host=10.128.235.129
+example-node01 host=192.0.2.10
 [compute:vars]
 bmc_user=root
-bmc_password=0penBmc
+bmc_password=CHANGE_ME
 [all:vars]
 timeout=5
 [nodehealth:defaults]
@@ -460,10 +420,9 @@ commas, multiple ranges) directly as a selector for `ping` or a check command.
 
 Selectors support: group name / single hostname / hostlist pattern, comma-mixed.
 The role is decided by the **command prefix** (`node*`/`nvsw*`/`ps*`); compute /
-nvswitch / powershelf **each have independent psu/temp/fan sensors** that must
-not be mixed, hence:
+nvswitch / powershelf have distinct sensor scopes; NVSwitch has no fan command. Results must not be mixed, hence:
 
-- no noderange → the whole role group;
+- no arguments → help; use `--all` or `--group` for a role group;
 - with a noderange → resolve first, then filter by role (cross-role hosts are
   skipped with an stderr notice);
 - `nodelist`/`nodeping` are role-agnostic and cover the whole inventory.
@@ -476,7 +435,7 @@ reachable=$(./nodeping --long vdc1-pro2-t10-gpu-cp-[01-18] \
 
 ### Platform, OEM, role and cache
 
-`runtime.build_device` reads identity from the BMC service root and first Manager and System. `model.platform_for` distinguishes HGX (B200/B300) from NVL (GB200/GB300), while `model.odm_for` identifies the OEM independently. The inventory supplies the role through an explicit `role=` or a built-in role group. `oem.for_device` selects an adapter using platform and OEM, so different NVL OEMs can use different adapters. Inventory entries can override detection with `platform=` and `oem=`.
+`runtime.build_device` selects using product ownership, component OEM, platform (generic/hgx/nvl), role, generation and model. Verified inventory-fixed capabilities access known resources directly. Discover identity/resources only when configuration or a valid template is insufficient. Explicit resource IDs retain priority. product_vendor names the NVL system product; oem identifies its managed component.
 
 When an OEM spans multiple platforms, register a specific adapter by `(platform, oem, role, generation)` in `oem/__init__.py`. Dell NVL compute nodes use `oem/vendors/dell/nvl/common.py` for Redfish virtual media status. Enable writes after validating the firmware workflow. Use `None` for an adapter shared across generations. Review the [NVIDIA RMS hardware list](https://docs.nvidia.com/rms/documentation/reference/hardware-compatibility-list/) for device identities and interfaces. Qualify each write against the specific device and firmware before registering it.
 
@@ -515,57 +474,11 @@ paths. Verify writes separately per section 7.
 
 ### Wistron GB300 NVL hardware interfaces
 
-The Wistron `GB300 Bianca PDB` (BMC `01.05.26.0305`) exposes its host as
-`Systems/system`, managed by `Managers/BMC_0`. The separate
-`Systems/HGX_Baseboard_0` exposes the GPU resources and is managed by
-`Managers/HGX_BMC_0`. Firmware can repeat a module serial across several GPUs.
-In that case, `nodeinventory --gpu` reports the per-GPU serial as unavailable
-and displays the GPU UUID.
-
-Hardware checks passed for `nodebmc info/time`, `nodefw show`, `nodemon`, and
-`psfan` on the paired Delta Power Shelf. `nodemon` reads total tray power and
-both PDB HSC power readings. `nodebios --set` was verified to stage a value and
-restore the original. This firmware lacks the fields required by the `base`
-and `bf3` presets. The PXE check used `nodenetboot prefer --mac` to promote one
-port, read back the full `BootOrder`, and restore the original order. The
-existing boot override retained its original value.
-
-#### Wistron GB300 default direct reads
-
-Set platform=nvl, oem=wistron and generation=gb300 for the compute tray. The default host system is Systems/system. An explicit system_id takes precedence. MAC collection uses one GET for seven IPv4 PXE records and falls back to the plain BootOptions collection on the same system if expansion is unavailable.
-
-Verified normal request counts and rows are 1/16 for Wistron fans, 2/2 for HSC input power, 1/1 for inlet, and 4/4 for monitoring. The Delta 3.1.6 shelf uses 1/12 for fans and 13/6 for PSUs. NVIDIA N5500_LD 88.0002.1961 uses one NVOS query each for HSC power and temperature. Wistron nodepsu --details retains the extended HSC telemetry.
-
-| Device | Additional direct read | GETs | Output |
-| --- | --- | ---: | --- |
-| Wistron GB300 | `nodetemp` | 10 | 57 points, including four SSD values reported as null |
-| Wistron GB300 | `nodeinventory --details` | 45 | Two system and 43 chassis identities in 22.7 seconds |
-| Wistron GB300 | `nodeeventlog bmc` | 1 | The BMC returned an empty event collection |
-| Delta NVIDIA_PMC | `pstemp` / `pspower` / `pseventlog` / `psinventory` | 1 / 1 / 3 / 1 | 33 temperatures, one power state, five events and four firmware rows |
-
-Hardware inventory reads the full chassis link list and fetches identities over four connections with a shared deadline. Paged chassis expansion omitted members on hardware. Layout selection uses platform, OEM, role and generation.
-
-An exclusive Slurm allocation verified max and auto fan control on one idle tray. All 16 rotors reported OK. Ranges were 13,845–25,869 RPM initially, 28,912–33,897 RPM at max, and 13,845–23,976 RPM after restoring auto.
-
-The single-rack audit covered 18 compute trays, eight shelves and nine NVSwitch trays. After retries, 846 of 1,008 Wistron trays passed both fan and HSC checks. The same 162 BMCs in racks n03–n10 and p08 timed out during connection.
-
-The [GB300 NVL archive manifest](redfish-archives/nvl/gb300/MANIFEST.json) records partial captures and targeted additions. Event contents stay in private acceptance records.
+[Historical hardware record](HARDWARE-VALIDATION.en.md#wistron-gb300-nvl-hardware-interfaces).
 
 ### HGX B300 hardware interfaces
 
-Supermicro `SYS-822GS-NB3RT` (BMC `01.12.02.03`) uses `Chassis/1` for host PSUs.
-The GPU baseboard separately exposes HSC/HSCC resources. `nodepsu` merges
-modern and legacy host PSU records by serial. Aivres/KAYTUS
-`KR9288-X3-A0-F0-01` (BMC `2.03.ef`) uses `Systems/1` and
-`Managers/1/VMMService`. `Systems/NV` provides GPU serials.
-BIOS staging, PXE settings, and fan modes were exercised on both models.
-Supermicro writes to `Bios/SD`. On the SYS-822GS-NB3RT, `base` distinguishes staged and active settings. Allow time for firmware synchronization, power-cycle separately, then check active settings. [Supermicro FAQ 40119](https://www.supermicro.com/en/support/faqs/faq.php?faq=40119)
-
-The KR9288 requires the parent `Bios` ETag
-when writing `Bios/Settings`. Supermicro `stop URL` detaches the slot matching
-the exact URL. Firmware may retain the configured URL after detaching.
-Mount waits for the Redfish task and checks `Inserted`. On hardware, KR9288 mounted and ejected an NFS ISO and restored its original mount. Supermicro inserted and ejected an ISO served by Apache on standard HTTP.
-On the KR9288, `nodenetboot prefer` stages `NetworkBbsPriority` in `Bios/Settings` using the parent `Bios` ETag. `status` reads back the pending order. This changes the order within the network group and preserves the relative order of the disk and network groups.
+[Historical hardware record](HARDWARE-VALIDATION.en.md#hgx-b300-hardware-interfaces).
 
 ### Command implementation by model and role
 
@@ -584,21 +497,11 @@ Follow section 7 for read-only hardware validation after implementation.
 
 ### Adding a power-shelf PMC
 
-Use the identity reported by the PMC, or set `oem=liteon`, `oem=delta`,
-`oem=megmeet`, or `oem=flex` in inventory. Lite-On and Delta each have a
-dedicated adapter. Megmeet and Flex use standard discovery through
-`oem/protocols/megmeet.py` and `oem/protocols/flex.py`. Unidentified vendors use the generic
-adapter. Fields and capabilities depend on the device response. Older shelves that report only NVIDIA/DGX or no known OEM retain
-the existing read-only Delta PSU sensor fallback.
+Use `product_vendor` for the NVL product owner and the PMC-reported `oem` for the component supplier. Implement the complete adapter, paths, layouts and controls locally under `oem/vendors/<vendor>/nvl/<model>/powershelf.py`. Each vendor owns its own implementation; share only transport/authentication/budget/pagination primitives. Do not add shared full-adapter implementations under `protocols`.
 
-For a new PMC, verify standard Redfish resources first. Register a
-platform/generation or OEM/role adapter in `oem/__init__.py` when needed,
-and register specialized PSU readers in the OEM fallback table. Record the
-PMC model, firmware, and resources, and preserve the `ps*` command contract.
-Qualify writes separately. Delta's inventory fallback follows public
-documentation. Delta, Megmeet, and Flex are pending site hardware validation.
+Register supported component identities in that model module and exercise product-role routing through the real Runner. Unknown explicit component identities must fail before I/O. Existing component-only routes are historical entrypoints, not proof of product ownership. Preserve their request contracts without adding compatibility layers.
 
-[NVIDIA PowerShelf vendors and models](https://docs.nvidia.com/multi-node-nvlink-systems/nvfupd-guide/examples/powershelf.html)
+Record the PMC model, firmware, exact requests, complete readings and separate write evidence. Wistron/Delta and the three operator-confirmed GB300 products retain their [historical scope](NVL-VALIDATION.en.md); selectable Flex/Megmeet/LiteOn variants do not establish new hardware acceptance.
 
 ### OEM capability checklist
 
@@ -715,7 +618,7 @@ The optional shared extension `psu_read_sensors` expresses a fixed list of senso
 GETs. Existing `psu_sensor_chassis` bulk collection reads cannot express the
 two-request SMC path. Adapters without the new field retain their existing
 collection ladder and CLI. The SMC fixed reader is registered only for
-`nvl/smc/compute/gb300`; GB200 and unknown generations keep discovery.
+`vendors/smc/nvl/gb300/compute_tray.py`; GB200 and unknown generations keep discovery.
 
 ### IPMI password modes
 
@@ -835,7 +738,7 @@ independent. HGX125 (B200, BIOS 1.5)
 passed real opt staging and all eight active-value checks after power cycling.
 NUMA changed from 4 to 2; all eight B200 GPUs and Slurm registration were
 verified. DRAIN remains set. B300 real opt and GPU performance remain untested.
-See bios-profiles/smc/ for the sanitized evidence.
+See hardware/smc/hgx/sys-822gs-nbrt/bios-profiles/ for the sanitized evidence.
 
 Reference: SMC SYS-112H-TN / X14SBH, one Xeon 6760P, BIOS 1.2,
 SPEC CPU2017 cpu2017-20250506-48072 and cpu2017-20250506-48074:
@@ -853,7 +756,7 @@ controls must also be disabled. Validate every target using the firmware registr
 stage with the parent BIOS ETag, read all targets back, and never reboot automatically.
 Observed KR9288 / BMC 2.03.ef lacks AttributeRegistry, so automatic opt is refused;
 manual --set remains available. Sources, policy overrides and acceptance gaps are in
-[the profile notes](bios-profiles/aivres/README.md).
+[the profile notes](hardware/aivres/hgx/kr9288-x3/bios-profiles/README.md).
 
 ## 6. How to extend
 
@@ -884,22 +787,11 @@ out over one BMC multiplies the latency. Instead probe chassis in
 
 ### Add an info subject
 
-1. Add `subject → supported roles` to `config.INFO_SUBJECTS`, and declare actions
-   in `config.INFO_ACTIONS` / read words in `config.INFO_READ_WORDS` as needed.
-2. Create `subjects/<subject>.py` implementing
-   `collect(device, action, options) -> list[str]`, returning **complete output
-   lines** (with the `<node>: ` prefix); reuse `subjects/common.py`. If the
-   subject has role-specific fixed paths (like the ps NVIDIA endpoints), branch
-   on `device.role` first and dispatch compute to `device.odm.<subject>` (power's
-   nvsw goes to `device.odm.nvswitch_power`).
-3. Register it in `subjects/__init__.py`'s `HANDLERS`.
-4. `arguments.INFO_COMMANDS` auto-generates `<prefix><subject>` per supported
-   role; add `pyproject.toml [project.scripts]` entries and repo-root symlinks.
-5. Add the reference implementation to `oem/base.Oem` (the GBXX convention) and
-   override per vendor from the legacy scripts; fall back to `super()` when an
-   endpoint is absent.
-6. Add `tests/test_subjects.py` cases; `FakeRedfish` gains a `post()` — see the
-   existing cases for the boilerplate.
+1. Declare roles/actions/read words in config.INFO_SUBJECTS, INFO_ACTIONS and INFO_READ_WORDS.
+2. Add a generic subjects/<subject>.py handler using common validation/output helpers; invoke adapter interfaces for proprietary behavior.
+3. Register the handler, public command entries, package scripts and repository launchers.
+4. Declare common interfaces on Oem, with vendor/model semantics in the vendor tree. Never add vendor endpoint branches to common handlers.
+5. Test real Runner/CLI selection, exact requests, full results, failures and explicit resources. Update help/examples and guides together.
 
 ### Add a role prefix
 
@@ -909,22 +801,17 @@ effect automatically.
 
 ### Add an ODM
 
-1. Create `oem/{hgx,nvl}/<odm>.py`, subclass `oem/base.Oem`, set `name`/`fan_chassis`, and
-   implement `fan_control` as needed.
-2. Register it in `oem/__init__.py`'s `_MODULES`; add aliases to `_ALIASES`.
-3. If the ODM's identity string is special, add a marker to `model.SIGNATURES`
-   (mind the order).
-4. If its **data reading** also differs from the generic path, prefer adding a
-   targeted step in the `caps/*.py` ladder (the Wistron-specific
-   `Sensors/Chassis_0_FAN_*` is hit via `_from_sensors`) rather than rewriting
-   the whole collection in the ODM module.
-5. For reads and writes, follow
-   [Endpoint selection for all management commands](#endpoint-selection-for-all-management-commands).
+1. Start with the standard and checklist; inspect existing matching samples.
+2. Add the vendor/model entry under `oem/vendors/<vendor>/generic|hgx|nvl`. NVL models account for compute_tray, nvswitch_tray and powershelf. Reuse an appropriate vendor protocol base; never inherit another concrete model.
+3. Register actual identity, role, generation and model in the OEM registry/catalog; add only observed aliases. Keep product ownership distinct from component identity.
+4. Implement proprietary endpoints, layouts and semantics in the vendor adapter through common hooks. Common caps/subjects/transport must not acquire vendor branches. Complete powershelf adapters remain independent per product.
+5. Test selection, exact default requests, completeness, overrides and scoped fallback through Runner/CLI. Reuse saved evidence; record uncovered scope separately.
+6. Update the single inventory example, support/evidence records and affected documents in the same change. Follow section 7 before pushing.
 
 ### Add a transport
 
 Add `transport/<name>.py` exposing a minimal interface (e.g. `get/post`) and
-wire it into `Device` in `runtime._device`. Raise `errors.TransportError`
+wire it into `Device` in `runtime.build_device`. Raise `errors.TransportError`
 uniformly.
 
 ## 7. Testing and verification
@@ -1096,19 +983,7 @@ Mark cases without hardware as pending real-hardware validation.
 
 #### HGX read-only hardware results
 
-HGX390 (KAYTUS KR9288-X3-A0-F0-01, BMC 2.03.ef) and HGX654
-(Supermicro SYS-822GS-NB3RT, BMC 01.07.04.00) were checked against the
-table above. Both passed reachability, sensors, monitoring, power state,
-active and pending BIOS, boot entries, NICs, virtual media, FRU, BMC
-identity and clock, and task list and detail queries. HGX390 had no
-pending BIOS settings. Task details used BIOSSetup on HGX390 and 1 on HGX654.
-
-Event logs, full inventory, firmware inventory, and firmware task queries
-passed on HGX390 and on the HGX654 retest. `nodeeventlog status` paged
-through all 4,096 entries. `nodefw show` and the compatibility command
-`nodeinventory` share firmware reads and expanded all 80 components in
-pages. `nodefw show` also includes BIOS and BMC summaries. `nodefw status`
-returned four tasks.
+[Historical hardware record](HARDWARE-VALIDATION.en.md#hgx-read-only-hardware-results).
 
 #### Compute tray MAC acceptance
 
@@ -1131,7 +1006,7 @@ Supermicro reads system EthernetInterfaces. Aivres/KAYTUS reads ports and
 device functions from chassis NetworkAdapters. See `certified-reads.json` for
 per-firmware request sequences, row counts and sanitized fixtures. Set the
 BMC-verified `system_model` in inventory for direct reads on these two
-models. See `inventory.hgx.example.ini`. Compute tray MAC collection via
+models. See `inventory.example.ini`. Compute tray MAC collection via
 Redfish on other models is pending hardware validation.
 
 The BCM inventory contains 254 confirmed nodes. Fan and PSU completeness
@@ -1141,32 +1016,7 @@ retests and remain incomplete for their respective capability.
 
 #### HGX direct-read coverage
 
-The two verified B300 models were checked with automatic discovery and with
-explicit inventory settings (`platform=hgx`, `generation=b300`, and
-`oem=smc` or `oem=aivres`). Sensor IDs, names, and fields matched.
-After confirming chassis coverage, set `temp_chassis_id=1` to read
-`Chassis/1/Thermal`. The temperature collector falls back to discovery
-when that endpoint returns no readings.
-
-| Model or adapter | Adapter-defined direct reads | Hardware fan | Hardware PSU | Hardware temperature |
-| --- | --- | --- | --- | --- |
-| Supermicro SYS-822GS-NB3RT | fan, PSU, temp, inlet, monitor, compute MAC | 6 (6 → 1) | 6 (13 → 8) | 35 (91 ‡ → 1) |
-| Aivres/KAYTUS KR9288-X3-A0-F0-01 | fan, PSU, temp, inlet, monitor, compute MAC | 40 (6 → 1) | 8 (6 → 1) | 71 (12 → 1) |
-| AMI HGX | fan, PSU | Pending | Pending | Pending |
-| BYD HGX | fan | Pending | Pending | Pending |
-| Compal HGX | fan, PSU | Pending | Pending | Pending |
-| Dell HGX | fan, PSU, temp | Pending | Pending | Pending |
-| Gigabyte HGX | fan, PSU | Pending | Pending | Pending |
-| Lenovo HGX | fan, PSU | Pending | Pending | Pending |
-| Netweb HGX | fan, PSU | Pending | Pending | Pending |
-| NVIDIA DGX B200/B300 | fan, PSU | Pending | Pending | Pending |
-
-Cells show sensor counts and Redfish calls from discovery → direct read.
-‡ On Supermicro's discovery path, 33 of the 91 calls returned HTTP responses
-within the node deadline. One of its 35 temperature sensors lacked a numeric
-reading in both modes. The remaining models and command families require
-model-specific hardware validation.
-
+[Historical hardware record](HARDWARE-VALIDATION.en.md#hgx-direct-read-coverage).
 
 ### Archive Redfish evidence during direct-read acceptance
 
@@ -1189,15 +1039,15 @@ in restricted storage.
 
 For each model, generation, firmware, and layout combination that passes hardware
 acceptance, commit and push the reviewed, redacted `*.redfish.json.gz` archive to GitHub
-with the acceptance changes. Store it in `docs/redfish-archives/<platform>/<generation>/`.
+with the acceptance changes. Store it in `docs/hardware/<vendor>/<generic|hgx|nvl>/<model>/[<role>/]redfish-archives/`.
 The schema-2 `MANIFEST.json` indexes OEM, role, model, firmware and model-manifest
-paths. Store detailed evidence in `manifests/<oem>/<role>/<model>.json`, grouping
+paths. Store detailed evidence in `manifests/<role>/<model>.json`, grouping
 firmware revisions of the same model. `samples[].file` is relative to the
-platform/generation directory. `SHA256SUMS` covers the index, all model manifests
+own redfish-archives directory. `SHA256SUMS` covers the index, all model manifests
 and archives. Update all three when adding evidence; see the
-[archive layout](redfish-archives/README.md). Before pushing, review the archive for site
+[archive layout](hardware/README.md). Before pushing, review the archive for site
 identifiers and credentials, verify the checksum, and run the associated offline replays.
-See the [HGX B300 archive manifest](redfish-archives/hgx/b300/MANIFEST.json) for an example.
+See the [HGX B300 archive manifest](hardware/MANIFEST.json) for an example.
 
 Prioritize exact normal GET paths (including query parameters) with `redfish dump --path`.
 Verify HTTP status, body and pagination. Supplement incomplete crawls with targeted reads,
@@ -1237,6 +1087,8 @@ gzip -n -- "$file"
 (cd "$archive" && sha256sum -- *.gz > SHA256SUMS && sha256sum -c SHA256SUMS)
 ```
 
+
+The root `hardware/MANIFEST.json` uses schema 3 to locate all model/role indexes. Each `redfish-archives/MANIFEST.json` remains schema 2; sample paths and SHA256SUMS are relative to that directory. BIOS profiles live beside Redfish captures for the same model/role. See [hardware layout](hardware/README.md).
 
 ## 8. Code style and commit conventions
 
@@ -1387,31 +1239,11 @@ Usage, tests and hardware validation limits: [BMC-USERS.md](BMC-USERS.md).
 
 ### 2026-11-28 SMC GB300 archive and bulk checkpoint
 
-Four redacted master archives now cover SMC GB NVL 70.02.02.01,
-Lite-On PF-1333-7RB and PF-1333-9RB r1.3.9, and NVIDIA N5500_LD 88.0002.1962.
-See redfish-archives/nvl/gb300/MANIFEST.json and SHA256SUMS.
-The broad captures are partial; limits, pending resources and transport errors remain
-explicit. Every certified normal Redfish URI is captured and replayed through the
-production Runner with exact request and row assertions. NVSwitch HSC is NVOS
-evidence, not a successful Redfish replay.
-
-Both fan and PSU runs selected 528 power shelves at actual --jobs 200.
-Each delivered all 528 node results incrementally: 505 complete, 23 failed,
-zero unclosed transports. Fan: 552 requests, 4.34s elapsed, 7.99s CPU.
-PSU: 561 requests, 4.70s elapsed, 8.16s CPU. Peak RSS was 33864 KiB per run.
-The shared failure set contains 16 connection timeouts, one authentication
-failure, five empty readings and one missing module. These remain unresolved;
-this is not full cluster acceptance. Site identity checks, inventory backup
-and individual results stay in a restricted directory.
-
-Archive tests now require every certified model/firmware to have an archive
-or an explicit capture gap. Identity-read exceptions during device construction
-also close the transport and preserve the original error; authentication and
-interrupt cleanup have regression tests.
+[Historical hardware record](HARDWARE-VALIDATION.en.md#2026-11-28-smc-gb300-archive-and-bulk-checkpoint).
 
 ### Generic server support and compatibility extensions
 
-Keep conventional models in `oem/generic/`, independently of HGX/NVL. Select the actual
+Keep conventional models in `oem/vendors/<vendor>/generic/`, independently of HGX/NVL. Select the actual
 model and registered generation (`gen10plus` for the sampled DL325).
 `inventory platforms` separates registry entries from hardware evidence packaged in
 `support-evidence.json`. Synchronize that artifact with certified-reads.json and run
@@ -1464,7 +1296,6 @@ cluster scale remains unverified.
 The notes below retain historical implementation/audit context. Current organization follows the [migration plan](BMC-ADAPTATION-PLAN.en.md).
 
 
-
 Each explicitly registered model/generation has its own adapter class with consistent public interfaces. Concrete models must not inherit another concrete model's capabilities. Share vendor protocols, transports and workflows through common bases/helpers; declare model endpoints, layouts, controls and evidence independently. Legacy vendor fallbacks are not model certification.
 
 The shared `nodevm mount/insert` entrypoint calls `vm_prepare(device, options)` before any mount step. A hook is needed because a step list cannot express readiness for vendors without an enable action. AMI checks RMediaStatus and enables only Disabled, then reads back. Lenovo NVL retains task/slot waiting. HPE DL380 checks NetworkProtocol.VirtualMedia.ProtocolEnabled and conditionally PATCHes/readbacks. Dell uses racadm get/set/get. SMC/Wistron require live slots and advertised InsertMedia; Aivres checks VMMService before RemoteMount/Insert. These adapters declare no separate service switch: never guess an AMI/HPE enable endpoint. Unconfirmed readiness stops mounting.
@@ -1480,30 +1311,4 @@ HPE DL380/iLO 6 v1.80 hardware: switch PATCH returns InterfaceDisabledResetRequi
 
 ### Previously validated GB300 products and role baseline
 
-SMC, Wistron and Lenovo are the previously validated GB300 system vendors;
-other system vendors have not been validated by the operator.
-Keep compute_tray, nvswitch_tray and powershelf under each vendor's
-`vendors/<vendor>/nvl/gb300/`. Component suppliers are not separate system products.
-Delta, LiteOn, Flex and Megmeet supply components; share protocols internally,
-while product entrypoints, role ownership and validation history stay under the GB model.
-
-The [fixed migration baseline](NVL-VALIDATED-BASELINE.json) preserves existing role validation.
-Historical development notes, inventory examples and commits establish Wistron with
-Delta NVIDIA_PMC 3.1.6 and NVIDIA N5500_LD 88.0002.1961.
-Continue recovering SMC/Lenovo association details. Missing historical detail is
-not unverified hardware; retain previous conclusions without inventing bindings.
-This baseline is not whole-model capability certification and expands no
-model/firmware/action/backend evidence.
-
-`product_vendor` records the system product owner; `oem` remains the managed
-component's actual supplier. A Wistron GB300 shelf uses product_vendor=wistron,
-oem=delta; its switch uses product_vendor=wistron, oem=nvidia.
-Resolve product roles using actual component identity, never compute-vendor guesses.
-Selectable code variants do not assert that every supplier was tested in that product.
-
-The three original hardware environments are unavailable. Reuse saved snapshots,
-NVOS and control records offline to regress exact requests, complete readings,
-actions and restoration. Do not require repeated hardware validation for migration.
-New or previously uncovered functionality has independent status without negating
-past validation. Audit original records, product roles, actual implementations and
-regressions together; class/test counts alone are insufficient.
+[NVL validation history / 历史验证范围](NVL-VALIDATION.en.md).

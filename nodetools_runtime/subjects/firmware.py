@@ -75,15 +75,14 @@ def _member_details(device, path, members, expand):
         yield member_path, item if item is not None else common.resource(device, member_path, required=True)
 
 
-def components(device, path, supermicro=False):
+def components(device, path):
     """Read firmware components for both nodefw and the legacy inventory view."""
     from .. import oem
     adapter = getattr(device, "odm", None)
     if adapter is None and isinstance(device, model.Device):
         adapter = oem.for_device(device, configured_read=True)
-    supermicro = supermicro or getattr(adapter, "name", None) == "smc"
-    supermicro = supermicro or model.odm_for(device) == "smc"
-    size = getattr(adapter, "firmware_page_size", 16 if supermicro else None)
+    policy = getattr(adapter, "firmware_collection_page_size", None)
+    size = policy() if policy else getattr(adapter, "firmware_page_size", None)
     return collection(device, path, required=True, expand=True, page_size=size)
 
 
@@ -196,10 +195,7 @@ def task_details(path, task):
 
 
 def _legacy_inventory(device):
-    supermicro = False
     for _, system in collection(device, "/redfish/v1/Systems"):
-        manufacturer = str(system.get("Manufacturer") or "").casefold()
-        supermicro |= "supermicro" in manufacturer or "super micro" in manufacturer
         if not system.get("BiosVersion"):
             continue
         yield "{} BIOS  {}".format(system.get("Model") or system.get("Id") or "System",
@@ -214,7 +210,7 @@ def _legacy_inventory(device):
         return
     service = common.resource(device, link(root["UpdateService"]), required=True)
     if service.get("FirmwareInventory"):
-        for path, item in components(device, link(service["FirmwareInventory"]), supermicro=supermicro):
+        for path, item in components(device, link(service["FirmwareInventory"])):
             label = item.get("Name")
             if not label or label == "Software Inventory":
                 label = item.get("Id") or path.rsplit("/", 1)[-1]

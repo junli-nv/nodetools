@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "capture_date": "2026-12-13",
+  "platform": "generic",
+  "generation": "gen11",
+  "source_oems": [
+    "hpe"
+  ],
+  "models": [
+    {
+      "oem": "hpe",
+      "role": "compute",
+      "model": "ProLiant DL380 Gen11",
+      "firmware": [
+        "iLO 6 v1.80"
+      ],
+      "manifest": "manifests/compute/proliant-dl380-gen11.json"
+    }
+  ]
+}

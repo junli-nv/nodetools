@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "capture_date": "2026-11-28",
+  "platform": "nvl",
+  "generation": "gb300",
+  "source_oems": [
+    "smc"
+  ],
+  "models": [
+    {
+      "oem": "smc",
+      "role": "compute",
+      "model": "GB NVL",
+      "firmware": [
+        "70.02.02.01"
+      ],
+      "manifest": "manifests/compute/gb-nvl.json"
+    }
+  ],
+  "product_vendor": "smc"
+}

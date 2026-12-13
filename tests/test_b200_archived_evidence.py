@@ -8,8 +8,8 @@ from nodetools_runtime import batch_audit, cli, redfish_snapshot, runtime
 from nodetools_runtime.arguments import parse_args
 from nodetools_runtime.inventory import Host
 
-ROOT = Path(__file__).resolve().parents[1] / "docs/redfish-archives/hgx/b200"
-MANIFEST = json.loads((ROOT / "manifests/supermicro/compute/sys-822gs-nbrt.json").read_text())
+ROOT = Path(__file__).resolve().parents[1] / "docs/hardware/smc/hgx/sys-822gs-nbrt/redfish-archives"
+MANIFEST = json.loads((ROOT / "manifests/compute/sys-822gs-nbrt.json").read_text())
 CASES = [(s, r) for s in MANIFEST["samples"] for r in s["observed_replays"]]
 
 

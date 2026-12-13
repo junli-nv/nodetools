@@ -1,9 +1,0 @@
-"""Megmeet NVL power shelves."""
-
-from nodetools_runtime.oem.redfish import RedfishDiscovery
-
-
-class MegmeetPowerShelf(RedfishDiscovery):
-    """Use standard Redfish discovery for the currently supported reads."""
-
-    name = "megmeet"

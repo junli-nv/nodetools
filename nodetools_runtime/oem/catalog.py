@@ -69,7 +69,7 @@ def nvl_registration(vendors, name, generation, role):
     adapter = data.get("nvl", {}).get(generation, {}).get(slot)
     if adapter is not None:
         from .product_roles import NvlProductRole
-        return adapter, "product-component" if isinstance(adapter, NvlProductRole) else "model-registration"
+        return adapter, "product-component" if (isinstance(adapter, NvlProductRole) or getattr(adapter, "role", None) == "powershelf") else "model-registration"
     adapter = data.get("nvl_fallbacks", {}).get(slot)
     if adapter is not None:
         return adapter, "vendor-fallback"

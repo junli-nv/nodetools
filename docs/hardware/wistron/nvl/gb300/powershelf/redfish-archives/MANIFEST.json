@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "capture_date": "2026-11-28",
+  "platform": "nvl",
+  "generation": "gb300",
+  "source_oems": [
+    "delta"
+  ],
+  "models": [
+    {
+      "oem": "delta",
+      "role": "powershelf",
+      "model": "NVIDIA_PMC",
+      "firmware": [
+        "3.1.6"
+      ],
+      "manifest": "manifests/powershelf/nvidia-pmc.json"
+    }
+  ],
+  "product_vendor": "wistron"
+}

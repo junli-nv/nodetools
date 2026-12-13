@@ -1,6 +1,6 @@
 # 新机型接入与已有机型复核检查表
 
-规范来源：[BMC 机型接入与适配标准 v1.3](BMC-ADAPTATION-STANDARD.md)；
+规范来源：[BMC 机型接入与适配标准 v1.4](BMC-ADAPTATION-STANDARD.md)；
 [English checklist](NEW-MODEL-CHECKLIST.en.md)。
 适用于新型号、已有实现整理和固件复核。规范正文定义门槛，本表负责执行对应。
 按任务需要使用[空白模板](templates/new-model-onboarding.md)，不自动创建实机报告。
@@ -42,6 +42,9 @@
 | [EVIDENCE-01](BMC-ADAPTATION-STANDARD.md#EVIDENCE-01) | 实现/自动/只读实机/控制交互/物理批量独立记录；匹配样本、索引、校验和及严格回放。 |
 | [MAINT-01](BMC-ADAPTATION-STANDARD.md#MAINT-01) | 评估固件兼容、公共变更的跨机型回归、退化及历史证据缺口。 |
 | [GOVERN-01](BMC-ADAPTATION-STANDARD.md#GOVERN-01) | 记录标准版本、例外依据和整改项；同步双语、完整 pytest、diff 检查及交付范围。 |
+| [LAYER-01](BMC-ADAPTATION-STANDARD.md#LAYER-01) | 核对通用/厂商边界及产品内独立 powershelf 实现。 |
+| [DATA-01](BMC-ADAPTATION-STANDARD.md#DATA-01) | 核对厂商/机型索引、原始响应哈希、校验和及严格回放。 |
+| [INVENTORY-01](BMC-ADAPTATION-STANDARD.md#INVENTORY-01) | 解析唯一示例，检查厂商/角色选路，同次更新相关文档。 |
 
 ## 记录与结论
 
@@ -59,3 +62,5 @@
 也不因规范更新而把历史缺口改为通过。
 
 迁移执行：[整改计划](BMC-ADAPTATION-PLAN.md)。逐厂商、NVL 型号和三个角色核对覆盖、实际组件厂商、兼容与样本。
+
+同次核对 LAYER-01 通用/厂商边界、DATA-01 资料索引与校验和、INVENTORY-01 示例解析和命令角色。

@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "capture_date": "2026-11-28",
+  "platform": "nvl",
+  "generation": "gb300",
+  "source_oems": [
+    "nvidia"
+  ],
+  "models": [
+    {
+      "oem": "nvidia",
+      "role": "nvswitch",
+      "model": "N5500_LD",
+      "firmware": [
+        "88.0002.1961",
+        "88.0002.1962"
+      ],
+      "manifest": "manifests/nvswitch/n5500-ld.json"
+    }
+  ]
+}

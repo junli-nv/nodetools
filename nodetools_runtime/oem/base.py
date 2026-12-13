@@ -622,6 +622,18 @@ class Oem:
                 out.append(data)
         return out
 
+    def firmware_collection_page_size(self):
+        return getattr(self, "firmware_page_size", None)
+
+    def netboot_fixed_order(self, device, path):
+        return {}
+
+    def netboot_preplan(self, device, path, adapters, filters, family, action):
+        return None
+
+    def netboot_plan(self, device, path, system, fixed, options, adapters, filters, family, action, names):
+        return None
+
 
 def firmware_name_lines(device, path=FIRMWARE):
     """AMI-style inventory: ``Name Version`` or ``FirmwareType,Version,State``."""

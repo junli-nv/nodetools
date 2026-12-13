@@ -27,5 +27,4 @@ OS 凭据沿用 role_os_*、os_* 和 SSH 密钥；非 root 需要非交互 sudo�
 账号事务在设备端互斥，避免并发争用槽位。
 IPMI 参考：[官方实现](https://github.com/ipmitool/ipmitool/blob/master/lib/ipmi_user.c)。
 
-本轮自动测试覆盖 CRUD、保护、调试和帮助。按用户要求停止访问旧样机；
-未完成实机增删改验证，不据此宣称所有固件均已认证。
+自动测试覆盖 CRUD、保护、调试和帮助。HPE DL325 / iLO 5 v2.96 的临时账号创建、认证、删除及不存在回读已有独立实机记录，见[支持范围](SUPPORTED_PLATFORMS.md)。其他机型或操作按对应证据记录，不据此宣称所有固件均已认证。

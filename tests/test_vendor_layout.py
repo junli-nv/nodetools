@@ -33,7 +33,7 @@ def test_every_nvl_model_accounts_for_all_roles_without_inventing_support(vendor
                 continue
             if scope=="product-component":
                 module=importlib.import_module(f"nodetools_runtime.oem.vendors.{vendor}.nvl.{generation}.{role}")
-                assert module.ROLE is adapter
+                assert (module if role=="powershelf" else module.ROLE) is adapter
                 assert adapter.product_vendor==vendor and adapter.role==role
                 continue
             if scope=="vendor-fallback":

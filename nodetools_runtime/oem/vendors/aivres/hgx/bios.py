@@ -9,7 +9,7 @@ from nodetools_runtime.subjects import common
 from nodetools_runtime.oem.bios_checks import child_path
 from nodetools_runtime.oem.bios_checks import processor_vendor
 
-# Formal sources and exclusions are recorded in docs/bios-profiles/aivres/README.md.
+# Formal sources and exclusions are recorded in docs/hardware/aivres/hgx/kr9288-x3-a0-f0-01/bios-profiles/README.md.
 OPT_INTEL = {
     "SNC": "Disabled",
     "IntelVirtualizationTechnology": "Disabled",

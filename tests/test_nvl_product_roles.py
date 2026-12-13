@@ -25,7 +25,8 @@ def test_previously_validated_products_and_roles_cannot_disappear():
             assert record["historical_validation"]=="operator-confirmed"
             assert (ROOT/record["entrypoint"]).is_file()
             if role!="compute_tray":
-                assert isinstance(roles[role],NvlProductRole)
+                if role=="nvswitch_tray":
+                    assert isinstance(roles[role],NvlProductRole)
                 assert roles[role].historical_validation=="operator-confirmed"
 
 @pytest.mark.parametrize("owner,record",[
@@ -54,3 +55,23 @@ def test_wistron_historical_association_is_explicit_and_not_a_new_certificate():
     assert product["roles"]["powershelf"]["component_oem"]=="delta"
     assert product["roles"]["nvswitch_tray"]["component_model"]=="N5500_LD"
     assert "per-capability" in BASELINE["certification_policy"]
+
+def test_powershelf_implementations_and_layouts_are_independent():
+    import ast
+    shelves=[oem.VENDORS[owner]["nvl"]["gb300"]["powershelf"] for owner in ("smc","wistron","lenovo")]
+    for shelf in shelves:
+        source=Path(shelf.__file__)
+        for cls in (shelf.DeltaPowerShelf,shelf.DeltaPowerShelfGb300):
+            assert cls.__module__==shelf.__name__
+        for node in ast.walk(ast.parse(source.read_text())):
+            if isinstance(node,ast.ImportFrom):
+                assert not (node.module or "").startswith("nodetools_runtime.oem.protocols.")
+                assert not ((node.module or "").startswith("nodetools_runtime.oem.vendors.")
+                            and not (node.module or "").startswith(shelf.__name__))
+    for left,right in zip(shelves,shelves[1:]):
+        assert left.DeltaPowerShelfGb300 is not right.DeltaPowerShelfGb300
+        assert left.DELTA_GB300_TEMP is not right.DELTA_GB300_TEMP
+        assert left.resolve("delta") is not right.resolve("delta")
+    base=ROOT/"nodetools_runtime/oem/protocols"
+    for obsolete in ("delta","liteon.py","flex.py","megmeet.py"):
+        assert not (base/obsolete).exists()

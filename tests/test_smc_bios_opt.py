@@ -223,7 +223,7 @@ def test_opt_real_b200_readonly_sample():
     import json
     from pathlib import Path
 
-    folder = Path(__file__).resolve().parents[1] / "docs/bios-profiles/smc"
+    folder = Path(__file__).resolve().parents[1] / "docs/hardware/smc/hgx/sys-822gs-nbrt/bios-profiles"
     path = folder / "sys-822gs-nbrt-opt-read.json"
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     assert f"{digest}  {path.name}" in (folder / "SHA256SUMS").read_text().splitlines()
@@ -260,7 +260,7 @@ def test_opt_hgx125_real_staging_sample():
     import json
     from pathlib import Path
 
-    folder = Path(__file__).resolve().parents[1] / "docs/bios-profiles/smc"
+    folder = Path(__file__).resolve().parents[1] / "docs/hardware/smc/hgx/sys-822gs-nbrt/bios-profiles"
     path = folder / "sys-822gs-nbrt-hgx125-opt-validation.json"
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     assert f"{digest}  {path.name}" in (folder / "SHA256SUMS").read_text().splitlines()

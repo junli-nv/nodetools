@@ -4,7 +4,7 @@ import pytest
 import requests
 
 from nodetools_runtime.inventory import Host
-from nodetools_runtime.subjects import hpe_accounts
+from nodetools_runtime.oem.vendors.hpe import accounts as hpe_accounts
 
 
 @pytest.mark.parametrize("mode", ["ok", "lost_response", "still_exists", "duplicate", "external"])

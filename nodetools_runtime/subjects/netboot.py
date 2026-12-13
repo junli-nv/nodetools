@@ -9,8 +9,6 @@ from ..errors import CapUnsupported, NodetoolsError, TransportError
 from . import boot_nics as nics, common
 
 SYSTEMS = "/redfish/v1/Systems"
-SMC_ORDER = "/Oem/Supermicro/FixedBootOrder"
-AIVRES_BBS = "NetworkBbsPriority"
 FILTERS = ("type", "vendor", "slot", "port", "pci", "link", "mac", "uefi_path")
 MAC_IN_ENTRY = re.compile(r"MAC\s*[:(]\s*([0-9a-f:-]{12,17})", re.I)
 MAC_IN_NAME = re.compile(r"(?<![0-9a-f])(?:[0-9a-f]{2}:){5}[0-9a-f]{2}(?![0-9a-f])", re.I)
@@ -18,8 +16,8 @@ MAC_IN_NAME = re.compile(r"(?<![0-9a-f])(?:[0-9a-f]{2}:){5}[0-9a-f]{2}(?![0-9a-f
 
 def system_path(device):
     ident = device.vars.get("system_id") or device.odm.bootorder_system
-    if not ident and model.platform_for(device) == "nvl" and device.odm.name == "gb200":
-        ident = device.odm.system_id
+    if not ident:
+        ident = getattr(device.odm, "netboot_default_system_id", None)
     if ident:
         path = nics.local_link(SYSTEMS + "/" + ident)
         if not path or path.rsplit("/", 1)[0] != SYSTEMS:
@@ -106,7 +104,7 @@ def entry(key, label, path, adapters):
         return None
     mac = address(label, path)
     fields = dict(adapters.get(mac, {}))
-    if not fields.get("vendor") or fields.get("vendor") == "supermicro":
+    if fields.get("vendor") not in ("nvidia", "intel", "broadcom"):
         vendor = nics.vendor_name(label)
         if vendor in ("nvidia", "intel", "broadcom"):
             fields["vendor"] = vendor
@@ -143,32 +141,12 @@ def standard_order(device, system, target, path):
     return pending.get("BootOrder") or active.get("BootOrder")
 
 
-def smc_entries(values, options, adapters):
-    for index, name in enumerate(values, 1):
-        row = entry(str(index), str(name), "", adapters)
-        if row:
-            matches = [item for item in options if row.mac and row.mac == item.mac and row.family == item.family]
-            if len(matches) == 1:
-                row.path = matches[0].path
-            yield row
-
 
 def stable_first(values, selected):
     return [value for index, value in enumerate(values) if index in selected] + [
         value for index, value in enumerate(values) if index not in selected
     ]
 
-
-def network_before_disk(groups):
-    network = [i for i, value in enumerate(groups) if value.startswith("UEFI Network")]
-    disk = [i for i, value in enumerate(groups) if value.startswith("UEFI Hard Disk")]
-    if len(network) != 1 or len(disk) > 1:
-        raise CapUnsupported("cannot identify the BIOS network and disk groups")
-    if not disk or network[0] < disk[0]:
-        return groups
-    result = list(groups)
-    result.insert(disk[0], result.pop(network[0]))
-    return result
 
 
 @dataclass
@@ -183,20 +161,33 @@ class Plan:
     notes: list = field(default_factory=list)
 
 
+    def read_order(self, device):
+        system = common.resource(device, self.system, required=True)
+        return {"BootOrder": standard_order(device, system, self.target, self.system)}
+
+    def request(self):
+        return {"Boot": self.after}, self.target
+
+    @staticmethod
+    def confirmed(actual, expected):
+        return actual == expected
+
+    def describe(self, device, order=None, message=None):
+        effective = self.after if order is None else order
+        rows = [message] if message else ["Planned boot order"]
+        rows.append("Boot order (* matched)")
+        for number,value in enumerate(effective["BootOrder"],1):
+            key=reference(value)
+            item=self.entries.get(key)
+            name=short_entry(item) if item else self.names.get(key,value)
+            if name != value:
+                name += " ({})".format(value)
+            mark="*" if key in self.matched else " "
+            rows.append("  {:>2}. {} {}".format(number,mark,name))
+        return label(device,rows+self.notes)
+
+
 def preferences(device, path, system, fixed, options, adapters, filters, family, action, names=None):
-    if fixed and isinstance(fixed.get("UEFINetwork"), list):
-        groups, order = fixed.get("FixedBootOrder"), fixed["UEFINetwork"]
-        rows = list(smc_entries(order, options, adapters))
-        selected = [row for row in rows if row.matches(filters, family)]
-        if action != "prefer":
-            return [row.display() for row in selected]
-        if not groups or not selected:
-            raise CapUnsupported("no matching PXE entry or BIOS network group")
-        before = {"FixedBootOrder": groups, "UEFINetwork": order}
-        after = {"FixedBootOrder": network_before_disk(groups),
-                 "UEFINetwork": stable_first(order, {int(row.key) - 1 for row in selected})}
-        return Plan(path + SMC_ORDER, path, before, after,
-                    {row.label: row for row in rows}, {row.label for row in selected})
 
     settings = (system.get("@Redfish.Settings") or {}).get("SettingsObject")
     target = nics.local_link(settings) if settings else path
@@ -220,52 +211,6 @@ def preferences(device, path, system, fixed, options, adapters, filters, family,
                 {reference(row.key): row for row in options}, set(keys), names or {})
 
 
-def aivres_preferences(device, system, adapters, filters, family, action):
-    bios = system + "/Bios"
-    active = (common.resource(device, bios).get("Attributes") or {}).get(AIVRES_BBS)
-    if not isinstance(active, list):
-        return None
-    if action == "prefer" and not getattr(device.odm, "network_bbs_write", False):
-        raise CapUnsupported("persistent KAYTUS network boot order is unavailable for this model")
-
-    def entries(order):
-        return [entry(str(item.get("BootOptionNumber", "-")), item.get("DescriptionName") or "",
-                      item.get("DevicePath") or "", adapters) if isinstance(item, dict) else None
-                for item in order]
-
-    if action in ("prefer", "status"):
-        pending = common.resource(device, bios + "/Settings", required=action == "prefer").get("Attributes") or {}
-    else:
-        pending = {}
-    if action != "prefer":
-        rows = [row.display() for row in entries(active) if row and row.matches(filters, family)]
-        if isinstance(pending.get(AIVRES_BBS), list) and pending[AIVRES_BBS] != active:
-            staged = [row.display() for row in entries(pending[AIVRES_BBS])
-                      if row and row.matches(filters, family)]
-            if staged:
-                rows += ["Pending PXE order (applies after reboot)", *staged]
-        return label(device, rows or ["No matching PXE entries"])
-
-    if set(pending) - {AIVRES_BBS}:
-        raise CapUnsupported("unrelated BIOS settings are pending")
-    order = pending.get(AIVRES_BBS, active)
-    if not isinstance(order, list) or not all(isinstance(item, dict) and
-                                              isinstance(item.get("BootOptionNumber"), int)
-                                              for item in order):
-        raise CapUnsupported("invalid KAYTUS network boot order")
-    ids = [str(item["BootOptionNumber"]) for item in order]
-    if len(set(ids)) != len(ids):
-        raise CapUnsupported("duplicate KAYTUS boot option numbers")
-    rows = entries(order)
-    selected = {i for i, row in enumerate(rows) if row and row.matches(filters, family)}
-    if not selected:
-        raise CapUnsupported("no matching PXE entry")
-    names = {key: item.get("DescriptionName") or key for key, item in zip(ids, order)}
-    return Plan(bios + "/Settings", system, {AIVRES_BBS: order},
-                {AIVRES_BBS: stable_first(order, selected)},
-                {row.key: row for row in rows if row}, {ids[i] for i in selected},
-                names)
-
 
 
 def collect(device, action, options):
@@ -278,17 +223,22 @@ def collect(device, action, options):
     family = getattr(options, "netboot_family", None) or ("ipv4" if action == "prefer" else None)
     path = system_path(device)
     system = common.resource(device, path, required=True)
-    fixed = common.resource(device, path + SMC_ORDER) if device.odm.name == "smc" and getattr(device.odm, "probe_fixed_boot_order", True) else {}
+    fixed_reader = getattr(device.odm, "netboot_fixed_order", None)
+    fixed = fixed_reader(device, path) if fixed_reader else {}
     chassis = "/redfish/v1/Chassis/" + ("Chassis_0" if model.platform_for(device) == "nvl" else "1")
     adapters = (nics.inventory(device, system, chassis)
                 if getattr(device.odm, "read_nic_inventory", True) else {})
-    if device.odm.name == "aivres":
-        result = aivres_preferences(device, path, adapters, filters, family, action)
+    preplan = getattr(device.odm, "netboot_preplan", None)
+    if preplan:
+        result = preplan(device, path, adapters, filters, family, action)
         if result is not None:
             return result
-    have_bbs = isinstance(fixed.get("UEFINetwork"), list)
+    have_bbs = bool(fixed)
     rows, names = options_for(device, path, system, adapters, required=not have_bbs)
-    result = preferences(device, path, system, fixed, rows, adapters, filters, family, action, names)
+    planner = getattr(device.odm, "netboot_plan", None)
+    result = planner(device, path, system, fixed, rows, adapters, filters, family, action, names) if planner else None
+    if result is None:
+        result = preferences(device, path, system, fixed, rows, adapters, filters, family, action, names)
     if isinstance(result, Plan):
         state = system.get("Boot") or {}
         if state.get("BootSourceOverrideEnabled") in ("Once", "Continuous"):
@@ -337,61 +287,15 @@ def short_entry(row):
 
 
 def describe(device, plan, order=None, message=None):
-    lines = [message] if message else ["Planned boot order"]
-    effective = plan.after if order is None else order
-    if "UEFINetwork" in effective:
-        lines.append("BIOS boot groups")
-        for number, group in enumerate(effective["FixedBootOrder"], 1):
-            if group.startswith("UEFI Network:"):
-                group = "UEFI Network"
-            lines.append("  {}. {}".format(number, group))
-        lines.append("Network boot order (* matched)")
-        values = effective["UEFINetwork"]
-    elif AIVRES_BBS in effective:
-        lines.append("Network boot order (* matched)")
-        values = [str(item["BootOptionNumber"]) for item in effective[AIVRES_BBS]]
-    else:
-        lines.append("Boot order (* matched)")
-        values = effective["BootOrder"]
-
-    for number, value in enumerate(values, 1):
-        key = value if "UEFINetwork" in effective else reference(value)
-        row = plan.entries.get(key)
-        name = short_entry(row) if row else plan.names.get(key, value)
-        if "BootOrder" in effective and name != value:
-            name += " ({})".format(value)
-        mark = "*" if key in plan.matched else " "
-        lines.append("  {:>2}. {} {}".format(number, mark, name))
-    return label(device, lines + plan.notes)
+    return plan.describe(device, order=order, message=message)
 
 
 def read_plan_order(device, plan):
-    if plan.target.endswith(SMC_ORDER):
-        data = common.resource(device, plan.target, required=True)
-        return {key: data.get(key) for key in plan.before}
-    if AIVRES_BBS in plan.before:
-        pending = common.resource(device, plan.target, required=True).get("Attributes") or {}
-        if set(pending) - {AIVRES_BBS}:
-            raise TransportError("unrelated BIOS settings are pending")
-        if AIVRES_BBS in pending:
-            return {AIVRES_BBS: pending[AIVRES_BBS]}
-        active = common.resource(device, plan.system + "/Bios", required=True).get("Attributes") or {}
-        return {AIVRES_BBS: active.get(AIVRES_BBS)}
-    system = common.resource(device, plan.system, required=True)
-    return {"BootOrder": standard_order(device, system, plan.target, plan.system)}
+    return plan.read_order(device)
 
 
 def confirmed(actual, expected):
-    if "FixedBootOrder" not in expected:
-        return actual == expected
-    groups = actual.get("FixedBootOrder")
-    if not isinstance(groups, list):
-        return False
-    return (
-        [item.split(":", 1)[0] for item in groups]
-        == [item.split(":", 1)[0] for item in expected["FixedBootOrder"]]
-        and actual.get("UEFINetwork") == expected["UEFINetwork"]
-    )
+    return actual == expected
 
 
 def apply(device, plan):
@@ -400,21 +304,14 @@ def apply(device, plan):
         raise TransportError("boot order changed after preflight; run the command again")
     if plan.before == plan.after:
         return describe(device, plan, order=current, message="Persistent PXE preference is already set")
-    etag_source = plan.target
-    if AIVRES_BBS in plan.after:
-        payload = {"Attributes": plan.after}
-        etag_source = plan.system + "/Bios"
-    elif plan.target.endswith(SMC_ORDER):
-        payload = plan.after
-    else:
-        payload = {"Boot": plan.after}
+    payload, etag_source = plan.request()
     response = common.patch(device, plan.target, payload, etag_source=etag_source)
     common.require_write_success(plan.target, response)
     for delay in (0, 1, 2) if response[0] == 202 else (0,):
         if delay:
             time.sleep(delay)
         current = read_plan_order(device, plan)
-        if confirmed(current, plan.after):
+        if plan.confirmed(current, plan.after):
             return describe(device, plan, order=current,
                             message="Boot order verified in BMC. Reboot separately to apply.")
     raise TransportError("BMC accepted change but persistent boot order did not match on readback")

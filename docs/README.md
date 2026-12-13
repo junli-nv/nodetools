@@ -1,0 +1,44 @@
+# 文档索引 / Documentation index
+
+从用途选择文档，现行规则、开发方法和历史证据分别维护。
+
+| 用途 / Purpose | 文档 / Document | 维护职责 / Ownership |
+| --- | --- | --- |
+| 使用与安装 / Usage | [中文 README](../README.md) · [English README](../README.en.md) | 安装、命令、日常操作 |
+| 库存示例 / Inventory | [唯一示例](../inventory.example.ini) | 按厂商/机型及 NVL 三角色照改；占位符须替换 |
+| 支持范围 / Support | [支持目录](SUPPORTED_PLATFORMS.md) | 区分适配代码、逐能力实测与未覆盖范围 |
+| 规范 / Requirements | [中文标准](BMC-ADAPTATION-STANDARD.md) · [English](BMC-ADAPTATION-STANDARD.en.md) | 唯一规范来源；条目、门槛、版本与例外 |
+| 开发 / Implementation | [开发指南](DEVELOPMENT.md) · [English](DEVELOPMENT.en.md) | 模块职责、接口扩展和验证方法 |
+| 代理执行 / Agent execution | [AGENTS.md](../AGENTS.md) | 改动前阅读、执行约束、完成检查；引用规范而非另建标准 |
+| 核查 / Checklist | [检查表](NEW-MODEL-CHECKLIST.md) · [English](NEW-MODEL-CHECKLIST.en.md) | 按规范条目执行，不额外定义门槛 |
+| 报告模板 / Optional template | [空白模板](templates/new-model-onboarding.md) · [English](templates/new-model-onboarding.en.md) | 仅在任务需要报告时复制，不自动产生实机报告 |
+| 当前整改 / Current work | [整改计划](BMC-ADAPTATION-PLAN.md) · [English](BMC-ADAPTATION-PLAN.en.md) | 阶段、退出条件、落实范围；不代替支持证据 |
+| 原始资料 / Evidence | [资料布局](hardware/README.md) · [总索引](hardware/MANIFEST.json) | 按厂商/机型集中 BIOS 与 Redfish；保留原始内容、范围及校验和 |
+| 精确请求 / Read certification | [certified-reads.json](certified-reads.json) | 逐能力、机型、固件的正常请求和回放契约 |
+| 支持元数据 / Packaged support | [support-evidence.json](../nodetools_runtime/support-evidence.json) | CLI 发布的实测能力范围，与认证记录同步 |
+| GB300 既有验证 / Prior validation | [范围说明](NVL-VALIDATION.md) · [English](NVL-VALIDATION.en.md) · [固定基线](NVL-VALIDATED-BASELINE.json) | 保留 SMC/Wistron/Lenovo 历史验证，不猜测未找回的组件绑定 |
+| 实机历史 / Hardware history | [验证记录](HARDWARE-VALIDATION.md) · [English](HARDWARE-VALIDATION.en.md) | 原型号/固件、成功、失败和缺口，不代表本版本重测 |
+| 迁移历史 / Migration history | [阶段记录](MIGRATION-HISTORY.md) · [English](MIGRATION-HISTORY.en.md) | 保留阶段性实现与结论，废弃结构不再作为现行要求 |
+| 只读审计 / Read audits | [READ-AUDIT.md](READ-AUDIT.md) | 可重复工具用法、输出与凭据规则 |
+| BMC 账号 / BMC users | [BMC-USERS.md](BMC-USERS.md) | 通过 OS SSH 管理账号的操作与验收边界 |
+
+## 阅读顺序 / Reading order
+
+新增或整改机型：标准 → 开发指南相关章节 → 既有资料与验证基线 → 检查表 → 实现与回归。
+代理还须先读根 AGENTS.md。默认实机核查只读；电源只查状态。写操作遵循已有授权范围。
+保存的样本优先用于离线验证；不能将只读样本、代码可选或自动测试等同于控制/性能/物理规模认证。
+
+For model work, read the standard, relevant implementation sections, existing evidence
+and validation baseline, then the checklist. Agents also read root AGENTS.md.
+The Chinese standard is canonical; English requirements keep the same version and clause IDs.
+
+## 同次更新 / Update together
+
+改变命令时更新帮助、README、示例和相关操作说明；改变接口时更新开发方法及回归；
+改变门槛时更新双语标准版本/条目、检查表、模板和 AGENTS 引用；
+改变支持范围时更新认证/发布元数据、资料清单与严格回放。
+移动资料须保持原始响应、BIOS JSON 和校验值；历史失败及证据缺口不能消失。
+
+检查本地链接（含章节锚点）、版本/条目、路径和实际示例解析，运行完整 pytest 与 git diff --check。
+文档检查通过只证明一致性，不构成设备验收。不要在动态文档写一个无提交范围的“当前测试总数”；
+测试数量和具体实机结果应随明确的验证记录或交付提交报告。

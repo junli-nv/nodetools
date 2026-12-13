@@ -6,7 +6,7 @@ import time
 from functools import lru_cache
 
 from . import caps, fan_profiles, model, oem, scan, subjects
-from .caps import nvos
+nvos = oem.CAPABILITY_BACKENDS["nvos"]
 from .config import DEFAULT_REDFISH_CONNECT_TIMEOUT
 from .diagnostics import debug
 from .subjects import netboot

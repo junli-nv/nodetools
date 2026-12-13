@@ -413,6 +413,10 @@ class AivresRedfish(Oem):
             return out
         return _body_lines(value, pretty=True)
 
+    def netboot_preplan(self, device, path, adapters, filters, family, action):
+        from nodetools_runtime.oem.vendors.aivres import netboot
+        return netboot.plan(device, path, adapters, filters, family, action)
+
 
 class Aivres(AivresRedfish):
     """Legacy vendor entrypoint; model layouts live in sibling adapters."""

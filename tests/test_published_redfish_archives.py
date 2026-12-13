@@ -7,11 +7,11 @@ import pytest
 from nodetools_runtime import cli, redfish_snapshot, runtime
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
-ARCHIVE_ROOT = DOCS / "redfish-archives"
+ARCHIVE_ROOT = DOCS / "hardware"
 def load_archive_index(directory):
     index = json.loads((directory / "MANIFEST.json").read_text())
     assert index["schema"] == 2 and "samples" not in index
-    assert (index["platform"], index["generation"]) == (directory.parent.name, directory.name)
+    assert directory.name == "redfish-archives" and index["platform"] in directory.parts
     samples, missing, paths, models = [], [], set(), set()
     for entry in index["models"]:
         assert set(entry) <= {"oem", "role", "model", "firmware", "missing_firmware", "manifest"}
@@ -50,7 +50,8 @@ def load_archive_index(directory):
 
 
 MANIFESTS = {path.parent: load_archive_index(path.parent)
-             for path in sorted(ARCHIVE_ROOT.glob("*/*/MANIFEST.json"))}
+             for path in sorted((p for p in ARCHIVE_ROOT.rglob("MANIFEST.json") if p.parent.name=="redfish-archives"))}
+assert MANIFESTS, "Hardware archive discovery must not silently find zero indexes"
 CERTIFICATES = json.loads((DOCS / "certified-reads.json").read_text())["records"]
 
 

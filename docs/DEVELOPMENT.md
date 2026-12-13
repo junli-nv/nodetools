@@ -1,5 +1,9 @@
 # 开发者文档
 
+[文档索引](README.md) · [English](DEVELOPMENT.en.md)
+
+本指南说明当前实现与扩展方法；[标准正文](BMC-ADAPTATION-STANDARD.md)集中定义要求，[AGENTS.md](../AGENTS.md)规定代理执行检查，[检查表](NEW-MODEL-CHECKLIST.md)对应执行项。已有实测结果放在[历史验证记录](HARDWARE-VALIDATION.md)，不与长期规则混排。仅在任务要求报告时使用核查模板。
+
 > **认证硬门槛：无对应实机样例，不得宣布验收完成。**
 > 平台核查首先检查样例。每个新增认证或重新验收的厂商、角色、平台、
 > 代际、BMC 实报型号、固件及实际布局组合，均须留存可复核证据。
@@ -12,6 +16,8 @@
 
 
 本文说明 nodetools 的设计思路、模块职责、扩展方式和验证方法，供后续继续开发。
+
+目录/适配器采用稳定产品型号；原始上报身份及 BIOS/BMC 版本分别记录，见 [MODEL-01](BMC-ADAPTATION-STANDARD.md#MODEL-01)。
 
 ## 1. 背景与目标
 
@@ -26,7 +32,7 @@ nodetools 把它们收敛成一个 **按角色分前缀** 的命令族，命名�
 - 读取路径做成 **回退阶梯**，一套实现覆盖所有 ODM；
 - 设备、凭据、角色、ODM 都从 inventory + 运行时探测得到，不再写死在脚本里。
 
-已实现三组对象：**fan / psu / temp**（传感器，三种角色各一套）、
+已实现三组对象：**fan / psu / temp**（按角色适用，NVSwitch 无 fan 命令）、
 **power / eventlog / inventory**（信息，三种角色各一套）与
 **boot / bootorder / netboot / macs / bios**（启动，仅 compute），结构预留了继续加
 对象（BMC 信息、按键/复位、IB/SPX 交换机等）。
@@ -81,8 +87,8 @@ nodetools (入口)
        │    ├─ model.py       角色/ODM 读取（odm_for）+ 分类（classify）
        │    ├─ caps/*.py      传感器收集器（回退阶梯）
        │    ├─ subjects/*.py  信息对象（power/eventlog/inventory，逐行输出）
-       │    ├─ oem/{hgx,nvl}/*.py       ODM 差异（附加路径 + 控制动作 + 信息覆盖）
-       │    └─ transport/*.py Redfish / IPMI / racadm
+       │    ├─ oem/vendors/<vendor>/generic|hgx|nvl/*       ODM 差异（附加路径 + 控制动作 + 信息覆盖）
+       │    └─ transport/*.py Redfish / IPMI / SSH 基础传输
        └─ report.py      输出格式化（传感器 CSV/汇总 + 信息逐行）
 ```
 
@@ -115,7 +121,7 @@ argv
 | `ladder.py` | "按顺序试，返回第一个非空" | 收集器的核心控制流 |
 | `transport/redfish.py` | Redfish `get/get_raw/post/patch` | `verify=False`，连接超时 3s |
 | `transport/ipmi.py` | ipmitool 封装，`sdr` / `raw` | 双模式传密码，见第 5 节 |
-| `transport/racadm.py` | Dell racadm | 不可用时 `available()` 返回 False |
+| `oem/vendors/dell/racadm.py` | Dell racadm | 不可用时 `available()` 返回 False |
 | `caps/common.py` | Reading 构造、health/speed/num、集合/传感器枚举、`rung_chassis` | 共享工具 |
 | `caps/{fan,psu,temp}.py` | 三个传感器能力的回退阶梯 | 见第 4 节 |
 | `subjects/common.py` | 信息对象工具：`resource`/`entries`/`log_lines`/`column_t`/`jq`/`post`/`patch` | 逐行输出的共享工具 |
@@ -123,14 +129,14 @@ argv
 | `subjects/{boot,bootorder,netboot,macs,bios}.py` | 五个启动对象的 handler（仅 compute），转 `device.odm.<subject>` | 见第 4c 节 |
 | `console.py` | `nodeconsole`：`_argv`/`open_one`/`close_all`/`attach`（IPMI SOL，legacy 端口 + pty 交互） | 见第 4d 节 |
 | `oem/base.py` | `Oem` 基类（GBXX 参考）+ `power`/`nvswitch_power`/`eventlog`/`firmware_inventory`/`boot`/`bootorder`/`macs`/`bios`/`netboot`/`vm` + `_ipmi_raw` | 端点缺失时 vendor 回退到这里 |
-| `oem/{hgx,nvl}/<odm>.py` | 单个 ODM 的控制动作/专用 chassis/信息覆盖 | 读数据主要靠通用阶梯 |
+| `oem/vendors/<vendor>/generic|hgx|nvl/<model>.py` | 单个 ODM 的控制动作/专用 chassis/信息覆盖 | 读数据主要靠通用阶梯 |
 | `runtime.py` | `build_device`（附 scan profile）、`Runner`/`InfoRunner` 并行、`Scanner`、错误隔离 | 每台独立 try/except |
 | `report.py` | 传感器行/汇总（按对象选字段顺序）+ 信息逐行（`format_lines`） | 兼容 `grep -v ,OK` |
 
 ## 4. 收集阶梯（回退顺序）
 
 每个能力都是"依次尝试，返回第一个有数据的后端"，用 `ladder.first` 实现。
-这样即使 ODM 判断错误，只要有一条通用路径通，就能读到数据。
+回退必须限定在本能力范围，校验资源身份和完整结果，不能仅凭非空响应接受数据。
 
 - **fan**：`ThermalSubsystem/Fans`（逐成员取 `.SpeedPercent.SpeedRPM|Reading`）
   → `Thermal.Fans[].Reading` → `Sensors`（名字含 `fan`）→ IPMI `sdr type Fan`。
@@ -160,7 +166,7 @@ eventlog 的 BMC/HMC 带 `[BMC]`/`[HMC]` 前缀），`report.render` 检测到�
 
 派发规则（`subjects/{power,eventlog,inventory}.py`）：
 
-- `runtime.InfoRunner` 按平台、OEM、设备角色和代际选择适配器。
+- `runtime.InfoRunner` 按平台、产品归属、组件 OEM、设备角色、代际和具体机型选择适配器。
 - NVSwitch 和 Power Shelf 各自分派。NVIDIA 旧版路径保留在基础适配器里，其他设备按
   Redfish 资源发现。共享 BMC 时可用 `system_id`、`manager_id` 或 `chassis_id` 指定设备。
 - Compal NVSwitch 可从 `Systems` 发现 `Systems/Self` 并读取电源状态。旧 `nvswpower.cpl`
@@ -187,44 +193,16 @@ eventlog 的 BMC/HMC 带 `[BMC]`/`[HMC]` 前缀），`report.render` 检测到�
 
 ## 4c. 启动对象（boot / bootorder / netboot / macs / bios）
 
-启动对象**只对 compute tray 有意义**：`config.INFO_SUBJECTS` 里把
-`boot/bootorder/netboot/macs/bios/vm` 标为 `("compute",)`，因此只会生成 `node*` 前缀
-的命令，`nvsw*`/`ps*` 不生成。输出规则同信息对象（逐行、已带 `<node>: `）。
+这些对象仅面向 compute，通过适配器接口派发；专用端点和响应语义由厂商实现。
 
-- **boot** — `nodeboot` 默认调用 IPMI `chassis bootdev`。`--backend redfish` 先确定安全的 Systems 实例，再提交设备公布支持的 `Once` 覆盖。内部适配器仍可使用 `Oem.boot`。Supermicro B300 的 `bios` 需指定 UEFI 并读回单次启动标志。
-- **bootorder** — `Oem.bootorder`：`BootOptions?$expand` 取 `Id`/`DisplayName`/
-  `UefiDevicePath`，再用 `Systems/<id>` 的 `Boot/BootOrder` 逐项匹配（先按去掉
-  `Boot` 前缀的数字 `grep -w`，再退回整串）。基类字段带 JSON 引号（对应 `jq` 不加
-  `-r`）；ODM 用 `bootorder_quoted=False` / `bootorder_sep=","` / `bootorder_expand`
-  改为裸字段。
-- **macs** — `Oem.macs`：从 BootOptions 的 `UefiDevicePath` 里挑出 PXE 项，按旧脚本
-  `sed`/`awk` 的字段序取 MAC 与 bus（注意：旧管道实际把 **IPv4 字段**当 macA，因此
-  输出里的 "mac" 只有在 `UefiDevicePath` 中 MAC 位于 IPv4 之前时才是真正的 MAC），
-  再补 `Managers/<bmc>/EthernetInterfaces` 的 BMC MAC。
-- **bios** — `Oem.bios`：`Systems/<id>/Bios` 的 `Attributes` 逐键 `key=value`，
-  按厂商 grep 掉噪声键。`base`/`pending` 只在 Lenovo/SMC 有写入路径。
-- **netboot** — `subjects.netboot` 只读列出 PXE 项，以有效 MAC 将启动项与
-  `boot_nics` 发现的网卡关联。`prefer` 在整批预检通过后更新持久顺序。Supermicro
-  使用 `FixedBootOrder` 和 `UEFINetwork`，NVL 使用 BMC 公布的 BootOrder 设置资源
-  或系统 `BootOrder`。提交前检查顺序是否变化，提交后回读。旧 `pxe` 走 OEM 动作。
-- **vm** — `Oem.vm(device, action, options)`：虚拟媒体（**写操作**）。基类对应
-  NVIDIA/AMI：动态发现非 `HGX` 的 `BMC_ID` 与首个 `CD*`/`USB*` 接口，`enable` 走
-  `AMIVirtualMedia.EnableRMedia`，`mount`/`eject` 走 `VirtualMedia.InsertMedia`/
-  `EjectMedia`；Compal/Netweb/Aivres/SMC/Dell 各自覆写端点与动作集（Dell 走
-  `racadm remoteimage`）。`options.image`/`vm_user`/`vm_password` 来自 `nodevm` 的
-  位置参数与 `--vm-user`/`--vm-password`（`arguments._add_info_opts` 对 `vm` 追加）。
+- `nodeboot`：一次性覆盖，默认 IPMI；显式 Redfish 校验所选 System 和支持目标。
+- `nodebootorder`：持久顺序和启动项名称/路径，pending 与一次性覆盖分别处理。
+- `nodemacs`：查询有效主机物理端口地址，排除 BMC 管理口，完整覆盖按机型证据验收。
+- `nodebios`：查询 active/pending；set/base/opt 独立控制，校验能力/注册表、暂存并完整回读。
+- `nodenetboot`：默认只读列 PXE；prefer 整批预检、检查冲突并回读。通用 Plan 声明读取/请求/描述/比较，SMC/Aivres 在厂商目录实现计划。
+- `nodevm`：status 只读，每次 mount/insert 先完成厂商 vm_prepare，确认服务生效和槽位可用。enable/mount/eject 是写操作，响应不明时不盲目重试。
 
-> 已知偏差（与旧脚本不完全逐字一致）：
-> - SMC `nodenetboot` 与 `nodebios base` 的旧脚本**没有** `<node>: ` 前缀，框架会给
->   每行补前缀；
-> - Lenovo `nodebios base` 的 pretty JSON 用 `json.dumps(indent=2)` 近似 `jq` 的格式；
-> - `nodevm` 的 AMI `EnableRMedia` 在旧脚本里带 `If-None-Match: not_match` 头，当前
->   transport 不支持自定义头（见下）；Aivres `media`/`insert`/`eject` 的原始响应
->   用紧凑 JSON 近似旧脚本直出的 curl body。
-
-> `nodebootorder`/`nodemacs`/`nodebios`/`nodevm status` 是只读；`nodenetboot prefer`/`pxe` 与
-> `nodebios base`、`nodevm` 的 `enable`/`mount`/`insert`/`eject`/`umount`/
-> `stop` 会**修改** BMC/BIOS。
+通用 Redfish 传输支持请求头，须保留 ETag 等必要条件。完整流程见 BIOS 和 RemoteMedia 准备检查章节。
 
 ## 4d. 控制台（nodeconsole）
 
@@ -267,7 +245,7 @@ eventlog 的 BMC/HMC 带 `[BMC]`/`[HMC]` 前缀），`report.render` 检测到�
 
 ### BMC 机型适配规范
 
-规范正文以 [BMC 机型接入与适配标准 v1.3](BMC-ADAPTATION-STANDARD.md) 为准，覆盖新增机型、已有实现整理、公共优化及固件复核。每次按条目使用 [检查表](NEW-MODEL-CHECKLIST.md) 和 [空白模板](templates/new-model-onboarding.md)。实现、自动回归、只读/控制实机及物理批量分别验收；默认核查只读，电源默认仅查状态。厂商实现细节保留在本指南和代码中，不重复维护另一套门槛。
+规范正文以 [BMC 机型接入与适配标准 v1.4](BMC-ADAPTATION-STANDARD.md) 为准，覆盖新增机型、已有实现整理、公共优化及固件复核。每次按条目使用 [检查表](NEW-MODEL-CHECKLIST.md) 和 [空白模板](templates/new-model-onboarding.md)。实现、自动回归、只读/控制实机及物理批量分别验收；默认核查只读，电源默认仅查状态。厂商实现细节保留在本指南和代码中，不重复维护另一套门槛。
 
 后续新增、整改与重构必须遵循厂商优先组织及[整改计划](BMC-ADAPTATION-PLAN.md)：NVL 按 GB200/GB300 展开三个角色，迁移前后核对覆盖、兼容和全部已有样本回归。
 
@@ -285,19 +263,12 @@ eventlog 的 BMC/HMC 带 `[BMC]`/`[HMC]` 前缀），`report.render` 检测到�
 
 ### 已确认的目录与变更约束
 
-后续新增、整改与重构必须使用 `vendors/<vendor>/generic|hgx|nvl`：
-- `generic`：普通服务器的具体机型；`hgx`：经产品身份确认的 HGX 机型，不能等同于所有 GPU 服务器。
-- `nvl`：按 `gb200`、`gb300` 等具体型号组织，每个型号登记 `compute_tray`、`nvswitch_tray`、`powershelf` 三个角色。仅为已实现角色创建执行入口，缺口明确记录，不创建空实现或凭空宣称支持。
-- 每个具体机型独立登记并有实现入口，CPU、内存、板卡差异不拆机型；相同协议与流程可以共用，具体机型不得继承另一个具体机型取得能力。
-- Delta、Flex、LiteOn、Megmeet 在现有范围内是 powershelf 组件厂商。共用协议可复用，但产品 powershelf 入口必须放在整机厂商的 NVL 具体型号中，不将组件供应商另列为整机。代际和型号仅按已确认资料登记，不一律归为 GB300。
-- 整机厂商的 NVL 产品可以通过 powershelf 入口引用有证据的组件实现；分别记录产品归属、组件实际厂商和 BMC 体系。不从计算节点厂商推断供电或交换组件，也不伪造整套产品绑定。共享层可以承载未限定代际的流程，不冒充某个型号已认证。
-- 删除厂商目录之外旧的 `oem/generic`、`oem/hgx`、`oem/nvl`，同步迁移内部引用、测试及活动证据索引。不保留旧目录壳、虚拟命名空间或伪造类模块身份。以新标准为准；无额外负担的既有用法可保留，与新标准冲突的旧接口和测试直接整改并说明迁移，不为兼容增加包袱。
-- 活动证据类标识只能一一迁移，不扩大认证或历史例外；原始归档和证据适用范围保留。
-- 不得自行改称 `server`、`gpu` 或改变已确认的分类、命名、层级及支持边界。确需调整时先说明原因、影响和迁移方案，与用户讨论并取得明确同意后再实施；约定内已授权的工作不重复索取确认。
-
-目录表达代码组织，不能代替实际资源、产品归属和能力证据。没有实现的分类不要求建立空目录。
+遵循标准 [ARCH-01](BMC-ADAPTATION-STANDARD.md#ARCH-01)、[LAYER-01](BMC-ADAPTATION-STANDARD.md#LAYER-01)、[DATA-01](BMC-ADAPTATION-STANDARD.md#DATA-01) 和 [INVENTORY-01](BMC-ADAPTATION-STANDARD.md#INVENTORY-01)。目录及变更治理规则只在标准正文维护；整改计划跟踪落实工作，历史阶段结果不作为现行要求。
 
 ### 公共框架与厂商适配
+
+按标准 v1.4 的 LAYER-01、DATA-01、INVENTORY-01 执行：共用层不放厂商实现，powershelf 按机型独立；资料统一到 docs/hardware/，库存示例只有 inventory.example.ini。
+
 
 - **公共层定义兼容性契约。** 命令派发、适配器基类、共享传输和数据模型构成框架。
   已有的参数和默认值、适配器入参与返回值、输出结构、错误和回退语义都属于契约。
@@ -315,10 +286,10 @@ eventlog 的 BMC/HMC 带 `[BMC]`/`[HMC]` 前缀），`report.render` 检测到�
 
 ```
 [compute]
-vdc1-pro2-t10-gpu-cp-01 host=10.128.235.129
+example-node01 host=192.0.2.10
 [compute:vars]
 bmc_user=root
-bmc_password=0penBmc
+bmc_password=CHANGE_ME
 [all:vars]
 timeout=5
 [nodehealth:defaults]
@@ -391,9 +362,9 @@ DeviceType：`PhysicalNode` / `Switch` / `PowerShelf`）：
 
 选择器支持：组名 / 单主机名 / hostlist 模式，逗号分隔可混用。
 角色由**命令前缀**决定（`node*`/`nvsw*`/`ps*`）；compute / nvswitch / powershelf
-**各自有独立的 psu/temp/fan 传感器**，不能混在一起看，因此：
+传感器适用范围不同，NVSwitch 不提供 fan 命令，结果不能混在一起看，因此：
 
-- 不带 noderange → 查该角色的整个分组；
+- 不带任何参数 → 显示帮助；查角色分组须显式使用 `--all` 或 `--group`；
 - 带 noderange → 先解析，再按该角色过滤（跨角色的主机会被跳过并在 stderr 提示）；
 - `nodelist`/`nodeping` 不限定角色，覆盖整个 inventory。
 
@@ -405,7 +376,7 @@ reachable=$(./nodeping --long vdc1-pro2-t10-gpu-cp-[01-18] \
 
 ### 平台、OEM、角色与缓存
 
-`runtime.build_device` 读取 BMC 服务根和首个 Manager/System 的身份信息。`model.platform_for` 区分 HGX（B200/B300）和 NVL（GB200/GB300），`model.odm_for` 独立识别厂商。角色来自 inventory 的显式 `role=` 或角色组。`oem.for_device` 用平台和 OEM 选择适配器。同一 NVL 平台的不同 OEM 可以走不同适配器。库存可用 `platform=` 和 `oem=` 显式覆盖。
+`runtime.build_device` 按产品归属、组件 OEM、平台（generic/hgx/nvl）、角色、代际和具体机型选路。已验证 inventory-fixed 能力直达已知资源；配置或有效模板不足时才发现必要身份/资源。显式资源 ID 优先。product_vendor 表示 NVL 整机产品，oem 表示实际被管理组件。
 
 同一厂商有多种平台时，可以在 `oem/__init__.py` 中用 `(platform, oem, role, generation)` 注册专用适配器。Dell NVL 计算节点由 `oem/vendors/dell/nvl/common.py` 提供 Redfish 虚拟介质状态查询，写操作需验证后再启用。 跨代共用的适配器把 `generation` 设为 `None`。设备身份与接口可参考 [NVIDIA RMS 硬件兼容表](https://docs.nvidia.com/rms/documentation/reference/hardware-compatibility-list/)。写操作需要按设备和固件版本验证后再注册。
 
@@ -443,55 +414,11 @@ KAYTUS 保留独立 OEM 标识。必要时用 `platform=`、`oem=`、`generation
 
 ### Wistron GB300 NVL 实机接口
 
-Wistron `GB300 Bianca PDB`（BMC `01.05.26.0305`）的主系统是 `Systems/system`，
-关联管理器为 `Managers/BMC_0`。独立的 `Systems/HGX_Baseboard_0` 由
-`Managers/HGX_BMC_0` 管理，并公布 GPU 资源。固件可能把同一个模块序列号
-填到多颗 GPU 上。此时 `nodeinventory --gpu` 将逐卡序列号标为缺失，并显示逐卡 UUID。
-
-实测 `nodebmc info/time`、`nodefw show`、`nodemon` 和配套 Delta 电源架的
-`psfan` 都能读取数据。`nodemon` 读取托盘总功率及两路 PDB HSC 功率。
-`nodebios --set` 可写入 pending，再恢复原值。当前固件不具备 `base` 和 `bf3`
-预设需要的字段。PXE 验证用 `nodenetboot prefer --mac` 提升一个端口并回读完整
-`BootOrder`，然后恢复原顺序，并确认已有的启动覆盖保持原值。
-
-#### Wistron GB300 默认直读验收
-
-计算托盘 inventory 配置 platform=nvl、oem=wistron、generation=gb300 后，默认主系统使用 Systems/system。显式 system_id 仍优先。MAC 正常路径只需 1 次 GET、7 条 PXE IPv4 记录。展开不可用时只回退到同一系统的 BootOptions 集合。
-
-| 设备与 BMC 固件 | 命令 | GET / NVOS 查询 | 读数 |
-| --- | --- | ---: | ---: |
-| Wistron GB300 Bianca PDB 01.05.26.0305 | nodefan / nodepsu / nodeinlet / nodemon | 1 / 2 / 1 / 4 | 16 / 2 / 1 / 4 |
-| Delta NVIDIA_PMC 3.1.6 | psfan / pspsu | 1 / 13 | 12 / 6 |
-| NVIDIA N5500_LD 88.0002.1961 | nvswpsu / nvswtemp | 1 / 1（NVOS） | 1 / 8 |
-
-nodepsu 默认输出两路 HSC 输入功率；--details 保留完整的功率、电流、电压和温度遥测。Delta 的 13 次请求包含集合、六个 PSU 详情和六个 Metrics。
-
-| 设备 | 新增直读验收项 | GET | 输出 |
-| --- | --- | ---: | --- |
-| Wistron GB300 | `nodetemp` | 10 | 57 个温度位置，含 BMC 返回的 4 个 SSD 空值 |
-| Wistron GB300 | `nodeinventory --details` | 45 | 2 条系统和 43 条机箱身份，用时 22.7 秒 |
-| Wistron GB300 | `nodeeventlog bmc` | 1 | BMC 返回空事件集合 |
-| Delta NVIDIA_PMC | `pstemp` / `pspower` / `pseventlog` / `psinventory` | 1 / 1 / 3 / 1 | 33 条温度、1 条电源状态、5 条事件、4 条固件记录 |
-
-硬件清单先获取完整的机箱成员，再用四路并行请求读取身份，所有请求共用节点超时。实机的机箱展开分页会漏成员。直读按平台、厂商、角色和代际选择。
-
-在单台空闲托盘的 Slurm 独占分配上实测风扇 `max` 和 `auto`，16 个转子均为 OK。初始 13,845–25,869 RPM，最大模式 28,912–33,897 RPM，恢复自动后 13,845–23,976 RPM。
-
-单机架批量验收覆盖 18 台计算托盘、8 台电源架和 9 台 NVSwitch。1,008 台 Wistron 计算托盘经复测后，风扇和 HSC 均通过 846 台。`n03–n10` 和 `p08` 的 162 台 BMC 连接超时。
-
-[GB300 NVL 归档清单](redfish-archives/nvl/gb300/MANIFEST.json) 记录部分快照和定向补采数据。事件正文留在私有验收记录中。
+[历史实机记录](HARDWARE-VALIDATION.md#wistron-gb300-nvl-实机接口).
 
 ### HGX B300 实机接口
 
-Supermicro `SYS-822GS-NB3RT`（BMC `01.12.02.03`）使用主机机箱 `Chassis/1`，
-其 GPU 底板还报告 HSC/HSCC。`nodepsu` 对主机电源按序列号合并新旧资源。
-Aivres/KAYTUS `KR9288-X3-A0-F0-01`（BMC `2.03.ef`）使用 `Systems/1`
-和 `Managers/1/VMMService`；`Systems/NV` 提供 GPU 序列号。
-两款机器已实测 BIOS 暂存、PXE 设置和风扇切换。Supermicro 写入 `Bios/SD`。SYS-822GS-NB3RT 的 `base` 区分待生效值和当前值，
-等待固件同步后单独执行电源循环，再读当前值。[Supermicro FAQ 40119](https://www.supermicro.com/en/support/faqs/faq.php?faq=40119)
-
-KR9288 写入 `Bios/Settings` 时需要父 `Bios` 的 ETag。Supermicro 的介质
-`stop URL` 按精确 URL 分离指定槽，固件可能保留 URL 配置。挂载需等待 Redfish 任务成功并核对 `Inserted`。实机上，KR9288 完成了 NFS 挂载、推出和原挂载恢复，Supermicro 通过 Apache 标准 HTTP 端口完成了 ISO 插入和推出。KR9288 的 `nodenetboot prefer` 把 `NetworkBbsPriority` 写入 `Bios/Settings`，使用父 `Bios` 的 ETag；`status` 可以读回待生效顺序。此操作调整网络启动组内的顺序，硬盘与网络启动组的相对位置保持原样。
+[历史实机记录](HARDWARE-VALIDATION.md#hgx-b300-实机接口).
 
 ### 按机型和角色实现命令
 
@@ -507,18 +434,11 @@ OEM、型号及接口选择实现。同一 OEM 的不同代际或机型如有接
 
 ### Power Shelf PMC 接入
 
-Power Shelf 的 OEM 以 PMC 报告的身份为准，必要时用 inventory 的 `oem=liteon`、
-`oem=delta`、`oem=megmeet` 或 `oem=flex` 覆盖。Lite-On 和 Delta 各用专用适配器。
-Megmeet 和 Flex 分别在 `oem/protocols/megmeet.py` 和 `oem/protocols/flex.py` 接入通用发现。
-未识别厂商使用通用适配器，具体字段和能力以设备实际响应为准。
-旧设备未识别 OEM 或只报告 NVIDIA/DGX 时，保留现有 Delta PSU 传感器的只读回退。
+`product_vendor` 表示整机 NVL 产品归属，`oem` 表示 PMC 实报组件供应商。完整适配、端点、布局和控制在 `oem/vendors/<vendor>/nvl/<model>/powershelf.py` 内独立维护；只共用传输、认证、预算、分页等基础机制，不在 `protocols` 新增共用完整适配器。
 
-新增 PMC 时，先验证标准 Redfish 资源，再按需要在 `oem/__init__.py` 注册
-平台/代际适配器或 OEM/角色适配器。专用 PSU 读取在 OEM 回退表注册。
-记录 PMC 型号、固件和实际接口，保留 `ps*` 命令契约。写操作需单独验证。
-Delta 的固件清单回退有公开文档依据，Delta、Megmeet、Flex 仍待本站实机验证。
+在本机型模块登记已实现的组件身份，经真实 Runner 验证产品角色选路。显式未知组件身份须在 I/O 前拒绝。已有仅按组件选路的入口属于历史用法，不证明整机归属；保留其请求契约，不增加兼容层。
 
-[NVIDIA Power Shelf 厂商与机型资料](https://docs.nvidia.com/multi-node-nvlink-systems/nvfupd-guide/examples/powershelf.html)
+记录 PMC 型号、固件、精确请求、完整读数和独立控制证据。Wistron/Delta 及三家 GB300 保留[既有验证范围](NVL-VALIDATION.md)；可选的 Flex/Megmeet/LiteOn 代码不等于新增实机验收。
 
 ### OEM 能力清单
 
@@ -615,7 +535,7 @@ GitHub Actions 的 `direct-read-contract` 作业运行完整测试。
 
 SMC 新增的可选扩展点为 `psu_read_sensors`：已有 `psu_sensor_chassis` 读取整组传感器，
 不能表达“仅 GET 两个已知功耗传感器”。新扩展点保留原采集阶梯，只有声明它的适配器会使用，
-现有适配器接口和 CLI 不变。SMC 固定路径只注册在 `nvl/smc/compute/gb300`；
+现有适配器接口和 CLI 不变。SMC 固定路径只注册在 `vendors/smc/nvl/gb300/compute_tray.py`；
 GB200 和未知代际继续原有发现流程。
 
 ### IPMI 密码双模式
@@ -713,7 +633,7 @@ AMD 手动 --set 不受此限制。SMC NVL 仍不支持此配置。
 HGX125（B200，BIOS 1.5）已验证
 opt 暂存回读及电源循环后的 8 项 active 值；NUMA 从 4 恢复为 2，
 8 张 B200 及 Slurm 注册通过验收，保留 DRAIN。
-B300 实机 opt、GPU 性能收益尚未验证。证据见 `bios-profiles/smc/`。
+B300 实机 opt、GPU 性能收益尚未验证。证据见 `hardware/smc/hgx/sys-822gs-nbrt/bios-profiles/`。
 
 参考：SMC SYS-112H-TN / X14SBH，单路 Xeon 6760P，BIOS 1.2，
 SPEC CPU2017 报告 cpu2017-20250506-48072 与 cpu2017-20250506-48074：
@@ -729,7 +649,7 @@ HGX 按 CPU 厂商和完整 BIOS 能力选配置，不要求型号白名单。In
 已公布的 Node/Socket Interleaving 和 Virtual NUMA 控制也须关闭。
 所有目标均须固件注册表确认可写及允许值；用父 BIOS ETag 暂存，逐项回读，不自动重启。
 当前 KR9288 / BMC 2.03.ef 未公布 AttributeRegistry，因此拒绝自动 opt；手动 --set 保留。
-SPEC 来源、采用与排除原因、归档证据及未验收范围见 [说明](bios-profiles/aivres/README.md)。
+SPEC 来源、采用与排除原因、归档证据及未验收范围见 [说明](hardware/aivres/hgx/kr9288-x3/bios-profiles/README.md)。
 
 ## 6. 如何扩展
 
@@ -757,19 +677,11 @@ BMC 的 `ThermalMetrics` 单次响应就慢（并发轰同一 BMC 还会成倍�
 
 ### 新增一个信息对象（subject）
 
-1. 在 `config.INFO_SUBJECTS` 加 `对象→支持角色`，并按需在 `config.INFO_ACTIONS`
-   声明动作、`config.INFO_READ_WORDS` 补充"读取"词。
-2. 新建 `subjects/<subject>.py`，实现 `collect(device, action, options) -> list[str]`，
-   返回**完整输出行**（含 `<node>: ` 前缀）；复用 `subjects/common.py` 的工具。
-   若对象有角色专有的固定路径（如 ps 的 NVIDIA 端点），在 `collect` 里先按
-   `device.role` 分流，compute 转 `device.odm.<subject>`（power 的 nvsw 转
-   `device.odm.nvswitch_power`）。
-3. 在 `subjects/__init__.py` 的 `HANDLERS` 注册。
-4. `arguments.INFO_COMMANDS` 会为每个支持角色自动生成 `<prefix><subject>` 命令；
-   补 `pyproject.toml [project.scripts]` 与仓库根的符号链接。
-5. 在 `oem/base.py` 的 `Oem` 加参考实现（GBXX 约定），各 vendor 按旧脚本覆盖；
-   端点缺失时回退 `super()`。
-6. 补 `tests/test_subjects.py`：`FakeRedfish` 增加 `post()`，样板见现有用例。
+1. 在 config.INFO_SUBJECTS、INFO_ACTIONS、INFO_READ_WORDS 声明角色、动作和只读词。
+2. 新建通用 subjects/<subject>.py handler，复用校验/输出工具，专用行为调用适配器接口。
+3. 登记 handler、公开命令、包入口和仓库启动器。
+4. 在 Oem 声明公共接口，厂商/机型目录实现差异；通用 handler 不加入厂商端点分支。
+5. 经真实 Runner/CLI 检查选路、精确请求、完整结果、失败及显式资源，同次更新帮助、示例和指南。
 
 ### 新增一个角色前缀
 
@@ -778,14 +690,12 @@ BMC 的 `ThermalMetrics` 单次响应就慢（并发轰同一 BMC 还会成倍�
 
 ### 新增一个 ODM
 
-1. 新建 `oem/{hgx,nvl}/<odm>.py`，继承 `oem/base.Oem`，设置 `name`、`fan_chassis`，
-   按需实现 `fan_control`。
-2. 在 `oem/__init__.py` 的 `_MODULES` 注册；如有别名加到 `_ALIASES`。
-3. 若该 ODM 的身份字符串特殊，在 `model.SIGNATURES` 里加标记（注意顺序）。
-4. 如果它的**读数据**也和通用路径不同，优先在 `caps/*.py` 的阶梯里加一个
-   针对性的步骤（参考 Wistron 专用 `Sensors/Chassis_0_FAN_*` 就是走
-   `_from_sensors` 命中的），而不是在 ODM 模块里重写整条收集逻辑。
-5. 读取和写入都按[所有管理命令的端点选择](#所有管理命令的端点选择)接入。
+1. 先读标准和检查表，查已有匹配样本。
+2. 在 `oem/vendors/<vendor>/generic|hgx|nvl` 添加机型入口；NVL 交代 compute_tray、nvswitch_tray、powershelf。可复用厂商协议基类，不得继承另一具体机型。
+3. 在 OEM 注册表/目录登记实际身份、角色、代际和机型，仅增加有依据的别名；整机归属与组件身份分开。
+4. 专用端点、布局及语义经公共钩子放在厂商适配器；caps/subjects/transport 不新增厂商分支。完整 powershelf 实现按产品独立。
+5. 经过 Runner/CLI 检查选路、默认精确请求、完整性、显式覆盖和范围内回退；优先回用已保存证据，未覆盖范围单列。
+6. 同次更新唯一 inventory 示例、支持/证据记录和相关文档，按第 7 节验证后推送。
 
 ### Lenovo GB300 compute tray 风扇控制
 
@@ -798,7 +708,7 @@ BMC 的 `ThermalMetrics` 单次响应就慢（并发轰同一 BMC 还会成倍�
 
 ### 新增一个传输
 
-新增 `transport/<name>.py`，暴露最小接口（如 `get/post`），在 `runtime._device`
+新增 `transport/<name>.py`，暴露最小接口（如 `get/post`），在 `runtime.build_device`
 里按需装配到 `Device`。错误统一抛 `errors.TransportError`。
 
 ## 7. 测试与验证
@@ -942,17 +852,7 @@ NVSwitch 和 Power Shelf 选至少一台代表设备，各跑一遍适用的只�
 
 #### HGX 只读命令实机记录
 
-HGX390（KAYTUS KR9288-X3-A0-F0-01，BMC 2.03.ef）与 HGX654
-（Supermicro SYS-822GS-NB3RT，BMC 01.07.04.00）按上表逐项巡检。
-两台均通过可达性、传感器、监控、电源状态、BIOS 当前/待生效、启动项、
-网卡、虚拟介质、FRU、BMC 信息和时钟、任务列表及详情。
-HGX390 的 BIOS 待生效区为空，任务详情使用 BMC 返回的 BIOSSetup；
-HGX654 的任务详情使用 ID 1。
-
-HGX390 的事件日志、完整清单、固件列表和固件任务查询通过。
-HGX654 复测通过。`nodeeventlog status` 用分页读取全部 4096 条记录。
-`nodefw show` 和兼容入口 `nodeinventory` 共用固件读取，分页展开全部 80 个成员。
-`nodefw show` 还包含 BIOS 和 BMC 资源摘要。`nodefw status` 返回 4 个任务。
+[历史实机记录](HARDWARE-VALIDATION.md#hgx-只读命令实机记录).
 
 #### 计算托盘 MAC 验收
 
@@ -971,7 +871,7 @@ HGX654 复测通过。`nodeeventlog status` 用分页读取全部 4096 条记录
 
 Supermicro 使用系统 EthernetInterfaces，Aivres/KAYTUS 使用机箱 NetworkAdapters 的端口及设备功能。
 每个固件组合的 GET 顺序、读数和脱敏 fixture 见 `certified-reads.json`。这两款 B300 可以用
-inventory 中经 BMC 核对的 `system_model` 启用机型直读，参见 `inventory.hgx.example.ini`。
+inventory 中经 BMC 核对的 `system_model` 启用机型直读，参见 `inventory.example.ini`。
 其余机型的计算托盘 Redfish MAC 仍待验收。
 
 BCM 实际库存覆盖 254 台已识别节点。批量风扇与 PSU 各有 253 台通过完整性检查。
@@ -980,29 +880,7 @@ HGX169 的 6 个风扇读数都标为 Absent，HGX613 的 BMC 只报告 5 个 PS
 
 #### HGX 直读覆盖表
 
-两款 B300 实机分别用自动发现和显式 inventory 配置验收
-（`platform=hgx`、`generation=b300`、`oem=smc` 或 `oem=aivres`）。
-传感器 ID、名称和输出字段一致。确认机箱覆盖后，可设 `temp_chassis_id=1`
-读取 `Chassis/1/Thermal`。固定端点无读数时，温度采集会回退到发现路径。
-
-| 机型或适配器 | 适配器内置直读 | 实机风扇 | 实机 PSU | 实机温度 |
-| --- | --- | --- | --- | --- |
-| Supermicro SYS-822GS-NB3RT | fan, PSU, temp, inlet, monitor, compute MAC | 6 (6 → 1) | 6 (13 → 8) | 35 (91 ‡ → 1) |
-| Aivres/KAYTUS KR9288-X3-A0-F0-01 | fan, PSU, temp, inlet, monitor, compute MAC | 40 (6 → 1) | 8 (6 → 1) | 71 (12 → 1) |
-| AMI HGX | fan, PSU | 待验收 | 待验收 | 待验收 |
-| BYD HGX | fan | 待验收 | 待验收 | 待验收 |
-| Compal HGX | fan, PSU | 待验收 | 待验收 | 待验收 |
-| Dell HGX | fan, PSU, temp | 待验收 | 待验收 | 待验收 |
-| Gigabyte HGX | fan, PSU | 待验收 | 待验收 | 待验收 |
-| Lenovo HGX | fan, PSU | 待验收 | 待验收 | 待验收 |
-| Netweb HGX | fan, PSU | 待验收 | 待验收 | 待验收 |
-| NVIDIA DGX B200/B300 | fan, PSU | 待验收 | 待验收 | 待验收 |
-
-单元格为传感器数及自动发现 → 直读的 Redfish 调用数。
-‡ Supermicro 自动发现的 91 次调用中，节点时限内收到 33 次 HTTP 响应。
-它的 35 个温度传感器中有 1 个在两种路径下都无数值。
-其他机型和命令仍需逐项实机验收。
-
+[历史实机记录](HARDWARE-VALIDATION.md#hgx-直读覆盖表).
 
 ### 直读验收后的 Redfish 归档
 
@@ -1018,14 +896,14 @@ HGX169 的 6 个风扇读数都标为 Absent，HGX613 的 BMC 只报告 5 个 PS
 
 每个通过实机验收的机型、代际、固件及布局组合，都要把审查过的脱敏主归档
 `*.redfish.json.gz` 随验收改动提交并推送到 GitHub。统一存放在
-`docs/redfish-archives/<platform>/<generation>/`。`MANIFEST.json` 使用 schema 2，
+`docs/hardware/<vendor>/<generic|hgx|nvl>/<model>/[<role>/]redfish-archives/`。各 redfish-archives/`MANIFEST.json` 使用 schema 2，
 只索引厂商、角色、型号、固件及子清单路径。详细记录按型号拆到
-`manifests/<oem>/<role>/<model>.json`，同型号的固件、采集范围、缺口和回放放在一起。
-子清单的 `samples[].file` 相对平台/代际目录。同目录的 `SHA256SUMS` 覆盖总索引、
+`manifests/<role>/<model>.json`，同型号的固件、采集范围、缺口和回放放在一起。
+子清单的 `samples[].file` 相对各自 redfish-archives 目录。同目录的 `SHA256SUMS` 覆盖总索引、
 全部子清单和压缩归档。新增证据时同步更新这三部分，见
-[归档目录说明](redfish-archives/README.md)。
+[归档目录说明](hardware/README.md)。
 推送前复查归档内的现场标识和凭据，验证校验和并运行对应的离线回放。
-现有示例见 [HGX B300 归档清单](redfish-archives/hgx/b300/MANIFEST.json)。
+现有示例见 [HGX B300 归档清单](hardware/MANIFEST.json)。
 
 验收流程先以 `redfish dump --path` 优先收集正常路径，再检查关键 URI（含查询和分页）的
 HTTP 状态和响应。宽扫不全时补采，明确哪些资源未采、返回非 2xx、超时或被排除。
@@ -1057,6 +935,8 @@ gzip -n -- "$file"
 (cd "$archive" && sha256sum -- *.gz > SHA256SUMS && sha256sum -c SHA256SUMS)
 ```
 
+
+根 `hardware/MANIFEST.json` 使用 schema 3 定位全部机型/角色索引；各 `redfish-archives/MANIFEST.json` 保留 schema 2。BIOS 资料与同机型/角色 Redfish 资料并列，布局详见[资料说明](hardware/README.md)。
 
 ## 8. 代码风格与提交约定
 
@@ -1181,26 +1061,11 @@ Usage, tests and hardware validation limits: [BMC-USERS.md](BMC-USERS.md).
 
 ### 2026-11-28 SMC GB300 归档与批量复核
 
-新增四份脱敏主归档：SMC GB NVL `70.02.02.01`、Lite-On PF-1333-7RB /
-PF-1333-9RB `r1.3.9`、NVIDIA N5500_LD `88.0002.1962`。清单与 SHA-256
-位于 `redfish-archives/nvl/gb300/`。宽扫是部分覆盖，清单保留停止原因、未采数量和传输错误；
-全部已认证 Redfish 正常路径响应齐全，按生产 Runner 验证读数和精确请求。
-NVSwitch HSC 来自 NVOS，不把它当作 Redfish 回放成功。
-
-同一组 528 台 powershelf、实际 `--jobs 200` 成对复核：风扇和 PSU 均为
-505 台完整、23 台失败；各轮 528 台结果全部增量交付、未关闭连接数为 0。
-风扇 552 请求 / 4.34 秒 / CPU 7.99 秒；PSU 561 请求 / 4.70 秒 / CPU 8.16 秒；
-各轮最大 RSS 33864 KiB。失败集合一致：16 连接超时、1 认证失败、5 空读数、1 缺一路。
-失败未解决，不能宣布全量适配完成。现场逐台证据和 inventory 备份保留在受限目录，
-不提交现场主机名、凭据或原始日志。
-
-认证清单新增或修改后，自动测试要求相应型号/固件已有归档或明确列出的补采缺口，
-防止只增加认证结论而遗漏归档。生产设备构造的身份读取异常现在也关闭已创建的连接；
-异常语义不变，认证失败和中断均有回归测试。
+[历史实机记录](HARDWARE-VALIDATION.md#2026-11-28-smc-gb300-归档与批量复核).
 
 ### generic 平台
 
-传统服务器放在 `oem/generic/`，按实报型号及已注册代际选择。
+传统服务器放在 `oem/vendors/<vendor>/generic/`，按实报型号及已注册代际选择。
 `inventory platforms` 区分适配代码与实机验证；同步 `support-evidence.json`，
 并运行 `tests/test_support_catalog.py`。型号含空格时使用组变量。
 
@@ -1243,7 +1108,6 @@ DL380 Gen11 的风扇控制在 `ThermalSubsystem` 上保留 ETag，读取实际
 以下保留既有实现和历史审计说明；当前目录及后续迁移按 [整改计划](BMC-ADAPTATION-PLAN.md) 执行。
 
 
-
 每个明确注册的机型/代际使用独立适配器类，公共命令接口一致。具体机型不得继承另一个具体机型来取得能力；厂商协议、传输和流程抽到公共基类/辅助函数。机型分别声明端点、布局、控制能力和证据。厂商级历史回退不是机型认证，不因新建类而获得认证。
 
 `nodevm mount/insert` 的公共入口先调用 `vm_prepare(device, options)`，成功后才执行厂商的挂载步骤。原有步骤列表无法为没有 `enable` 动作的厂商表达准备条件，因此增加此钩子；公共层不选择厂商接口。AMI 按 RMediaStatus 检查，Disabled 才开启并回读；Lenovo NVL 保留其任务和槽位等待；HPE DL380 按 NetworkProtocol.VirtualMedia.ProtocolEnabled 检查并按需 PATCH、回读；Dell 使用 racadm get/set/get。SMC/Wistron 验证实时槽位和 InsertMedia 声明，Aivres 验证 VMMService 后保留 RemoteMount→Insert；这些适配器没有声明独立服务开关，不得猜测 AMI/HPE 开启接口。缺少可确认的就绪状态则停止。
@@ -1259,25 +1123,4 @@ HPE DL380/iLO 6 v1.80 实测：开关 PATCH 返回 InterfaceDisabledResetRequire
 
 ### GB300 已验证产品与三角色基线
 
-已验证的 GB300 产品厂商为 SMC、Wistron、Lenovo；其他整机厂商尚未由用户验证。
-三家的 compute_tray、nvswitch_tray、powershelf 均必须保留在各自
-`vendors/<vendor>/nvl/gb300/` 下，不把组件供应商另列成整机产品。
-Delta、LiteOn、Flex、Megmeet 是组件供应商；共用协议可放协议层，
-实际产品入口、角色归属和历史验证记录必须留在对应 GB 型号中。
-
-[固定迁移基线](NVL-VALIDATED-BASELINE.json)记录三家既有角色验证事实。
-Wistron 已从原开发记录、库存示例和历史提交找回 Delta NVIDIA_PMC 3.1.6、
-NVIDIA N5500_LD 88.0002.1961 的配套关系。SMC、Lenovo 的未恢复明细继续追溯；
-“历史资料待找回”不等于“未验证”，不得删除既有结论，也不猜测具体绑定。
-该基线不是逐能力整机认证报告，不扩展现有型号/固件/动作/后端证据。
-
-运行时 `product_vendor` 表示整机产品归属，`oem` 仍表示实际被管理组件的厂商。
-例如 Wistron GB300 电源架配置 `product_vendor=wistron`、`oem=delta`；
-NVSwitch 使用 `product_vendor=wistron`、`oem=nvidia`。
-产品入口按实际组件身份复用现有实现，不从计算托盘厂商猜测组件。
-选择器注册只代表代码可选，不代表每个供应商变体都在该整机中实测过。
-
-三家原实机环境已不可用，整改复用既有样本、NVOS 记录和控制记录离线回归，
-核对原路径、完整读数、动作及恢复语义；不得将重做实机验证作为迁移前提。
-新增功能或原记录未覆盖的能力保留独立状态，不能据此否定已有验证。
-迁移必须对照“原验证记录→产品角色入口→实际组件实现→回归结果”，不能只数类和测试。
+[NVL validation history / 历史验证范围](NVL-VALIDATION.md).

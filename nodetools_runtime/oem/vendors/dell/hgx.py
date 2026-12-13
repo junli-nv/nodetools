@@ -7,7 +7,7 @@ from nodetools_runtime.errors import TransportError
 from nodetools_runtime.subjects import common
 from nodetools_runtime.subjects import power
 from nodetools_runtime.subjects import vm
-from nodetools_runtime.transport.racadm import Racadm
+from nodetools_runtime.oem.vendors.dell.racadm import Racadm
 from nodetools_runtime.oem.base import Oem
 
 _SEL = "/redfish/v1/Managers/iDRAC.Embedded.1/LogServices/Sel"

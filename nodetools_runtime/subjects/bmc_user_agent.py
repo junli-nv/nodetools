@@ -138,7 +138,7 @@ def provision(payload, call=subprocess.run):
             if payload.get("defer_name_clear"):
                 remaining = [row for row in after.values() if row["name"] == name]
                 if len(remaining) > 1 or any(row["privilege"] != "NO ACCESS" for row in remaining):
-                    raise RuntimeError("HPE user access revocation failed readback")
+                    raise RuntimeError("user access revocation failed readback")
             elif ident in after and (after[ident]["name"] or after[ident]["link"] or after[ident]["ipmi"]):
                 raise RuntimeError("user deletion failed readback")
             return answer(ok=True, applied=True, completed=completed, deleted=not payload.get("defer_name_clear", False))

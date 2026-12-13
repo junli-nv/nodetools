@@ -156,7 +156,7 @@ def test_wrong_scope_and_missing_metadata_never_write(failure):
 def test_real_kaytus_archive_rejects_missing_registry_without_fabricating_metadata():
     from nodetools_runtime import redfish_snapshot
     root = Path(__file__).resolve().parents[1]
-    archive = next((root / "docs/redfish-archives/hgx/b300").glob("aivres*.gz"))
+    archive = next((root / "docs/hardware/aivres/hgx/kr9288-x3/redfish-archives").glob("aivres*.gz"))
     snapshot = redfish_snapshot.load(archive)
     rf = Redfish()
     rf.data = {path: row["body"] for path, row in snapshot["resources"].items()

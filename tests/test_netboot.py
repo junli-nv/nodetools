@@ -1,3 +1,5 @@
+from nodetools_runtime.oem.vendors.smc import netboot as smc_netboot
+from nodetools_runtime.oem.vendors.smc.netboot import SMC_ORDER
 from types import SimpleNamespace
 
 import pytest
@@ -9,14 +11,14 @@ from nodetools_runtime.subjects import netboot
 
 def test_smc_moves_only_selected_pxe_entries_and_verifies_both_orders(monkeypatch):
     system = "/redfish/v1/Systems/1"
-    path = system + netboot.SMC_ORDER
+    path = system + SMC_ORDER
     first = "UEFI PXE IPv4 Intel NIC (MAC:020000000001)"
     target = "UEFI PXE IPv4 ConnectX-7 NIC (MAC:020000000002)"
     ipv6 = "UEFI PXE IPv6 ConnectX-7 NIC (MAC:020000000002)"
     groups = ["UEFI USB", "UEFI Hard Disk", "UEFI Network"]
     state = {"FixedBootOrder": groups, "UEFINetwork": [first, ipv6, target]}
     device = SimpleNamespace(name="smc")
-    plan = netboot.preferences(device, system, {}, state, [], {}, {"type": "cx7"}, "ipv4", "prefer")
+    plan = smc_netboot.plan(device, system, {}, state, [], {}, {"type": "cx7"}, "ipv4", "prefer")
     assert plan.after == {
         "FixedBootOrder": ["UEFI USB", "UEFI Network", "UEFI Hard Disk"],
         "UEFINetwork": [target, first, ipv6],
@@ -26,7 +28,7 @@ def test_smc_moves_only_selected_pxe_entries_and_verifies_both_orders(monkeypatc
     assert "smc:   2. UEFI Network" in preview
     assert "smc:    1. * CX7 PXE IPv4 02:00:00:00:00:02" in preview
     assert "smc:    2.   intel PXE IPv4 02:00:00:00:00:01" in preview
-    both = netboot.preferences(device, system, {}, state, [], {}, {"type": "cx7"}, "all", "prefer")
+    both = smc_netboot.plan(device, system, {}, state, [], {}, {"type": "cx7"}, "all", "prefer")
     assert both.after["UEFINetwork"] == [ipv6, target, first]
     preview = netboot.describe(device, both)
     assert "smc:    1. * CX7 PXE IPv6 02:00:00:00:00:02" in preview
@@ -111,6 +113,6 @@ def test_inventory_uses_reported_slot_port_and_pci():
 def test_smc_accepts_firmware_refresh_of_network_group_label():
     expected = {"FixedBootOrder": ["UEFI Network: old", "UEFI Hard Disk"], "UEFINetwork": ["new", "old"]}
     actual = {"FixedBootOrder": ["UEFI Network: new", "UEFI Hard Disk"], "UEFINetwork": ["new", "old"]}
-    assert netboot.confirmed(actual, expected)
+    assert smc_netboot.BootPlan.confirmed(actual, expected)
     actual["UEFINetwork"].reverse()
-    assert not netboot.confirmed(actual, expected)
+    assert not smc_netboot.BootPlan.confirmed(actual, expected)

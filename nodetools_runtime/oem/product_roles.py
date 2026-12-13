@@ -33,12 +33,12 @@ def register_product_roles(vendors):
     for vendor, switch, shelf in (("wistron", ws, wp), ("lenovo", ls, lp), ("smc", ss, sp)):
         roles = vendors[vendor]["nvl"]["gb300"]
         roles["nvswitch_tray"] = switch.ROLE
-        roles["powershelf"] = shelf.ROLE
+        roles["powershelf"] = shelf
 
 
 def for_product_component(vendors, product_vendor, generation, role, component_oem):
     slot = ROLE_NAMES.get(role, role)
     entry = vendors.get(product_vendor, {}).get("nvl", {}).get(generation, {}).get(slot)
-    if not isinstance(entry, NvlProductRole):
+    if not callable(getattr(entry, "resolve", None)):
         raise CapUnsupported(f"no component role registered for {product_vendor}/{generation}/{slot}")
     return entry.resolve(component_oem)

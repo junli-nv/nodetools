@@ -152,7 +152,7 @@ def test_published_media_write_evidence_matches_manifest():
     import hashlib,json
     from pathlib import Path
     root=Path(__file__).resolve().parents[1]
-    manifest=json.loads((root/"docs/redfish-archives/generic/gen11/manifests/hpe/compute/proliant-dl380-gen11.json").read_text())
+    manifest=json.loads((root/"docs/hardware/hpe/generic/proliant-dl380-gen11/redfish-archives/manifests/compute/proliant-dl380-gen11.json").read_text())
     entries=[r for r in manifest["write_validation"] if r["capability"]=="vm"]
     assert {r["protocol"] for r in entries}=={"http","https"}
     for record in entries:
@@ -221,7 +221,7 @@ def test_actual_fan_hardware_write_sequence(control,monkeypatch):
     import nodetools_runtime.oem.vendors.hpe.generic.controls as hpe_controls
     rf,run=control
     root=Path(__file__).resolve().parents[1]
-    manifest=json.loads((root/"docs/redfish-archives/generic/gen11/manifests/hpe/compute/proliant-dl380-gen11.json").read_text())
+    manifest=json.loads((root/"docs/hardware/hpe/generic/proliant-dl380-gen11/redfish-archives/manifests/compute/proliant-dl380-gen11.json").read_text())
     record=next(r for r in manifest["write_validation"] if r["capability"]=="fan")
     path=root/record["fixture"]
     assert hashlib.sha256(path.read_bytes()).hexdigest()==record["fixture_sha256"]
@@ -476,7 +476,7 @@ def test_actual_active_service_mount_request_contract(protocol,control,monkeypat
 def test_published_readiness_evidence_checksum():
     import hashlib
     root=Path(__file__).resolve().parents[1]
-    manifest=json.loads((root/"docs/redfish-archives/generic/gen11/manifests/hpe/compute/proliant-dl380-gen11.json").read_text())
+    manifest=json.loads((root/"docs/hardware/hpe/generic/proliant-dl380-gen11/redfish-archives/manifests/compute/proliant-dl380-gen11.json").read_text())
     record=manifest["virtual_media_readiness_validation"]
     assert hashlib.sha256((root/record["fixture"]).read_bytes()).hexdigest()==record["fixture_sha256"]
     evidence=readiness_fixture()

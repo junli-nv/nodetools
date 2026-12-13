@@ -1,0 +1,24 @@
+{
+  "schema": 2,
+  "capture_date": "2026-11-28",
+  "platform": "hgx",
+  "generation": "b300",
+  "source_oems": [
+    "supermicro"
+  ],
+  "models": [
+    {
+      "oem": "supermicro",
+      "role": "compute",
+      "model": "SYS-822GS-NB3RT",
+      "firmware": [
+        "01.07.04.00",
+        "01.12.02.03"
+      ],
+      "manifest": "manifests/compute/sys-822gs-nb3rt.json",
+      "missing_firmware": [
+        "01.12.05.00"
+      ]
+    }
+  ]
+}

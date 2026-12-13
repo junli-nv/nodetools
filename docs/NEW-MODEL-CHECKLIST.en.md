@@ -1,6 +1,6 @@
 # New model onboarding and existing-model review checklist
 
-Normative source: [BMC adaptation standard v1.3](BMC-ADAPTATION-STANDARD.en.md);
+Normative source: [BMC adaptation standard v1.4](BMC-ADAPTATION-STANDARD.en.md);
 [Chinese checklist](NEW-MODEL-CHECKLIST.md).
 Applies to new models, existing implementation cleanup and firmware review.
 The standard defines gates; this checklist maps execution to its clauses.
@@ -48,6 +48,9 @@ do not automatically create a hardware report.
 | [EVIDENCE-01](BMC-ADAPTATION-STANDARD.en.md#EVIDENCE-01) | Record implementation/automated/read/control-interactive/physical-bulk independently; match samples, index, checksums and replay. |
 | [MAINT-01](BMC-ADAPTATION-STANDARD.en.md#MAINT-01) | Review firmware compatibility, cross-model regressions, degradation and legacy evidence gaps. |
 | [GOVERN-01](BMC-ADAPTATION-STANDARD.en.md#GOVERN-01) | Record standard version, justified exceptions and remediation; synchronize languages, full pytest, diff checks and delivery scope. |
+| [LAYER-01](BMC-ADAPTATION-STANDARD.en.md#LAYER-01) | Check common/vendor boundaries and independent product powershelf implementations. |
+| [DATA-01](BMC-ADAPTATION-STANDARD.en.md#DATA-01) | Verify vendor/model evidence indexes, immutable payload hashes and strict replays. |
+| [INVENTORY-01](BMC-ADAPTATION-STANDARD.en.md#INVENTORY-01) | Parse the single example, check vendor/role routing and update related documents together. |
 
 ## Records and conclusions
 
@@ -68,3 +71,5 @@ Also catalog other implemented temperature/power/accounts/upgrades/tasks/SOL cap
 This checklist grants no writes/transfers and does not relabel historical gaps as passes.
 
 Migration: [plan](BMC-ADAPTATION-PLAN.en.md). Account for each vendor/NVL model/role, actual component supplier, compatibility and samples.
+
+Check LAYER-01 common/vendor boundaries, DATA-01 evidence indexes/checksums and INVENTORY-01 parser/role examples in the same change.

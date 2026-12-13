@@ -1,6 +1,6 @@
 # BMC model onboarding and adaptation standard
 
-Version: 1.3. Effective: 2026-12-13.
+Version: 1.4. Effective: 2026-12-13.
 [Canonical Chinese standard](BMC-ADAPTATION-STANDARD.md).
 Maintain normative requirements in the canonical standard; this translation must
 have the same version, clause IDs and meaning. Implementation guidance:
@@ -26,6 +26,8 @@ or semantic changes. Record OEM, reported model/aliases, platform, generation,
 role, BMC/BIOS firmware and management layout. Identify compute/switch trays,
 power shelves, host/subordinate controllers and resource instances separately.
 
+Product names, directories and adapter identities use stable vendor product models. BIOS/BMC versions, configuration suffixes, CPU/memory/card choices and raw BMC-reported model strings belong to separate metadata/evidence fields. Multiple firmware samples stay under one product model; a version change alone must not create a new model/class/directory. Normalize aliases only from confirmed information, preserving original reported strings and exact evidence scope. Do not mechanically strip suffixes that distinguish real products. Example: KR9288-X3 is the product directory; KR9288-X3-A0-F0-01 remains the reported identity in evidence. HPE Gen10 Plus/Gen11 and distinct SMC NBRT/NB3RT products remain distinct.
+
 <a id="ARCH-01"></a>
 
 ### ARCH-01: Shared mechanisms and model entrypoints
@@ -43,8 +45,8 @@ Future additions, remediation and refactoring must use `vendors/<vendor>/generic
 - `generic` contains ordinary server models; `hgx` contains confirmed HGX products, not every GPU server.
 - `nvl` uses concrete models such as `gb200` and `gb300`, each accounting for `compute_tray`, `nvswitch_tray` and `powershelf`. Create executable entries only for implemented roles; record gaps without empty implementations or invented support.
 - Each concrete model has an independent registration and implementation entrypoint. CPU, memory and card differences do not split models. Share protocols/workflows without concrete-model inheritance.
-- Delta, Flex, LiteOn and Megmeet are powershelf component suppliers within existing scope. Their shared mechanisms belong to the protocol layer; product-owned powershelf entrypoints belong under the system vendor NVL model. Register generations/models only from confirmed information, not all as GB300.
-- An NVL system vendor may reference an evidenced component implementation through its powershelf entrypoint. Record product ownership, actual component supplier and BMC stack separately. Do not infer switch/power suppliers from compute vendors or invent assembly bindings. Shared workflows may remain generation-neutral without certifying a particular model.
+- Delta, Flex, LiteOn and Megmeet are powershelf component suppliers within existing scope. Each system vendor/model owns its full powershelf implementation; do not place complete component adapters in the shared protocol layer. Register generations/models only from confirmed information, not all as GB300.
+- An NVL system vendor maintains its own complete powershelf implementation with matching component evidence. Record product ownership, actual component supplier and BMC stack separately. Do not infer switch/power suppliers from compute vendors or invent assembly bindings. Shared workflows may remain generation-neutral without certifying a particular model.
 - Remove old top-level `oem/generic`, `oem/hgx` and `oem/nvl` trees, updating internal imports, tests and active evidence indexes. Keep no directory shells, virtual namespaces or fabricated class module identities. The new standard takes priority. Keep existing usage only where it adds no burden; migrate conflicting interfaces and tests explicitly rather than adding compatibility scaffolding.
 - Map active evidence class identifiers one-to-one without expanding certification or legacy exceptions. Preserve raw archives and evidence scope.
 - Do not independently rename categories to `server`/`gpu` or change agreed categories, names, hierarchy or support boundaries. Explain reasons, impact and migration, discuss with the user and obtain explicit agreement before such changes. Already-authorized work within these agreements needs no repeated approval.
@@ -324,7 +326,58 @@ Adopting this standard does not relabel historical acceptance, enable capabiliti
 or execute device operations. Run full pytest and git diff --check before completion;
 commit/push within task scope.
 
+
+<a id="LAYER-01"></a>
+
+### LAYER-01: Common interfaces and vendor implementations
+
+caps, subjects and transport own common interfaces, workflows, validation, output
+and transport primitives. Do not branch on BMC vendor names for proprietary paths,
+layouts or write semantics. Vendor adapters implement the common interfaces.
+Oem declares firmware paging, boot preplanning, fixed-order reads and planning;
+the common Plan defines read, request, display and comparison contracts, implemented
+by vendor plans such as SMC/Aivres. HPE accounts and Dell racadm belong to their
+vendor trees. NVIDIA owns NVOS telemetry behind the registered capability backend.
+Keep identity recognition and generic hardware-label parsing distinct from implementation.
+
+Each vendor/model independently owns its complete powershelf implementation,
+paths, layouts and controls under vendors/<vendor>/nvl/<model>/powershelf.
+Allow limited duplication instead of cross-vendor adapter sharing, selectors,
+inheritance or re-exports. Share only generic transport, authentication, budgets,
+pagination and similar primitives. Available supplier variants do not expand
+historical hardware certification; retain the three validated GB300 baselines.
+
+<a id="DATA-01"></a>
+
+### DATA-01: Vendor/model evidence organization
+
+Unify material under docs/hardware/<vendor>/<generic|hgx|nvl>/<model>/.
+Keep BIOS profiles and Redfish captures together in bios-profiles and
+redfish-archives, retaining NVL component roles. Record reported source/component
+vendor separately from confirmed product ownership. Do not invent associations;
+unassigned source captures retain their source-vendor identity and explicit scope.
+The root MANIFEST.json schema 3 locates evidence. Each Redfish directory retains
+schema 2 model indexes/details and SHA256SUMS relative to that directory.
+The root index preserves original payload SHA256 values. Compare files across
+migration and run every original strict replay without erasing partial captures or gaps.
+
+<a id="INVENTORY-01"></a>
+
+### INVENTORY-01: One inventory example and stable roles
+
+Maintain only inventory.example.ini at the repository root, grouped by vendor
+and representative model. Include platform, generation, model identity, addresses,
+resource selection and independent BMC/NVOS credentials, documentation addresses,
+credential placeholders and minimal read examples. Unknown component identities
+remain explicit placeholders, never guessed. node* manages compute, nvsw* only
+NVL NVSwitch, and ps* only NVL powershelves. Preserve role filtering through
+reorganization and exercise the real inventory parser and routing.
+Update READMEs, bilingual guides, standard, checklists, templates and evidence
+links together, removing obsolete paths and contradictory instructions.
+
 ## Changelog
+
+- 1.4: Independent powershelf implementations, vendor-free common interfaces, unified hardware evidence and one inventory example.
 
 - 1.3: Restore product-owned GB300 component roles and freeze previously validated SMC/Wistron/Lenovo scope; archive-first migration without repeating unavailable hardware tests.
 
@@ -341,30 +394,4 @@ commit/push within task scope.
 
 ### Previously validated GB300 products and role baseline
 
-SMC, Wistron and Lenovo are the previously validated GB300 system vendors;
-other system vendors have not been validated by the operator.
-Keep compute_tray, nvswitch_tray and powershelf under each vendor's
-`vendors/<vendor>/nvl/gb300/`. Component suppliers are not separate system products.
-Delta, LiteOn, Flex and Megmeet supply components; share protocols internally,
-while product entrypoints, role ownership and validation history stay under the GB model.
-
-The [fixed migration baseline](NVL-VALIDATED-BASELINE.json) preserves existing role validation.
-Historical development notes, inventory examples and commits establish Wistron with
-Delta NVIDIA_PMC 3.1.6 and NVIDIA N5500_LD 88.0002.1961.
-Continue recovering SMC/Lenovo association details. Missing historical detail is
-not unverified hardware; retain previous conclusions without inventing bindings.
-This baseline is not whole-model capability certification and expands no
-model/firmware/action/backend evidence.
-
-`product_vendor` records the system product owner; `oem` remains the managed
-component's actual supplier. A Wistron GB300 shelf uses product_vendor=wistron,
-oem=delta; its switch uses product_vendor=wistron, oem=nvidia.
-Resolve product roles using actual component identity, never compute-vendor guesses.
-Selectable code variants do not assert that every supplier was tested in that product.
-
-The three original hardware environments are unavailable. Reuse saved snapshots,
-NVOS and control records offline to regress exact requests, complete readings,
-actions and restoration. Do not require repeated hardware validation for migration.
-New or previously uncovered functionality has independent status without negating
-past validation. Audit original records, product roles, actual implementations and
-regressions together; class/test counts alone are insufficient.
+[NVL validation history / 历史验证范围](NVL-VALIDATION.en.md) · [Machine-readable baseline / 固定基线](NVL-VALIDATED-BASELINE.json).

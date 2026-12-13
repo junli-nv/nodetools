@@ -1,20 +1,43 @@
 # nodetools
 
+[文档索引](docs/README.md) · [开发指南](docs/DEVELOPMENT.md)
+
 [English](README.en.md) | 中文
 
-一个统一的 Python 工具，用 Redfish 和 IPMI 查看 NVIDIA GB200/GB300 节点。它把按 OEM
+统一管理不同厂商普通服务器、HGX 计算节点和 NVL 系统的 Python 工具，使用 Redfish、IPMI 和 SSH 接口。它把按 OEM
 分叉的 `node*`/`nvsw*`/`ps*` shell 脚本收敛成一套 `node*` 风格命令族：**前缀定角色**
 （compute tray / NVSwitch / power shelf），**后缀定对象**。
 
 当前已实现三组对象：
 
-- 传感器：**fan / psu / temp**（三种角色各一套），另加 **inlet**（入风口温度检查，仅 compute）；
+- 传感器：**fan / psu / temp**（按角色适用，NVSwitch 不注册 fan），另加 **inlet**（入风口温度检查，仅 compute）；
 - 信息：**power / eventlog / inventory**（三种角色各一套）；
 - 启动：**boot / bootorder / netboot / macs / bios**（仅 compute，见下文）。
 
 命令本身的输出固定为英文（字段、状态、日志行都不翻译）；只有文档提供中英双语。
 
 ## 快速开始
+
+先把唯一的 [inventory.example.ini](inventory.example.ini) 复制为 `inventory.ini`，
+保留需要的厂商/机型，修改示例地址和 `CHANGE_ME` 凭据。SMC/Lenovo 配套组件的 OEM
+占位符须按实际库存补齐，不能由计算节点厂商猜测。
+
+```bash
+cp inventory.example.ini inventory.ini
+./nodelist --by-group
+./nodefan dl380 check
+./nodepower dl380 status --backend redfish
+./nodepsu smc-gb300-01 --details
+./nvswtemp wistron-gb300-sw01
+./pspsu wistron-gb300-ps01 --details
+```
+
+命令角色不变：`node*` 管计算节点，`nvsw*` 管 NVL 的 NVSwitch，`ps*` 管 NVL 的 powershelf。
+已验证的 GB300 整机厂商是 SMC、Wistron、Lenovo；其他厂商 GB300 尚未验证。
+[历史基线](docs/NVL-VALIDATED-BASELINE.json)分别保留已有验证事实、逐能力证据和待找回资料。
+[机型资料说明](docs/hardware/README.md)及[总索引](docs/hardware/MANIFEST.json)
+按厂商/机型将 BIOS 配置资料和 Redfish 归档放在一起。
+
 
 `scan` **不是必须的**：`nodelist`/`nodeping` 以及所有 `node*`/`nvsw*`/`ps*` 命令
 都能直接运行。`scan` 只是**给 `fan`/`psu`/`temp` 提速**（按机型缓存 Redfish 映射，
@@ -39,7 +62,7 @@
 ./nodetemp  cp[01-18] --summary # 每个节点一行汇总
 ./nodepower cp01                # 电源状态（读取）
 ./nodeeventlog cp01             # HMC 事件日志
-./nodetools nodefan cp01 max    # 也可写成 `nodetools <command>`
+./nodetools nodefan cp01 check  # 读取风扇健康状态
 ```
 
 用 `inventory import hosts.list passwd.sh` 创建或合并 `inventory.ini`，一次导入节点和凭据。
@@ -111,9 +134,7 @@ IB/Ethernet 条目可在清单中补充。生成后的 inventory 可独立使用
 
 ### 分组和帮助
 
-按平台选择库存模板：[HGX](inventory.hgx.example.ini) 基于 SMC/AVR 库存，含 POD 分组；
-[NVL](inventory.nvl.example.ini) 基于 Wistron 库存，含 compute tray、NVSwitch、power shelf，
-并分别配置 BMC 和 NVOS 登录信息。复制对应模板为 `inventory.ini`，替换示例地址和凭据。
+统一使用 [inventory.example.ini](inventory.example.ini)。其中按厂商和代表机型分组，包含 NVL 三角色、独立凭据及查询示例。复制为 inventory.ini，只保留需要的机型并替换占位符。
 使用主机列表和凭据文件直接导入。旧 SMC/AVR 标签会保留为可用 --group 选中的组。
 纯分组可用 HGX[531-602] 这样的范围引用库存中已定义的节点。
 
@@ -392,7 +413,7 @@ reachable=$(./nodeping --long cp[01-18] \
 复制从 `curl` 开始的整行即可复现，也可在结尾加 `| jq`。密码和查询参数中的特殊字符会进行 shell 转义。
 
 
-Ansible 风格 INI，见 `inventory.hgx.example.ini` 和 `inventory.nvl.example.ini`。每台主机用 `host=` 带 BMC 地址。
+Ansible 风格 INI，见 `inventory.example.ini`。每台主机用 `host=` 带 BMC 地址。
 凭据按角色划分，优先级 `[all:vars] < group:vars < 行内 key=value`：
 
 | 角色 | 凭据变量 |
@@ -476,7 +497,7 @@ Aivres/KAYTUS HGX 也提供 `nodebios NODE opt --dry-run` 和 `nodebios NODE opt
 Intel 候选关闭 SNC、VMX 及硬件预取；AMD 设置 NPS1、关闭 SVM 和 L3 NUMA 拆分。
 目标是每插槽一个 NUMA 域。所有目标须注册表确认可写及允许值，暂存后逐项回读，不自动重启。
 已检查的 KR9288 / BMC 2.03.ef 缺少属性注册表，当前拒绝自动 opt；手动 `--set` 保留。
-SPEC 来源和未验收范围见 [参考说明](docs/bios-profiles/aivres/README.md)。
+SPEC 来源和未验收范围见 [参考说明](docs/hardware/aivres/hgx/kr9288-x3/bios-profiles/README.md)。
 
 ### 按网卡设置网络启动优先级
 
@@ -627,6 +648,13 @@ vs 实时 11s，`psu` 8s vs 22s，`temp` 7s vs 17s）。没有映射时回退到
 
 ## 开发
 
+通用层定义接口和流程，厂商目录实现差异；各厂商 NVL 机型独立维护完整 powershelf 适配。
+源码使用 `nodetools_runtime/oem/vendors/<vendor>/generic|hgx|nvl`；
+NVL 按 `gb200/gb300` 等型号组织 `compute_tray`、`nvswitch_tray`、`powershelf`。
+资料见 `docs/hardware/<vendor>/<family>/<model>/`，同机型 BIOS 与 Redfish 样本放在一起。
+后续开发遵循 [适配标准 v1.4](docs/BMC-ADAPTATION-STANDARD.md)。
+
+
 架构、模块职责、采集阶梯设计，以及新增对象/ODM/传输的分步指南，见
 [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md)。
 
@@ -661,10 +689,10 @@ source ~/.local/share/nodetools/completion.bash
 
 ## Supported inventory platforms
 
-Run `./nodetools inventory platforms` before configuring hosts. Use `--platform generic --examples` for HPE DL325 configuration. See [platform/model support and validation](docs/SUPPORTED_PLATFORMS.md) and [generic inventory example](inventory.generic.example.ini).
+Run `./nodetools inventory platforms` before configuring hosts. Use `--platform generic --examples` for HPE DL325 configuration. See [platform/model support and validation](docs/SUPPORTED_PLATFORMS.md) and [generic inventory example](inventory.example.ini).
 
 HPE ProLiant DL380 Gen11（iLO 6 v1.80）已有独立实机样本和只读验收。
-配置见 [inventory.dl380.example.ini](inventory.dl380.example.ini)，
+配置见 [inventory.example.ini](inventory.example.ini)，
 能力和未验证范围见 [支持清单](docs/SUPPORTED_PLATFORMS.md)。
 RemoteMedia HTTP/HTTPS 挂载/弹出、风扇 max/auto 均已独立实测通过。
 该固件切换冷却模式会重置 iLO；风扇控制显式使用 `--node-timeout 210`，并验证配置及实际读数。

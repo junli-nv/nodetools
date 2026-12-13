@@ -442,7 +442,7 @@ def test_nvswitch_sensors_use_nvos_without_a_bmc_address(monkeypatch):
     from types import SimpleNamespace
 
     from nodetools_runtime import runtime
-    from nodetools_runtime.caps import nvos
+    from nodetools_runtime.oem.vendors.nvidia.nvl import nvos
     from nodetools_runtime.inventory import Host
 
     host = Host("switch-01", groups=["nvswitch"])

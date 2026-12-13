@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "capture_date": "2026-11-28",
+  "platform": "hgx",
+  "generation": "b300",
+  "source_oems": [
+    "aivres-kaytus"
+  ],
+  "models": [
+    {
+      "oem": "aivres-kaytus",
+      "role": "compute",
+      "model": "KR9288-X3-A0-F0-01",
+      "firmware": [
+        "2.03.ef"
+      ],
+      "manifest": "manifests/compute/kr9288-x3-a0-f0-01.json",
+      "missing_firmware": [
+        "2.03.ee"
+      ]
+    }
+  ]
+}

@@ -1,15 +1,17 @@
 # nodetools
 
+[Documentation index](docs/README.md) · [Developer guide](docs/DEVELOPMENT.en.md)
+
 English | [中文](README.md)
 
-A single Python tool for inspecting NVIDIA GB200/GB300 nodes over Redfish and
-IPMI. It replaces the per-OEM `node*`/`nvsw*`/`ps*` shell scripts with one
+A Python tool for managing vendor-specific generic servers, HGX compute nodes
+and NVL systems over common Redfish, IPMI and SSH interfaces. It replaces the per-OEM `node*`/`nvsw*`/`ps*` shell scripts with one
 `node*`-style command family, where the prefix names the role (compute tray,
 NVSwitch, power shelf) and the suffix names the subject.
 
 Three subject groups are implemented:
 
-- sensors: **fan / psu / temp** (one set per role), plus **inlet** (air-intake check, compute only);
+- sensors: **fan / psu / temp** (role-scoped; no NVSwitch fan command), plus **inlet** (air-intake check, compute only);
 - info: **power / eventlog / inventory** (one set per role);
 - boot: **boot / bootorder / netboot / macs / bios** (compute only, see below).
 
@@ -17,6 +19,29 @@ The tool's own output is always English (fields, status and log lines are never
 translated); only the documentation is bilingual.
 
 ## Quick start
+
+Copy [inventory.example.ini](inventory.example.ini) to `inventory.ini`, keep the
+required vendor/model groups, then replace documentation addresses and `CHANGE_ME`
+credentials. SMC/Lenovo component OEM placeholders must be resolved from the real
+inventory before selecting those components.
+
+```bash
+cp inventory.example.ini inventory.ini
+./nodelist --by-group
+./nodefan dl380 check
+./nodepower dl380 status --backend redfish
+./nodepsu smc-gb300-01 --details
+./nvswtemp wistron-gb300-sw01
+./pspsu wistron-gb300-ps01 --details
+```
+
+`node*` manages compute, `nvsw*` NVL NVSwitch and `ps*` NVL powershelves.
+Previously validated GB300 system vendors are SMC, Wistron and Lenovo; other
+GB300 vendors remain unvalidated. The [retained baseline](docs/NVL-VALIDATED-BASELINE.json)
+separates role history from per-capability certificates and missing historical detail.
+[Hardware evidence](docs/hardware/README.md) and its [index](docs/hardware/MANIFEST.json)
+organize BIOS profiles and Redfish archives together by vendor/model.
+
 
 `scan` is **not required**: `nodelist`/`nodeping` and every `node*`/`nvsw*`/`ps*`
 command run without it. `scan` only speeds up `fan`/`psu`/`temp` by caching each
@@ -41,7 +66,7 @@ Recommended order (step 0 once; step 2 optional):
 ./nodetemp  cp[01-18] --summary # one summary line per node
 ./nodepower cp01                # power state (read)
 ./nodeeventlog cp01             # HMC event log
-./nodetools nodefan cp01 max    # also works as `nodetools <command>`
+./nodetools nodefan cp01 check  # read fan health
 ```
 
 Use `inventory import hosts.list passwd.sh` to create or merge `inventory.ini` in one step.
@@ -114,9 +139,7 @@ records manually. Generated inventories work independently of BCM. Use
 
 ### Inventory groups and help
 
-Choose [HGX](inventory.hgx.example.ini) for SMC/AVR nodes and POD groups, or
-[NVL](inventory.nvl.example.ini) for Wistron compute trays, NVSwitches and power shelves.
-Copy the chosen template to `inventory.ini` and replace example addresses and credentials.
+Use the single [inventory.example.ini](inventory.example.ini). It includes vendor/model groups, NVL compute/switch/shelf roles, credential routing and query examples. Copy it to inventory.ini, keep the models you need and replace placeholders.
 Import the host list and credentials together. Legacy SMC/AVR labels become selectable inventory groups.
 Use bare ranges such as HGX[531-602] in group sections to reference hosts already defined in the inventory.
 
@@ -426,7 +449,7 @@ Copy the line starting at `curl` to reproduce the request; optionally append
 `| jq`. Credentials, URLs and JSON are shell-quoted, including query parameters.
 
 
-Ansible-style INI; see `inventory.hgx.example.ini` and `inventory.nvl.example.ini`. Each host carries its BMC
+Ansible-style INI; see `inventory.example.ini`. Each host carries its BMC
 address via `host=`. Credentials are role-scoped and resolved with precedence
 `[all:vars] < group :vars < per-host inline`:
 
@@ -522,7 +545,7 @@ Intel candidates disable SNC, VMX and hardware prefetch; AMD uses NPS1 with SVM
 and L3 NUMA splitting disabled. The target is one NUMA domain per socket.
 Every target requires a writable registry value and pending readback; opt never reboots.
 Observed KR9288 / BMC 2.03.ef lacks a registry and refuses opt; manual `--set` remains.
-See [sources and gaps](docs/bios-profiles/aivres/README.md).
+See [sources and gaps](docs/hardware/aivres/hgx/kr9288-x3/bios-profiles/README.md).
 
 ### Network boot priority by adapter
 
@@ -689,6 +712,14 @@ Inventory host entries or group variables can override detection with `platform=
 
 ## Development
 
+Common layers define interfaces/workflows; vendor trees implement differences.
+Each vendor NVL model owns its full powershelf adaptation independently.
+Source uses `nodetools_runtime/oem/vendors/<vendor>/generic|hgx|nvl`; NVL model
+directories contain `compute_tray`, `nvswitch_tray` and `powershelf`.
+`docs/hardware/<vendor>/<family>/<model>/` colocates BIOS and Redfish evidence.
+Follow the [v1.4 adaptation standard](docs/BMC-ADAPTATION-STANDARD.en.md).
+
+
 See [`docs/DEVELOPMENT.en.md`](docs/DEVELOPMENT.en.md) (or the Chinese
 [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md)) for the architecture, module
 responsibilities, the collection-ladder design, and step-by-step guides for
@@ -724,7 +755,7 @@ third positional argument selects another output file. It writes both host and
 credential data atomically; no empty target file or confirmation flag is needed.
 
 HPE ProLiant DL380 Gen11 (iLO 6 v1.80) has independent samples and read-only
-acceptance. See [inventory.dl380.example.ini](inventory.dl380.example.ini) and
+acceptance. See [inventory.example.ini](inventory.example.ini) and
 [capability boundaries](docs/SUPPORTED_PLATFORMS.md). HTTP/HTTPS media mount,
 readback, eject and cleanup passed independent hardware acceptance. Fan max/auto
 also passed; cooling changes reset iLO on this firmware. Use --node-timeout 210

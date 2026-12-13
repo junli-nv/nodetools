@@ -19,3 +19,7 @@ class NvidiaNvl(Oem):
             if state or selected:
                 return power.host_status(device.name, state)
         return super().power(device, action)
+
+    @property
+    def netboot_default_system_id(self):
+        return self.system_id

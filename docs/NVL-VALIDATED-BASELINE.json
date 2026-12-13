@@ -40,7 +40,7 @@
           "source": "Operator explicitly confirmed prior validation of SMC, Wistron and Lenovo GB300; original environments no longer available.",
           "association_sources": [
             "docs/DEVELOPMENT.md",
-            "inventory.nvl.example.ini",
+            "inventory.example.ini",
             "2095a05",
             "33a9d18"
           ]
@@ -51,7 +51,7 @@
           "source": "Operator explicitly confirmed prior validation of SMC, Wistron and Lenovo GB300; original environments no longer available.",
           "association_sources": [
             "docs/DEVELOPMENT.md",
-            "inventory.nvl.example.ini",
+            "inventory.example.ini",
             "2095a05",
             "33a9d18"
           ],
@@ -67,7 +67,7 @@
           "source": "Operator explicitly confirmed prior validation of SMC, Wistron and Lenovo GB300; original environments no longer available.",
           "association_sources": [
             "docs/DEVELOPMENT.md",
-            "inventory.nvl.example.ini",
+            "inventory.example.ini",
             "2095a05",
             "33a9d18"
           ],

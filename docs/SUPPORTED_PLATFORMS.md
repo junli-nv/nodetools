@@ -4,14 +4,19 @@ Run `./nodetools inventory platforms` without an inventory or BMC connection.
 Filter with `--platform generic` or `--oem hpe`; use `--examples` for ready-to-copy
 configuration sections and `--json` for structured records.
 
-Keep platform, OEM, generation and system_model separate. Do not combine unrelated rows.
+[Documentation index](README.md) · [Inventory example](../inventory.example.ini) · [GB300 validation history](NVL-VALIDATION.md)
+
+Component supplier rows are not standalone NVL system products. Product ownership and earlier role validation are recorded separately. Keep platform, OEM, generation and system_model separate. Do not combine unrelated rows.
 `unknown` means discovery. `adapter_only` means code exists, without model certification.
 `hardware_verified` covers only the listed model, firmware and read capabilities, not writes.
 
+<!-- Generated from: ./nodetools inventory platforms --json -->
 | platform | oem | role | generation | model | firmware | status | verified reads |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | generic | hpe | compute | gen10plus | ProLiant DL325 Gen10 Plus | - | adapter_only |  |
 | generic | hpe | compute | gen10plus | ProLiant DL325 Gen10 Plus | iLO 5 v2.96 | hardware_verified | fan,inlet,macs,monitor,power,psu,temp |
+| generic | hpe | compute | gen11 | ProLiant DL380 Gen11 | - | adapter_only |  |
+| generic | hpe | compute | gen11 | ProLiant DL380 Gen11 | iLO 6 v1.80 | hardware_verified | bootorder,fan,inlet,macs,monitor,power,psu,temp,vm |
 | hgx | aivres | compute | unknown | * | - | adapter_only |  |
 | hgx | ami | compute | unknown | * | - | adapter_only |  |
 | hgx | byd | compute | unknown | * | - | adapter_only |  |
@@ -61,7 +66,7 @@ Keep platform, OEM, generation and system_model separate. Do not combine unrelat
 ## HPE DL325 Gen10 Plus / iLO 5 v2.96
 
 The independent adapter is `oem/vendors/hpe/generic/models.py`; samples are under
-`docs/redfish-archives/generic/gen10plus/`. See `inventory.generic.example.ini`.
+`docs/hardware/hpe/generic/proliant-dl325-gen10-plus/redfish-archives/`. See `inventory.example.ini`.
 Put model strings containing spaces in group `:vars`, not inline host tokens.
 
 Observed: 8 fan Percent readings (not RPM), 2 PSU output-watt readings with input voltage,
@@ -89,7 +94,7 @@ Single-sample nodemon also passed: whole-node watts and inlet are reported; PSU 
 
 Independently sampled on iLO 6 v1.80 / U54 v3.00. Configure
 `platform=generic`, `oem=hpe`, `generation=gen11`,
-`system_model=ProLiant DL380 Gen11`; see `inventory.dl380.example.ini`.
+`system_model=ProLiant DL380 Gen11`; see `inventory.example.ini`.
 Default system, manager and chassis IDs are 1.
 
 Verified reads: fan (6 Percent), PSU and PSU details (2 output-watt readings;

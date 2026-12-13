@@ -10,7 +10,7 @@ from nodetools_runtime.arguments import parse_args
 from nodetools_runtime.inventory import Host
 
 ROOT = Path(__file__).resolve().parents[1]
-ARCHIVE, = (ROOT/"docs/redfish-archives/generic/gen11").glob("*.redfish.json.gz")
+ARCHIVE, = (ROOT/"docs/hardware/hpe/generic/proliant-dl380-gen11/redfish-archives").glob("*.redfish.json.gz")
 RECORDS = [r for r in json.loads((ROOT/"docs/certified-reads.json").read_text())["records"]
            if r["test"] == "tests/test_hpe_dl380_gen11.py"]
 

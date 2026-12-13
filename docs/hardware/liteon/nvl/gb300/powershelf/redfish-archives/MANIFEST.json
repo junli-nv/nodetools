@@ -1,0 +1,29 @@
+{
+  "schema": 2,
+  "capture_date": "2026-11-28",
+  "platform": "nvl",
+  "generation": "gb300",
+  "source_oems": [
+    "liteon"
+  ],
+  "models": [
+    {
+      "oem": "liteon",
+      "role": "powershelf",
+      "model": "PF-1333-7RB",
+      "firmware": [
+        "r1.3.9"
+      ],
+      "manifest": "manifests/powershelf/pf-1333-7rb.json"
+    },
+    {
+      "oem": "liteon",
+      "role": "powershelf",
+      "model": "PF-1333-9RB",
+      "firmware": [
+        "r1.3.9"
+      ],
+      "manifest": "manifests/powershelf/pf-1333-9rb.json"
+    }
+  ]
+}

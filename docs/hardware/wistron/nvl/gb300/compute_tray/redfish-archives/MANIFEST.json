@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "capture_date": "2026-11-28",
+  "platform": "nvl",
+  "generation": "gb300",
+  "source_oems": [
+    "wistron"
+  ],
+  "models": [
+    {
+      "oem": "wistron",
+      "role": "compute",
+      "model": "GB300 Bianca PDB",
+      "firmware": [
+        "01.05.26.0305"
+      ],
+      "manifest": "manifests/compute/gb300-bianca-pdb.json"
+    }
+  ],
+  "product_vendor": "wistron"
+}
