@@ -1,6 +1,6 @@
 # 新机型接入与已有机型复核检查表
 
-规范来源：[BMC 机型接入与适配标准 v1.2](BMC-ADAPTATION-STANDARD.md)；
+规范来源：[BMC 机型接入与适配标准 v1.3](BMC-ADAPTATION-STANDARD.md)；
 [English checklist](NEW-MODEL-CHECKLIST.en.md)。
 适用于新型号、已有实现整理和固件复核。规范正文定义门槛，本表负责执行对应。
 按任务需要使用[空白模板](templates/new-model-onboarding.md)，不自动创建实机报告。

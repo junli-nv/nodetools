@@ -6,6 +6,7 @@ ROLE_NAMES = {
     "nvswitch": "nvswitch_tray",
     "powershelf": "powershelf",
 }
+COMPONENT_SUPPLIERS = frozenset(("delta", "liteon", "flex", "megmeet"))
 VENDOR_NAMES = {"giga": "gigabyte", "gb200": "nvidia", "dgx": "nvidia"}
 
 
@@ -38,6 +39,8 @@ def build_vendor_catalog(legacy, platforms, shelves, generic_models, hgx_models)
             vendor(name)["hgx_fallback"] = adapter
 
     for (platform, name, role, generation), adapter in platforms.items():
+        if name in COMPONENT_SUPPLIERS:
+            continue  # Component identities are not independent NVL system products.
         if platform == "nvl":
             result = nvl(name)
             slot = ROLE_NAMES[role]
@@ -49,8 +52,6 @@ def build_vendor_catalog(legacy, platforms, shelves, generic_models, hgx_models)
         else:
             vendor(name)["hgx"].setdefault(generation, {})[role] = adapter
 
-    for (name, role), adapter in shelves.items():
-        nvl(name)["nvl_fallbacks"][ROLE_NAMES[role]] = adapter
     for (name, model), adapter in generic_models.items():
         vendor(name)["generic"][model] = adapter
     for (name, model), adapter in hgx_models.items():
@@ -67,7 +68,8 @@ def nvl_registration(vendors, name, generation, role):
         return None, "unregistered"
     adapter = data.get("nvl", {}).get(generation, {}).get(slot)
     if adapter is not None:
-        return adapter, "model-registration"
+        from .product_roles import NvlProductRole
+        return adapter, "product-component" if isinstance(adapter, NvlProductRole) else "model-registration"
     adapter = data.get("nvl_fallbacks", {}).get(slot)
     if adapter is not None:
         return adapter, "vendor-fallback"

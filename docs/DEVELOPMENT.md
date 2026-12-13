@@ -267,7 +267,7 @@ eventlog 的 BMC/HMC 带 `[BMC]`/`[HMC]` 前缀），`report.render` 检测到�
 
 ### BMC 机型适配规范
 
-规范正文以 [BMC 机型接入与适配标准 v1.2](BMC-ADAPTATION-STANDARD.md) 为准，覆盖新增机型、已有实现整理、公共优化及固件复核。每次按条目使用 [检查表](NEW-MODEL-CHECKLIST.md) 和 [空白模板](templates/new-model-onboarding.md)。实现、自动回归、只读/控制实机及物理批量分别验收；默认核查只读，电源默认仅查状态。厂商实现细节保留在本指南和代码中，不重复维护另一套门槛。
+规范正文以 [BMC 机型接入与适配标准 v1.3](BMC-ADAPTATION-STANDARD.md) 为准，覆盖新增机型、已有实现整理、公共优化及固件复核。每次按条目使用 [检查表](NEW-MODEL-CHECKLIST.md) 和 [空白模板](templates/new-model-onboarding.md)。实现、自动回归、只读/控制实机及物理批量分别验收；默认核查只读，电源默认仅查状态。厂商实现细节保留在本指南和代码中，不重复维护另一套门槛。
 
 后续新增、整改与重构必须遵循厂商优先组织及[整改计划](BMC-ADAPTATION-PLAN.md)：NVL 按 GB200/GB300 展开三个角色，迁移前后核对覆盖、兼容和全部已有样本回归。
 
@@ -289,7 +289,7 @@ eventlog 的 BMC/HMC 带 `[BMC]`/`[HMC]` 前缀），`report.render` 检测到�
 - `generic`：普通服务器的具体机型；`hgx`：经产品身份确认的 HGX 机型，不能等同于所有 GPU 服务器。
 - `nvl`：按 `gb200`、`gb300` 等具体型号组织，每个型号登记 `compute_tray`、`nvswitch_tray`、`powershelf` 三个角色。仅为已实现角色创建执行入口，缺口明确记录，不创建空实现或凭空宣称支持。
 - 每个具体机型独立登记并有实现入口，CPU、内存、板卡差异不拆机型；相同协议与流程可以共用，具体机型不得继承另一个具体机型取得能力。
-- Delta、Flex、LiteOn、Megmeet 在现有范围内是 powershelf 组件厂商。其电源架实现归入各自厂商的 NVL powershelf 范围；不得据此创建计算或交换托盘实现。代际和型号仅按已确认资料登记，不一律归为 GB300。
+- Delta、Flex、LiteOn、Megmeet 在现有范围内是 powershelf 组件厂商。共用协议可复用，但产品 powershelf 入口必须放在整机厂商的 NVL 具体型号中，不将组件供应商另列为整机。代际和型号仅按已确认资料登记，不一律归为 GB300。
 - 整机厂商的 NVL 产品可以通过 powershelf 入口引用有证据的组件实现；分别记录产品归属、组件实际厂商和 BMC 体系。不从计算节点厂商推断供电或交换组件，也不伪造整套产品绑定。共享层可以承载未限定代际的流程，不冒充某个型号已认证。
 - 删除厂商目录之外旧的 `oem/generic`、`oem/hgx`、`oem/nvl`，同步迁移内部引用、测试及活动证据索引。不保留旧目录壳、虚拟命名空间或伪造类模块身份。以新标准为准；无额外负担的既有用法可保留，与新标准冲突的旧接口和测试直接整改并说明迁移，不为兼容增加包袱。
 - 活动证据类标识只能一一迁移，不扩大认证或历史例外；原始归档和证据适用范围保留。
@@ -509,7 +509,7 @@ OEM、型号及接口选择实现。同一 OEM 的不同代际或机型如有接
 
 Power Shelf 的 OEM 以 PMC 报告的身份为准，必要时用 inventory 的 `oem=liteon`、
 `oem=delta`、`oem=megmeet` 或 `oem=flex` 覆盖。Lite-On 和 Delta 各用专用适配器。
-Megmeet 和 Flex 分别在 `oem/vendors/megmeet/nvl/common.py` 和 `oem/vendors/flex/nvl/common.py` 接入通用发现。
+Megmeet 和 Flex 分别在 `oem/protocols/megmeet.py` 和 `oem/protocols/flex.py` 接入通用发现。
 未识别厂商使用通用适配器，具体字段和能力以设备实际响应为准。
 旧设备未识别 OEM 或只报告 NVIDIA/DGX 时，保留现有 Delta PSU 传感器的只读回退。
 
@@ -1255,3 +1255,29 @@ DL380 Gen11 的风扇控制在 `ThermalSubsystem` 上保留 ETag，读取实际
 HPE DL380/iLO 6 v1.80 实测：开关 PATCH 返回 InterfaceDisabledResetRequired/ResetRequired，标志值不是已生效证明；SomePendingReset 即使开关为 true 也阻断。挂载命令不自动重置 iLO。测试单独 GracefulRestart 管理器后确认 Current，再完成 HTTP/HTTPS mount→主机 NODETOOLS_TEST→eject；每次已开启挂载为 10 GET + 1 POST。原开关已恢复 true、两槽为空，主机 Boot/PowerState 一致。证据见 tests/fixtures/hpe_dl380_vm_readiness.json 及模型 manifest 的 virtual_media_readiness_validation。
 
 [HPE 官方字段定义](https://servermanagementportal.ext.hpe.com/docs/redfishservices/ilos/ilo6/ilo6_179/ilo6_manager_resourcedefns179)：`VirtualMedia.ProtocolEnabled`, `Oem.Hpe.ConfigurationSettings`.
+
+
+### GB300 已验证产品与三角色基线
+
+已验证的 GB300 产品厂商为 SMC、Wistron、Lenovo；其他整机厂商尚未由用户验证。
+三家的 compute_tray、nvswitch_tray、powershelf 均必须保留在各自
+`vendors/<vendor>/nvl/gb300/` 下，不把组件供应商另列成整机产品。
+Delta、LiteOn、Flex、Megmeet 是组件供应商；共用协议可放协议层，
+实际产品入口、角色归属和历史验证记录必须留在对应 GB 型号中。
+
+[固定迁移基线](NVL-VALIDATED-BASELINE.json)记录三家既有角色验证事实。
+Wistron 已从原开发记录、库存示例和历史提交找回 Delta NVIDIA_PMC 3.1.6、
+NVIDIA N5500_LD 88.0002.1961 的配套关系。SMC、Lenovo 的未恢复明细继续追溯；
+“历史资料待找回”不等于“未验证”，不得删除既有结论，也不猜测具体绑定。
+该基线不是逐能力整机认证报告，不扩展现有型号/固件/动作/后端证据。
+
+运行时 `product_vendor` 表示整机产品归属，`oem` 仍表示实际被管理组件的厂商。
+例如 Wistron GB300 电源架配置 `product_vendor=wistron`、`oem=delta`；
+NVSwitch 使用 `product_vendor=wistron`、`oem=nvidia`。
+产品入口按实际组件身份复用现有实现，不从计算托盘厂商猜测组件。
+选择器注册只代表代码可选，不代表每个供应商变体都在该整机中实测过。
+
+三家原实机环境已不可用，整改复用既有样本、NVOS 记录和控制记录离线回归，
+核对原路径、完整读数、动作及恢复语义；不得将重做实机验证作为迁移前提。
+新增功能或原记录未覆盖的能力保留独立状态，不能据此否定已有验证。
+迁移必须对照“原验证记录→产品角色入口→实际组件实现→回归结果”，不能只数类和测试。

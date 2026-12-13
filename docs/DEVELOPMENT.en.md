@@ -315,7 +315,7 @@ before the info-command check). `console.py` depends only on `transport` and
 
 ### BMC model adaptation standard
 
-Normative requirements live in the [BMC adaptation standard v1.2](BMC-ADAPTATION-STANDARD.en.md) for new models, existing cleanup, shared optimizations and firmware review. Use the [checklist](NEW-MODEL-CHECKLIST.en.md) and [blank template](templates/new-model-onboarding.en.md) by clause. Separate implementation, automated, read/control hardware and physical bulk acceptance. Default inspection is read-only; power defaults to state queries only. Keep implementation details here and in code rather than duplicating gates.
+Normative requirements live in the [BMC adaptation standard v1.3](BMC-ADAPTATION-STANDARD.en.md) for new models, existing cleanup, shared optimizations and firmware review. Use the [checklist](NEW-MODEL-CHECKLIST.en.md) and [blank template](templates/new-model-onboarding.en.md) by clause. Separate implementation, automated, read/control hardware and physical bulk acceptance. Default inspection is read-only; power defaults to state queries only. Keep implementation details here and in code rather than duplicating gates.
 
 Future additions, remediation and refactoring must follow vendor-first organization and the [migration plan](BMC-ADAPTATION-PLAN.en.md): NVL GB200/GB300 each account for all three roles, with compatibility, coverage and existing-sample replay gates.
 
@@ -340,7 +340,7 @@ Future additions, remediation and refactoring must use `vendors/<vendor>/generic
 - `generic` contains ordinary server models; `hgx` contains confirmed HGX products, not every GPU server.
 - `nvl` uses concrete models such as `gb200` and `gb300`, each accounting for `compute_tray`, `nvswitch_tray` and `powershelf`. Create executable entries only for implemented roles; record gaps without empty implementations or invented support.
 - Each concrete model has an independent registration and implementation entrypoint. CPU, memory and card differences do not split models. Share protocols/workflows without concrete-model inheritance.
-- Delta, Flex, LiteOn and Megmeet are powershelf component suppliers within existing scope. Their implementations belong to their respective vendor NVL powershelf scope, not fabricated compute/switch implementations. Register generations/models only from confirmed information, not all as GB300.
+- Delta, Flex, LiteOn and Megmeet are powershelf component suppliers within existing scope. Their shared mechanisms belong to the protocol layer; product-owned powershelf entrypoints belong under the system vendor NVL model. Register generations/models only from confirmed information, not all as GB300.
 - An NVL system vendor may reference an evidenced component implementation through its powershelf entrypoint. Record product ownership, actual component supplier and BMC stack separately. Do not infer switch/power suppliers from compute vendors or invent assembly bindings. Shared workflows may remain generation-neutral without certifying a particular model.
 - Remove old top-level `oem/generic`, `oem/hgx` and `oem/nvl` trees, updating internal imports, tests and active evidence indexes. Keep no directory shells, virtual namespaces or fabricated class module identities. The new standard takes priority. Keep existing usage only where it adds no burden; migrate conflicting interfaces and tests explicitly rather than adding compatibility scaffolding.
 - Map active evidence class identifiers one-to-one without expanding certification or legacy exceptions. Preserve raw archives and evidence scope.
@@ -587,7 +587,7 @@ Follow section 7 for read-only hardware validation after implementation.
 Use the identity reported by the PMC, or set `oem=liteon`, `oem=delta`,
 `oem=megmeet`, or `oem=flex` in inventory. Lite-On and Delta each have a
 dedicated adapter. Megmeet and Flex use standard discovery through
-`oem/vendors/megmeet/nvl/common.py` and `oem/vendors/flex/nvl/common.py`. Unidentified vendors use the generic
+`oem/protocols/megmeet.py` and `oem/protocols/flex.py`. Unidentified vendors use the generic
 adapter. Fields and capabilities depend on the device response. Older shelves that report only NVIDIA/DGX or no known OEM retain
 the existing read-only Delta PSU sensor fallback.
 
@@ -1476,3 +1476,34 @@ The audit covered every OEM class and registry: DL325/DL380 are sibling HpeIlo a
 HPE DL380/iLO 6 v1.80 hardware: switch PATCH returns InterfaceDisabledResetRequired/ResetRequired; the flag alone does not prove activation. SomePendingReset blocks even when true. Mount never resets iLO automatically. A separate test cleanup GracefulRestart confirmed Current, followed by HTTP/HTTPS mount, host NODETOOLS_TEST visibility and eject. Each already-enabled mount uses 10 GET + 1 POST. Original enabled flag restored, both slots empty, host Boot/PowerState preserved. See tests/fixtures/hpe_dl380_vm_readiness.json and the model manifest virtual_media_readiness_validation entry.
 
 [HPE field reference](https://servermanagementportal.ext.hpe.com/docs/redfishservices/ilos/ilo6/ilo6_179/ilo6_manager_resourcedefns179)：`VirtualMedia.ProtocolEnabled`, `Oem.Hpe.ConfigurationSettings`.
+
+
+### Previously validated GB300 products and role baseline
+
+SMC, Wistron and Lenovo are the previously validated GB300 system vendors;
+other system vendors have not been validated by the operator.
+Keep compute_tray, nvswitch_tray and powershelf under each vendor's
+`vendors/<vendor>/nvl/gb300/`. Component suppliers are not separate system products.
+Delta, LiteOn, Flex and Megmeet supply components; share protocols internally,
+while product entrypoints, role ownership and validation history stay under the GB model.
+
+The [fixed migration baseline](NVL-VALIDATED-BASELINE.json) preserves existing role validation.
+Historical development notes, inventory examples and commits establish Wistron with
+Delta NVIDIA_PMC 3.1.6 and NVIDIA N5500_LD 88.0002.1961.
+Continue recovering SMC/Lenovo association details. Missing historical detail is
+not unverified hardware; retain previous conclusions without inventing bindings.
+This baseline is not whole-model capability certification and expands no
+model/firmware/action/backend evidence.
+
+`product_vendor` records the system product owner; `oem` remains the managed
+component's actual supplier. A Wistron GB300 shelf uses product_vendor=wistron,
+oem=delta; its switch uses product_vendor=wistron, oem=nvidia.
+Resolve product roles using actual component identity, never compute-vendor guesses.
+Selectable code variants do not assert that every supplier was tested in that product.
+
+The three original hardware environments are unavailable. Reuse saved snapshots,
+NVOS and control records offline to regress exact requests, complete readings,
+actions and restoration. Do not require repeated hardware validation for migration.
+New or previously uncovered functionality has independent status without negating
+past validation. Audit original records, product roles, actual implementations and
+regressions together; class/test counts alone are insufficient.

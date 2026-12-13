@@ -60,7 +60,7 @@
         "other capabilities not covered by this record",
         "all writes"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.liteon.nvl.powershelf.LiteOnPowerShelf"
+      "adapter": "nodetools_runtime.oem.protocols.liteon.LiteOnPowerShelf"
     },
     {
       "id": "smc_gb300_fan",
@@ -157,7 +157,7 @@
         "other capabilities not covered by this record",
         "all writes"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.liteon.nvl.powershelf.LiteOnPowerShelf"
+      "adapter": "nodetools_runtime.oem.protocols.liteon.LiteOnPowerShelf"
     },
     {
       "id": "liteon_pf1333_temp",
@@ -186,7 +186,7 @@
         "other capabilities not covered by this record",
         "all writes"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.liteon.nvl.powershelf.LiteOnPowerShelf"
+      "adapter": "nodetools_runtime.oem.protocols.liteon.LiteOnPowerShelf"
     },
     {
       "id": "smc_gb300_inlet",
@@ -285,7 +285,7 @@
         "other capabilities not covered by this record",
         "all writes"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.liteon.nvl.powershelf.LiteOnPowerShelf",
+      "adapter": "nodetools_runtime.oem.protocols.liteon.LiteOnPowerShelf",
       "options": [
         "--details"
       ]
@@ -1522,7 +1522,7 @@
         "writes",
         "other firmware"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.delta.nvl.gb300.powershelf.DeltaPowerShelfGb300"
+      "adapter": "nodetools_runtime.oem.protocols.delta.gb300.DeltaPowerShelfGb300"
     },
     {
       "id": "delta_gb300_psu",
@@ -1564,7 +1564,7 @@
         "writes",
         "other firmware"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.delta.nvl.gb300.powershelf.DeltaPowerShelfGb300"
+      "adapter": "nodetools_runtime.oem.protocols.delta.gb300.DeltaPowerShelfGb300"
     },
     {
       "id": "wistron_gb300_macs",
@@ -1757,7 +1757,7 @@
         "writes",
         "other firmware"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.delta.nvl.gb300.powershelf.DeltaPowerShelfGb300",
+      "adapter": "nodetools_runtime.oem.protocols.delta.gb300.DeltaPowerShelfGb300",
       "options": []
     },
     {
@@ -1788,7 +1788,7 @@
         "writes",
         "other firmware"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.delta.nvl.gb300.powershelf.DeltaPowerShelfGb300",
+      "adapter": "nodetools_runtime.oem.protocols.delta.gb300.DeltaPowerShelfGb300",
       "options": []
     },
     {
@@ -1821,7 +1821,7 @@
         "writes",
         "other firmware"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.delta.nvl.gb300.powershelf.DeltaPowerShelfGb300",
+      "adapter": "nodetools_runtime.oem.protocols.delta.gb300.DeltaPowerShelfGb300",
       "options": []
     },
     {
@@ -1852,7 +1852,7 @@
         "writes",
         "other firmware"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.delta.nvl.gb300.powershelf.DeltaPowerShelfGb300",
+      "adapter": "nodetools_runtime.oem.protocols.delta.gb300.DeltaPowerShelfGb300",
       "options": []
     },
     {
@@ -1955,7 +1955,7 @@
         "other capabilities not covered by this record",
         "all writes"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.liteon.nvl.powershelf.LiteOnPowerShelf"
+      "adapter": "nodetools_runtime.oem.protocols.liteon.LiteOnPowerShelf"
     },
     {
       "id": "liteon_pf1333_7rb_fan",
@@ -1984,7 +1984,7 @@
         "other capabilities not covered by this record",
         "all writes"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.liteon.nvl.powershelf.LiteOnPowerShelf"
+      "adapter": "nodetools_runtime.oem.protocols.liteon.LiteOnPowerShelf"
     },
     {
       "id": "liteon_pf1333_7rb_temp",
@@ -2013,7 +2013,7 @@
         "other capabilities not covered by this record",
         "all writes"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.liteon.nvl.powershelf.LiteOnPowerShelf"
+      "adapter": "nodetools_runtime.oem.protocols.liteon.LiteOnPowerShelf"
     },
     {
       "id": "liteon_pf1333_7rb_psu_details",
@@ -2049,7 +2049,7 @@
         "other capabilities not covered by this record",
         "all writes"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.liteon.nvl.powershelf.LiteOnPowerShelf",
+      "adapter": "nodetools_runtime.oem.protocols.liteon.LiteOnPowerShelf",
       "options": [
         "--details"
       ]

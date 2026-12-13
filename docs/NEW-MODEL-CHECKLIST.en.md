@@ -1,6 +1,6 @@
 # New model onboarding and existing-model review checklist
 
-Normative source: [BMC adaptation standard v1.2](BMC-ADAPTATION-STANDARD.en.md);
+Normative source: [BMC adaptation standard v1.3](BMC-ADAPTATION-STANDARD.en.md);
 [Chinese checklist](NEW-MODEL-CHECKLIST.md).
 Applies to new models, existing implementation cleanup and firmware review.
 The standard defines gates; this checklist maps execution to its clauses.

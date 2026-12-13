@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "purpose": "Preserve previously validated GB300 products and every role during migration.",
+  "certification_policy": "Role history is preserved; do not expand per-capability/model/firmware/backend certificates.",
+  "hardware_retest_required": false,
+  "other_product_vendors": "not previously validated by the operator",
+  "products": [
+    {
+      "vendor": "smc",
+      "platform": "nvl",
+      "model": "gb300",
+      "roles": {
+        "compute_tray": {
+          "historical_validation": "operator-confirmed",
+          "entrypoint": "nodetools_runtime/oem/vendors/smc/nvl/gb300/compute_tray.py",
+          "source": "Operator explicitly confirmed prior validation of SMC, Wistron and Lenovo GB300; original environments no longer available."
+        },
+        "nvswitch_tray": {
+          "historical_validation": "operator-confirmed",
+          "entrypoint": "nodetools_runtime/oem/vendors/smc/nvl/gb300/nvswitch_tray.py",
+          "source": "Operator explicitly confirmed prior validation of SMC, Wistron and Lenovo GB300; original environments no longer available.",
+          "detailed_association": "historical association records not yet recovered; retain prior validation, do not invent supplier/model"
+        },
+        "powershelf": {
+          "historical_validation": "operator-confirmed",
+          "entrypoint": "nodetools_runtime/oem/vendors/smc/nvl/gb300/powershelf.py",
+          "source": "Operator explicitly confirmed prior validation of SMC, Wistron and Lenovo GB300; original environments no longer available.",
+          "detailed_association": "historical association records not yet recovered; retain prior validation, do not invent supplier/model"
+        }
+      }
+    },
+    {
+      "vendor": "wistron",
+      "platform": "nvl",
+      "model": "gb300",
+      "roles": {
+        "compute_tray": {
+          "historical_validation": "operator-confirmed",
+          "entrypoint": "nodetools_runtime/oem/vendors/wistron/nvl/gb300/compute_tray.py",
+          "source": "Operator explicitly confirmed prior validation of SMC, Wistron and Lenovo GB300; original environments no longer available.",
+          "association_sources": [
+            "docs/DEVELOPMENT.md",
+            "inventory.nvl.example.ini",
+            "2095a05",
+            "33a9d18"
+          ]
+        },
+        "nvswitch_tray": {
+          "historical_validation": "operator-confirmed",
+          "entrypoint": "nodetools_runtime/oem/vendors/wistron/nvl/gb300/nvswitch_tray.py",
+          "source": "Operator explicitly confirmed prior validation of SMC, Wistron and Lenovo GB300; original environments no longer available.",
+          "association_sources": [
+            "docs/DEVELOPMENT.md",
+            "inventory.nvl.example.ini",
+            "2095a05",
+            "33a9d18"
+          ],
+          "component_oem": "nvidia",
+          "component_model": "N5500_LD",
+          "component_firmware": [
+            "88.0002.1961"
+          ]
+        },
+        "powershelf": {
+          "historical_validation": "operator-confirmed",
+          "entrypoint": "nodetools_runtime/oem/vendors/wistron/nvl/gb300/powershelf.py",
+          "source": "Operator explicitly confirmed prior validation of SMC, Wistron and Lenovo GB300; original environments no longer available.",
+          "association_sources": [
+            "docs/DEVELOPMENT.md",
+            "inventory.nvl.example.ini",
+            "2095a05",
+            "33a9d18"
+          ],
+          "component_oem": "delta",
+          "component_model": "NVIDIA_PMC",
+          "component_firmware": [
+            "3.1.6"
+          ]
+        }
+      }
+    },
+    {
+      "vendor": "lenovo",
+      "platform": "nvl",
+      "model": "gb300",
+      "roles": {
+        "compute_tray": {
+          "historical_validation": "operator-confirmed",
+          "entrypoint": "nodetools_runtime/oem/vendors/lenovo/nvl/gb300/compute_tray.py",
+          "source": "Operator explicitly confirmed prior validation of SMC, Wistron and Lenovo GB300; original environments no longer available."
+        },
+        "nvswitch_tray": {
+          "historical_validation": "operator-confirmed",
+          "entrypoint": "nodetools_runtime/oem/vendors/lenovo/nvl/gb300/nvswitch_tray.py",
+          "source": "Operator explicitly confirmed prior validation of SMC, Wistron and Lenovo GB300; original environments no longer available.",
+          "detailed_association": "historical association records not yet recovered; retain prior validation, do not invent supplier/model"
+        },
+        "powershelf": {
+          "historical_validation": "operator-confirmed",
+          "entrypoint": "nodetools_runtime/oem/vendors/lenovo/nvl/gb300/powershelf.py",
+          "source": "Operator explicitly confirmed prior validation of SMC, Wistron and Lenovo GB300; original environments no longer available.",
+          "detailed_association": "historical association records not yet recovered; retain prior validation, do not invent supplier/model"
+        }
+      }
+    }
+  ]
+}

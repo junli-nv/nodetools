@@ -1,6 +1,6 @@
 # New model onboarding template
 
-Standard: [BMC adaptation v1.2](../BMC-ADAPTATION-STANDARD.en.md). Default inspection is read-only; power defaults to state only. Controls run under applicable authorization/windows.
+Standard: [BMC adaptation v1.3](../BMC-ADAPTATION-STANDARD.en.md). Default inspection is read-only; power defaults to state only. Controls run under applicable authorization/windows.
 
 Copy before filling in; this file contains no device results.
 See the [requirements](../NEW-MODEL-CHECKLIST.en.md) and

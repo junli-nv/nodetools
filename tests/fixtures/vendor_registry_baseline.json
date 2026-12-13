@@ -225,7 +225,7 @@
       "powershelf",
       "gb300"
     ],
-    "adapter": "nodetools_runtime.oem.vendors.delta.nvl.gb300.powershelf.DeltaPowerShelfGb300",
+    "adapter": "nodetools_runtime.oem.protocols.delta.gb300.DeltaPowerShelfGb300",
     "fixed": [
       "fan",
       "psu",
@@ -435,7 +435,7 @@
       "liteon",
       "powershelf"
     ],
-    "adapter": "nodetools_runtime.oem.vendors.liteon.nvl.powershelf.LiteOnPowerShelf",
+    "adapter": "nodetools_runtime.oem.protocols.liteon.LiteOnPowerShelf",
     "fixed": [
       "psu",
       "fan",
@@ -453,7 +453,7 @@
       "delta",
       "powershelf"
     ],
-    "adapter": "nodetools_runtime.oem.vendors.delta.nvl.common.DeltaPowerShelf",
+    "adapter": "nodetools_runtime.oem.protocols.delta.common.DeltaPowerShelf",
     "fixed": [],
     "fan_actions": [
       "auto",
@@ -467,7 +467,7 @@
       "flex",
       "powershelf"
     ],
-    "adapter": "nodetools_runtime.oem.vendors.flex.nvl.common.FlexPowerShelf",
+    "adapter": "nodetools_runtime.oem.protocols.flex.FlexPowerShelf",
     "fixed": [],
     "fan_actions": [
       "auto",
@@ -481,7 +481,7 @@
       "megmeet",
       "powershelf"
     ],
-    "adapter": "nodetools_runtime.oem.vendors.megmeet.nvl.common.MegmeetPowerShelf",
+    "adapter": "nodetools_runtime.oem.protocols.megmeet.MegmeetPowerShelf",
     "fixed": [],
     "fan_actions": [
       "auto",

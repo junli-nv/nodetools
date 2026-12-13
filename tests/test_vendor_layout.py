@@ -31,6 +31,11 @@ def test_every_nvl_model_accounts_for_all_roles_without_inventing_support(vendor
             if adapter is None:
                 assert scope=="unregistered" and role not in data["nvl_fallbacks"]
                 continue
+            if scope=="product-component":
+                module=importlib.import_module(f"nodetools_runtime.oem.vendors.{vendor}.nvl.{generation}.{role}")
+                assert module.ROLE is adapter
+                assert adapter.product_vendor==vendor and adapter.role==role
+                continue
             if scope=="vendor-fallback":
                 assert not (ROOT/"nodetools_runtime/oem/vendors"/vendor/"nvl"/generation/(role+".py")).exists()
                 continue
@@ -38,7 +43,7 @@ def test_every_nvl_model_accounts_for_all_roles_without_inventing_support(vendor
             assert module.ADAPTER_CLASS is type(adapter)
             assert module.REGISTRATION_SCOPE==scope
 
-@pytest.mark.parametrize("vendor",["smc","hpe","dell","lenovo","aivres","kaytus","wiwynn","wistron"])
+@pytest.mark.parametrize("vendor",["hpe","dell","aivres","kaytus","wiwynn"])
 def test_compute_vendor_does_not_implicitly_supply_switch_or_shelf(vendor):
     for role in ("nvswitch_tray","powershelf"):
         adapter,scope=nvl_registration(oem.VENDORS,vendor,"gb300",role)
@@ -46,9 +51,13 @@ def test_compute_vendor_does_not_implicitly_supply_switch_or_shelf(vendor):
 
 def test_original_switch_and_shelf_routes_are_kept():
     assert nvl_registration(oem.VENDORS,"nvidia","gb300","nvswitch_tray")[0] is oem._PLATFORM_MODULES[("nvl","nvidia","nvswitch","gb300")]
-    assert nvl_registration(oem.VENDORS,"delta","gb300","powershelf")[0] is oem._PLATFORM_MODULES[("nvl","delta","powershelf","gb300")]
-    for vendor in ("liteon","flex","megmeet"):
-        assert nvl_registration(oem.VENDORS,vendor,"gb300","powershelf")[0] is oem._ROLE_MODULES[(vendor,"powershelf")]
+    for vendor in ("delta","liteon","flex","megmeet"):
+        assert vendor not in oem.VENDORS
+    shelf,scope=nvl_registration(oem.VENDORS,"wistron","gb300","powershelf")
+    assert scope=="product-component"
+    assert shelf.resolve("delta") is not None
+    assert type(shelf.resolve("delta")) is type(oem._PLATFORM_MODULES[("nvl","delta","powershelf","gb300")])
+
 
 def test_obsolete_namespaces_and_identity_overrides_are_removed():
     base=ROOT/"nodetools_runtime/oem"
@@ -70,18 +79,15 @@ def test_catalog_uses_agreed_categories_and_shelf_suppliers_have_no_compute():
         assert {"generic","hgx","nvl"} <= set(data)
         assert not {"server","gpu","gpu_fallback"} & set(data)
     for supplier in ("delta","flex","liteon","megmeet"):
-        data=oem.VENDORS[supplier]
-        assert not data["generic"] and not data["hgx"]
-        for roles in data["nvl"].values():
-            assert roles["compute_tray"] is None
-            assert roles["nvswitch_tray"] is None
+        assert supplier not in oem.VENDORS
+        assert not (ROOT/"nodetools_runtime/oem/vendors"/supplier).exists()
 
 
 def test_registered_device_implementations_live_under_vendor_tree():
     for record in BASELINE:
         module,name=record["adapter"].rsplit(".",1)
         cls=getattr(importlib.import_module(module),name)
-        assert "/oem/vendors/" in inspect.getfile(cls) or cls.__module__.endswith(".ami")
+        assert "/oem/vendors/" in inspect.getfile(cls) or "/oem/protocols/" in inspect.getfile(cls)
 
 
 @pytest.mark.parametrize("vendor",["nvidia","dgx"])

@@ -1,6 +1,6 @@
 """delta gb300 powershelf entrypoint."""
 
-from nodetools_runtime.oem.vendors.delta.nvl.common import AuthError, CapUnsupported, DELTA_GB300_TEMP, DeltaPowerShelf, FixedManagementReads, TransportError, TransportTimeout, common
+from nodetools_runtime.oem.protocols.delta.common import AuthError, CapUnsupported, DELTA_GB300_TEMP, DeltaPowerShelf, FixedManagementReads, TransportError, TransportTimeout, common
 
 
 class DeltaPowerShelfGb300(FixedManagementReads, DeltaPowerShelf):
