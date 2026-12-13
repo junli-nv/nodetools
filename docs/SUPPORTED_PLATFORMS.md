@@ -60,7 +60,7 @@ Keep platform, OEM, generation and system_model separate. Do not combine unrelat
 
 ## HPE DL325 Gen10 Plus / iLO 5 v2.96
 
-The independent adapter is `oem/generic/hpe.py`; samples are under
+The independent adapter is `oem/vendors/hpe/generic/models.py`; samples are under
 `docs/redfish-archives/generic/gen10plus/`. See `inventory.generic.example.ini`.
 Put model strings containing spaces in group `:vars`, not inline host tokens.
 

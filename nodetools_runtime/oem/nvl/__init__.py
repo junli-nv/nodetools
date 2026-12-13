@@ -1,1 +1,0 @@
-"""NVL OEM adapters."""

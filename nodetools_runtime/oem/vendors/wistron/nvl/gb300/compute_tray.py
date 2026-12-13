@@ -44,8 +44,6 @@ class WistronGb300(WistronRedfish):
 
 
 
-from nodetools_runtime.oem.compat import preserve_legacy_identity
-preserve_legacy_identity(__name__, 'nodetools_runtime.oem.nvl.wistron', ('WistronGb300',), alias=False)
 
 ADAPTER_CLASS = WistronGb300
 REGISTRATION_SCOPE = 'model-registration'

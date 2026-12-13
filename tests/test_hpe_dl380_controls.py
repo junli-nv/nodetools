@@ -105,7 +105,7 @@ def test_media_rejects_unverified_action_target(control):
     (200,{"error":{"@Message.ExtendedInfo":[{"MessageId":"Base.1.0.Success"},{"MessageId":"Base.1.0.GeneralError"}]}},False),
 ])
 def test_hpe_write_response_classification(code,body,success):
-    from nodetools_runtime.oem.generic.hpe_controls import require_write
+    from nodetools_runtime.oem.vendors.hpe.generic.controls import require_write
     from nodetools_runtime.errors import TransportError
     if success:
         require_write((code,body))
@@ -183,7 +183,7 @@ def test_fan_small_budget_rejected_before_write(control):
 def test_fan_pending_or_lost_response_requires_readback_without_rewrite(outcome,control,monkeypatch):
     from requests.exceptions import ReadTimeout
     from nodetools_runtime.errors import TransportError
-    from nodetools_runtime.oem.generic import hpe_controls
+    import nodetools_runtime.oem.vendors.hpe.generic.controls as hpe_controls
     rf,run=control
     original=rf.patch
     def patch(path,body):
@@ -203,7 +203,7 @@ def test_fan_pending_or_lost_response_requires_readback_without_rewrite(outcome,
 
 
 def test_fan_invalid_readback_never_reports_success(control,monkeypatch):
-    from nodetools_runtime.oem.generic import hpe_controls
+    import nodetools_runtime.oem.vendors.hpe.generic.controls as hpe_controls
     rf,run=control
     original=rf.patch
     def patch(path,body):
@@ -218,7 +218,7 @@ def test_fan_invalid_readback_never_reports_success(control,monkeypatch):
 
 def test_actual_fan_hardware_write_sequence(control,monkeypatch):
     import hashlib
-    from nodetools_runtime.oem.generic import hpe_controls
+    import nodetools_runtime.oem.vendors.hpe.generic.controls as hpe_controls
     rf,run=control
     root=Path(__file__).resolve().parents[1]
     manifest=json.loads((root/"docs/redfish-archives/generic/gen11/manifests/hpe/compute/proliant-dl380-gen11.json").read_text())
@@ -326,7 +326,9 @@ def test_media_occupied_slot_never_enables_service(control):
 
 
 def test_hpe_models_have_independent_layouts():
-    from nodetools_runtime.oem.generic.hpe import HpeIlo, HpeDl325, HpeDl380Gen11
+    from nodetools_runtime.oem.vendors.hpe.generic.models import HpeIlo
+    from nodetools_runtime.oem.vendors.hpe.generic.models import HpeDl325
+    from nodetools_runtime.oem.vendors.hpe.generic.models import HpeDl380Gen11
     assert HpeDl325.__bases__ == (HpeIlo,)
     assert HpeDl380Gen11.__bases__ == (HpeIlo,)
     assert not issubclass(HpeDl380Gen11, HpeDl325)
@@ -397,7 +399,7 @@ def test_media_cli_partial_failure_does_not_suppress_ready_node(control, monkeyp
 
 
 def test_media_prepare_honors_selected_resource_ids(control):
-    from nodetools_runtime.oem.generic.hpe_controls import prepare_media
+    from nodetools_runtime.oem.vendors.hpe.generic.controls import prepare_media
     rf,_=control
     data=json.loads(json.dumps(rf.data).replace("/Managers/1","/Managers/selected")
                     .replace("/Systems/1","/Systems/selected"))

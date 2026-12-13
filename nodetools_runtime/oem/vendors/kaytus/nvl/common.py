@@ -8,7 +8,3 @@ class KaytusNvl(ReadOnlyCompute):
 
     name = "kaytus"
     read_profile_required = True
-
-
-from nodetools_runtime.oem.compat import preserve_legacy_identity
-preserve_legacy_identity(__name__, 'nodetools_runtime.oem.nvl.kaytus', ('KaytusNvl',), alias=True)

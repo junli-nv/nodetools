@@ -1,5 +1,4 @@
 """Coverage and compatibility gates for the vendor/NVL/model/role migration."""
-import ast
 import importlib
 import inspect
 import json
@@ -32,6 +31,9 @@ def test_every_nvl_model_accounts_for_all_roles_without_inventing_support(vendor
             if adapter is None:
                 assert scope=="unregistered" and role not in data["nvl_fallbacks"]
                 continue
+            if scope=="vendor-fallback":
+                assert not (ROOT/"nodetools_runtime/oem/vendors"/vendor/"nvl"/generation/(role+".py")).exists()
+                continue
             module=importlib.import_module(f"nodetools_runtime.oem.vendors.{vendor}.nvl.{generation}.{role}")
             assert module.ADAPTER_CLASS is type(adapter)
             assert module.REGISTRATION_SCOPE==scope
@@ -48,13 +50,32 @@ def test_original_switch_and_shelf_routes_are_kept():
     for vendor in ("liteon","flex","megmeet"):
         assert nvl_registration(oem.VENDORS,vendor,"gb300","powershelf")[0] is oem._ROLE_MODULES[(vendor,"powershelf")]
 
-def test_legacy_platform_directories_are_only_compatibility_aliases():
+def test_obsolete_namespaces_and_identity_overrides_are_removed():
+    base=ROOT/"nodetools_runtime/oem"
     for folder in ("hgx","nvl","generic"):
-        for path in (ROOT/"nodetools_runtime/oem"/folder).glob("*.py"):
-            if path.name=="__init__.py": continue
-            tree=ast.parse(path.read_text())
-            assert not any(isinstance(n,(ast.ClassDef,ast.FunctionDef)) for n in tree.body),path
-            assert "_sys.modules[__name__]" in path.read_text()
+        assert not (base/folder).exists()
+        with pytest.raises(ModuleNotFoundError):
+            importlib.import_module("nodetools_runtime.oem."+folder)
+    assert not (base/"compat.py").exists()
+    for path in base.rglob("*.py"):
+        assert "preserve_legacy_identity" not in path.read_text()
+    for vendor in (base/"vendors").iterdir():
+        if vendor.is_dir():
+            assert not (vendor/"gpu.py").exists()
+            assert not (vendor/"gpu").exists()
+            assert not (vendor/"server").exists()
+
+def test_catalog_uses_agreed_categories_and_shelf_suppliers_have_no_compute():
+    for data in oem.VENDORS.values():
+        assert {"generic","hgx","nvl"} <= set(data)
+        assert not {"server","gpu","gpu_fallback"} & set(data)
+    for supplier in ("delta","flex","liteon","megmeet"):
+        data=oem.VENDORS[supplier]
+        assert not data["generic"] and not data["hgx"]
+        for roles in data["nvl"].values():
+            assert roles["compute_tray"] is None
+            assert roles["nvswitch_tray"] is None
+
 
 def test_registered_device_implementations_live_under_vendor_tree():
     for record in BASELINE:

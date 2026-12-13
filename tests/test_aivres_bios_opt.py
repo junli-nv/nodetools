@@ -8,7 +8,7 @@ import pytest
 from nodetools_runtime import cli, model, oem
 from nodetools_runtime.errors import CapUnsupported, TransportError
 from nodetools_runtime.inventory import Host
-from nodetools_runtime.oem.hgx.aivres_bios import leaves
+from nodetools_runtime.oem.vendors.aivres.hgx.bios import leaves
 from nodetools_runtime.subjects import bios
 
 SYSTEM = "/redfish/v1/Systems/1"

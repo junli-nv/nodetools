@@ -203,7 +203,7 @@ Track incomplete workflow consolidation explicitly in the developer guides.
 ## BMC model adaptation standard
 
 Before adding models, auditing vendors, changing shared device behavior or reviewing
-firmware compatibility, follow docs/BMC-ADAPTATION-STANDARD.md (canonical v1.1)
+firmware compatibility, follow docs/BMC-ADAPTATION-STANDARD.md (canonical v1.2)
 and docs/BMC-ADAPTATION-STANDARD.en.md. Use the clause-linked
 docs/NEW-MODEL-CHECKLIST.md and its English counterpart. The standard is the
 normative source; this file retains project-specific execution/certification rules.
@@ -223,4 +223,20 @@ Every nodevm mount/insert must complete vendor-specific vm_prepare before mount 
 Vendor-first migration follows docs/BMC-ADAPTATION-PLAN.md and its English version.
 Organize NVL as vendor/nvl/gb200|gb300/compute_tray|nvswitch_tray|powershelf;
 record every role slot without inventing support or assembly supplier bindings.
-Reuse archived samples first. Preserve compatibility and all existing role coverage.
+Reuse archived samples first and retain existing role coverage. The agreed standard takes priority over historical compatibility; migrate conflicting interfaces explicitly without adding compatibility scaffolding.
+
+## Agreed vendor layout and change governance
+
+Future additions, remediation and refactoring must use `vendors/<vendor>/generic|hgx|nvl`:
+- `generic` contains ordinary server models; `hgx` contains confirmed HGX products, not every GPU server.
+- `nvl` uses concrete models such as `gb200` and `gb300`, each accounting for `compute_tray`, `nvswitch_tray` and `powershelf`. Create executable entries only for implemented roles; record gaps without empty implementations or invented support.
+- Each concrete model has an independent registration and implementation entrypoint. CPU, memory and card differences do not split models. Share protocols/workflows without concrete-model inheritance.
+- Delta, Flex, LiteOn and Megmeet are powershelf component suppliers within existing scope. Their implementations belong to their respective vendor NVL powershelf scope, not fabricated compute/switch implementations. Register generations/models only from confirmed information, not all as GB300.
+- An NVL system vendor may reference an evidenced component implementation through its powershelf entrypoint. Record product ownership, actual component supplier and BMC stack separately. Do not infer switch/power suppliers from compute vendors or invent assembly bindings. Shared workflows may remain generation-neutral without certifying a particular model.
+- Remove old top-level `oem/generic`, `oem/hgx` and `oem/nvl` trees, updating internal imports, tests and active evidence indexes. Keep no directory shells, virtual namespaces or fabricated class module identities. The new standard takes priority. Keep existing usage only where it adds no burden; migrate conflicting interfaces and tests explicitly rather than adding compatibility scaffolding.
+- Map active evidence class identifiers one-to-one without expanding certification or legacy exceptions. Preserve raw archives and evidence scope.
+- Do not independently rename categories to `server`/`gpu` or change agreed categories, names, hierarchy or support boundaries. Explain reasons, impact and migration, discuss with the user and obtain explicit agreement before such changes. Already-authorized work within these agreements needs no repeated approval.
+
+Directories express code organization, not actual resources, product ownership or capability evidence. Unimplemented categories need no empty directories.
+
+Directory cleanup is complete as recorded in the migration plan. Enforce the agreed layout in future changes; existing functional/evidence gaps remain separate.

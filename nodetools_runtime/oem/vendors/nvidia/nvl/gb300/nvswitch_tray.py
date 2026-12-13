@@ -22,8 +22,6 @@ class NvidiaN5500(FixedManagementReads, RedfishDiscovery):
     }
 
 
-from nodetools_runtime.oem.compat import preserve_legacy_identity
-preserve_legacy_identity(__name__, 'nodetools_runtime.oem.nvl.n5500', ('NvidiaN5500',), alias=True)
 
 ADAPTER_CLASS = NvidiaN5500
 REGISTRATION_SCOPE = 'model-registration'

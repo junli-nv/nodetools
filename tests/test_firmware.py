@@ -5,7 +5,7 @@ import pytest
 
 from nodetools_runtime import firmware_cli
 from nodetools_runtime.errors import CapUnsupported, NodetoolsError
-from nodetools_runtime.oem.hgx import smc_firmware as smc
+import nodetools_runtime.oem.vendors.smc.hgx.firmware as smc
 from nodetools_runtime.subjects import firmware
 
 

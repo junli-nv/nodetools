@@ -68,11 +68,14 @@ def test_shared_dispatch_calls_prepare_before_every_mount_step():
 
 
 def test_concrete_models_do_not_inherit_other_concrete_models():
-    from nodetools_runtime.oem.generic.hpe import HpeDl325,HpeDl380Gen11
-    from nodetools_runtime.oem.hgx.aivres import Aivres
-    from nodetools_runtime.oem.hgx.kaytus import KaytusKr9288
-    from nodetools_runtime.oem.hgx.smc import Smc,SmcB300
-    from nodetools_runtime.oem.nvl.wistron import Wistron,WistronGb300
+    from nodetools_runtime.oem.vendors.hpe.generic.models import HpeDl325
+    from nodetools_runtime.oem.vendors.hpe.generic.models import HpeDl380Gen11
+    from nodetools_runtime.oem.vendors.aivres.hgx.models import Aivres
+    from nodetools_runtime.oem.vendors.kaytus.hgx import KaytusKr9288
+    from nodetools_runtime.oem.vendors.smc.hgx.models import Smc
+    from nodetools_runtime.oem.vendors.smc.hgx.models import SmcB300
+    from nodetools_runtime.oem.vendors.wistron.nvl.common import Wistron
+    from nodetools_runtime.oem.vendors.wistron.nvl.gb300.compute_tray import WistronGb300
     for child,parent in [(HpeDl380Gen11,HpeDl325),(KaytusKr9288,Aivres),(SmcB300,Smc),(WistronGb300,Wistron)]:
         assert not issubclass(child,parent)
     for a,b in [

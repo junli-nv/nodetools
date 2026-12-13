@@ -9,16 +9,16 @@ ROLE_NAMES = {
 VENDOR_NAMES = {"giga": "gigabyte", "gb200": "nvidia", "dgx": "nvidia"}
 
 
-def build_vendor_catalog(legacy, platforms, shelves, server_models, gpu_models):
+def build_vendor_catalog(legacy, platforms, shelves, generic_models, hgx_models):
     """Separate model registrations, legacy vendor fallbacks and unregistered roles."""
     vendors = {}
 
     def vendor(name):
         name = VENDOR_NAMES.get(name, name)
         return vendors.setdefault(name, {
-            "server": {},
-            "gpu": {},
-            "gpu_fallback": None,
+            "generic": {},
+            "hgx": {},
+            "hgx_fallback": None,
             "nvl": {},
             "nvl_fallbacks": {},
         })
@@ -35,7 +35,7 @@ def build_vendor_catalog(legacy, platforms, shelves, server_models, gpu_models):
         if adapter.family == "nvl":
             nvl(name)["nvl_fallbacks"]["compute_tray"] = adapter
         else:
-            vendor(name)["gpu_fallback"] = adapter
+            vendor(name)["hgx_fallback"] = adapter
 
     for (platform, name, role, generation), adapter in platforms.items():
         if platform == "nvl":
@@ -47,14 +47,14 @@ def build_vendor_catalog(legacy, platforms, shelves, server_models, gpu_models):
                 roles = result["nvl"].setdefault(generation, dict.fromkeys(NVL_ROLES))
                 roles[slot] = adapter
         else:
-            vendor(name)["gpu"].setdefault(generation, {})[role] = adapter
+            vendor(name)["hgx"].setdefault(generation, {})[role] = adapter
 
     for (name, role), adapter in shelves.items():
         nvl(name)["nvl_fallbacks"][ROLE_NAMES[role]] = adapter
-    for (name, model), adapter in server_models.items():
-        vendor(name)["server"][model] = adapter
-    for (name, model), adapter in gpu_models.items():
-        vendor(name)["gpu"].setdefault("models", {})[model] = adapter
+    for (name, model), adapter in generic_models.items():
+        vendor(name)["generic"][model] = adapter
+    for (name, model), adapter in hgx_models.items():
+        vendor(name)["hgx"].setdefault("models", {})[model] = adapter
     return vendors
 
 

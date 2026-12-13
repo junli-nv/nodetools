@@ -148,7 +148,3 @@ class WistronRedfish(Oem):
 
 class Wistron(WistronRedfish):
     """Legacy vendor entrypoint; model layouts live in sibling adapters."""
-
-
-from nodetools_runtime.oem.compat import preserve_legacy_identity
-preserve_legacy_identity(__name__, 'nodetools_runtime.oem.nvl.wistron', ('WistronRedfish', 'Wistron'), alias=True)

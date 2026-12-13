@@ -315,7 +315,7 @@ before the info-command check). `console.py` depends only on `transport` and
 
 ### BMC model adaptation standard
 
-Normative requirements live in the [BMC adaptation standard v1.1](BMC-ADAPTATION-STANDARD.en.md) for new models, existing cleanup, shared optimizations and firmware review. Use the [checklist](NEW-MODEL-CHECKLIST.en.md) and [blank template](templates/new-model-onboarding.en.md) by clause. Separate implementation, automated, read/control hardware and physical bulk acceptance. Default inspection is read-only; power defaults to state queries only. Keep implementation details here and in code rather than duplicating gates.
+Normative requirements live in the [BMC adaptation standard v1.2](BMC-ADAPTATION-STANDARD.en.md) for new models, existing cleanup, shared optimizations and firmware review. Use the [checklist](NEW-MODEL-CHECKLIST.en.md) and [blank template](templates/new-model-onboarding.en.md) by clause. Separate implementation, automated, read/control hardware and physical bulk acceptance. Default inspection is read-only; power defaults to state queries only. Keep implementation details here and in code rather than duplicating gates.
 
 Future additions, remediation and refactoring must follow vendor-first organization and the [migration plan](BMC-ADAPTATION-PLAN.en.md): NVL GB200/GB300 each account for all three roles, with compatibility, coverage and existing-sample replay gates.
 
@@ -334,6 +334,20 @@ physical control, activation or scale evidence remains unverified. Older/differe
 firmware samples may regress compatibility without expanding certification scope.
 Report which samples/capabilities were replayed, results and remaining evidence gaps.
 
+### Agreed directory and change constraints
+
+Future additions, remediation and refactoring must use `vendors/<vendor>/generic|hgx|nvl`:
+- `generic` contains ordinary server models; `hgx` contains confirmed HGX products, not every GPU server.
+- `nvl` uses concrete models such as `gb200` and `gb300`, each accounting for `compute_tray`, `nvswitch_tray` and `powershelf`. Create executable entries only for implemented roles; record gaps without empty implementations or invented support.
+- Each concrete model has an independent registration and implementation entrypoint. CPU, memory and card differences do not split models. Share protocols/workflows without concrete-model inheritance.
+- Delta, Flex, LiteOn and Megmeet are powershelf component suppliers within existing scope. Their implementations belong to their respective vendor NVL powershelf scope, not fabricated compute/switch implementations. Register generations/models only from confirmed information, not all as GB300.
+- An NVL system vendor may reference an evidenced component implementation through its powershelf entrypoint. Record product ownership, actual component supplier and BMC stack separately. Do not infer switch/power suppliers from compute vendors or invent assembly bindings. Shared workflows may remain generation-neutral without certifying a particular model.
+- Remove old top-level `oem/generic`, `oem/hgx` and `oem/nvl` trees, updating internal imports, tests and active evidence indexes. Keep no directory shells, virtual namespaces or fabricated class module identities. The new standard takes priority. Keep existing usage only where it adds no burden; migrate conflicting interfaces and tests explicitly rather than adding compatibility scaffolding.
+- Map active evidence class identifiers one-to-one without expanding certification or legacy exceptions. Preserve raw archives and evidence scope.
+- Do not independently rename categories to `server`/`gpu` or change agreed categories, names, hierarchy or support boundaries. Explain reasons, impact and migration, discuss with the user and obtain explicit agreement before such changes. Already-authorized work within these agreements needs no repeated approval.
+
+Directories express code organization, not actual resources, product ownership or capability evidence. Unimplemented categories need no empty directories.
+
 ### Shared framework and vendor adapters
 
 - **The shared layer defines the compatibility contract.** Command dispatch,
@@ -345,7 +359,7 @@ Report which samples/capabilities were replayed, results and remaining evidence 
   for vendor endpoints, field mapping, firmware differences, and capability checks.
   Register adapters by platform, OEM, role, and generation, and follow the shared
   contract. For example, Lenovo GB300 enriches `nodebootorder` with names and paths
-  from `BootOptions` in `oem/nvl/lenovo.py`, within that adapter's scope.
+  from `BootOptions` in `oem/vendors/lenovo/nvl/gb300/compute_tray.py`, within that adapter's scope.
 - **Justify shared interface changes and verify compatibility.** Explain why the
   existing extension points are insufficient. Identify affected callers, adapters,
   and external behavior. Prefer backward-compatible extensions. For an unavoidable
@@ -464,7 +478,7 @@ reachable=$(./nodeping --long vdc1-pro2-t10-gpu-cp-[01-18] \
 
 `runtime.build_device` reads identity from the BMC service root and first Manager and System. `model.platform_for` distinguishes HGX (B200/B300) from NVL (GB200/GB300), while `model.odm_for` identifies the OEM independently. The inventory supplies the role through an explicit `role=` or a built-in role group. `oem.for_device` selects an adapter using platform and OEM, so different NVL OEMs can use different adapters. Inventory entries can override detection with `platform=` and `oem=`.
 
-When an OEM spans multiple platforms, register a specific adapter by `(platform, oem, role, generation)` in `oem/__init__.py`. Dell NVL compute nodes use `oem/nvl/dell.py` for Redfish virtual media status. Enable writes after validating the firmware workflow. Use `None` for an adapter shared across generations. Review the [NVIDIA RMS hardware list](https://docs.nvidia.com/rms/documentation/reference/hardware-compatibility-list/) for device identities and interfaces. Qualify each write against the specific device and firmware before registering it.
+When an OEM spans multiple platforms, register a specific adapter by `(platform, oem, role, generation)` in `oem/__init__.py`. Dell NVL compute nodes use `oem/vendors/dell/nvl/common.py` for Redfish virtual media status. Enable writes after validating the firmware workflow. Use `None` for an adapter shared across generations. Review the [NVIDIA RMS hardware list](https://docs.nvidia.com/rms/documentation/reference/hardware-compatibility-list/) for device identities and interfaces. Qualify each write against the specific device and firmware before registering it.
 
 Public BMC interface references
 
@@ -486,12 +500,12 @@ and the [RMS compatibility list](https://docs.nvidia.com/rms/documentation/refer
 | --- | --- |
 | NVIDIA DGX B200/B300 | HGX routing. Use `Systems/DGX/SD` if active boot order is missing. |
 | HPE XD685 / XD690 HGX | Prefer iLO `Systems/1` on XD685. Discover OpenBMC resources on XD690. |
-| NVIDIA GB200/GB300 NVL | Share `oem/nvl/nvidia.py` and retain `gb200` compatibility routing. |
-| HPE GB200/GB300 NVL72 | `oem/nvl/hpe.py` prefers `Systems/System_0` and honors inventory overrides. |
+| NVIDIA GB200/GB300 NVL | Share `oem/vendors/nvidia/nvl/common.py` and retain `gb200` compatibility routing. |
+| HPE GB200/GB300 NVL72 | `oem/vendors/hpe/nvl/common.py` prefers `Systems/System_0` and honors inventory overrides. |
 | Cisco UCS C880A M8 HGX B300 | Prefer `Systems/DGX` for reads. |
 | Dell XE9712 NVL | Discover AMI and iDRAC resources. Use reported identity to resolve generation. |
-| Supermicro NVL | `oem/nvl/smc.py` uses standard read-only discovery. |
-| Wiwynn, Aivres, KAYTUS NVL | `oem/nvl/wiwynn.py`, `aivres.py`, and `kaytus.py` use standard read-only discovery. |
+| Supermicro NVL | `oem/vendors/smc/nvl/common.py` uses standard read-only discovery. |
+| Wiwynn, Aivres, KAYTUS NVL | `oem/vendors/wiwynn/nvl/common.py`, `aivres.py`, and `kaytus.py` use standard read-only discovery. |
 | Wistron NVL | Existing Wistron adapter. |
 
 Aivres `KRS8000` / `KRS8000V3` are GB200 and `KRS8500V3` is GB300. Aivres and
@@ -573,7 +587,7 @@ Follow section 7 for read-only hardware validation after implementation.
 Use the identity reported by the PMC, or set `oem=liteon`, `oem=delta`,
 `oem=megmeet`, or `oem=flex` in inventory. Lite-On and Delta each have a
 dedicated adapter. Megmeet and Flex use standard discovery through
-`oem/nvl/megmeet.py` and `oem/nvl/flex.py`. Unidentified vendors use the generic
+`oem/vendors/megmeet/nvl/common.py` and `oem/vendors/flex/nvl/common.py`. Unidentified vendors use the generic
 adapter. Fields and capabilities depend on the device response. Older shelves that report only NVIDIA/DGX or no known OEM retain
 the existing read-only Delta PSU sensor fallback.
 

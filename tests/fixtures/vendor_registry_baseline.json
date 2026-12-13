@@ -2,7 +2,7 @@
   {
     "registry": "_MODULES",
     "key": "gb200",
-    "adapter": "nodetools_runtime.oem.nvl.nvidia.NvidiaNvl",
+    "adapter": "nodetools_runtime.oem.vendors.nvidia.nvl.common.NvidiaNvl",
     "fixed": [],
     "fan_actions": [
       "auto",
@@ -13,7 +13,7 @@
   {
     "registry": "_MODULES",
     "key": "dell",
-    "adapter": "nodetools_runtime.oem.hgx.dell.Dell",
+    "adapter": "nodetools_runtime.oem.vendors.dell.hgx.Dell",
     "fixed": [
       "fan",
       "psu",
@@ -28,7 +28,7 @@
   {
     "registry": "_MODULES",
     "key": "lenovo",
-    "adapter": "nodetools_runtime.oem.hgx.lenovo.Lenovo",
+    "adapter": "nodetools_runtime.oem.vendors.lenovo.hgx.Lenovo",
     "fixed": [
       "fan",
       "psu"
@@ -42,7 +42,7 @@
   {
     "registry": "_MODULES",
     "key": "smc",
-    "adapter": "nodetools_runtime.oem.hgx.smc.Smc",
+    "adapter": "nodetools_runtime.oem.vendors.smc.hgx.models.Smc",
     "fixed": [
       "fan",
       "psu"
@@ -56,7 +56,7 @@
   {
     "registry": "_MODULES",
     "key": "ami",
-    "adapter": "nodetools_runtime.oem.hgx.ami.Ami",
+    "adapter": "nodetools_runtime.oem.protocols.ami.Ami",
     "fixed": [
       "fan",
       "psu"
@@ -70,7 +70,7 @@
   {
     "registry": "_MODULES",
     "key": "byd",
-    "adapter": "nodetools_runtime.oem.hgx.byd.Byd",
+    "adapter": "nodetools_runtime.oem.vendors.byd.hgx.Byd",
     "fixed": [
       "fan"
     ],
@@ -83,7 +83,7 @@
   {
     "registry": "_MODULES",
     "key": "giga",
-    "adapter": "nodetools_runtime.oem.hgx.gigabyte.Gigabyte",
+    "adapter": "nodetools_runtime.oem.vendors.gigabyte.hgx.Gigabyte",
     "fixed": [
       "fan",
       "psu"
@@ -97,7 +97,7 @@
   {
     "registry": "_MODULES",
     "key": "dgx",
-    "adapter": "nodetools_runtime.oem.hgx.dgx.Dgx",
+    "adapter": "nodetools_runtime.oem.vendors.nvidia.hgx.dgx.Dgx",
     "fixed": [
       "fan",
       "psu"
@@ -111,7 +111,7 @@
   {
     "registry": "_MODULES",
     "key": "wistron",
-    "adapter": "nodetools_runtime.oem.nvl.wistron.Wistron",
+    "adapter": "nodetools_runtime.oem.vendors.wistron.nvl.common.Wistron",
     "fixed": [
       "fan",
       "psu"
@@ -125,7 +125,7 @@
   {
     "registry": "_MODULES",
     "key": "inventec",
-    "adapter": "nodetools_runtime.oem.nvl.inventec.Inventec",
+    "adapter": "nodetools_runtime.oem.vendors.inventec.nvl.common.Inventec",
     "fixed": [],
     "fan_actions": [
       "auto",
@@ -136,7 +136,7 @@
   {
     "registry": "_MODULES",
     "key": "aivres",
-    "adapter": "nodetools_runtime.oem.hgx.aivres.Aivres",
+    "adapter": "nodetools_runtime.oem.vendors.aivres.hgx.models.Aivres",
     "fixed": [
       "fan",
       "psu"
@@ -150,7 +150,7 @@
   {
     "registry": "_MODULES",
     "key": "compal",
-    "adapter": "nodetools_runtime.oem.hgx.compal.Compal",
+    "adapter": "nodetools_runtime.oem.vendors.compal.hgx.Compal",
     "fixed": [
       "fan",
       "psu"
@@ -164,7 +164,7 @@
   {
     "registry": "_MODULES",
     "key": "netweb",
-    "adapter": "nodetools_runtime.oem.hgx.netweb.Netweb",
+    "adapter": "nodetools_runtime.oem.vendors.netweb.hgx.Netweb",
     "fixed": [
       "fan",
       "psu"
@@ -185,7 +185,7 @@
       "nvswitch",
       "gb300"
     ],
-    "adapter": "nodetools_runtime.oem.nvl.n5500.NvidiaN5500",
+    "adapter": "nodetools_runtime.oem.vendors.nvidia.nvl.gb300.nvswitch_tray.NvidiaN5500",
     "fixed": [
       "temp"
     ],
@@ -203,7 +203,7 @@
       "compute",
       "gb300"
     ],
-    "adapter": "nodetools_runtime.oem.nvl.wistron.WistronGb300",
+    "adapter": "nodetools_runtime.oem.vendors.wistron.nvl.gb300.compute_tray.WistronGb300",
     "fixed": [
       "fan",
       "psu",
@@ -225,7 +225,7 @@
       "powershelf",
       "gb300"
     ],
-    "adapter": "nodetools_runtime.oem.nvl.delta.DeltaPowerShelfGb300",
+    "adapter": "nodetools_runtime.oem.vendors.delta.nvl.gb300.powershelf.DeltaPowerShelfGb300",
     "fixed": [
       "fan",
       "psu",
@@ -245,7 +245,7 @@
       "compute",
       null
     ],
-    "adapter": "nodetools_runtime.oem.nvl.dell.DellNvl",
+    "adapter": "nodetools_runtime.oem.vendors.dell.nvl.common.DellNvl",
     "fixed": [],
     "fan_actions": [],
     "vm_write": false
@@ -258,7 +258,7 @@
       "compute",
       "gb300"
     ],
-    "adapter": "nodetools_runtime.oem.nvl.lenovo.LenovoNvl",
+    "adapter": "nodetools_runtime.oem.vendors.lenovo.nvl.gb300.compute_tray.LenovoNvl",
     "fixed": [
       "fan"
     ],
@@ -276,7 +276,7 @@
       "compute",
       "gb200"
     ],
-    "adapter": "nodetools_runtime.oem.nvl.hpe.HpeGb200",
+    "adapter": "nodetools_runtime.oem.vendors.hpe.nvl.gb200.compute_tray.HpeGb200",
     "fixed": [],
     "fan_actions": [],
     "vm_write": false
@@ -289,7 +289,7 @@
       "compute",
       "gb300"
     ],
-    "adapter": "nodetools_runtime.oem.nvl.hpe.HpeGb300",
+    "adapter": "nodetools_runtime.oem.vendors.hpe.nvl.gb300.compute_tray.HpeGb300",
     "fixed": [],
     "fan_actions": [],
     "vm_write": false
@@ -302,7 +302,7 @@
       "compute",
       null
     ],
-    "adapter": "nodetools_runtime.oem.hgx.hpe.HpeHgx",
+    "adapter": "nodetools_runtime.oem.vendors.hpe.hgx.HpeHgx",
     "fixed": [],
     "fan_actions": [],
     "vm_write": false
@@ -315,7 +315,7 @@
       "compute",
       null
     ],
-    "adapter": "nodetools_runtime.oem.hgx.cisco.CiscoHgx",
+    "adapter": "nodetools_runtime.oem.vendors.cisco.hgx.CiscoHgx",
     "fixed": [],
     "fan_actions": [],
     "vm_write": false
@@ -328,7 +328,7 @@
       "compute",
       "b200"
     ],
-    "adapter": "nodetools_runtime.oem.hgx.dgx.DgxBlackwell",
+    "adapter": "nodetools_runtime.oem.vendors.nvidia.hgx.dgx.DgxBlackwell",
     "fixed": [
       "fan",
       "psu"
@@ -347,7 +347,7 @@
       "compute",
       "b300"
     ],
-    "adapter": "nodetools_runtime.oem.hgx.dgx.DgxBlackwell",
+    "adapter": "nodetools_runtime.oem.vendors.nvidia.hgx.dgx.DgxBlackwell",
     "fixed": [
       "fan",
       "psu"
@@ -366,7 +366,7 @@
       "compute",
       "gb300"
     ],
-    "adapter": "nodetools_runtime.oem.nvl.smc.SmcGb300",
+    "adapter": "nodetools_runtime.oem.vendors.smc.nvl.gb300.compute_tray.SmcGb300",
     "fixed": [
       "psu",
       "fan",
@@ -385,7 +385,7 @@
       "compute",
       null
     ],
-    "adapter": "nodetools_runtime.oem.nvl.smc.SmcNvl",
+    "adapter": "nodetools_runtime.oem.vendors.smc.nvl.common.SmcNvl",
     "fixed": [],
     "fan_actions": [],
     "vm_write": false
@@ -398,7 +398,7 @@
       "compute",
       null
     ],
-    "adapter": "nodetools_runtime.oem.nvl.wiwynn.WiwynnNvl",
+    "adapter": "nodetools_runtime.oem.vendors.wiwynn.nvl.common.WiwynnNvl",
     "fixed": [],
     "fan_actions": [],
     "vm_write": false
@@ -411,7 +411,7 @@
       "compute",
       null
     ],
-    "adapter": "nodetools_runtime.oem.nvl.aivres.AivresNvl",
+    "adapter": "nodetools_runtime.oem.vendors.aivres.nvl.common.AivresNvl",
     "fixed": [],
     "fan_actions": [],
     "vm_write": false
@@ -424,7 +424,7 @@
       "compute",
       null
     ],
-    "adapter": "nodetools_runtime.oem.nvl.kaytus.KaytusNvl",
+    "adapter": "nodetools_runtime.oem.vendors.kaytus.nvl.common.KaytusNvl",
     "fixed": [],
     "fan_actions": [],
     "vm_write": false
@@ -435,7 +435,7 @@
       "liteon",
       "powershelf"
     ],
-    "adapter": "nodetools_runtime.oem.nvl.liteon.LiteOnPowerShelf",
+    "adapter": "nodetools_runtime.oem.vendors.liteon.nvl.powershelf.LiteOnPowerShelf",
     "fixed": [
       "psu",
       "fan",
@@ -453,7 +453,7 @@
       "delta",
       "powershelf"
     ],
-    "adapter": "nodetools_runtime.oem.nvl.delta.DeltaPowerShelf",
+    "adapter": "nodetools_runtime.oem.vendors.delta.nvl.common.DeltaPowerShelf",
     "fixed": [],
     "fan_actions": [
       "auto",
@@ -467,7 +467,7 @@
       "flex",
       "powershelf"
     ],
-    "adapter": "nodetools_runtime.oem.nvl.flex.FlexPowerShelf",
+    "adapter": "nodetools_runtime.oem.vendors.flex.nvl.common.FlexPowerShelf",
     "fixed": [],
     "fan_actions": [
       "auto",
@@ -481,7 +481,7 @@
       "megmeet",
       "powershelf"
     ],
-    "adapter": "nodetools_runtime.oem.nvl.megmeet.MegmeetPowerShelf",
+    "adapter": "nodetools_runtime.oem.vendors.megmeet.nvl.common.MegmeetPowerShelf",
     "fixed": [],
     "fan_actions": [
       "auto",
@@ -495,7 +495,7 @@
       "smc",
       "SYS-822GS-NB3RT"
     ],
-    "adapter": "nodetools_runtime.oem.hgx.smc.SmcB300",
+    "adapter": "nodetools_runtime.oem.vendors.smc.hgx.models.SmcB300",
     "fixed": [
       "fan",
       "psu",
@@ -515,7 +515,7 @@
       "kaytus",
       "KR9288-X3-A0-F0-01"
     ],
-    "adapter": "nodetools_runtime.oem.hgx.kaytus.KaytusKr9288",
+    "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.KaytusKr9288",
     "fixed": [
       "fan",
       "psu",
@@ -535,7 +535,7 @@
       "aivres",
       "KR9288-X3-A0-F0-01"
     ],
-    "adapter": "nodetools_runtime.oem.hgx.kaytus.KaytusKr9288",
+    "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.KaytusKr9288",
     "fixed": [
       "fan",
       "psu",
@@ -555,7 +555,7 @@
       "hpe",
       "PROLIANT DL325 GEN10 PLUS"
     ],
-    "adapter": "nodetools_runtime.oem.generic.hpe.HpeDl325",
+    "adapter": "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl325",
     "fixed": [
       "fan",
       "psu",
@@ -572,7 +572,7 @@
       "hpe",
       "PROLIANT DL380 GEN11"
     ],
-    "adapter": "nodetools_runtime.oem.generic.hpe.HpeDl380Gen11",
+    "adapter": "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl380Gen11",
     "fixed": [
       "fan",
       "psu",

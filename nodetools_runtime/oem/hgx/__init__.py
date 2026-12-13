@@ -1,1 +1,0 @@
-"""HGX OEM adapters."""

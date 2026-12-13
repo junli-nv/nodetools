@@ -41,8 +41,6 @@ class SmcGb300(FixedManagementReads, SmcNvl):
 
 
 
-from nodetools_runtime.oem.compat import preserve_legacy_identity
-preserve_legacy_identity(__name__, 'nodetools_runtime.oem.nvl.smc', ('SmcGb300',), alias=False)
 
 ADAPTER_CLASS = SmcGb300
 REGISTRATION_SCOPE = 'model-registration'

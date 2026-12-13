@@ -19,7 +19,3 @@ class NvidiaNvl(Oem):
             if state or selected:
                 return power.host_status(device.name, state)
         return super().power(device, action)
-
-
-from nodetools_runtime.oem.compat import preserve_legacy_identity
-preserve_legacy_identity(__name__, 'nodetools_runtime.oem.nvl.nvidia', ('NvidiaNvl',), alias=True)

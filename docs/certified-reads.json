@@ -31,7 +31,7 @@
         "writes",
         "other firmware"
       ],
-      "adapter": "nodetools_runtime.oem.nvl.smc.SmcGb300"
+      "adapter": "nodetools_runtime.oem.vendors.smc.nvl.gb300.compute_tray.SmcGb300"
     },
     {
       "id": "liteon_pf1333_psu",
@@ -60,7 +60,7 @@
         "other capabilities not covered by this record",
         "all writes"
       ],
-      "adapter": "nodetools_runtime.oem.nvl.liteon.LiteOnPowerShelf"
+      "adapter": "nodetools_runtime.oem.vendors.liteon.nvl.powershelf.LiteOnPowerShelf"
     },
     {
       "id": "smc_gb300_fan",
@@ -90,7 +90,7 @@
         "writes",
         "other firmware"
       ],
-      "adapter": "nodetools_runtime.oem.nvl.smc.SmcGb300"
+      "adapter": "nodetools_runtime.oem.vendors.smc.nvl.gb300.compute_tray.SmcGb300"
     },
     {
       "id": "smc_gb300_temp",
@@ -128,7 +128,7 @@
         "writes",
         "other firmware"
       ],
-      "adapter": "nodetools_runtime.oem.nvl.smc.SmcGb300"
+      "adapter": "nodetools_runtime.oem.vendors.smc.nvl.gb300.compute_tray.SmcGb300"
     },
     {
       "id": "liteon_pf1333_fan",
@@ -157,7 +157,7 @@
         "other capabilities not covered by this record",
         "all writes"
       ],
-      "adapter": "nodetools_runtime.oem.nvl.liteon.LiteOnPowerShelf"
+      "adapter": "nodetools_runtime.oem.vendors.liteon.nvl.powershelf.LiteOnPowerShelf"
     },
     {
       "id": "liteon_pf1333_temp",
@@ -186,7 +186,7 @@
         "other capabilities not covered by this record",
         "all writes"
       ],
-      "adapter": "nodetools_runtime.oem.nvl.liteon.LiteOnPowerShelf"
+      "adapter": "nodetools_runtime.oem.vendors.liteon.nvl.powershelf.LiteOnPowerShelf"
     },
     {
       "id": "smc_gb300_inlet",
@@ -216,7 +216,7 @@
         "writes",
         "other firmware"
       ],
-      "adapter": "nodetools_runtime.oem.nvl.smc.SmcGb300"
+      "adapter": "nodetools_runtime.oem.vendors.smc.nvl.gb300.compute_tray.SmcGb300"
     },
     {
       "id": "smc_gb300_monitor",
@@ -249,7 +249,7 @@
         "writes",
         "other firmware"
       ],
-      "adapter": "nodetools_runtime.oem.nvl.smc.SmcGb300"
+      "adapter": "nodetools_runtime.oem.vendors.smc.nvl.gb300.compute_tray.SmcGb300"
     },
     {
       "id": "liteon_pf1333_psu_details",
@@ -285,7 +285,7 @@
         "other capabilities not covered by this record",
         "all writes"
       ],
-      "adapter": "nodetools_runtime.oem.nvl.liteon.LiteOnPowerShelf",
+      "adapter": "nodetools_runtime.oem.vendors.liteon.nvl.powershelf.LiteOnPowerShelf",
       "options": [
         "--details"
       ]
@@ -322,7 +322,7 @@
         "writes",
         "other firmware"
       ],
-      "adapter": "nodetools_runtime.oem.nvl.n5500.NvidiaN5500"
+      "adapter": "nodetools_runtime.oem.vendors.nvidia.nvl.gb300.nvswitch_tray.NvidiaN5500"
     },
     {
       "id": "nvidia_n5500_hsc",
@@ -356,7 +356,7 @@
         "other firmware",
         "writes"
       ],
-      "adapter": "nodetools_runtime.oem.nvl.n5500.NvidiaN5500"
+      "adapter": "nodetools_runtime.oem.vendors.nvidia.nvl.gb300.nvswitch_tray.NvidiaN5500"
     },
     {
       "id": "hgx_b300_kaytus_203ef_fan",
@@ -381,7 +381,7 @@
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_kaytus_203ef",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.hgx.kaytus.KaytusKr9288",
+      "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.KaytusKr9288",
       "live_validation": "2026-11-28: exact GETs and counts measured on representative hardware",
       "unverified_scope": [
         "writes",
@@ -411,7 +411,7 @@
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_kaytus_203ef",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.hgx.kaytus.KaytusKr9288",
+      "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.KaytusKr9288",
       "live_validation": "2026-11-28: exact GETs and counts measured on representative hardware",
       "unverified_scope": [
         "writes",
@@ -441,7 +441,7 @@
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_kaytus_203ef",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.hgx.kaytus.KaytusKr9288",
+      "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.KaytusKr9288",
       "live_validation": "2026-11-28: exact GETs and counts measured on representative hardware",
       "unverified_scope": [
         "writes",
@@ -471,7 +471,7 @@
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_kaytus_203ef",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.hgx.kaytus.KaytusKr9288",
+      "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.KaytusKr9288",
       "live_validation": "2026-11-28: exact GETs and counts measured on representative hardware",
       "unverified_scope": [
         "writes",
@@ -503,7 +503,7 @@
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_kaytus_203ef",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.hgx.kaytus.KaytusKr9288",
+      "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.KaytusKr9288",
       "live_validation": "2026-11-28: exact GETs and counts measured on representative hardware",
       "unverified_scope": [
         "writes",
@@ -562,7 +562,7 @@
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_kaytus_203ef",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.hgx.kaytus.KaytusKr9288",
+      "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.KaytusKr9288",
       "live_validation": "2026-11-28: exact GETs and counts measured on representative hardware",
       "unverified_scope": [
         "writes",
@@ -593,7 +593,7 @@
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_kaytus_203ee",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.hgx.kaytus.KaytusKr9288",
+      "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.KaytusKr9288",
       "live_validation": "2026-11-28: exact GETs and counts measured on representative hardware",
       "unverified_scope": [
         "writes",
@@ -623,7 +623,7 @@
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_kaytus_203ee",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.hgx.kaytus.KaytusKr9288",
+      "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.KaytusKr9288",
       "live_validation": "2026-11-28: exact GETs and counts measured on representative hardware",
       "unverified_scope": [
         "writes",
@@ -653,7 +653,7 @@
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_kaytus_203ee",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.hgx.kaytus.KaytusKr9288",
+      "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.KaytusKr9288",
       "live_validation": "2026-11-28: exact GETs and counts measured on representative hardware",
       "unverified_scope": [
         "writes",
@@ -683,7 +683,7 @@
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_kaytus_203ee",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.hgx.kaytus.KaytusKr9288",
+      "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.KaytusKr9288",
       "live_validation": "2026-11-28: exact GETs and counts measured on representative hardware",
       "unverified_scope": [
         "writes",
@@ -715,7 +715,7 @@
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_kaytus_203ee",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.hgx.kaytus.KaytusKr9288",
+      "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.KaytusKr9288",
       "live_validation": "2026-11-28: exact GETs and counts measured on representative hardware",
       "unverified_scope": [
         "writes",
@@ -774,7 +774,7 @@
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_kaytus_203ee",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.hgx.kaytus.KaytusKr9288",
+      "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.KaytusKr9288",
       "live_validation": "2026-11-28: exact GETs and counts measured on representative hardware",
       "unverified_scope": [
         "writes",
@@ -805,7 +805,7 @@
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_smc_01120203",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.hgx.smc.SmcB300",
+      "adapter": "nodetools_runtime.oem.vendors.smc.hgx.models.SmcB300",
       "live_validation": "2026-11-28: exact GETs and counts measured on representative hardware",
       "unverified_scope": [
         "writes",
@@ -842,7 +842,7 @@
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_smc_01120203",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.hgx.smc.SmcB300",
+      "adapter": "nodetools_runtime.oem.vendors.smc.hgx.models.SmcB300",
       "live_validation": "2026-11-28: exact GETs and counts measured on representative hardware",
       "unverified_scope": [
         "writes",
@@ -872,7 +872,7 @@
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_smc_01120203",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.hgx.smc.SmcB300",
+      "adapter": "nodetools_runtime.oem.vendors.smc.hgx.models.SmcB300",
       "live_validation": "2026-11-28: exact GETs and counts measured on representative hardware",
       "unverified_scope": [
         "writes",
@@ -902,7 +902,7 @@
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_smc_01120203",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.hgx.smc.SmcB300",
+      "adapter": "nodetools_runtime.oem.vendors.smc.hgx.models.SmcB300",
       "live_validation": "2026-11-28: exact GETs and counts measured on representative hardware",
       "unverified_scope": [
         "writes",
@@ -940,7 +940,7 @@
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_smc_01120203",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.hgx.smc.SmcB300",
+      "adapter": "nodetools_runtime.oem.vendors.smc.hgx.models.SmcB300",
       "live_validation": "2026-11-28: exact GETs and counts measured on representative hardware",
       "unverified_scope": [
         "writes",
@@ -970,7 +970,7 @@
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_smc_01120203",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.hgx.smc.SmcB300",
+      "adapter": "nodetools_runtime.oem.vendors.smc.hgx.models.SmcB300",
       "live_validation": "2026-11-28: exact GETs and counts measured on representative hardware",
       "unverified_scope": [
         "writes",
@@ -1001,7 +1001,7 @@
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_smc_01070400",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.hgx.smc.SmcB300",
+      "adapter": "nodetools_runtime.oem.vendors.smc.hgx.models.SmcB300",
       "live_validation": "2026-11-28: exact GETs and counts measured on representative hardware",
       "unverified_scope": [
         "writes",
@@ -1038,7 +1038,7 @@
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_smc_01070400",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.hgx.smc.SmcB300",
+      "adapter": "nodetools_runtime.oem.vendors.smc.hgx.models.SmcB300",
       "live_validation": "2026-11-28: exact GETs and counts measured on representative hardware",
       "unverified_scope": [
         "writes",
@@ -1068,7 +1068,7 @@
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_smc_01070400",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.hgx.smc.SmcB300",
+      "adapter": "nodetools_runtime.oem.vendors.smc.hgx.models.SmcB300",
       "live_validation": "2026-11-28: exact GETs and counts measured on representative hardware",
       "unverified_scope": [
         "writes",
@@ -1098,7 +1098,7 @@
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_smc_01070400",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.hgx.smc.SmcB300",
+      "adapter": "nodetools_runtime.oem.vendors.smc.hgx.models.SmcB300",
       "live_validation": "2026-11-28: exact GETs and counts measured on representative hardware",
       "unverified_scope": [
         "writes",
@@ -1136,7 +1136,7 @@
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_smc_01070400",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.hgx.smc.SmcB300",
+      "adapter": "nodetools_runtime.oem.vendors.smc.hgx.models.SmcB300",
       "live_validation": "2026-11-28: exact GETs and counts measured on representative hardware",
       "unverified_scope": [
         "writes",
@@ -1166,7 +1166,7 @@
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_smc_01070400",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.hgx.smc.SmcB300",
+      "adapter": "nodetools_runtime.oem.vendors.smc.hgx.models.SmcB300",
       "live_validation": "2026-11-28: exact GETs and counts measured on representative hardware",
       "unverified_scope": [
         "writes",
@@ -1197,7 +1197,7 @@
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_smc_01120500",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.hgx.smc.SmcB300",
+      "adapter": "nodetools_runtime.oem.vendors.smc.hgx.models.SmcB300",
       "live_validation": "2026-11-28: exact GETs and counts measured on representative hardware",
       "unverified_scope": [
         "writes",
@@ -1234,7 +1234,7 @@
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_smc_01120500",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.hgx.smc.SmcB300",
+      "adapter": "nodetools_runtime.oem.vendors.smc.hgx.models.SmcB300",
       "live_validation": "2026-11-28: exact GETs and counts measured on representative hardware",
       "unverified_scope": [
         "writes",
@@ -1264,7 +1264,7 @@
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_smc_01120500",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.hgx.smc.SmcB300",
+      "adapter": "nodetools_runtime.oem.vendors.smc.hgx.models.SmcB300",
       "live_validation": "2026-11-28: exact GETs and counts measured on representative hardware",
       "unverified_scope": [
         "writes",
@@ -1294,7 +1294,7 @@
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_smc_01120500",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.hgx.smc.SmcB300",
+      "adapter": "nodetools_runtime.oem.vendors.smc.hgx.models.SmcB300",
       "live_validation": "2026-11-28: exact GETs and counts measured on representative hardware",
       "unverified_scope": [
         "writes",
@@ -1332,7 +1332,7 @@
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_smc_01120500",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.hgx.smc.SmcB300",
+      "adapter": "nodetools_runtime.oem.vendors.smc.hgx.models.SmcB300",
       "live_validation": "2026-11-28: exact GETs and counts measured on representative hardware",
       "unverified_scope": [
         "writes",
@@ -1362,7 +1362,7 @@
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_smc_01120500",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.hgx.smc.SmcB300",
+      "adapter": "nodetools_runtime.oem.vendors.smc.hgx.models.SmcB300",
       "live_validation": "2026-11-28: exact GETs and counts measured on representative hardware",
       "unverified_scope": [
         "writes",
@@ -1398,7 +1398,7 @@
         "writes",
         "other firmware"
       ],
-      "adapter": "nodetools_runtime.oem.nvl.wistron.WistronGb300"
+      "adapter": "nodetools_runtime.oem.vendors.wistron.nvl.gb300.compute_tray.WistronGb300"
     },
     {
       "id": "wistron_gb300_psu",
@@ -1429,7 +1429,7 @@
         "writes",
         "other firmware"
       ],
-      "adapter": "nodetools_runtime.oem.nvl.wistron.WistronGb300"
+      "adapter": "nodetools_runtime.oem.vendors.wistron.nvl.gb300.compute_tray.WistronGb300"
     },
     {
       "id": "wistron_gb300_inlet",
@@ -1459,7 +1459,7 @@
         "writes",
         "other firmware"
       ],
-      "adapter": "nodetools_runtime.oem.nvl.wistron.WistronGb300"
+      "adapter": "nodetools_runtime.oem.vendors.wistron.nvl.gb300.compute_tray.WistronGb300"
     },
     {
       "id": "wistron_gb300_monitor",
@@ -1492,7 +1492,7 @@
         "writes",
         "other firmware"
       ],
-      "adapter": "nodetools_runtime.oem.nvl.wistron.WistronGb300"
+      "adapter": "nodetools_runtime.oem.vendors.wistron.nvl.gb300.compute_tray.WistronGb300"
     },
     {
       "id": "delta_gb300_fan",
@@ -1522,7 +1522,7 @@
         "writes",
         "other firmware"
       ],
-      "adapter": "nodetools_runtime.oem.nvl.delta.DeltaPowerShelfGb300"
+      "adapter": "nodetools_runtime.oem.vendors.delta.nvl.gb300.powershelf.DeltaPowerShelfGb300"
     },
     {
       "id": "delta_gb300_psu",
@@ -1564,7 +1564,7 @@
         "writes",
         "other firmware"
       ],
-      "adapter": "nodetools_runtime.oem.nvl.delta.DeltaPowerShelfGb300"
+      "adapter": "nodetools_runtime.oem.vendors.delta.nvl.gb300.powershelf.DeltaPowerShelfGb300"
     },
     {
       "id": "wistron_gb300_macs",
@@ -1594,7 +1594,7 @@
         "writes",
         "other firmware"
       ],
-      "adapter": "nodetools_runtime.oem.nvl.wistron.WistronGb300"
+      "adapter": "nodetools_runtime.oem.vendors.wistron.nvl.gb300.compute_tray.WistronGb300"
     },
     {
       "id": "nvidia_n5500_1961_psu",
@@ -1624,7 +1624,7 @@
         "writes",
         "other firmware"
       ],
-      "adapter": "nodetools_runtime.oem.nvl.n5500.NvidiaN5500"
+      "adapter": "nodetools_runtime.oem.vendors.nvidia.nvl.gb300.nvswitch_tray.NvidiaN5500"
     },
     {
       "id": "nvidia_n5500_1961_temp",
@@ -1654,7 +1654,7 @@
         "writes",
         "other firmware"
       ],
-      "adapter": "nodetools_runtime.oem.nvl.n5500.NvidiaN5500"
+      "adapter": "nodetools_runtime.oem.vendors.nvidia.nvl.gb300.nvswitch_tray.NvidiaN5500"
     },
     {
       "id": "wistron_gb300_temp",
@@ -1693,7 +1693,7 @@
         "writes",
         "other firmware"
       ],
-      "adapter": "nodetools_runtime.oem.nvl.wistron.WistronGb300",
+      "adapter": "nodetools_runtime.oem.vendors.wistron.nvl.gb300.compute_tray.WistronGb300",
       "options": []
     },
     {
@@ -1724,7 +1724,7 @@
         "writes",
         "other firmware"
       ],
-      "adapter": "nodetools_runtime.oem.nvl.wistron.WistronGb300",
+      "adapter": "nodetools_runtime.oem.vendors.wistron.nvl.gb300.compute_tray.WistronGb300",
       "options": [
         "bmc"
       ]
@@ -1757,7 +1757,7 @@
         "writes",
         "other firmware"
       ],
-      "adapter": "nodetools_runtime.oem.nvl.delta.DeltaPowerShelfGb300",
+      "adapter": "nodetools_runtime.oem.vendors.delta.nvl.gb300.powershelf.DeltaPowerShelfGb300",
       "options": []
     },
     {
@@ -1788,7 +1788,7 @@
         "writes",
         "other firmware"
       ],
-      "adapter": "nodetools_runtime.oem.nvl.delta.DeltaPowerShelfGb300",
+      "adapter": "nodetools_runtime.oem.vendors.delta.nvl.gb300.powershelf.DeltaPowerShelfGb300",
       "options": []
     },
     {
@@ -1821,7 +1821,7 @@
         "writes",
         "other firmware"
       ],
-      "adapter": "nodetools_runtime.oem.nvl.delta.DeltaPowerShelfGb300",
+      "adapter": "nodetools_runtime.oem.vendors.delta.nvl.gb300.powershelf.DeltaPowerShelfGb300",
       "options": []
     },
     {
@@ -1852,7 +1852,7 @@
         "writes",
         "other firmware"
       ],
-      "adapter": "nodetools_runtime.oem.nvl.delta.DeltaPowerShelfGb300",
+      "adapter": "nodetools_runtime.oem.vendors.delta.nvl.gb300.powershelf.DeltaPowerShelfGb300",
       "options": []
     },
     {
@@ -1923,7 +1923,7 @@
       "test": "tests/test_direct_read_contract.py",
       "live_validation": "2026-11-28: configured default readback on the GB300 NVL rack",
       "unverified_scope": "Other firmware, and chassis inventories with a different advertised topology. Chassis GET order varies in parallel live reads.",
-      "adapter": "nodetools_runtime.oem.nvl.wistron.WistronGb300",
+      "adapter": "nodetools_runtime.oem.vendors.wistron.nvl.gb300.compute_tray.WistronGb300",
       "options": [
         "--details"
       ]
@@ -1955,7 +1955,7 @@
         "other capabilities not covered by this record",
         "all writes"
       ],
-      "adapter": "nodetools_runtime.oem.nvl.liteon.LiteOnPowerShelf"
+      "adapter": "nodetools_runtime.oem.vendors.liteon.nvl.powershelf.LiteOnPowerShelf"
     },
     {
       "id": "liteon_pf1333_7rb_fan",
@@ -1984,7 +1984,7 @@
         "other capabilities not covered by this record",
         "all writes"
       ],
-      "adapter": "nodetools_runtime.oem.nvl.liteon.LiteOnPowerShelf"
+      "adapter": "nodetools_runtime.oem.vendors.liteon.nvl.powershelf.LiteOnPowerShelf"
     },
     {
       "id": "liteon_pf1333_7rb_temp",
@@ -2013,7 +2013,7 @@
         "other capabilities not covered by this record",
         "all writes"
       ],
-      "adapter": "nodetools_runtime.oem.nvl.liteon.LiteOnPowerShelf"
+      "adapter": "nodetools_runtime.oem.vendors.liteon.nvl.powershelf.LiteOnPowerShelf"
     },
     {
       "id": "liteon_pf1333_7rb_psu_details",
@@ -2049,7 +2049,7 @@
         "other capabilities not covered by this record",
         "all writes"
       ],
-      "adapter": "nodetools_runtime.oem.nvl.liteon.LiteOnPowerShelf",
+      "adapter": "nodetools_runtime.oem.vendors.liteon.nvl.powershelf.LiteOnPowerShelf",
       "options": [
         "--details"
       ]
@@ -2082,7 +2082,7 @@
       "test": "tests/test_smc_nvl_firmware.py",
       "live_validation": "2026-11-28: real CLI default, node-first, legacy and debug reads; 31 complete components, three GETs.",
       "unverified_scope": "Other firmware and writes; this single-node result does not certify bulk reads.",
-      "adapter": "nodetools_runtime.oem.nvl.smc.SmcGb300"
+      "adapter": "nodetools_runtime.oem.vendors.smc.nvl.gb300.compute_tray.SmcGb300"
     },
     {
       "id": "hpe_dl325_gen10plus_fan",
@@ -2117,7 +2117,7 @@
         "physical multi-node scale",
         "device-control writes"
       ],
-      "adapter": "nodetools_runtime.oem.generic.hpe.HpeDl325"
+      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl325"
     },
     {
       "id": "hpe_dl325_gen10plus_psu",
@@ -2152,7 +2152,7 @@
         "physical multi-node scale",
         "device-control writes"
       ],
-      "adapter": "nodetools_runtime.oem.generic.hpe.HpeDl325"
+      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl325"
     },
     {
       "id": "hpe_dl325_gen10plus_psu_details",
@@ -2189,7 +2189,7 @@
         "physical multi-node scale",
         "device-control writes"
       ],
-      "adapter": "nodetools_runtime.oem.generic.hpe.HpeDl325"
+      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl325"
     },
     {
       "id": "hpe_dl325_gen10plus_temp",
@@ -2224,7 +2224,7 @@
         "physical multi-node scale",
         "device-control writes"
       ],
-      "adapter": "nodetools_runtime.oem.generic.hpe.HpeDl325"
+      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl325"
     },
     {
       "id": "hpe_dl325_gen10plus_inlet",
@@ -2259,7 +2259,7 @@
         "physical multi-node scale",
         "device-control writes"
       ],
-      "adapter": "nodetools_runtime.oem.generic.hpe.HpeDl325"
+      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl325"
     },
     {
       "id": "hpe_dl325_gen10plus_power",
@@ -2294,7 +2294,7 @@
         "physical multi-node scale",
         "device-control writes"
       ],
-      "adapter": "nodetools_runtime.oem.generic.hpe.HpeDl325"
+      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl325"
     },
     {
       "id": "hpe_dl325_gen10plus_macs",
@@ -2330,7 +2330,7 @@
         "physical multi-node scale",
         "device-control writes"
       ],
-      "adapter": "nodetools_runtime.oem.generic.hpe.HpeDl325"
+      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl325"
     },
     {
       "id": "hpe_dl325_gen10plus_monitor",
@@ -2366,7 +2366,7 @@
         "physical multi-node scale",
         "device-control writes"
       ],
-      "adapter": "nodetools_runtime.oem.generic.hpe.HpeDl325"
+      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl325"
     },
     {
       "id": "hpe_dl380_gen11_fan",
@@ -2402,7 +2402,7 @@
         "PSU input watts",
         "BIOS/boot-order/firmware/power/SOL writes"
       ],
-      "adapter": "nodetools_runtime.oem.generic.hpe.HpeDl380Gen11"
+      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl380Gen11"
     },
     {
       "id": "hpe_dl380_gen11_psu",
@@ -2438,7 +2438,7 @@
         "PSU input watts",
         "BIOS/boot-order/firmware/power/SOL writes"
       ],
-      "adapter": "nodetools_runtime.oem.generic.hpe.HpeDl380Gen11"
+      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl380Gen11"
     },
     {
       "id": "hpe_dl380_gen11_psu_details",
@@ -2476,7 +2476,7 @@
         "PSU input watts",
         "BIOS/boot-order/firmware/power/SOL writes"
       ],
-      "adapter": "nodetools_runtime.oem.generic.hpe.HpeDl380Gen11"
+      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl380Gen11"
     },
     {
       "id": "hpe_dl380_gen11_temp",
@@ -2512,7 +2512,7 @@
         "PSU input watts",
         "BIOS/boot-order/firmware/power/SOL writes"
       ],
-      "adapter": "nodetools_runtime.oem.generic.hpe.HpeDl380Gen11"
+      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl380Gen11"
     },
     {
       "id": "hpe_dl380_gen11_inlet",
@@ -2548,7 +2548,7 @@
         "PSU input watts",
         "BIOS/boot-order/firmware/power/SOL writes"
       ],
-      "adapter": "nodetools_runtime.oem.generic.hpe.HpeDl380Gen11"
+      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl380Gen11"
     },
     {
       "id": "hpe_dl380_gen11_monitor",
@@ -2585,7 +2585,7 @@
         "PSU input watts",
         "BIOS/boot-order/firmware/power/SOL writes"
       ],
-      "adapter": "nodetools_runtime.oem.generic.hpe.HpeDl380Gen11"
+      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl380Gen11"
     },
     {
       "id": "hpe_dl380_gen11_power",
@@ -2621,7 +2621,7 @@
         "PSU input watts",
         "BIOS/boot-order/firmware/power/SOL writes"
       ],
-      "adapter": "nodetools_runtime.oem.generic.hpe.HpeDl380Gen11"
+      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl380Gen11"
     },
     {
       "id": "hpe_dl380_gen11_vm",
@@ -2658,7 +2658,7 @@
         "PSU input watts",
         "BIOS/boot-order/firmware/power/SOL writes"
       ],
-      "adapter": "nodetools_runtime.oem.generic.hpe.HpeDl380Gen11"
+      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl380Gen11"
     },
     {
       "id": "hpe_dl380_gen11_macs",
@@ -2700,7 +2700,7 @@
         "PSU input watts",
         "BIOS/boot-order/firmware/power/SOL writes"
       ],
-      "adapter": "nodetools_runtime.oem.generic.hpe.HpeDl380Gen11"
+      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl380Gen11"
     },
     {
       "id": "hpe_dl380_gen11_bootorder",
@@ -2748,59 +2748,59 @@
         "PSU input watts",
         "BIOS/boot-order/firmware/power/SOL writes"
       ],
-      "adapter": "nodetools_runtime.oem.generic.hpe.HpeDl380Gen11"
+      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl380Gen11"
     }
   ],
   "legacy_baseline_commit": "f6373fe63f6ea7b162b13d82f2699c0aaa9968ec",
   "legacy_unreviewed": {
-    "nodetools_runtime.oem.hgx.dell.Dell": [
+    "nodetools_runtime.oem.vendors.dell.hgx.Dell": [
       "fan",
       "psu",
       "temp"
     ],
-    "nodetools_runtime.oem.hgx.lenovo.Lenovo": [
+    "nodetools_runtime.oem.vendors.lenovo.hgx.Lenovo": [
       "fan",
       "psu"
     ],
-    "nodetools_runtime.oem.hgx.smc.Smc": [
+    "nodetools_runtime.oem.vendors.smc.hgx.models.Smc": [
       "fan",
       "psu"
     ],
-    "nodetools_runtime.oem.hgx.ami.Ami": [
+    "nodetools_runtime.oem.protocols.ami.Ami": [
       "fan",
       "psu"
     ],
-    "nodetools_runtime.oem.hgx.byd.Byd": [
+    "nodetools_runtime.oem.vendors.byd.hgx.Byd": [
       "fan"
     ],
-    "nodetools_runtime.oem.hgx.gigabyte.Gigabyte": [
+    "nodetools_runtime.oem.vendors.gigabyte.hgx.Gigabyte": [
       "fan",
       "psu"
     ],
-    "nodetools_runtime.oem.hgx.dgx.Dgx": [
+    "nodetools_runtime.oem.vendors.nvidia.hgx.dgx.Dgx": [
       "fan",
       "psu"
     ],
-    "nodetools_runtime.oem.nvl.wistron.Wistron": [
+    "nodetools_runtime.oem.vendors.wistron.nvl.common.Wistron": [
       "fan",
       "psu"
     ],
-    "nodetools_runtime.oem.hgx.aivres.Aivres": [
+    "nodetools_runtime.oem.vendors.aivres.hgx.models.Aivres": [
       "fan",
       "psu"
     ],
-    "nodetools_runtime.oem.hgx.compal.Compal": [
+    "nodetools_runtime.oem.vendors.compal.hgx.Compal": [
       "fan",
       "psu"
     ],
-    "nodetools_runtime.oem.hgx.netweb.Netweb": [
+    "nodetools_runtime.oem.vendors.netweb.hgx.Netweb": [
       "fan",
       "psu"
     ],
-    "nodetools_runtime.oem.nvl.lenovo.LenovoNvl": [
+    "nodetools_runtime.oem.vendors.lenovo.nvl.gb300.compute_tray.LenovoNvl": [
       "fan"
     ],
-    "nodetools_runtime.oem.hgx.dgx.DgxBlackwell": [
+    "nodetools_runtime.oem.vendors.nvidia.hgx.dgx.DgxBlackwell": [
       "fan",
       "psu"
     ]

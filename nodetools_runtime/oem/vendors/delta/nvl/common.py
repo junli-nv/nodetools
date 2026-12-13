@@ -80,7 +80,3 @@ def legacy_psu_readings(device):
 
     chassis = sensor_common.chassis_list(device, DEFAULT_CHASSIS)
     return sensor_common.dedup_readings(sensor_common.flatten(sensor_common.map_chassis(scan, chassis)))
-
-
-from nodetools_runtime.oem.compat import preserve_legacy_identity
-preserve_legacy_identity(__name__, 'nodetools_runtime.oem.nvl.delta', ('DeltaPowerShelf',), alias=True)

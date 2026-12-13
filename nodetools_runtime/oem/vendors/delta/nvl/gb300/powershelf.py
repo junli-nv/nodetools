@@ -43,8 +43,6 @@ class DeltaPowerShelfGb300(FixedManagementReads, DeltaPowerShelf):
 
 
 
-from nodetools_runtime.oem.compat import preserve_legacy_identity
-preserve_legacy_identity(__name__, 'nodetools_runtime.oem.nvl.delta', ('DeltaPowerShelfGb300',), alias=False)
 
 ADAPTER_CLASS = DeltaPowerShelfGb300
 REGISTRATION_SCOPE = 'model-registration'

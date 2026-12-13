@@ -267,7 +267,7 @@ eventlog 的 BMC/HMC 带 `[BMC]`/`[HMC]` 前缀），`report.render` 检测到�
 
 ### BMC 机型适配规范
 
-规范正文以 [BMC 机型接入与适配标准 v1.1](BMC-ADAPTATION-STANDARD.md) 为准，覆盖新增机型、已有实现整理、公共优化及固件复核。每次按条目使用 [检查表](NEW-MODEL-CHECKLIST.md) 和 [空白模板](templates/new-model-onboarding.md)。实现、自动回归、只读/控制实机及物理批量分别验收；默认核查只读，电源默认仅查状态。厂商实现细节保留在本指南和代码中，不重复维护另一套门槛。
+规范正文以 [BMC 机型接入与适配标准 v1.2](BMC-ADAPTATION-STANDARD.md) 为准，覆盖新增机型、已有实现整理、公共优化及固件复核。每次按条目使用 [检查表](NEW-MODEL-CHECKLIST.md) 和 [空白模板](templates/new-model-onboarding.md)。实现、自动回归、只读/控制实机及物理批量分别验收；默认核查只读，电源默认仅查状态。厂商实现细节保留在本指南和代码中，不重复维护另一套门槛。
 
 后续新增、整改与重构必须遵循厂商优先组织及[整改计划](BMC-ADAPTATION-PLAN.md)：NVL 按 GB200/GB300 展开三个角色，迁移前后核对覆盖、兼容和全部已有样本回归。
 
@@ -283,6 +283,20 @@ eventlog 的 BMC/HMC 带 `[BMC]`/`[HMC]` 前缀），`report.render` 检测到�
 旧快照/不同固件可用于兼容回归，但不能扩大其型号、固件、能力或后端认证范围。
 每次变更报告使用哪些样本/能力回放、哪些通过，以及尚缺哪些样本或实机验证。
 
+### 已确认的目录与变更约束
+
+后续新增、整改与重构必须使用 `vendors/<vendor>/generic|hgx|nvl`：
+- `generic`：普通服务器的具体机型；`hgx`：经产品身份确认的 HGX 机型，不能等同于所有 GPU 服务器。
+- `nvl`：按 `gb200`、`gb300` 等具体型号组织，每个型号登记 `compute_tray`、`nvswitch_tray`、`powershelf` 三个角色。仅为已实现角色创建执行入口，缺口明确记录，不创建空实现或凭空宣称支持。
+- 每个具体机型独立登记并有实现入口，CPU、内存、板卡差异不拆机型；相同协议与流程可以共用，具体机型不得继承另一个具体机型取得能力。
+- Delta、Flex、LiteOn、Megmeet 在现有范围内是 powershelf 组件厂商。其电源架实现归入各自厂商的 NVL powershelf 范围；不得据此创建计算或交换托盘实现。代际和型号仅按已确认资料登记，不一律归为 GB300。
+- 整机厂商的 NVL 产品可以通过 powershelf 入口引用有证据的组件实现；分别记录产品归属、组件实际厂商和 BMC 体系。不从计算节点厂商推断供电或交换组件，也不伪造整套产品绑定。共享层可以承载未限定代际的流程，不冒充某个型号已认证。
+- 删除厂商目录之外旧的 `oem/generic`、`oem/hgx`、`oem/nvl`，同步迁移内部引用、测试及活动证据索引。不保留旧目录壳、虚拟命名空间或伪造类模块身份。以新标准为准；无额外负担的既有用法可保留，与新标准冲突的旧接口和测试直接整改并说明迁移，不为兼容增加包袱。
+- 活动证据类标识只能一一迁移，不扩大认证或历史例外；原始归档和证据适用范围保留。
+- 不得自行改称 `server`、`gpu` 或改变已确认的分类、命名、层级及支持边界。确需调整时先说明原因、影响和迁移方案，与用户讨论并取得明确同意后再实施；约定内已授权的工作不重复索取确认。
+
+目录表达代码组织，不能代替实际资源、产品归属和能力证据。没有实现的分类不要求建立空目录。
+
 ### 公共框架与厂商适配
 
 - **公共层定义兼容性契约。** 命令派发、适配器基类、共享传输和数据模型构成框架。
@@ -291,7 +305,7 @@ eventlog 的 BMC/HMC 带 `[BMC]`/`[HMC]` 前缀），`report.render` 检测到�
 - **厂商差异放在适配器。** 通过现有扩展点处理厂商专用端点、字段映射、固件差异和能力判断。
   按平台、OEM、角色和代际注册适配器，并让实现遵循公共契约。
   例如，Lenovo GB300 从 `BootOptions` 补充 `nodebootorder` 名称和路径的逻辑
-  放在 `oem/nvl/lenovo.py`，影响范围限于该适配器。
+  放在 `oem/vendors/lenovo/nvl/gb300/compute_tray.py`，影响范围限于该适配器。
 - **公共接口变更须说明理由并验证兼容性。** 先说明现有扩展点为何不足，列出受影响的
   调用方、适配器和外部行为。优先采用向后兼容的扩展。确需破坏兼容性时，明确迁移路径。
   除验证目标机型外，还要为受影响的现有实现补充或运行回归测试，按第 7 节做代表性实机验证，
@@ -393,7 +407,7 @@ reachable=$(./nodeping --long vdc1-pro2-t10-gpu-cp-[01-18] \
 
 `runtime.build_device` 读取 BMC 服务根和首个 Manager/System 的身份信息。`model.platform_for` 区分 HGX（B200/B300）和 NVL（GB200/GB300），`model.odm_for` 独立识别厂商。角色来自 inventory 的显式 `role=` 或角色组。`oem.for_device` 用平台和 OEM 选择适配器。同一 NVL 平台的不同 OEM 可以走不同适配器。库存可用 `platform=` 和 `oem=` 显式覆盖。
 
-同一厂商有多种平台时，可以在 `oem/__init__.py` 中用 `(platform, oem, role, generation)` 注册专用适配器。Dell NVL 计算节点由 `oem/nvl/dell.py` 提供 Redfish 虚拟介质状态查询，写操作需验证后再启用。 跨代共用的适配器把 `generation` 设为 `None`。设备身份与接口可参考 [NVIDIA RMS 硬件兼容表](https://docs.nvidia.com/rms/documentation/reference/hardware-compatibility-list/)。写操作需要按设备和固件版本验证后再注册。
+同一厂商有多种平台时，可以在 `oem/__init__.py` 中用 `(platform, oem, role, generation)` 注册专用适配器。Dell NVL 计算节点由 `oem/vendors/dell/nvl/common.py` 提供 Redfish 虚拟介质状态查询，写操作需验证后再启用。 跨代共用的适配器把 `generation` 设为 `None`。设备身份与接口可参考 [NVIDIA RMS 硬件兼容表](https://docs.nvidia.com/rms/documentation/reference/hardware-compatibility-list/)。写操作需要按设备和固件版本验证后再注册。
 
 公开的 BMC 接口参考
 
@@ -415,12 +429,12 @@ reachable=$(./nodeping --long vdc1-pro2-t10-gpu-cp-[01-18] \
 | --- | --- |
 | NVIDIA DGX B200/B300 | 归于 HGX。活动启动顺序缺失时读取 `Systems/DGX/SD`。 |
 | HPE XD685 / XD690 HGX | XD685 优先 iLO `Systems/1`。XD690 走 OpenBMC 发现。 |
-| NVIDIA GB200/GB300 NVL | 共用 `oem/nvl/nvidia.py`，保留 `gb200` 兼容路由。 |
-| HPE GB200/GB300 NVL72 | `oem/nvl/hpe.py` 优先 `Systems/System_0`，支持 inventory 覆盖。 |
+| NVIDIA GB200/GB300 NVL | 共用 `oem/vendors/nvidia/nvl/common.py`，保留 `gb200` 兼容路由。 |
+| HPE GB200/GB300 NVL72 | `oem/vendors/hpe/nvl/common.py` 优先 `Systems/System_0`，支持 inventory 覆盖。 |
 | Cisco UCS C880A M8 HGX B300 | 优先读取 `Systems/DGX`。 |
 | Dell XE9712 NVL | AMI 与 iDRAC 使用标准资源发现。仅凭机型名确定平台，代际以实际报告为准。 |
-| Supermicro NVL | `oem/nvl/smc.py` 使用标准只读发现。 |
-| Wiwynn、Aivres、KAYTUS NVL | `oem/nvl/wiwynn.py`、`aivres.py`、`kaytus.py` 使用标准只读发现。 |
+| Supermicro NVL | `oem/vendors/smc/nvl/common.py` 使用标准只读发现。 |
+| Wiwynn、Aivres、KAYTUS NVL | `oem/vendors/wiwynn/nvl/common.py`、`aivres.py`、`kaytus.py` 使用标准只读发现。 |
 | Wistron NVL | 沿用现有 Wistron 适配器。 |
 
 Aivres `KRS8000` / `KRS8000V3` 为 GB200，`KRS8500V3` 为 GB300。Aivres 和
@@ -495,7 +509,7 @@ OEM、型号及接口选择实现。同一 OEM 的不同代际或机型如有接
 
 Power Shelf 的 OEM 以 PMC 报告的身份为准，必要时用 inventory 的 `oem=liteon`、
 `oem=delta`、`oem=megmeet` 或 `oem=flex` 覆盖。Lite-On 和 Delta 各用专用适配器。
-Megmeet 和 Flex 分别在 `oem/nvl/megmeet.py` 和 `oem/nvl/flex.py` 接入通用发现。
+Megmeet 和 Flex 分别在 `oem/vendors/megmeet/nvl/common.py` 和 `oem/vendors/flex/nvl/common.py` 接入通用发现。
 未识别厂商使用通用适配器，具体字段和能力以设备实际响应为准。
 旧设备未识别 OEM 或只报告 NVIDIA/DGX 时，保留现有 Delta PSU 传感器的只读回退。
 

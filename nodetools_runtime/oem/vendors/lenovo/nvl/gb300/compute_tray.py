@@ -289,8 +289,6 @@ def _nic_speed(port, iface):
     return "N/A"
 
 
-from nodetools_runtime.oem.compat import preserve_legacy_identity
-preserve_legacy_identity(__name__, 'nodetools_runtime.oem.nvl.lenovo', ('LenovoNvl',), alias=True)
 
 ADAPTER_CLASS = LenovoNvl
 REGISTRATION_SCOPE = 'model-registration'

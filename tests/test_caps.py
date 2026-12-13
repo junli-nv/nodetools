@@ -426,7 +426,7 @@ def test_inlet_probes_chassis_until_found():
 
 
 def test_aivres_fan_uses_canonical_legacy_chassis():
-    from nodetools_runtime.oem.hgx.aivres import Aivres
+    from nodetools_runtime.oem.vendors.aivres.hgx.models import Aivres
 
     fan_row = {"MemberId": "0", "Name": "Fan 0", "Reading": 0, "Status": {"Health": "OK"}}
     data = {
@@ -479,7 +479,7 @@ def test_delta_speed_rpm_field_keeps_zero_and_reports_rpm():
 
 
 def test_lenovo_gb300_reads_thermal_with_existing_sensor_ids(monkeypatch):
-    from nodetools_runtime.oem.nvl.lenovo import LenovoNvl
+    from nodetools_runtime.oem.vendors.lenovo.nvl.gb300.compute_tray import LenovoNvl
 
     base = "/redfish/v1/Chassis/Chassis_0"
     thermal = [
@@ -538,7 +538,7 @@ def test_fixed_fan_endpoint_skips_profile_for_pinned_read_only_nodes():
 
 
 def test_wistron_fan_reads_scoped_collection_then_falls_back(monkeypatch):
-    from nodetools_runtime.oem.nvl.wistron import Wistron
+    from nodetools_runtime.oem.vendors.wistron.nvl.common import Wistron
 
     base = "/redfish/v1/Chassis/Chassis_0/ThermalSubsystem/Fans"
     members = [{
@@ -571,7 +571,7 @@ def test_wistron_fan_reads_scoped_collection_then_falls_back(monkeypatch):
 
 
 def test_hgx_psu_uses_oem_collection_and_falls_back(monkeypatch):
-    from nodetools_runtime.oem.hgx.ami import Ami
+    from nodetools_runtime.oem.protocols.ami import Ami
 
     base = "/redfish/v1/Chassis/1"
     direct = base + "/PowerSubsystem/PowerSupplies?$expand=."

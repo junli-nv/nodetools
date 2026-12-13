@@ -64,7 +64,3 @@ class Ami(Oem):
         return [
             "{}: {}".format(device.name, row) for row in firmware_name_lines(device)
         ]
-
-
-from nodetools_runtime.oem.compat import preserve_legacy_identity
-preserve_legacy_identity(__name__, 'nodetools_runtime.oem.hgx.ami', ('Ami',), alias=True)

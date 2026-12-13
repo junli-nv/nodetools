@@ -6,8 +6,10 @@ import pytest
 from nodetools_runtime import cli, completion, model, oem
 from nodetools_runtime.errors import CapUnsupported, NodetoolsError, TransportError
 from nodetools_runtime.inventory import Host
-from nodetools_runtime.oem.hgx.smc import _BIOS_BASE
-from nodetools_runtime.oem.hgx.smc_bios import OPT_INTEL, SYSTEM, TARGET
+from nodetools_runtime.oem.vendors.smc.hgx.models import _BIOS_BASE
+from nodetools_runtime.oem.vendors.smc.hgx.bios import OPT_INTEL
+from nodetools_runtime.oem.vendors.smc.hgx.bios import SYSTEM
+from nodetools_runtime.oem.vendors.smc.hgx.bios import TARGET
 from nodetools_runtime.subjects import bios
 
 REGISTRY = "/redfish/v1/Registries/BiosAttributeRegistry"
@@ -132,7 +134,7 @@ def test_opt_rejects_wrong_scope_without_writing(kind):
     elif kind == "system":
         d.vars["system_id"] = "../2"
     elif kind == "oem":
-        from nodetools_runtime.oem.nvl.smc import SmcNvl
+        from nodetools_runtime.oem.vendors.smc.nvl.common import SmcNvl
         d.odm = SmcNvl()
     else:
         opts = SimpleNamespace(bios_updates=["SNC=Enabled"])

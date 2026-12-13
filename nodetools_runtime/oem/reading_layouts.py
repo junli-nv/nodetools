@@ -330,7 +330,3 @@ DELTA_GB300_TEMP = {"temp": [
         ('PowerShelf_0', 'ps5_temp_output'),
     )),
 ]}
-
-
-from nodetools_runtime.oem.compat import preserve_legacy_identity
-preserve_legacy_identity(__name__, 'nodetools_runtime.oem.nvl.reading_layouts', (), alias=True)

@@ -117,7 +117,7 @@ def test_local_ipmi_settings_inherit_and_override(tmp_path):
 
 @pytest.mark.parametrize("fail_duty", (False, True))
 def test_lenovo_gb300_fan_control(fail_duty):
-    from nodetools_runtime.oem.nvl.lenovo import LenovoNvl
+    from nodetools_runtime.oem.vendors.lenovo.nvl.gb300.compute_tray import LenovoNvl
 
     auto = (0x3A, 0x05, 0)
     manual = (0x3A, 0x05, 1)

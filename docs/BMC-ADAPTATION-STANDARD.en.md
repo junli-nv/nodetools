@@ -1,6 +1,6 @@
 # BMC model onboarding and adaptation standard
 
-Version: 1.1. Effective: 2026-12-13.
+Version: 1.2. Effective: 2026-12-13.
 [Canonical Chinese standard](BMC-ADAPTATION-STANDARD.md).
 Maintain normative requirements in the canonical standard; this translation must
 have the same version, clause IDs and meaning. Implementation guidance:
@@ -39,19 +39,17 @@ and capability declarations. Concrete models must not inherit another concrete
 model's capabilities. Fix shared behavior once and regress affected models,
 rather than copying complete workflows.
 
-Organize future additions, remediation and refactoring by vendor:
-vendor → server/model, GPU server/model, NVL/GB200 or GB300/
-compute_tray, nvswitch_tray and powershelf. CPU/GPU configurations and NVL
-are not mutually exclusive hardware properties; directories do not determine resources.
-generic is a restricted fallback; HGX remains a compatible platform tag.
-Every NVL model lists all three roles, with explicit implementation/evidence gaps;
-missing slots are neither automatically filled nor declared unsupported.
-Separate product ownership from actual component vendor/BMC stack. Share matching
-component implementations without inferring switch/power suppliers from compute
-vendors or inventing assembly bindings.
-Preserve CLI, inventory, import compatibility and historical evidence identities.
-Archives need not move with code. See the [remediation plan](BMC-ADAPTATION-PLAN.en.md)
-for baselines, steps and exit criteria.
+Future additions, remediation and refactoring must use `vendors/<vendor>/generic|hgx|nvl`:
+- `generic` contains ordinary server models; `hgx` contains confirmed HGX products, not every GPU server.
+- `nvl` uses concrete models such as `gb200` and `gb300`, each accounting for `compute_tray`, `nvswitch_tray` and `powershelf`. Create executable entries only for implemented roles; record gaps without empty implementations or invented support.
+- Each concrete model has an independent registration and implementation entrypoint. CPU, memory and card differences do not split models. Share protocols/workflows without concrete-model inheritance.
+- Delta, Flex, LiteOn and Megmeet are powershelf component suppliers within existing scope. Their implementations belong to their respective vendor NVL powershelf scope, not fabricated compute/switch implementations. Register generations/models only from confirmed information, not all as GB300.
+- An NVL system vendor may reference an evidenced component implementation through its powershelf entrypoint. Record product ownership, actual component supplier and BMC stack separately. Do not infer switch/power suppliers from compute vendors or invent assembly bindings. Shared workflows may remain generation-neutral without certifying a particular model.
+- Remove old top-level `oem/generic`, `oem/hgx` and `oem/nvl` trees, updating internal imports, tests and active evidence indexes. Keep no directory shells, virtual namespaces or fabricated class module identities. The new standard takes priority. Keep existing usage only where it adds no burden; migrate conflicting interfaces and tests explicitly rather than adding compatibility scaffolding.
+- Map active evidence class identifiers one-to-one without expanding certification or legacy exceptions. Preserve raw archives and evidence scope.
+- Do not independently rename categories to `server`/`gpu` or change agreed categories, names, hierarchy or support boundaries. Explain reasons, impact and migration, discuss with the user and obtain explicit agreement before such changes. Already-authorized work within these agreements needs no repeated approval.
+
+Directories express code organization, not actual resources, product ownership or capability evidence. Unimplemented categories need no empty directories.
 
 <a id="ROUTE-01"></a>
 
@@ -327,6 +325,8 @@ or execute device operations. Run full pytest and git diff --check before comple
 commit/push within task scope.
 
 ## Changelog
+
+- 1.2: Fix generic/hgx/nvl names, clarify powershelf suppliers, remove legacy top-level aliases and require agreement for architectural changes.
 
 - 1.1: Vendor-first organization, NVL GB200/GB300 role hierarchy, compatibility and coverage gates.
 

@@ -84,7 +84,7 @@ def test_power_compute_defaults_to_ipmi():
 
 
 def test_power_compute_normalizes_off_and_redfish_transition():
-    from nodetools_runtime.oem.hgx.lenovo import Lenovo
+    from nodetools_runtime.oem.vendors.lenovo.hgx import Lenovo
 
     ipmi = FakeIpmi("Chassis Power is off")
     assert power.collect(_device(ipmi=ipmi), "status", None) == ["cp-01: Off"]
@@ -121,7 +121,7 @@ def test_power_nvsw_cycle_posts_reset():
 
 
 def test_power_lenovo_cycle_reads_state():
-    from nodetools_runtime.oem.hgx.lenovo import Lenovo
+    from nodetools_runtime.oem.vendors.lenovo.hgx import Lenovo
 
     rf = FakeRedfish(
         data={"/redfish/v1/Systems/1": {"PowerState": "Off"}},
@@ -136,7 +136,7 @@ def test_power_lenovo_cycle_reads_state():
 
 
 def test_power_smc_status_is_normalized():
-    from nodetools_runtime.oem.hgx.smc import Smc
+    from nodetools_runtime.oem.vendors.smc.hgx.models import Smc
 
     data = {"/redfish/v1/Systems/1": {"PowerState": "On"}}
     device = _device(redfish=FakeRedfish(data), odm=Smc())
@@ -181,7 +181,7 @@ def test_power_nvsw_compal_uses_independent_read_only_discovery(system_id):
 
 
 def test_power_dgx_reseat_uses_aux_power_cycle_force():
-    from nodetools_runtime.oem.hgx.dgx import Dgx
+    from nodetools_runtime.oem.vendors.nvidia.hgx.dgx import Dgx
 
     path = "/redfish/v1/Chassis/BMC/Actions/Oem/NvidiaChassis.AuxPowerReset"
     rf = FakeRedfish(post={path: (200, {"ResetType": "AuxPowerCycleForce"})})
@@ -227,7 +227,7 @@ def test_eventlog_nvsw_space_separated():
 
 
 def test_eventlog_dell_posts_clear():
-    from nodetools_runtime.oem.hgx.dell import Dell
+    from nodetools_runtime.oem.vendors.dell.hgx import Dell
 
     path = "/redfish/v1/Managers/iDRAC.Embedded.1/LogServices/Sel/Entries"
     data = {
@@ -272,7 +272,7 @@ def test_inventory_nvsw_has_space_after_colon():
 
 
 def test_inventory_lenovo_filters_pending():
-    from nodetools_runtime.oem.hgx.lenovo import Lenovo
+    from nodetools_runtime.oem.vendors.lenovo.hgx import Lenovo
 
     data = _firmware_members()
     data["/redfish/v1/UpdateService/FirmwareInventory/BIOS"]["Version"] = "2.0 Pending"
@@ -283,7 +283,7 @@ def test_inventory_lenovo_filters_pending():
 
 
 def test_inventory_ami_name_style():
-    from nodetools_runtime.oem.hgx.ami import Ami
+    from nodetools_runtime.oem.protocols.ami import Ami
 
     base = "/redfish/v1/UpdateService/FirmwareInventory"
     data = {
@@ -345,7 +345,7 @@ def test_bootorder_base_quoted_and_expanded():
 
 
 def test_bootorder_ami_comma_unquoted():
-    from nodetools_runtime.oem.hgx.ami import Ami
+    from nodetools_runtime.oem.protocols.ami import Ami
 
     base = "/redfish/v1/Systems/1/BootOptions"
     data = {
@@ -360,7 +360,7 @@ def test_bootorder_ami_comma_unquoted():
 
 
 def test_bootorder_dell_two_fields():
-    from nodetools_runtime.oem.hgx.dell import Dell
+    from nodetools_runtime.oem.vendors.dell.hgx import Dell
 
     base = "/redfish/v1/Systems/System.Embedded.1/BootOptions"
     data = {
@@ -376,7 +376,7 @@ def test_bootorder_dell_two_fields():
 
 
 def test_lenovo_nvl_bootorder_resolves_names_and_preserves_unknown_references():
-    from nodetools_runtime.oem.nvl.lenovo import LenovoNvl
+    from nodetools_runtime.oem.vendors.lenovo.nvl.gb300.compute_tray import LenovoNvl
 
     system = "/redfish/v1/Systems/System_0"
     options = system + "/BootOptions"
@@ -407,7 +407,7 @@ def test_lenovo_nvl_bootorder_resolves_names_and_preserves_unknown_references():
 
 # -- macs ------------------------------------------------------------------
 def test_lenovo_nvl_macs_reports_vendor_model_and_link_from_linked_hardware():
-    from nodetools_runtime.oem.nvl.lenovo import LenovoNvl
+    from nodetools_runtime.oem.vendors.lenovo.nvl.gb300.compute_tray import LenovoNvl
 
     system = "/redfish/v1/Systems/System_0"
     links = system + "/EthernetInterfaces"
@@ -494,7 +494,8 @@ def test_bios_base_filters_and_formats():
 
 
 def test_bios_lenovo_base_patches_pending():
-    from nodetools_runtime.oem.hgx.lenovo import Lenovo, _BIOS_BASE
+    from nodetools_runtime.oem.vendors.lenovo.hgx import Lenovo
+    from nodetools_runtime.oem.vendors.lenovo.hgx import _BIOS_BASE
 
     pending = "/redfish/v1/Systems/1/Bios/Pending"
     rf = FakeRedfish({pending: _BIOS_BASE}, patch={pending: (200, {"ok": True})})
@@ -559,7 +560,7 @@ def test_gbxx_prefer_uses_pending_order_without_setting_an_override():
 
 def test_aivres_netboot_stages_network_bbs_and_reads_it_back():
     from types import SimpleNamespace
-    from nodetools_runtime.oem.hgx.kaytus import KaytusKr9288
+    from nodetools_runtime.oem.vendors.kaytus.hgx import KaytusKr9288
 
     sys = "/redfish/v1/Systems/1"
     bios_path = sys + "/Bios"
@@ -592,7 +593,7 @@ def test_aivres_netboot_stages_network_bbs_and_reads_it_back():
 
 # -- aivres ----------------------------------------------------------------
 def test_aivres_power_status_is_normalized():
-    from nodetools_runtime.oem.hgx.aivres import Aivres
+    from nodetools_runtime.oem.vendors.aivres.hgx.models import Aivres
 
     data = {"/redfish/v1/Systems/1": {"PowerState": "On"}}
     device = _device(redfish=FakeRedfish(data), odm=Aivres())
@@ -600,7 +601,7 @@ def test_aivres_power_status_is_normalized():
 
 
 def test_aivres_power_reset_posts_system_1():
-    from nodetools_runtime.oem.hgx.aivres import Aivres
+    from nodetools_runtime.oem.vendors.aivres.hgx.models import Aivres
 
     rf = FakeRedfish()
     lines = power.collect(_device(redfish=rf, odm=Aivres()), "reset", None)
@@ -611,7 +612,7 @@ def test_aivres_power_reset_posts_system_1():
 
 
 def test_aivres_bootorder_sorts_by_number():
-    from nodetools_runtime.oem.hgx.aivres import Aivres
+    from nodetools_runtime.oem.vendors.aivres.hgx.models import Aivres
 
     path = "/redfish/v1/Systems/1/Bios"
     data = {
@@ -634,7 +635,7 @@ def test_aivres_bootorder_sorts_by_number():
 
 
 def test_aivres_eventlog_hmc_quoted_suggestion():
-    from nodetools_runtime.oem.hgx.aivres import Aivres
+    from nodetools_runtime.oem.vendors.aivres.hgx.models import Aivres
 
     path = "/redfish/v1/Managers/1/LogServices/IDL/Entries"
     data = {
@@ -653,7 +654,8 @@ def test_aivres_eventlog_hmc_quoted_suggestion():
 
 # -- compal ----------------------------------------------------------------
 def test_compal_bios_base_patches_sd_and_info():
-    from nodetools_runtime.oem.hgx.compal import Compal, _BIOS_BASE
+    from nodetools_runtime.oem.vendors.compal.hgx import Compal
+    from nodetools_runtime.oem.vendors.compal.hgx import _BIOS_BASE
 
     pending = "/redfish/v1/Systems/Self/Bios/SD"
     controls = {"SNC": "Disabled", "IntelVirtualizationTechnology": "Disabled"}
@@ -672,7 +674,7 @@ def test_compal_bios_base_patches_sd_and_info():
 
 
 def test_compal_bios_status_filters_and_sorts():
-    from nodetools_runtime.oem.hgx.compal import Compal
+    from nodetools_runtime.oem.vendors.compal.hgx import Compal
 
     path = "/redfish/v1/Systems/Self/Bios"
     data = {
@@ -690,7 +692,7 @@ def test_compal_bios_status_filters_and_sorts():
 
 
 def test_compal_macs_reads_system_only():
-    from nodetools_runtime.oem.hgx.compal import Compal
+    from nodetools_runtime.oem.vendors.compal.hgx import Compal
 
     sys_eth = "/redfish/v1/Systems/Self/EthernetInterfaces"
     bmc_eth = "/redfish/v1/Managers/BMC/EthernetInterfaces"
@@ -709,7 +711,7 @@ def test_compal_macs_reads_system_only():
 
 # -- netweb ----------------------------------------------------------------
 def test_netweb_bootorder_system_0():
-    from nodetools_runtime.oem.hgx.netweb import Netweb
+    from nodetools_runtime.oem.vendors.netweb.hgx import Netweb
 
     base = "/redfish/v1/Systems/System_0/BootOptions"
     data = {
@@ -725,7 +727,7 @@ def test_netweb_bootorder_system_0():
 
 
 def test_netweb_eventlog_sensor_number():
-    from nodetools_runtime.oem.hgx.netweb import Netweb
+    from nodetools_runtime.oem.vendors.netweb.hgx import Netweb
 
     path = "/redfish/v1/Chassis/BMC_0/LogServices/Logs/Entries"
     data = {
@@ -743,7 +745,8 @@ def test_netweb_eventlog_sensor_number():
 
 
 def test_netweb_bios_base_patches_system_0():
-    from nodetools_runtime.oem.hgx.netweb import Netweb, _BIOS_BASE
+    from nodetools_runtime.oem.vendors.netweb.hgx import Netweb
+    from nodetools_runtime.oem.vendors.netweb.hgx import _BIOS_BASE
 
     pending = "/redfish/v1/Systems/System_0/Bios/SD"
     controls = {"SNC": "Disabled", "IntelVirtualizationTechnology": "Disabled"}
@@ -816,7 +819,7 @@ def test_vm_base_no_interface_message():
 
 
 def test_vm_compal_status_single_line():
-    from nodetools_runtime.oem.hgx.compal import Compal
+    from nodetools_runtime.oem.vendors.compal.hgx import Compal
 
     rf = FakeRedfish(data=_ami_vm_data("BMC"))
     rf.data["/redfish/v1/Managers/BMC/VirtualMedia/CD1"].update(
@@ -830,7 +833,7 @@ def test_vm_compal_status_single_line():
 
 
 def test_vm_compal_insert_posts_cd1():
-    from nodetools_runtime.oem.hgx.compal import Compal
+    from nodetools_runtime.oem.vendors.compal.hgx import Compal
 
     rf = FakeRedfish(data=_ami_vm_data("BMC"))
     path = "/redfish/v1/Managers/BMC/VirtualMedia/CD1/Actions/VirtualMedia.InsertMedia"
@@ -839,7 +842,7 @@ def test_vm_compal_insert_posts_cd1():
 
 
 def test_vm_netweb_enable_then_status():
-    from nodetools_runtime.oem.hgx.netweb import Netweb
+    from nodetools_runtime.oem.vendors.netweb.hgx import Netweb
 
     rf = FakeRedfish(data=_ami_vm_data("BMC_0"))
     lines = vm.collect(_device(redfish=rf, odm=Netweb()), "enable", None)
@@ -848,7 +851,7 @@ def test_vm_netweb_enable_then_status():
 
 
 def test_vm_aivres_mount_parses_nfs_uri():
-    from nodetools_runtime.oem.hgx.aivres import Aivres
+    from nodetools_runtime.oem.vendors.aivres.hgx.models import Aivres
 
     vmm = "/redfish/v1/Managers/1/VMMService"
     rf = FakeRedfish(data={vmm: {"RemoteMount": {"Protocol": "NFS"}}})
@@ -866,7 +869,7 @@ def test_vm_aivres_mount_parses_nfs_uri():
 
 
 def test_vm_smc_mount_http_payload():
-    from nodetools_runtime.oem.hgx.smc import Smc
+    from nodetools_runtime.oem.vendors.smc.hgx.models import Smc
 
     path = "/redfish/v1/Managers/1/VirtualMedia/VirtualMedia1/Actions/VirtualMedia.InsertMedia"
     rf = FakeRedfish({path.rsplit("/Actions/", 1)[0]: {"Inserted": False, "Actions": {"#VirtualMedia.InsertMedia": {"target": path}}}})
@@ -880,7 +883,7 @@ def test_vm_smc_mount_http_payload():
 
 
 def test_vm_dell_mount_uses_racadm():
-    from nodetools_runtime.oem.hgx.dell import Dell
+    from nodetools_runtime.oem.vendors.dell.hgx import Dell
 
     class FakeDell(Dell):
         def __init__(self):
@@ -918,7 +921,7 @@ def test_vm_rejects_missing_image_before_inventory(action, capsys):
 
 
 def test_vm_netweb_mount_uses_only_explicit_smb_address():
-    from nodetools_runtime.oem.hgx.netweb import Netweb
+    from nodetools_runtime.oem.vendors.netweb.hgx import Netweb
 
     rf = FakeRedfish(data=_ami_vm_data("BMC_0"))
     image = "smb://images.example.test/custom/unique.iso"
@@ -933,7 +936,7 @@ def test_vm_netweb_mount_uses_only_explicit_smb_address():
 
 def test_vm_netweb_stop_targets_only_matching_image():
     from nodetools_runtime.errors import NodetoolsError
-    from nodetools_runtime.oem.hgx.netweb import Netweb
+    from nodetools_runtime.oem.vendors.netweb.hgx import Netweb
 
     virtual = "/redfish/v1/Managers/BMC_0/VirtualMedia"
     data = _ami_vm_data("BMC_0")
@@ -954,7 +957,7 @@ def test_vm_compal_stop_uses_requested_filename(monkeypatch):
     import types
     import requests
 
-    from nodetools_runtime.oem.hgx.compal import Compal
+    from nodetools_runtime.oem.vendors.compal.hgx import Compal
 
     calls = []
 
@@ -981,7 +984,7 @@ def test_vm_compal_stop_uses_requested_filename(monkeypatch):
 @pytest.mark.parametrize("action", ["mount", "insert"])
 def test_vm_failed_enable_does_not_insert(action):
     from nodetools_runtime.errors import TransportError
-    from nodetools_runtime.oem.hgx.compal import Compal
+    from nodetools_runtime.oem.vendors.compal.hgx import Compal
 
     class RefusedRedfish(FakeRedfish):
         def post(self, path, body):
@@ -1116,12 +1119,12 @@ def test_partner_compute_power_uses_platform_specific_read_routes(maker, product
 
 
 def test_wistron_nvl_retains_its_existing_adapter():
-    from nodetools_runtime.oem.nvl.wistron import Wistron
+    from nodetools_runtime.oem.vendors.wistron.nvl.common import Wistron
 
     device = _device()
     device.identity = {"manufacturer": "Wistron", "model": "GB300 NVL72"}
     adapter = oem.for_device(device, "fan")
-    from nodetools_runtime.oem.nvl.wistron import WistronGb300
+    from nodetools_runtime.oem.vendors.wistron.nvl.gb300.compute_tray import WistronGb300
     assert type(adapter) is WistronGb300
     assert adapter.fan_profile == "wistron-nvl"
 
@@ -1205,7 +1208,7 @@ def test_inventory_views_from_cli(monkeypatch, tmp_path, capsys):
 
 
 def test_smc_netboot_status_is_read_only_and_pxe_stages_without_reset():
-    from nodetools_runtime.oem.hgx.smc import Smc
+    from nodetools_runtime.oem.vendors.smc.hgx.models import Smc
 
     path = "/redfish/v1/Systems/1/Oem/Supermicro/FixedBootOrder"
     rf = FakeRedfish({"/redfish/v1/Systems/1": {"Id": "1"},
@@ -1220,7 +1223,7 @@ def test_smc_netboot_status_is_read_only_and_pxe_stages_without_reset():
 
 
 def test_smc_fan_and_power_write_use_advertised_values():
-    from nodetools_runtime.oem.hgx.smc import Smc
+    from nodetools_runtime.oem.vendors.smc.hgx.models import Smc
 
     system = "/redfish/v1/Systems/1"
     info = system + "/ResetActionInfo"
@@ -1287,7 +1290,7 @@ def test_wistron_bios_set_uses_selected_system_settings_without_reset():
 
 def test_smc_psu_scopes_to_primary_chassis_and_merges_same_serial():
     from nodetools_runtime.caps import psu
-    from nodetools_runtime.oem.hgx.smc import Smc
+    from nodetools_runtime.oem.vendors.smc.hgx.models import Smc
 
     path = "/redfish/v1/Chassis/1"
     collection = path + "/PowerSubsystem/PowerSupplies"
@@ -1302,7 +1305,7 @@ def test_smc_psu_scopes_to_primary_chassis_and_merges_same_serial():
 
 
 def test_kr9288_host_mac_from_network_device_function():
-    from nodetools_runtime.oem.hgx.kaytus import KaytusKr9288
+    from nodetools_runtime.oem.vendors.kaytus.hgx import KaytusKr9288
 
     adapters = "/redfish/v1/Chassis/1/NetworkAdapters"
     card = adapters + "/card"
@@ -1320,7 +1323,7 @@ def test_kr9288_host_mac_from_network_device_function():
 
 
 def test_kr9288_stages_one_time_pxe_without_reset():
-    from nodetools_runtime.oem.hgx.kaytus import KaytusKr9288
+    from nodetools_runtime.oem.vendors.kaytus.hgx import KaytusKr9288
 
     system = "/redfish/v1/Systems/1"
     rf = FakeRedfish({system: {"Boot": {"BootSourceOverrideTarget@Redfish.AllowableValues": ["Pxe"]}}})
@@ -1331,7 +1334,7 @@ def test_kr9288_stages_one_time_pxe_without_reset():
 
 
 def test_smc_media_eject_falls_back_to_detach_on_missing_action():
-    from nodetools_runtime.oem.hgx.smc import Smc
+    from nodetools_runtime.oem.vendors.smc.hgx.models import Smc
 
     virtual = "/redfish/v1/Managers/1/VirtualMedia"
     slot = virtual + "/VirtualMedia1"
@@ -1349,7 +1352,7 @@ def test_smc_media_stop_only_detaches_the_matching_url():
     from types import SimpleNamespace
 
     from nodetools_runtime.errors import CapUnsupported
-    from nodetools_runtime.oem.hgx.smc import Smc
+    from nodetools_runtime.oem.vendors.smc.hgx.models import Smc
 
     collection = "/redfish/v1/Managers/1/VirtualMedia"
     slot = collection + "/VirtualMedia1"
@@ -1373,7 +1376,7 @@ def test_smc_mount_checks_async_task_and_inserted_state(state, inserted, error):
     from types import SimpleNamespace
 
     from nodetools_runtime.errors import TransportError
-    from nodetools_runtime.oem.hgx.smc import Smc
+    from nodetools_runtime.oem.vendors.smc.hgx.models import Smc
 
     slot = "/redfish/v1/Managers/1/VirtualMedia/VirtualMedia1"
     action = slot + "/Actions/VirtualMedia.InsertMedia"
@@ -1476,7 +1479,7 @@ def test_powershelf_oem_recognition_uses_standard_adapter(identity, vendor):
     assert model.odm_for(device) == vendor
     adapter = oem.for_device(device)
     assert isinstance(adapter, RedfishDiscovery)
-    assert type(adapter).__module__ == f'nodetools_runtime.oem.nvl.{vendor}'
+    assert type(adapter).__module__ == f'nodetools_runtime.oem.vendors.{vendor}.nvl.common'
 
 
 @pytest.mark.parametrize("pending_snc", ["Disabled", "Enabled", None])
@@ -1697,7 +1700,7 @@ def test_lenovo_host_bmc_and_virtual_media_readback(monkeypatch):
     from types import SimpleNamespace
 
     from nodetools_runtime.errors import CapUnsupported, TransportError
-    from nodetools_runtime.oem.nvl.lenovo import LenovoNvl
+    from nodetools_runtime.oem.vendors.lenovo.nvl.gb300.compute_tray import LenovoNvl
     from nodetools_runtime.subjects import management
 
     managers = "/redfish/v1/Managers"

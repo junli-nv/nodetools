@@ -8,8 +8,6 @@ class HpeGb200(HpeNvl):
 
 
 
-from nodetools_runtime.oem.compat import preserve_legacy_identity
-preserve_legacy_identity(__name__, 'nodetools_runtime.oem.nvl.hpe', ('HpeGb200',), alias=False)
 
 ADAPTER_CLASS = HpeGb200
 REGISTRATION_SCOPE = 'model-registration'
