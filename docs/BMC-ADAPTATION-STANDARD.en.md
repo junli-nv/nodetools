@@ -1,6 +1,6 @@
 # BMC model onboarding and adaptation standard
 
-Version: 1.0. Effective: 2026-12-13.
+Version: 1.1. Effective: 2026-12-13.
 [Canonical Chinese standard](BMC-ADAPTATION-STANDARD.md).
 Maintain normative requirements in the canonical standard; this translation must
 have the same version, clause IDs and meaning. Implementation guidance:
@@ -38,6 +38,20 @@ configuration may carry model information; an empty class cannot replace scope
 and capability declarations. Concrete models must not inherit another concrete
 model's capabilities. Fix shared behavior once and regress affected models,
 rather than copying complete workflows.
+
+Organize future additions, remediation and refactoring by vendor:
+vendor → server/model, GPU server/model, NVL/GB200 or GB300/
+compute_tray, nvswitch_tray and powershelf. CPU/GPU configurations and NVL
+are not mutually exclusive hardware properties; directories do not determine resources.
+generic is a restricted fallback; HGX remains a compatible platform tag.
+Every NVL model lists all three roles, with explicit implementation/evidence gaps;
+missing slots are neither automatically filled nor declared unsupported.
+Separate product ownership from actual component vendor/BMC stack. Share matching
+component implementations without inferring switch/power suppliers from compute
+vendors or inventing assembly bindings.
+Preserve CLI, inventory, import compatibility and historical evidence identities.
+Archives need not move with code. See the [remediation plan](BMC-ADAPTATION-PLAN.en.md)
+for baselines, steps and exit criteria.
 
 <a id="ROUTE-01"></a>
 
@@ -280,6 +294,13 @@ Restricted records retain source, capture time, raw evidence and code revision;
 never commit site secrets. Missing samples/readback/required paired or bulk
 coverage blocks corresponding capability or whole-model certification claims.
 
+Reuse saved samples for offline reproduction, adaptation and regression.
+Start remediation with matching archives through actual Runner/CLI strict requests
+and complete results; capture only missing scope rather than retesting every device.
+Prose is not response evidence; read snapshots do not prove physical writes, while
+write records can replay protocol handling. Older samples regress compatibility
+without extending certification. Report samples, capabilities, results and gaps.
+
 <a id="MAINT-01"></a>
 
 ### MAINT-01: Firmware, regressions and compatibility
@@ -306,6 +327,10 @@ or execute device operations. Run full pytest and git diff --check before comple
 commit/push within task scope.
 
 ## Changelog
+
+- 1.1: Vendor-first organization, NVL GB200/GB300 role hierarchy, compatibility and coverage gates.
+
+- 1.0.1: Clarify archive-first remediation/replay and gap-only capture without expanding certification.
 
 - 1.0: Model/shared implementation rules, capability levels, default read-only
   inspection, control authorization, power-state-only default validation,

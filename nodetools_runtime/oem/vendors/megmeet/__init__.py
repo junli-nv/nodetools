@@ -1,0 +1,1 @@
+"""Vendor/BMC adapter namespace."""

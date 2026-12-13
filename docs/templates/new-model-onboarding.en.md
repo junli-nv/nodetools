@@ -1,6 +1,6 @@
 # New model onboarding template
 
-Standard: [BMC adaptation v1.0](../BMC-ADAPTATION-STANDARD.en.md). Default inspection is read-only; power defaults to state only. Controls run under applicable authorization/windows.
+Standard: [BMC adaptation v1.1](../BMC-ADAPTATION-STANDARD.en.md). Default inspection is read-only; power defaults to state only. Controls run under applicable authorization/windows.
 
 Copy before filling in; this file contains no device results.
 See the [requirements](../NEW-MODEL-CHECKLIST.en.md) and
@@ -11,6 +11,8 @@ See the [requirements](../NEW-MODEL-CHECKLIST.en.md) and
 | Field | Fill in |
 | --- | --- |
 | Standard version / clauses / justified exceptions | |
+| Product owner / actual component vendor / BMC stack | |
+| Product category / NVL model / component role / component model | |
 | OEM / actual model / role / platform / generation | |
 | CPU / sockets / cores / memory / NICs / storage / cooling topology | |
 | BMC / BIOS / NIC firmware and observed layout | |

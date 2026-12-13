@@ -1,0 +1,589 @@
+[
+  {
+    "registry": "_MODULES",
+    "key": "gb200",
+    "adapter": "nodetools_runtime.oem.nvl.nvidia.NvidiaNvl",
+    "fixed": [],
+    "fan_actions": [
+      "auto",
+      "max"
+    ],
+    "vm_write": true
+  },
+  {
+    "registry": "_MODULES",
+    "key": "dell",
+    "adapter": "nodetools_runtime.oem.hgx.dell.Dell",
+    "fixed": [
+      "fan",
+      "psu",
+      "temp"
+    ],
+    "fan_actions": [
+      "auto",
+      "max"
+    ],
+    "vm_write": true
+  },
+  {
+    "registry": "_MODULES",
+    "key": "lenovo",
+    "adapter": "nodetools_runtime.oem.hgx.lenovo.Lenovo",
+    "fixed": [
+      "fan",
+      "psu"
+    ],
+    "fan_actions": [
+      "auto",
+      "max"
+    ],
+    "vm_write": true
+  },
+  {
+    "registry": "_MODULES",
+    "key": "smc",
+    "adapter": "nodetools_runtime.oem.hgx.smc.Smc",
+    "fixed": [
+      "fan",
+      "psu"
+    ],
+    "fan_actions": [
+      "auto",
+      "max"
+    ],
+    "vm_write": true
+  },
+  {
+    "registry": "_MODULES",
+    "key": "ami",
+    "adapter": "nodetools_runtime.oem.hgx.ami.Ami",
+    "fixed": [
+      "fan",
+      "psu"
+    ],
+    "fan_actions": [
+      "auto",
+      "max"
+    ],
+    "vm_write": true
+  },
+  {
+    "registry": "_MODULES",
+    "key": "byd",
+    "adapter": "nodetools_runtime.oem.hgx.byd.Byd",
+    "fixed": [
+      "fan"
+    ],
+    "fan_actions": [
+      "auto",
+      "max"
+    ],
+    "vm_write": true
+  },
+  {
+    "registry": "_MODULES",
+    "key": "giga",
+    "adapter": "nodetools_runtime.oem.hgx.gigabyte.Gigabyte",
+    "fixed": [
+      "fan",
+      "psu"
+    ],
+    "fan_actions": [
+      "auto",
+      "max"
+    ],
+    "vm_write": true
+  },
+  {
+    "registry": "_MODULES",
+    "key": "dgx",
+    "adapter": "nodetools_runtime.oem.hgx.dgx.Dgx",
+    "fixed": [
+      "fan",
+      "psu"
+    ],
+    "fan_actions": [
+      "auto",
+      "max"
+    ],
+    "vm_write": true
+  },
+  {
+    "registry": "_MODULES",
+    "key": "wistron",
+    "adapter": "nodetools_runtime.oem.nvl.wistron.Wistron",
+    "fixed": [
+      "fan",
+      "psu"
+    ],
+    "fan_actions": [
+      "auto",
+      "max"
+    ],
+    "vm_write": true
+  },
+  {
+    "registry": "_MODULES",
+    "key": "inventec",
+    "adapter": "nodetools_runtime.oem.nvl.inventec.Inventec",
+    "fixed": [],
+    "fan_actions": [
+      "auto",
+      "max"
+    ],
+    "vm_write": true
+  },
+  {
+    "registry": "_MODULES",
+    "key": "aivres",
+    "adapter": "nodetools_runtime.oem.hgx.aivres.Aivres",
+    "fixed": [
+      "fan",
+      "psu"
+    ],
+    "fan_actions": [
+      "auto",
+      "max"
+    ],
+    "vm_write": true
+  },
+  {
+    "registry": "_MODULES",
+    "key": "compal",
+    "adapter": "nodetools_runtime.oem.hgx.compal.Compal",
+    "fixed": [
+      "fan",
+      "psu"
+    ],
+    "fan_actions": [
+      "auto",
+      "max"
+    ],
+    "vm_write": true
+  },
+  {
+    "registry": "_MODULES",
+    "key": "netweb",
+    "adapter": "nodetools_runtime.oem.hgx.netweb.Netweb",
+    "fixed": [
+      "fan",
+      "psu"
+    ],
+    "fan_actions": [
+      "auto",
+      "low",
+      "opt",
+      "max"
+    ],
+    "vm_write": true
+  },
+  {
+    "registry": "_PLATFORM_MODULES",
+    "key": [
+      "nvl",
+      "nvidia",
+      "nvswitch",
+      "gb300"
+    ],
+    "adapter": "nodetools_runtime.oem.nvl.n5500.NvidiaN5500",
+    "fixed": [
+      "temp"
+    ],
+    "fan_actions": [
+      "auto",
+      "max"
+    ],
+    "vm_write": true
+  },
+  {
+    "registry": "_PLATFORM_MODULES",
+    "key": [
+      "nvl",
+      "wistron",
+      "compute",
+      "gb300"
+    ],
+    "adapter": "nodetools_runtime.oem.nvl.wistron.WistronGb300",
+    "fixed": [
+      "fan",
+      "psu",
+      "inlet",
+      "monitor",
+      "temp"
+    ],
+    "fan_actions": [
+      "auto",
+      "max"
+    ],
+    "vm_write": true
+  },
+  {
+    "registry": "_PLATFORM_MODULES",
+    "key": [
+      "nvl",
+      "delta",
+      "powershelf",
+      "gb300"
+    ],
+    "adapter": "nodetools_runtime.oem.nvl.delta.DeltaPowerShelfGb300",
+    "fixed": [
+      "fan",
+      "psu",
+      "temp"
+    ],
+    "fan_actions": [
+      "auto",
+      "max"
+    ],
+    "vm_write": true
+  },
+  {
+    "registry": "_PLATFORM_MODULES",
+    "key": [
+      "nvl",
+      "dell",
+      "compute",
+      null
+    ],
+    "adapter": "nodetools_runtime.oem.nvl.dell.DellNvl",
+    "fixed": [],
+    "fan_actions": [],
+    "vm_write": false
+  },
+  {
+    "registry": "_PLATFORM_MODULES",
+    "key": [
+      "nvl",
+      "lenovo",
+      "compute",
+      "gb300"
+    ],
+    "adapter": "nodetools_runtime.oem.nvl.lenovo.LenovoNvl",
+    "fixed": [
+      "fan"
+    ],
+    "fan_actions": [
+      "auto",
+      "max"
+    ],
+    "vm_write": true
+  },
+  {
+    "registry": "_PLATFORM_MODULES",
+    "key": [
+      "nvl",
+      "hpe",
+      "compute",
+      "gb200"
+    ],
+    "adapter": "nodetools_runtime.oem.nvl.hpe.HpeGb200",
+    "fixed": [],
+    "fan_actions": [],
+    "vm_write": false
+  },
+  {
+    "registry": "_PLATFORM_MODULES",
+    "key": [
+      "nvl",
+      "hpe",
+      "compute",
+      "gb300"
+    ],
+    "adapter": "nodetools_runtime.oem.nvl.hpe.HpeGb300",
+    "fixed": [],
+    "fan_actions": [],
+    "vm_write": false
+  },
+  {
+    "registry": "_PLATFORM_MODULES",
+    "key": [
+      "hgx",
+      "hpe",
+      "compute",
+      null
+    ],
+    "adapter": "nodetools_runtime.oem.hgx.hpe.HpeHgx",
+    "fixed": [],
+    "fan_actions": [],
+    "vm_write": false
+  },
+  {
+    "registry": "_PLATFORM_MODULES",
+    "key": [
+      "hgx",
+      "cisco",
+      "compute",
+      null
+    ],
+    "adapter": "nodetools_runtime.oem.hgx.cisco.CiscoHgx",
+    "fixed": [],
+    "fan_actions": [],
+    "vm_write": false
+  },
+  {
+    "registry": "_PLATFORM_MODULES",
+    "key": [
+      "hgx",
+      "dgx",
+      "compute",
+      "b200"
+    ],
+    "adapter": "nodetools_runtime.oem.hgx.dgx.DgxBlackwell",
+    "fixed": [
+      "fan",
+      "psu"
+    ],
+    "fan_actions": [
+      "auto",
+      "max"
+    ],
+    "vm_write": true
+  },
+  {
+    "registry": "_PLATFORM_MODULES",
+    "key": [
+      "hgx",
+      "dgx",
+      "compute",
+      "b300"
+    ],
+    "adapter": "nodetools_runtime.oem.hgx.dgx.DgxBlackwell",
+    "fixed": [
+      "fan",
+      "psu"
+    ],
+    "fan_actions": [
+      "auto",
+      "max"
+    ],
+    "vm_write": true
+  },
+  {
+    "registry": "_PLATFORM_MODULES",
+    "key": [
+      "nvl",
+      "smc",
+      "compute",
+      "gb300"
+    ],
+    "adapter": "nodetools_runtime.oem.nvl.smc.SmcGb300",
+    "fixed": [
+      "psu",
+      "fan",
+      "temp",
+      "inlet",
+      "monitor"
+    ],
+    "fan_actions": [],
+    "vm_write": false
+  },
+  {
+    "registry": "_PLATFORM_MODULES",
+    "key": [
+      "nvl",
+      "smc",
+      "compute",
+      null
+    ],
+    "adapter": "nodetools_runtime.oem.nvl.smc.SmcNvl",
+    "fixed": [],
+    "fan_actions": [],
+    "vm_write": false
+  },
+  {
+    "registry": "_PLATFORM_MODULES",
+    "key": [
+      "nvl",
+      "wiwynn",
+      "compute",
+      null
+    ],
+    "adapter": "nodetools_runtime.oem.nvl.wiwynn.WiwynnNvl",
+    "fixed": [],
+    "fan_actions": [],
+    "vm_write": false
+  },
+  {
+    "registry": "_PLATFORM_MODULES",
+    "key": [
+      "nvl",
+      "aivres",
+      "compute",
+      null
+    ],
+    "adapter": "nodetools_runtime.oem.nvl.aivres.AivresNvl",
+    "fixed": [],
+    "fan_actions": [],
+    "vm_write": false
+  },
+  {
+    "registry": "_PLATFORM_MODULES",
+    "key": [
+      "nvl",
+      "kaytus",
+      "compute",
+      null
+    ],
+    "adapter": "nodetools_runtime.oem.nvl.kaytus.KaytusNvl",
+    "fixed": [],
+    "fan_actions": [],
+    "vm_write": false
+  },
+  {
+    "registry": "_ROLE_MODULES",
+    "key": [
+      "liteon",
+      "powershelf"
+    ],
+    "adapter": "nodetools_runtime.oem.nvl.liteon.LiteOnPowerShelf",
+    "fixed": [
+      "psu",
+      "fan",
+      "temp"
+    ],
+    "fan_actions": [
+      "auto",
+      "max"
+    ],
+    "vm_write": true
+  },
+  {
+    "registry": "_ROLE_MODULES",
+    "key": [
+      "delta",
+      "powershelf"
+    ],
+    "adapter": "nodetools_runtime.oem.nvl.delta.DeltaPowerShelf",
+    "fixed": [],
+    "fan_actions": [
+      "auto",
+      "max"
+    ],
+    "vm_write": true
+  },
+  {
+    "registry": "_ROLE_MODULES",
+    "key": [
+      "flex",
+      "powershelf"
+    ],
+    "adapter": "nodetools_runtime.oem.nvl.flex.FlexPowerShelf",
+    "fixed": [],
+    "fan_actions": [
+      "auto",
+      "max"
+    ],
+    "vm_write": true
+  },
+  {
+    "registry": "_ROLE_MODULES",
+    "key": [
+      "megmeet",
+      "powershelf"
+    ],
+    "adapter": "nodetools_runtime.oem.nvl.megmeet.MegmeetPowerShelf",
+    "fixed": [],
+    "fan_actions": [
+      "auto",
+      "max"
+    ],
+    "vm_write": true
+  },
+  {
+    "registry": "_HGX_READ_MODELS",
+    "key": [
+      "smc",
+      "SYS-822GS-NB3RT"
+    ],
+    "adapter": "nodetools_runtime.oem.hgx.smc.SmcB300",
+    "fixed": [
+      "fan",
+      "psu",
+      "temp",
+      "inlet",
+      "monitor"
+    ],
+    "fan_actions": [
+      "auto",
+      "max"
+    ],
+    "vm_write": true
+  },
+  {
+    "registry": "_HGX_READ_MODELS",
+    "key": [
+      "kaytus",
+      "KR9288-X3-A0-F0-01"
+    ],
+    "adapter": "nodetools_runtime.oem.hgx.kaytus.KaytusKr9288",
+    "fixed": [
+      "fan",
+      "psu",
+      "temp",
+      "inlet",
+      "monitor"
+    ],
+    "fan_actions": [
+      "auto",
+      "max"
+    ],
+    "vm_write": true
+  },
+  {
+    "registry": "_HGX_READ_MODELS",
+    "key": [
+      "aivres",
+      "KR9288-X3-A0-F0-01"
+    ],
+    "adapter": "nodetools_runtime.oem.hgx.kaytus.KaytusKr9288",
+    "fixed": [
+      "fan",
+      "psu",
+      "temp",
+      "inlet",
+      "monitor"
+    ],
+    "fan_actions": [
+      "auto",
+      "max"
+    ],
+    "vm_write": true
+  },
+  {
+    "registry": "_GENERIC_READ_MODELS",
+    "key": [
+      "hpe",
+      "PROLIANT DL325 GEN10 PLUS"
+    ],
+    "adapter": "nodetools_runtime.oem.generic.hpe.HpeDl325",
+    "fixed": [
+      "fan",
+      "psu",
+      "temp",
+      "inlet",
+      "monitor"
+    ],
+    "fan_actions": [],
+    "vm_write": false
+  },
+  {
+    "registry": "_GENERIC_READ_MODELS",
+    "key": [
+      "hpe",
+      "PROLIANT DL380 GEN11"
+    ],
+    "adapter": "nodetools_runtime.oem.generic.hpe.HpeDl380Gen11",
+    "fixed": [
+      "fan",
+      "psu",
+      "temp",
+      "inlet",
+      "monitor"
+    ],
+    "fan_actions": [
+      "auto",
+      "max"
+    ],
+    "vm_write": true
+  }
+]

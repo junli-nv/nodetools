@@ -315,7 +315,24 @@ before the info-command check). `console.py` depends only on `transport` and
 
 ### BMC model adaptation standard
 
-Normative requirements live in the [BMC adaptation standard v1.0](BMC-ADAPTATION-STANDARD.en.md) for new models, existing cleanup, shared optimizations and firmware review. Use the [checklist](NEW-MODEL-CHECKLIST.en.md) and [blank template](templates/new-model-onboarding.en.md) by clause. Separate implementation, automated, read/control hardware and physical bulk acceptance. Default inspection is read-only; power defaults to state queries only. Keep implementation details here and in code rather than duplicating gates.
+Normative requirements live in the [BMC adaptation standard v1.1](BMC-ADAPTATION-STANDARD.en.md) for new models, existing cleanup, shared optimizations and firmware review. Use the [checklist](NEW-MODEL-CHECKLIST.en.md) and [blank template](templates/new-model-onboarding.en.md) by clause. Separate implementation, automated, read/control hardware and physical bulk acceptance. Default inspection is read-only; power defaults to state queries only. Keep implementation details here and in code rather than duplicating gates.
+
+Future additions, remediation and refactoring must follow vendor-first organization and the [migration plan](BMC-ADAPTATION-PLAN.en.md): NVL GB200/GB300 each account for all three roles, with compatibility, coverage and existing-sample replay gates.
+
+### Purpose and priority of saved Redfish samples
+
+Samples exist to reproduce verified models offline, develop adapters and catch
+regressions from shared changes. Before model remediation or shared changes,
+inspect matching archived model/role/firmware/layout evidence. Reuse existing
+samples through real Runner/CLI strict replay for exact requests, complete readings,
+pagination, errors and fallback, then capture only uncovered scope. Do not require
+every model or every machine to be tested live again.
+Documentation defines checks; captured responses/write records and executable
+replays provide the corresponding behavioral evidence. Read-only snapshots do not
+prove physical writes. Existing write records can replay protocol handling; missing
+physical control, activation or scale evidence remains unverified. Older/different
+firmware samples may regress compatibility without expanding certification scope.
+Report which samples/capabilities were replayed, results and remaining evidence gaps.
 
 ### Shared framework and vendor adapters
 
@@ -1429,6 +1446,10 @@ write_validation. Earlier short-budget failures remain failures; physical
 cluster scale remains unverified.
 
 ### Model entrypoints and RemoteMedia preparation
+
+The notes below retain historical implementation/audit context. Current organization follows the [migration plan](BMC-ADAPTATION-PLAN.en.md).
+
+
 
 Each explicitly registered model/generation has its own adapter class with consistent public interfaces. Concrete models must not inherit another concrete model's capabilities. Share vendor protocols, transports and workflows through common bases/helpers; declare model endpoints, layouts, controls and evidence independently. Legacy vendor fallbacks are not model certification.
 

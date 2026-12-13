@@ -323,7 +323,11 @@ class InfoRunner:
                 return True
             if vendor in ("hpe", "cisco") and not host.vars.get("system_id"):
                 return True
-        return oem.for_device(device).name == "generic"
+        adapter = oem.for_device(device)
+        return adapter.name == "generic" or (
+            getattr(adapter, "read_profile_required", False)
+            and not getattr(adapter, "read_management_fixed", False)
+        )
 
     def _device(self, host):
         if self.device_factory is not None:

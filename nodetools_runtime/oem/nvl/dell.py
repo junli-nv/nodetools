@@ -1,8 +1,4 @@
-"""Dell NVL compute via standard, discoverable Redfish resources."""
-
-from ..redfish import ReadOnlyCompute
-
-
-class DellNvl(ReadOnlyCompute):
-    def __init__(self):
-        super().__init__(name="dell")
+"""Compatibility alias; implementation lives under the vendor/protocol tree."""
+import importlib as _importlib
+import sys as _sys
+_sys.modules[__name__] = _importlib.import_module('nodetools_runtime.oem.vendors.dell.nvl.common')

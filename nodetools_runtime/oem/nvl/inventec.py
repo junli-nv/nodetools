@@ -1,9 +1,4 @@
-"""Inventec HCR7-A6-C tray."""
-
-from ..base import Oem
-
-
-class Inventec(Oem):
-    name = "inventec"
-    family = "nvl"
-    fan_chassis = ("Chassis_0",)
+"""Compatibility alias; implementation lives under the vendor/protocol tree."""
+import importlib as _importlib
+import sys as _sys
+_sys.modules[__name__] = _importlib.import_module('nodetools_runtime.oem.vendors.inventec.nvl.common')

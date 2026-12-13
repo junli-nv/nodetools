@@ -1,7 +1,4 @@
-"""Wiwynn NVL compute trays."""
-
-from ..redfish import ReadOnlyCompute
-
-
-class WiwynnNvl(ReadOnlyCompute):
-    """Use standard Redfish discovery for the currently supported reads."""
+"""Compatibility alias; implementation lives under the vendor/protocol tree."""
+import importlib as _importlib
+import sys as _sys
+_sys.modules[__name__] = _importlib.import_module('nodetools_runtime.oem.vendors.wiwynn.nvl.common')

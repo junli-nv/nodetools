@@ -94,13 +94,14 @@ def test_power_compute_normalizes_off_and_redfish_transition():
     ]
 
 
-def test_power_compute_ipmi_failure_is_na():
+def test_power_compute_ipmi_failure_is_reported():
     class Boom(FakeIpmi):
         def power(self, action):
             raise RuntimeError("no route")
 
-    lines = power.collect(_device(ipmi=Boom()), "status", None)
-    assert lines == ["cp-01: N/A"]
+    from nodetools_runtime.errors import TransportError
+    with pytest.raises(TransportError, match="IPMI power status failed"):
+        power.collect(_device(ipmi=Boom()), "status", None)
 
 
 def test_power_nvsw_status_is_quoted():

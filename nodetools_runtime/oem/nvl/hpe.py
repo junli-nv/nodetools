@@ -1,16 +1,4 @@
-"""HPE GB200 and GB300 NVL compute trays."""
-
-from ..redfish import ReadOnlyCompute
-
-
-class HpeNvl(ReadOnlyCompute):
-    def __init__(self):
-        super().__init__(name="hpe", system_id="System_0")
-
-
-class HpeGb200(HpeNvl):
-    """HPE GB200 entrypoint; capability evidence remains model/firmware scoped."""
-
-
-class HpeGb300(HpeNvl):
-    """HPE GB300 entrypoint; capability evidence remains model/firmware scoped."""
+"""Compatibility alias; implementation lives under the vendor/protocol tree."""
+import importlib as _importlib
+import sys as _sys
+_sys.modules[__name__] = _importlib.import_module('nodetools_runtime.oem.vendors.hpe.nvl.common')

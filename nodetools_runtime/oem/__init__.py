@@ -1,38 +1,46 @@
 """ODM module registry."""
 
 from .. import model
-from .generic.hpe import HpeDl325, HpeDl380Gen11
+from nodetools_runtime.oem.vendors.hpe.server.models import HpeDl325
+from nodetools_runtime.oem.vendors.hpe.server.models import HpeDl380Gen11
 from ..inventory import RESOURCE_ID_KEYS
-from .hgx.aivres import Aivres
-from .hgx.ami import Ami
+from nodetools_runtime.oem.vendors.aivres.gpu.models import Aivres
+from nodetools_runtime.oem.protocols.ami import Ami
 from .base import Oem
-from .hgx.byd import Byd
-from .hgx.cisco import CiscoHgx
-from .hgx.compal import Compal
-from .hgx.dell import Dell
-from .nvl.dell import DellNvl
-from .nvl.delta import DeltaPowerShelf, DeltaPowerShelfGb300, legacy_psu_readings
-from .hgx.dgx import Dgx, DgxBlackwell
-from .hgx.hpe import HpeHgx
-from .nvl.n5500 import NvidiaN5500
-from .nvl.nvidia import NvidiaNvl
-from .nvl.hpe import HpeGb200, HpeGb300
-from .nvl.lenovo import LenovoNvl
-from .nvl.liteon import LiteOnPowerShelf
-from .hgx.gigabyte import Gigabyte
+from nodetools_runtime.oem.vendors.byd.gpu import Byd
+from nodetools_runtime.oem.vendors.cisco.gpu import CiscoHgx
+from nodetools_runtime.oem.vendors.compal.gpu import Compal
+from nodetools_runtime.oem.vendors.dell.gpu import Dell
+from nodetools_runtime.oem.vendors.dell.nvl.common import DellNvl
+from nodetools_runtime.oem.vendors.delta.nvl.common import DeltaPowerShelf
+from nodetools_runtime.oem.vendors.delta.nvl.gb300.powershelf import DeltaPowerShelfGb300
+from nodetools_runtime.oem.vendors.delta.nvl.common import legacy_psu_readings
+from nodetools_runtime.oem.vendors.nvidia.gpu.dgx import Dgx
+from nodetools_runtime.oem.vendors.nvidia.gpu.dgx import DgxBlackwell
+from nodetools_runtime.oem.vendors.hpe.gpu import HpeHgx
+from nodetools_runtime.oem.vendors.nvidia.nvl.gb300.nvswitch_tray import NvidiaN5500
+from nodetools_runtime.oem.vendors.nvidia.nvl.common import NvidiaNvl
+from nodetools_runtime.oem.vendors.hpe.nvl.gb200.compute_tray import HpeGb200
+from nodetools_runtime.oem.vendors.hpe.nvl.gb300.compute_tray import HpeGb300
+from nodetools_runtime.oem.vendors.lenovo.nvl.gb300.compute_tray import LenovoNvl
+from nodetools_runtime.oem.vendors.liteon.nvl.gb300.powershelf import LiteOnPowerShelf
+from nodetools_runtime.oem.vendors.gigabyte.gpu import Gigabyte
 from .redfish import ReadOnlyCompute, RedfishDiscovery
-from .nvl.inventec import Inventec
-from .hgx.kaytus import KaytusKr9288
-from .hgx.lenovo import Lenovo
-from .hgx.netweb import Netweb
-from .hgx.smc import Smc, SmcB300
-from .nvl.smc import SmcGb300, SmcNvl
-from .nvl.aivres import AivresNvl
-from .nvl.kaytus import KaytusNvl
-from .nvl.wiwynn import WiwynnNvl
-from .nvl.megmeet import MegmeetPowerShelf
-from .nvl.flex import FlexPowerShelf
-from .nvl.wistron import Wistron, WistronGb300
+from nodetools_runtime.oem.vendors.inventec.nvl.common import Inventec
+from nodetools_runtime.oem.vendors.kaytus.gpu import KaytusKr9288
+from nodetools_runtime.oem.vendors.lenovo.gpu import Lenovo
+from nodetools_runtime.oem.vendors.netweb.gpu import Netweb
+from nodetools_runtime.oem.vendors.smc.gpu.models import Smc
+from nodetools_runtime.oem.vendors.smc.gpu.models import SmcB300
+from nodetools_runtime.oem.vendors.smc.nvl.gb300.compute_tray import SmcGb300
+from nodetools_runtime.oem.vendors.smc.nvl.common import SmcNvl
+from nodetools_runtime.oem.vendors.aivres.nvl.common import AivresNvl
+from nodetools_runtime.oem.vendors.kaytus.nvl.common import KaytusNvl
+from nodetools_runtime.oem.vendors.wiwynn.nvl.common import WiwynnNvl
+from nodetools_runtime.oem.vendors.megmeet.nvl.common import MegmeetPowerShelf
+from nodetools_runtime.oem.vendors.flex.nvl.common import FlexPowerShelf
+from nodetools_runtime.oem.vendors.wistron.nvl.common import Wistron
+from nodetools_runtime.oem.vendors.wistron.nvl.gb300.compute_tray import WistronGb300
 
 _MODULES = {
     "gb200": NvidiaNvl(),
@@ -98,6 +106,14 @@ _HGX_READ_MODELS = {
 }
 
 
+from .catalog import build_vendor_catalog, nvl_registration
+
+# Coverage/organization view. Vendor aliases alone must not select component models.
+VENDORS = build_vendor_catalog(
+    _MODULES, _PLATFORM_MODULES, _ROLE_MODULES, _GENERIC_READ_MODELS, _HGX_READ_MODELS
+)
+
+
 def hgx_read_adapter(device):
     if (device.role != "compute" or model.platform_for(device) != "hgx"
             or model.generation_for(device) != "b300"):
@@ -119,7 +135,7 @@ def get(odm):
 
 
 def for_device(device, capability=None, *, configured_read=False):
-    if configured_read and (verified := hgx_read_adapter(device)) is not None:
+    if (verified := hgx_read_adapter(device)) is not None:
         return verified
     platform = model.platform_for(device)
     odm = model.odm_for(device)

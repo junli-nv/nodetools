@@ -1,6 +1,6 @@
 # New model onboarding and existing-model review checklist
 
-Normative source: [BMC adaptation standard v1.0](BMC-ADAPTATION-STANDARD.en.md);
+Normative source: [BMC adaptation standard v1.1](BMC-ADAPTATION-STANDARD.en.md);
 [Chinese checklist](NEW-MODEL-CHECKLIST.md).
 Applies to new models, existing implementation cleanup and firmware review.
 The standard defines gates; this checklist maps execution to its clauses.
@@ -66,3 +66,5 @@ without repeating on/off on every machine.
 Redact published samples and trace restricted raw records to code revisions.
 Also catalog other implemented temperature/power/accounts/upgrades/tasks/SOL capabilities.
 This checklist grants no writes/transfers and does not relabel historical gaps as passes.
+
+Migration: [plan](BMC-ADAPTATION-PLAN.en.md). Account for each vendor/NVL model/role, actual component supplier, compatibility and samples.

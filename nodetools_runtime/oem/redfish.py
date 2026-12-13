@@ -96,9 +96,10 @@ class ReadOnlyCompute(RedfishDiscovery):
 
     info_subjects = ("power", "eventlog", "inventory", "vm", "bios", "bootorder", "macs")
     vm_write_supported = False
+    fan_actions = ()
 
-    def __init__(self, name="generic", system_id=None, family="nvl"):
-        self.name = name
+    def __init__(self, name=None, system_id=None, family="nvl"):
+        self.name = type(self).name if name is None else name
         self.family = family
         self.read_system_id = system_id
 
@@ -129,6 +130,7 @@ class ReadOnlyCompute(RedfishDiscovery):
         ] or (["No pending BIOS settings"] if action == "pending" else []))
 
     def bootorder(self, device, action):
+        self._require_status(device, action or "status", ("status", "read", "net"))
         boot = self._system(device).get("Boot") or {}
         order = boot.get("BootOrder")
         if not isinstance(order, list):
@@ -136,6 +138,7 @@ class ReadOnlyCompute(RedfishDiscovery):
         return self._label_lines(device, order)
 
     def macs(self, device, action):
+        self._require_status(device, action or "status", ("status", "read", "mac"))
         system = self._system(device)
         path = self._link(system, "EthernetInterfaces")
         lines = []
@@ -152,6 +155,7 @@ class ReadOnlyCompute(RedfishDiscovery):
         return self.infrastructure_inventory(device)
 
     def vm(self, device, action, options=None):
+        self._require_status(device, action or "status")
         parents = []
         for collection, field in (("Managers", "manager_id"), ("Systems", "system_id")):
             if any(device.vars.get(key) for key in ("manager_id", "system_id")) and not device.vars.get(field):

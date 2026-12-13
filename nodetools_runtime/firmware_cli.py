@@ -12,7 +12,7 @@ from . import selection
 from .arguments import add_examples, add_timeout_options
 from .errors import CapUnsupported, NodetoolsError
 from .inventory import Inventory
-from .oem.hgx import smc_firmware
+import nodetools_runtime.oem.vendors.smc.gpu.firmware as smc_firmware
 from .report import emit_timeout
 from .runtime import build_device
 from .subjects import firmware

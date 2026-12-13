@@ -203,7 +203,7 @@ Track incomplete workflow consolidation explicitly in the developer guides.
 ## BMC model adaptation standard
 
 Before adding models, auditing vendors, changing shared device behavior or reviewing
-firmware compatibility, follow docs/BMC-ADAPTATION-STANDARD.md (canonical v1.0)
+firmware compatibility, follow docs/BMC-ADAPTATION-STANDARD.md (canonical v1.1)
 and docs/BMC-ADAPTATION-STANDARD.en.md. Use the clause-linked
 docs/NEW-MODEL-CHECKLIST.md and its English counterpart. The standard is the
 normative source; this file retains project-specific execution/certification rules.
@@ -219,3 +219,8 @@ Use the blank docs/templates/new-model-onboarding.md or English counterpart only
 when a report is in scope; do not instantiate a device report automatically.
 Keep standard IDs/version, independent result/evidence fields and restoration gaps.
 Every nodevm mount/insert must complete vendor-specific vm_prepare before mount writes.
+
+Vendor-first migration follows docs/BMC-ADAPTATION-PLAN.md and its English version.
+Organize NVL as vendor/nvl/gb200|gb300/compute_tray|nvswitch_tray|powershelf;
+record every role slot without inventing support or assembly supplier bindings.
+Reuse archived samples first. Preserve compatibility and all existing role coverage.

@@ -151,10 +151,12 @@ class Oem:
             raise CapUnsupported("ipmitool unavailable for {}".format(device.name))
         try:
             out = device.ipmi.power(action).strip()
-        except TransportTimeout:
+        except NodetoolsError:
             raise
-        except Exception:  # noqa: BLE001 - legacy scripts echo N/A on failure
-            out = "N/A"
+        except Exception as exc:
+            raise TransportError("IPMI power {} failed ({})".format(
+                action, type(exc).__name__
+            )) from exc
         if action == "status":
             return power.host_status(device.name, out)
         return ["{}: {}".format(device.name, out or "N/A")]

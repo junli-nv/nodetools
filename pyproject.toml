@@ -48,8 +48,9 @@ nodetask = "nodetools_runtime.cli:main"
 nodevm = "nodetools_runtime.cli:main"
 nodeconsole = "nodetools_runtime.cli:main"
 
-[tool.setuptools]
-packages = ["nodetools_runtime", "nodetools_runtime.transport", "nodetools_runtime.caps", "nodetools_runtime.oem", "nodetools_runtime.oem.hgx", "nodetools_runtime.oem.generic", "nodetools_runtime.oem.nvl", "nodetools_runtime.subjects"]
+[tool.setuptools.packages.find]
+include = ["nodetools_runtime*"]
+namespaces = false
 
 [tool.setuptools.package-data]
 nodetools_runtime = ["fan-profiles.ini", "support-evidence.json"]
