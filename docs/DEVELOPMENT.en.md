@@ -1393,3 +1393,9 @@ booleans remain true at NO ACCESS; final success requires verified account absen
 bmc_user_auto_sol=False keeps HPE SOL validation separate. DELETE is never retried;
 an ambiguous response is read back. RemoteDisconnected GETs clear the pool and retry
 once within the existing node deadline.
+
+### New model onboarding checklist
+
+For each new model or firmware revalidation, complete the [onboarding checklist](NEW-MODEL-CHECKLIST.en.md). Fan controls, RemoteMedia, BIOS/SPEC CPU, MAC queries and boot-order reads/settings are independent required reviews. Record evidence and gaps; review scope does not authorize writes.
+
+The reusable [blank template](templates/new-model-onboarding.en.md) includes the capability matrix, per-check evidence, restoration and gaps. Template-only work does not create a device-specific report.

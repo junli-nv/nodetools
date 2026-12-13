@@ -199,3 +199,9 @@ Keep only targets, mappings, paths and justified firmware differences in OEM
 adapters. Do not copy full workflows or equate shared policy with identical
 hardware values. Preserve base / opt / manual --set separation and evidence gates.
 Track incomplete workflow consolidation explicitly in the developer guides.
+
+## New model onboarding
+
+For every model/firmware onboarding, complete docs/NEW-MODEL-CHECKLIST.md and docs/NEW-MODEL-CHECKLIST.en.md. Independently review paired fan/PSU, fan controls, RemoteMedia, BIOS/SPEC CPU, physical NIC MAC queries and boot-order reads/settings. Record evidence and unsupported/unverified scope per action/protocol; the checklist grants no write authorization.
+
+Use docs/templates/new-model-onboarding.md or its English counterpart as the reusable blank form. Keep command/evidence/restoration/gap fields. Creating a device-specific report depends on task scope; do not instantiate one when only the template is requested.

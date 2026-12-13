@@ -1179,3 +1179,9 @@ HPE 复用固定读取和 PSU 解析，通过 `psu_legacy_power_field`、
 必须读回账户不存在才完成删除。`bmc_user_auto_sol=False` 保留 SOL 独立验证。
 GET 断连最多重试一次且遵守原 deadline；DELETE 不重试，仅核实结果。
 详见英文对应小节及 SUPPORTED_PLATFORMS.md 的实机边界。
+
+### 新机型接入统一检查表
+
+每次新增机型或固件复核，逐项填写[新机型接入检查表](NEW-MODEL-CHECKLIST.md)。风扇控制、RemoteMedia、BIOS/SPEC CPU、MAC 查询和启动顺序/设置均为独立必查项；记录证据和缺口，检查范围不代表写入授权。
+
+可复制的[空白核查模板](templates/new-model-onboarding.md)包含能力矩阵、逐项步骤、证据、恢复与缺口字段。仅维护模板时不创建具体设备报告。
