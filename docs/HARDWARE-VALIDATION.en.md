@@ -130,3 +130,29 @@ Archive tests now require every certified model/firmware to have an archive
 or an explicit capture gap. Identity-read exceptions during device construction
 also close the transport and preserve the original error; authentication and
 interrupt cleanup have regression tests.
+
+
+### 2026-12-13: live retest of current SMC / Aivres-KAYTUS code
+
+This was a read-only live retest of existing capabilities, reusing prior offline verification rather than starting fresh certification or a full Redfish archive. The starting revision was `59d8e7f`. Two observed defects were fixed: duplicate modern/legacy PSU aliases and incorrectly rejected empty event logs. No BMC configuration, log clearing, reset, firmware update or reboot was performed. Raw responses, device mappings and command records remain restricted.
+
+Coverage: 266 HGX B300 systems identified from the devices: 210 Supermicro `SYS-822GS-NB3RT` and 56 KAYTUS `KR9288-X3-A0-F0-01`. SMC firmware/BIOS groups were 01.12.02.03/2.0 (88), 01.07.04.00/2.0 (114), 01.12.05.00/2.0 (2), and 01.07.04.00/1.5 (6). KAYTUS groups were 2.03.ef/04.00.07 (53) and 2.03.ee/04.00.07 (3). This adds no live B200, NVL or AMD acceptance.
+
+Configured fan, PSU, temperature, inlet, monitor, MAC and firmware reads completed on all six representatives. Other core read commands and active/pending BIOS reads were exercised. Twelve inventory entries lacked OEM configuration; discovery overhead was recorded separately and temporary Host configuration was used for configured-route tests, leaving the original inventory unchanged.
+
+Final paired batches used jobs=24, effective Redfish request timeout=30s and node budget=60s. Every selected node returned a result; transport closure was checked. Completeness below concerns numeric readings, not hardware health.
+
+| Vendor / command | Complete nodes | Expected rows/node | GETs | Seconds |
+| --- | ---: | ---: | ---: | ---: |
+| KAYTUS fan | 56/56 | 40 | 106 | 4.809 |
+| KAYTUS PSU | 55/56 | 8 | 106 | 12.418 |
+| SMC fan | 209/210 | 6 | 220 | 2.840 |
+| SMC PSU | 208/210 | 6 | 1683 | 7.710 |
+
+Peak process RSS was 107176 KiB. Numeric gaps concern one KAYTUS PSU fault, one SMC system reporting all fans and PSUs Absent/NA, and another SMC system reporting five PSUs. Zero-speed fans and Critical/Warning PSUs remain device alarms. An Absent response does not establish physical absence or a powered-off system.
+
+All 210 SMC systems had SNC and CPU virtualization disabled. Of these, 68 matched all eight active opt targets and 142 differed; no settings were changed. KAYTUS SNC was disabled, while two systems still had CPU virtualization enabled. Four SMC opt read-only previews succeeded; both KAYTUS firmware versions omitted BIOS AttributeRegistry and the preview correctly refused to bypass allowed-value validation. OS activation of one NUMA domain per socket was outside this BMC-only retest.
+
+Retained limitations: SMC detailed inventory exceeded the default 60-second node budget on all four representatives; an initial KAYTUS inventory query timed out. Empty logs now require HTTP 200, empty Members and explicit zero count. Existing HMC log variants reuse the host log source and do not establish independent HMC coverage. Device controls, interactive features and performance were not tested.
+
+Existing saved evidence was sufficient for the requested reads and BIOS review; unrelated collection was stopped. A sanitized two-response PSU regression fixture preserves the observed alias defect and is explicitly not a full device backup.

@@ -760,3 +760,5 @@ acceptance. See [inventory.example.ini](inventory.example.ini) and
 readback, eject and cleanup passed independent hardware acceptance. Fan max/auto
 also passed; cooling changes reset iLO on this firmware. Use --node-timeout 210
 for fan changes; configuration and physical fan state are verified.
+
+Check existing evidence before collecting. Fill only gaps affecting required capabilities; a live retest does not imply a full export. See the [developer guide](docs/DEVELOPMENT.en.md).

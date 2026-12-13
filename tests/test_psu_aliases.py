@@ -156,3 +156,60 @@ def test_liteon_bulk_normal_read_is_one_get_with_stable_slot_ids():
     assert [r["id"] for r in rows] == [str(i) for i in range(6)]
     assert all(r["input_watts"] is not None for r in rows)
     assert rf.requests == ["/redfish/v1/Chassis/powershelf/Power"]
+
+@pytest.mark.parametrize("serial", [None, "unknown", "0"])
+def test_absent_psu_views_merge_by_unique_physical_bay_without_serial(serial):
+    device, rf = shelf()
+    collection = BASE + "1/PowerSubsystem/PowerSupplies"
+    rf.data = {
+        collection + "?$expand=.": {"Members": [
+            {"@odata.id": collection + "/" + str(i), "Id": str(i),
+             "Name": "Power Supply Bay " + str(i), "SerialNumber": serial,
+             "Status": {"State": "Absent"}} for i in range(1, 7)]},
+        BASE + "1/Power": {"PowerSupplies": [
+            {"MemberId": str(i-1), "Name": "Power Supply Bay " + str(i),
+             "SerialNumber": serial, "Status": {"State": "Absent"}} for i in range(1, 7)]},
+    }
+    rows = psu._from_power_supplies(device, ("1", "both"))
+    assert len(rows) == 6
+    assert [r["id"] for r in rows] == [str(i) for i in range(1, 7)]
+    assert all(r["health"] == "Absent" and r["value"] == "NA" for r in rows)
+
+
+@pytest.mark.parametrize("variant", ["different-serials", "ambiguous-name"])
+def test_same_bay_name_does_not_merge_conflicting_or_ambiguous_supplies(variant):
+    device, rf = shelf()
+    collection = BASE + "1/PowerSubsystem/PowerSupplies"
+    detail = {"@odata.id": collection + "/1", "Id": "1", "Name": "Power Supply Bay 1"}
+    old = {"MemberId": "0", "Name": detail["Name"]}
+    if variant == "different-serials":
+        detail["SerialNumber"], old["SerialNumber"] = "modern-unit", "legacy-unit"
+    legacy = [old] if variant == "different-serials" else [old, dict(old, MemberId="2")]
+    rf.data = {collection+"?$expand=.": {"Members": [detail]},
+               BASE+"1/Power": {"PowerSupplies": legacy}}
+    assert len(psu._from_power_supplies(device, ("1", "both"))) == 1 + len(legacy)
+
+@pytest.mark.parametrize("known_side", ["legacy", "modern"])
+def test_unique_bay_aliases_merge_when_only_one_view_has_a_serial(known_side):
+    device, rf = shelf()
+    collection = BASE + "1/PowerSubsystem/PowerSupplies"
+    modern = {"@odata.id": collection+"/1", "Id":"1", "Name":"Power Supply Bay 1", "Status":{"State":"Absent"}}
+    legacy = {"MemberId":"0", "Name":"Power Supply Bay 1", "Status":{"State":"Absent"}}
+    (legacy if known_side=="legacy" else modern)["SerialNumber"]="saved-unit"
+    rf.data={collection+"?$expand=.":{"Members":[modern]},BASE+"1/Power":{"PowerSupplies":[legacy]}}
+    rows=psu._from_power_supplies(device,("1","both"))
+    assert len(rows)==1 and rows[0]["id"]=="1"
+
+def test_real_absent_psu_sample_replays_six_bays_through_cli(monkeypatch,capsys):
+    from pathlib import Path
+    from nodetools_runtime import cli,runtime
+    def no_network(*a,**k):raise AssertionError("offline regression opened a live transport")
+    monkeypatch.setattr(runtime,"Redfish",no_network)
+    monkeypatch.setattr(runtime,"Ipmi",no_network)
+    path=Path(__file__).parent/"fixtures/smc_absent_psu_aliases.json"
+    assert cli.main(["redfish","replay",str(path),"nodepsu","--expect-rows","6",
+        "--expect-path","/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies?$expand=.",
+        "--expect-path","/redfish/v1/Chassis/1/Power"])==0
+    output=capsys.readouterr()
+    assert output.out.count("snapshot:")==6
+    assert output.out.count("Absent")==6

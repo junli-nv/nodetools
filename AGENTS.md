@@ -259,3 +259,20 @@ operator instructions and historical evidence when reorganizing. Check links,
 versions and obsolete paths; document actual validation and remaining gaps.
 
 Use stable product models for names/directories, with raw BMC identity and BIOS/BMC versions in separate metadata. Follow MODEL-01; audit all vendors rather than special-casing one example. Never broaden evidence by normalizing a directory name.
+
+## Capability-scoped evidence collection
+
+Follow the scoped-evidence sections in both developer guides. Check existing
+evidence first. A live retest of current code reuses matching archives and
+completed offline verification; collect only confirmed gaps affecting the task.
+Do not broaden a retest into fresh archival, certification or export development.
+Before collecting,
+map requested capabilities to required resources/fields and verification methods.
+Complete means complete for that scope, not the entire Redfish tree. Reuse
+matching evidence; do not crawl unrelated resources, expand budgets repeatedly,
+or archive unused payloads. Cover relevant URI/query/page/registry dependencies.
+Fix exporter omissions with regressions. Bound retries and document genuine
+device limitations, exclusions and affected conclusions. Explicitly gapped
+evidence may be delivered; never claim complete coverage or acceptance of the
+affected capability. Publish reusable sanitized evidence, manifests, checksums
+and replays with the corresponding change; keep raw provenance restricted.

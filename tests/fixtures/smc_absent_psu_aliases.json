@@ -1,0 +1,903 @@
+{
+  "schema": 1,
+  "device": {
+    "role": "compute",
+    "platform": "hgx",
+    "oem": "smc",
+    "generation": "b300",
+    "system_model": "SYS-822GS-NB3RT"
+  },
+  "scope": "Targeted absent-PSU alias regression; not a complete BMC backup.",
+  "resources": {
+    "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies?$expand=.": {
+      "status": 200,
+      "body": {
+        "@odata.type": "#PowerSupplyCollection.PowerSupplyCollection",
+        "@odata.id": "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies",
+        "Name": "Power Supply Collection",
+        "Description": "Power Supply Collection",
+        "Members@odata.count": 6,
+        "Members": [
+          {
+            "@odata.type": "#PowerSupply.v1_6_0.PowerSupply",
+            "@odata.id": "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/1",
+            "Id": "1",
+            "Name": "Power Supply Bay 1",
+            "Location": {
+              "PartLocation": {
+                "LocationType": "Bay",
+                "LocationOrdinalValue": 1
+              }
+            },
+            "Status": {
+              "State": "Absent",
+              "Health": null
+            },
+            "FirmwareVersion": null,
+            "PartNumber": null,
+            "SerialNumber": null,
+            "Model": null,
+            "Manufacturer": null,
+            "PowerCapacityWatts": null,
+            "PowerSupplyType": null,
+            "LineInputStatus": null,
+            "InputNominalVoltageType": null,
+            "HotPluggable": null,
+            "@odata.etag": "\"d43df0c62f18eb968aa1cd37c0b5c293\""
+          },
+          {
+            "@odata.type": "#PowerSupply.v1_6_0.PowerSupply",
+            "@odata.id": "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/2",
+            "Id": "2",
+            "Name": "Power Supply Bay 2",
+            "Location": {
+              "PartLocation": {
+                "LocationType": "Bay",
+                "LocationOrdinalValue": 2
+              }
+            },
+            "Status": {
+              "State": "Absent",
+              "Health": null
+            },
+            "FirmwareVersion": null,
+            "PartNumber": null,
+            "SerialNumber": null,
+            "Model": null,
+            "Manufacturer": null,
+            "PowerCapacityWatts": null,
+            "PowerSupplyType": null,
+            "LineInputStatus": null,
+            "InputNominalVoltageType": null,
+            "HotPluggable": null,
+            "@odata.etag": "\"038c2520176a796df434d8940cd7ab01\""
+          },
+          {
+            "@odata.type": "#PowerSupply.v1_6_0.PowerSupply",
+            "@odata.id": "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/3",
+            "Id": "3",
+            "Name": "Power Supply Bay 3",
+            "Location": {
+              "PartLocation": {
+                "LocationType": "Bay",
+                "LocationOrdinalValue": 3
+              }
+            },
+            "Status": {
+              "State": "Absent",
+              "Health": null
+            },
+            "FirmwareVersion": null,
+            "PartNumber": null,
+            "SerialNumber": null,
+            "Model": null,
+            "Manufacturer": null,
+            "PowerCapacityWatts": null,
+            "PowerSupplyType": null,
+            "LineInputStatus": null,
+            "InputNominalVoltageType": null,
+            "HotPluggable": null,
+            "@odata.etag": "\"494404bc09c2bc05d3df75eab27a1698\""
+          },
+          {
+            "@odata.type": "#PowerSupply.v1_6_0.PowerSupply",
+            "@odata.id": "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/4",
+            "Id": "4",
+            "Name": "Power Supply Bay 4",
+            "Location": {
+              "PartLocation": {
+                "LocationType": "Bay",
+                "LocationOrdinalValue": 4
+              }
+            },
+            "Status": {
+              "State": "Absent",
+              "Health": null
+            },
+            "FirmwareVersion": null,
+            "PartNumber": null,
+            "SerialNumber": null,
+            "Model": null,
+            "Manufacturer": null,
+            "PowerCapacityWatts": null,
+            "PowerSupplyType": null,
+            "LineInputStatus": null,
+            "InputNominalVoltageType": null,
+            "HotPluggable": null,
+            "@odata.etag": "\"4030b3858ad7ed2aeb6539e054fda234\""
+          },
+          {
+            "@odata.type": "#PowerSupply.v1_6_0.PowerSupply",
+            "@odata.id": "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/5",
+            "Id": "5",
+            "Name": "Power Supply Bay 5",
+            "Location": {
+              "PartLocation": {
+                "LocationType": "Bay",
+                "LocationOrdinalValue": 5
+              }
+            },
+            "Status": {
+              "State": "Absent",
+              "Health": null
+            },
+            "FirmwareVersion": null,
+            "PartNumber": null,
+            "SerialNumber": null,
+            "Model": null,
+            "Manufacturer": null,
+            "PowerCapacityWatts": null,
+            "PowerSupplyType": null,
+            "LineInputStatus": null,
+            "InputNominalVoltageType": null,
+            "HotPluggable": null,
+            "@odata.etag": "\"231aba3ebfadaa376ca654423fe05b90\""
+          },
+          {
+            "@odata.type": "#PowerSupply.v1_6_0.PowerSupply",
+            "@odata.id": "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/6",
+            "Id": "6",
+            "Name": "Power Supply Bay 6",
+            "Location": {
+              "PartLocation": {
+                "LocationType": "Bay",
+                "LocationOrdinalValue": 6
+              }
+            },
+            "Status": {
+              "State": "Absent",
+              "Health": null
+            },
+            "FirmwareVersion": null,
+            "PartNumber": null,
+            "SerialNumber": null,
+            "Model": null,
+            "Manufacturer": null,
+            "PowerCapacityWatts": null,
+            "PowerSupplyType": null,
+            "LineInputStatus": null,
+            "InputNominalVoltageType": null,
+            "HotPluggable": null,
+            "@odata.etag": "\"0351887422c9fa8cad11205fbb860f67\""
+          }
+        ],
+        "@odata.etag": "\"a3f4866eee63fca59caad5806ed36618\""
+      }
+    },
+    "/redfish/v1/Chassis/1/Power": {
+      "status": 200,
+      "body": {
+        "@odata.type": "#Power.v1_7_3.Power",
+        "@odata.id": "/redfish/v1/Chassis/1/Power",
+        "Id": "Power",
+        "Name": "Power",
+        "Voltages": [
+          {
+            "@odata.type": "#Power.v1_7_3.Voltage",
+            "@odata.id": "/redfish/v1/Chassis/1/Power#/Voltages/0",
+            "MemberId": "0",
+            "Name": "CPU1_VCCIN",
+            "SensorNumber": 177,
+            "Status": {
+              "State": "Absent"
+            },
+            "ReadingVolts": null,
+            "UpperThresholdCritical": null,
+            "UpperThresholdFatal": null,
+            "LowerThresholdCritical": null,
+            "LowerThresholdFatal": null,
+            "MinReadingRange": null,
+            "MaxReadingRange": null,
+            "PhysicalContext": "CPU",
+            "RelatedItem": [
+              {
+                "@odata.id": "/redfish/v1/Systems/1"
+              },
+              {
+                "@odata.id": "/redfish/v1/Chassis/1"
+              }
+            ]
+          },
+          {
+            "@odata.type": "#Power.v1_7_3.Voltage",
+            "@odata.id": "/redfish/v1/Chassis/1/Power#/Voltages/1",
+            "MemberId": "1",
+            "Name": "CPU1_VCCON",
+            "SensorNumber": 178,
+            "Status": {
+              "State": "Absent"
+            },
+            "ReadingVolts": null,
+            "UpperThresholdCritical": null,
+            "UpperThresholdFatal": null,
+            "LowerThresholdCritical": null,
+            "LowerThresholdFatal": null,
+            "MinReadingRange": null,
+            "MaxReadingRange": null,
+            "PhysicalContext": "CPU",
+            "RelatedItem": [
+              {
+                "@odata.id": "/redfish/v1/Systems/1"
+              },
+              {
+                "@odata.id": "/redfish/v1/Chassis/1"
+              }
+            ]
+          },
+          {
+            "@odata.type": "#Power.v1_7_3.Voltage",
+            "@odata.id": "/redfish/v1/Chassis/1/Power#/Voltages/2",
+            "MemberId": "2",
+            "Name": "CPU1_VCCHV0",
+            "SensorNumber": 182,
+            "Status": {
+              "State": "Absent"
+            },
+            "ReadingVolts": null,
+            "UpperThresholdCritical": null,
+            "UpperThresholdFatal": null,
+            "LowerThresholdCritical": null,
+            "LowerThresholdFatal": null,
+            "MinReadingRange": null,
+            "MaxReadingRange": null,
+            "PhysicalContext": "CPU",
+            "RelatedItem": [
+              {
+                "@odata.id": "/redfish/v1/Systems/1"
+              },
+              {
+                "@odata.id": "/redfish/v1/Chassis/1"
+              }
+            ]
+          },
+          {
+            "@odata.type": "#Power.v1_7_3.Voltage",
+            "@odata.id": "/redfish/v1/Chassis/1/Power#/Voltages/3",
+            "MemberId": "3",
+            "Name": "CPU2_VCCIN",
+            "SensorNumber": 179,
+            "Status": {
+              "State": "Absent"
+            },
+            "ReadingVolts": null,
+            "UpperThresholdCritical": null,
+            "UpperThresholdFatal": null,
+            "LowerThresholdCritical": null,
+            "LowerThresholdFatal": null,
+            "MinReadingRange": null,
+            "MaxReadingRange": null,
+            "PhysicalContext": "CPU",
+            "RelatedItem": [
+              {
+                "@odata.id": "/redfish/v1/Systems/1"
+              },
+              {
+                "@odata.id": "/redfish/v1/Chassis/1"
+              }
+            ]
+          },
+          {
+            "@odata.type": "#Power.v1_7_3.Voltage",
+            "@odata.id": "/redfish/v1/Chassis/1/Power#/Voltages/4",
+            "MemberId": "4",
+            "Name": "CPU2_VCCON",
+            "SensorNumber": 181,
+            "Status": {
+              "State": "Absent"
+            },
+            "ReadingVolts": null,
+            "UpperThresholdCritical": null,
+            "UpperThresholdFatal": null,
+            "LowerThresholdCritical": null,
+            "LowerThresholdFatal": null,
+            "MinReadingRange": null,
+            "MaxReadingRange": null,
+            "PhysicalContext": "CPU",
+            "RelatedItem": [
+              {
+                "@odata.id": "/redfish/v1/Systems/1"
+              },
+              {
+                "@odata.id": "/redfish/v1/Chassis/1"
+              }
+            ]
+          },
+          {
+            "@odata.type": "#Power.v1_7_3.Voltage",
+            "@odata.id": "/redfish/v1/Chassis/1/Power#/Voltages/5",
+            "MemberId": "5",
+            "Name": "CPU2_VCCHV0",
+            "SensorNumber": 183,
+            "Status": {
+              "State": "Absent"
+            },
+            "ReadingVolts": null,
+            "UpperThresholdCritical": null,
+            "UpperThresholdFatal": null,
+            "LowerThresholdCritical": null,
+            "LowerThresholdFatal": null,
+            "MinReadingRange": null,
+            "MaxReadingRange": null,
+            "PhysicalContext": "CPU",
+            "RelatedItem": [
+              {
+                "@odata.id": "/redfish/v1/Systems/1"
+              },
+              {
+                "@odata.id": "/redfish/v1/Chassis/1"
+              }
+            ]
+          },
+          {
+            "@odata.type": "#Power.v1_7_3.Voltage",
+            "@odata.id": "/redfish/v1/Chassis/1/Power#/Voltages/6",
+            "MemberId": "6",
+            "Name": "MB 12V",
+            "SensorNumber": 48,
+            "Status": {
+              "State": "Absent"
+            },
+            "ReadingVolts": null,
+            "UpperThresholdCritical": null,
+            "UpperThresholdFatal": null,
+            "LowerThresholdCritical": null,
+            "LowerThresholdFatal": null,
+            "MinReadingRange": null,
+            "MaxReadingRange": null,
+            "PhysicalContext": "SystemBoard",
+            "RelatedItem": [
+              {
+                "@odata.id": "/redfish/v1/Systems/1"
+              },
+              {
+                "@odata.id": "/redfish/v1/Chassis/1"
+              }
+            ]
+          },
+          {
+            "@odata.type": "#Power.v1_7_3.Voltage",
+            "@odata.id": "/redfish/v1/Chassis/1/Power#/Voltages/7",
+            "MemberId": "7",
+            "Name": "MB 5VCC",
+            "SensorNumber": 49,
+            "Status": {
+              "State": "Absent"
+            },
+            "ReadingVolts": null,
+            "UpperThresholdCritical": null,
+            "UpperThresholdFatal": null,
+            "LowerThresholdCritical": null,
+            "LowerThresholdFatal": null,
+            "MinReadingRange": null,
+            "MaxReadingRange": null,
+            "PhysicalContext": "SystemBoard",
+            "RelatedItem": [
+              {
+                "@odata.id": "/redfish/v1/Systems/1"
+              },
+              {
+                "@odata.id": "/redfish/v1/Chassis/1"
+              }
+            ]
+          },
+          {
+            "@odata.type": "#Power.v1_7_3.Voltage",
+            "@odata.id": "/redfish/v1/Chassis/1/Power#/Voltages/8",
+            "MemberId": "8",
+            "Name": "MB 3.3VCC",
+            "SensorNumber": 50,
+            "Status": {
+              "State": "Absent"
+            },
+            "ReadingVolts": null,
+            "UpperThresholdCritical": null,
+            "UpperThresholdFatal": null,
+            "LowerThresholdCritical": null,
+            "LowerThresholdFatal": null,
+            "MinReadingRange": null,
+            "MaxReadingRange": null,
+            "PhysicalContext": "SystemBoard",
+            "RelatedItem": [
+              {
+                "@odata.id": "/redfish/v1/Systems/1"
+              },
+              {
+                "@odata.id": "/redfish/v1/Chassis/1"
+              }
+            ]
+          },
+          {
+            "@odata.type": "#Power.v1_7_3.Voltage",
+            "@odata.id": "/redfish/v1/Chassis/1/Power#/Voltages/9",
+            "MemberId": "9",
+            "Name": "BMC 2.5V",
+            "SensorNumber": 52,
+            "Status": {
+              "State": "Absent"
+            },
+            "ReadingVolts": null,
+            "UpperThresholdCritical": null,
+            "UpperThresholdFatal": null,
+            "LowerThresholdCritical": null,
+            "LowerThresholdFatal": null,
+            "MinReadingRange": null,
+            "MaxReadingRange": null,
+            "PhysicalContext": "Manager",
+            "RelatedItem": [
+              {
+                "@odata.id": "/redfish/v1/Systems/1"
+              },
+              {
+                "@odata.id": "/redfish/v1/Chassis/1"
+              }
+            ]
+          },
+          {
+            "@odata.type": "#Power.v1_7_3.Voltage",
+            "@odata.id": "/redfish/v1/Chassis/1/Power#/Voltages/10",
+            "MemberId": "10",
+            "Name": "BMC 1.8V",
+            "SensorNumber": 53,
+            "Status": {
+              "State": "Absent"
+            },
+            "ReadingVolts": null,
+            "UpperThresholdCritical": null,
+            "UpperThresholdFatal": null,
+            "LowerThresholdCritical": null,
+            "LowerThresholdFatal": null,
+            "MinReadingRange": null,
+            "MaxReadingRange": null,
+            "PhysicalContext": "Manager",
+            "RelatedItem": [
+              {
+                "@odata.id": "/redfish/v1/Systems/1"
+              },
+              {
+                "@odata.id": "/redfish/v1/Chassis/1"
+              }
+            ]
+          },
+          {
+            "@odata.type": "#Power.v1_7_3.Voltage",
+            "@odata.id": "/redfish/v1/Chassis/1/Power#/Voltages/11",
+            "MemberId": "11",
+            "Name": "BMC 3.3V",
+            "SensorNumber": 54,
+            "Status": {
+              "State": "Absent"
+            },
+            "ReadingVolts": null,
+            "UpperThresholdCritical": null,
+            "UpperThresholdFatal": null,
+            "LowerThresholdCritical": null,
+            "LowerThresholdFatal": null,
+            "MinReadingRange": null,
+            "MaxReadingRange": null,
+            "PhysicalContext": "Manager",
+            "RelatedItem": [
+              {
+                "@odata.id": "/redfish/v1/Systems/1"
+              },
+              {
+                "@odata.id": "/redfish/v1/Chassis/1"
+              }
+            ]
+          },
+          {
+            "@odata.type": "#Power.v1_7_3.Voltage",
+            "@odata.id": "/redfish/v1/Chassis/1/Power#/Voltages/12",
+            "MemberId": "12",
+            "Name": "BMC 1.2V",
+            "SensorNumber": 55,
+            "Status": {
+              "State": "Absent"
+            },
+            "ReadingVolts": null,
+            "UpperThresholdCritical": null,
+            "UpperThresholdFatal": null,
+            "LowerThresholdCritical": null,
+            "LowerThresholdFatal": null,
+            "MinReadingRange": null,
+            "MaxReadingRange": null,
+            "PhysicalContext": "Manager",
+            "RelatedItem": [
+              {
+                "@odata.id": "/redfish/v1/Systems/1"
+              },
+              {
+                "@odata.id": "/redfish/v1/Chassis/1"
+              }
+            ]
+          },
+          {
+            "@odata.type": "#Power.v1_7_3.Voltage",
+            "@odata.id": "/redfish/v1/Chassis/1/Power#/Voltages/13",
+            "MemberId": "13",
+            "Name": "BMC 1.0V",
+            "SensorNumber": 56,
+            "Status": {
+              "State": "Absent"
+            },
+            "ReadingVolts": null,
+            "UpperThresholdCritical": null,
+            "UpperThresholdFatal": null,
+            "LowerThresholdCritical": null,
+            "LowerThresholdFatal": null,
+            "MinReadingRange": null,
+            "MaxReadingRange": null,
+            "PhysicalContext": "Manager",
+            "RelatedItem": [
+              {
+                "@odata.id": "/redfish/v1/Systems/1"
+              },
+              {
+                "@odata.id": "/redfish/v1/Chassis/1"
+              }
+            ]
+          },
+          {
+            "@odata.type": "#Power.v1_7_3.Voltage",
+            "@odata.id": "/redfish/v1/Chassis/1/Power#/Voltages/14",
+            "MemberId": "14",
+            "Name": "MB 12V_AUX",
+            "SensorNumber": 57,
+            "Status": {
+              "State": "Absent"
+            },
+            "ReadingVolts": null,
+            "UpperThresholdCritical": null,
+            "UpperThresholdFatal": null,
+            "LowerThresholdCritical": null,
+            "LowerThresholdFatal": null,
+            "MinReadingRange": null,
+            "MaxReadingRange": null,
+            "PhysicalContext": "SystemBoard",
+            "RelatedItem": [
+              {
+                "@odata.id": "/redfish/v1/Systems/1"
+              },
+              {
+                "@odata.id": "/redfish/v1/Chassis/1"
+              }
+            ]
+          },
+          {
+            "@odata.type": "#Power.v1_7_3.Voltage",
+            "@odata.id": "/redfish/v1/Chassis/1/Power#/Voltages/15",
+            "MemberId": "15",
+            "Name": "MB 5V_AUX",
+            "SensorNumber": 58,
+            "Status": {
+              "State": "Absent"
+            },
+            "ReadingVolts": null,
+            "UpperThresholdCritical": null,
+            "UpperThresholdFatal": null,
+            "LowerThresholdCritical": null,
+            "LowerThresholdFatal": null,
+            "MinReadingRange": null,
+            "MaxReadingRange": null,
+            "PhysicalContext": "SystemBoard",
+            "RelatedItem": [
+              {
+                "@odata.id": "/redfish/v1/Systems/1"
+              },
+              {
+                "@odata.id": "/redfish/v1/Chassis/1"
+              }
+            ]
+          },
+          {
+            "@odata.type": "#Power.v1_7_3.Voltage",
+            "@odata.id": "/redfish/v1/Chassis/1/Power#/Voltages/16",
+            "MemberId": "16",
+            "Name": "MB 3.3V_AUX",
+            "SensorNumber": 59,
+            "Status": {
+              "State": "Absent"
+            },
+            "ReadingVolts": null,
+            "UpperThresholdCritical": null,
+            "UpperThresholdFatal": null,
+            "LowerThresholdCritical": null,
+            "LowerThresholdFatal": null,
+            "MinReadingRange": null,
+            "MaxReadingRange": null,
+            "PhysicalContext": "SystemBoard",
+            "RelatedItem": [
+              {
+                "@odata.id": "/redfish/v1/Systems/1"
+              },
+              {
+                "@odata.id": "/redfish/v1/Chassis/1"
+              }
+            ]
+          },
+          {
+            "@odata.type": "#Power.v1_7_3.Voltage",
+            "@odata.id": "/redfish/v1/Chassis/1/Power#/Voltages/17",
+            "MemberId": "17",
+            "Name": "USB 1.05V",
+            "SensorNumber": 60,
+            "Status": {
+              "State": "Absent"
+            },
+            "ReadingVolts": null,
+            "UpperThresholdCritical": null,
+            "UpperThresholdFatal": null,
+            "LowerThresholdCritical": null,
+            "LowerThresholdFatal": null,
+            "MinReadingRange": null,
+            "MaxReadingRange": null,
+            "PhysicalContext": "SystemBoard",
+            "RelatedItem": [
+              {
+                "@odata.id": "/redfish/v1/Systems/1"
+              },
+              {
+                "@odata.id": "/redfish/v1/Chassis/1"
+              }
+            ]
+          },
+          {
+            "@odata.type": "#Power.v1_7_3.Voltage",
+            "@odata.id": "/redfish/v1/Chassis/1/Power#/Voltages/18",
+            "MemberId": "18",
+            "Name": "MB 1.8V_AUX",
+            "SensorNumber": 62,
+            "Status": {
+              "State": "Absent"
+            },
+            "ReadingVolts": null,
+            "UpperThresholdCritical": null,
+            "UpperThresholdFatal": null,
+            "LowerThresholdCritical": null,
+            "LowerThresholdFatal": null,
+            "MinReadingRange": null,
+            "MaxReadingRange": null,
+            "PhysicalContext": "SystemBoard",
+            "RelatedItem": [
+              {
+                "@odata.id": "/redfish/v1/Systems/1"
+              },
+              {
+                "@odata.id": "/redfish/v1/Chassis/1"
+              }
+            ]
+          },
+          {
+            "@odata.type": "#Power.v1_7_3.Voltage",
+            "@odata.id": "/redfish/v1/Chassis/1/Power#/Voltages/19",
+            "MemberId": "19",
+            "Name": "MB 12VSB",
+            "SensorNumber": 63,
+            "Status": {
+              "State": "Absent"
+            },
+            "ReadingVolts": null,
+            "UpperThresholdCritical": null,
+            "UpperThresholdFatal": null,
+            "LowerThresholdCritical": null,
+            "LowerThresholdFatal": null,
+            "MinReadingRange": null,
+            "MaxReadingRange": null,
+            "PhysicalContext": "SystemBoard",
+            "RelatedItem": [
+              {
+                "@odata.id": "/redfish/v1/Systems/1"
+              },
+              {
+                "@odata.id": "/redfish/v1/Chassis/1"
+              }
+            ]
+          }
+        ],
+        "PowerControl": [
+          {
+            "@odata.type": "#Power.v1_7_3.PowerControl",
+            "@odata.id": "/redfish/v1/Chassis/1/Power#/PowerControl/0",
+            "MemberId": "0",
+            "Name": "System Power Control",
+            "PowerConsumedWatts": 0,
+            "PowerRequestedWatts": 6832,
+            "PowerCapacityWatts": 39600,
+            "PowerAllocatedWatts": 5117,
+            "PowerMetrics": {
+              "IntervalInMin": 5,
+              "MinConsumedWatts": 0,
+              "MaxConsumedWatts": 6371,
+              "AverageConsumedWatts": 6356
+            },
+            "RelatedItem": [
+              {
+                "@odata.id": "/redfish/v1/Systems/1"
+              },
+              {
+                "@odata.id": "/redfish/v1/Chassis/1"
+              },
+              {
+                "@odata.id": "/redfish/v1/Systems/1/Processors/1"
+              },
+              {
+                "@odata.id": "/redfish/v1/Systems/1/Processors/2"
+              }
+            ],
+            "Status": {
+              "State": "Enabled",
+              "Health": "OK"
+            },
+            "Oem": {}
+          }
+        ],
+        "PowerSupplies": [
+          {
+            "@odata.type": "#Power.v1_7_3.PowerSupply",
+            "@odata.id": "/redfish/v1/Chassis/1/Power#/PowerSupplies/0",
+            "MemberId": "0",
+            "Name": "Power Supply Bay 1",
+            "SerialNumber": "serial-2390baf0448dee525e918bf0",
+            "Status": {
+              "State": "Absent"
+            },
+            "Oem": {
+              "Supermicro": {
+                "@odata.type": "#SmcPowerExtensions.v1_0_0.PowerSupply",
+                "SensorNumber": 192
+              }
+            }
+          },
+          {
+            "@odata.type": "#Power.v1_7_3.PowerSupply",
+            "@odata.id": "/redfish/v1/Chassis/1/Power#/PowerSupplies/1",
+            "MemberId": "1",
+            "Name": "Power Supply Bay 2",
+            "SerialNumber": "serial-e4e2a09300a45e9701f841d3",
+            "Status": {
+              "State": "Absent"
+            },
+            "Oem": {
+              "Supermicro": {
+                "@odata.type": "#SmcPowerExtensions.v1_0_0.PowerSupply",
+                "SensorNumber": 195
+              }
+            }
+          },
+          {
+            "@odata.type": "#Power.v1_7_3.PowerSupply",
+            "@odata.id": "/redfish/v1/Chassis/1/Power#/PowerSupplies/2",
+            "MemberId": "2",
+            "Name": "Power Supply Bay 3",
+            "SerialNumber": "serial-ef2ad4ccbd4559a5c85a11ef",
+            "Status": {
+              "State": "Absent"
+            },
+            "Oem": {
+              "Supermicro": {
+                "@odata.type": "#SmcPowerExtensions.v1_0_0.PowerSupply",
+                "SensorNumber": 196
+              }
+            }
+          },
+          {
+            "@odata.type": "#Power.v1_7_3.PowerSupply",
+            "@odata.id": "/redfish/v1/Chassis/1/Power#/PowerSupplies/3",
+            "MemberId": "3",
+            "Name": "Power Supply Bay 4",
+            "SerialNumber": "serial-b67b47cbb75a2479e1029289",
+            "Status": {
+              "State": "Absent"
+            },
+            "Oem": {
+              "Supermicro": {
+                "@odata.type": "#SmcPowerExtensions.v1_0_0.PowerSupply",
+                "SensorNumber": 197
+              }
+            }
+          },
+          {
+            "@odata.type": "#Power.v1_7_3.PowerSupply",
+            "@odata.id": "/redfish/v1/Chassis/1/Power#/PowerSupplies/4",
+            "MemberId": "4",
+            "Name": "Power Supply Bay 5",
+            "SerialNumber": "serial-7b56d4546a01d20e8c34c6ae",
+            "Status": {
+              "State": "Absent"
+            },
+            "Oem": {
+              "Supermicro": {
+                "@odata.type": "#SmcPowerExtensions.v1_0_0.PowerSupply",
+                "SensorNumber": 198
+              }
+            }
+          },
+          {
+            "@odata.type": "#Power.v1_7_3.PowerSupply",
+            "@odata.id": "/redfish/v1/Chassis/1/Power#/PowerSupplies/5",
+            "MemberId": "5",
+            "Name": "Power Supply Bay 6",
+            "SerialNumber": "serial-43dd57a5f43d54e812f5ffd5",
+            "Status": {
+              "State": "Absent"
+            },
+            "Oem": {
+              "Supermicro": {
+                "@odata.type": "#SmcPowerExtensions.v1_0_0.PowerSupply",
+                "SensorNumber": 199
+              }
+            }
+          }
+        ],
+        "Redundancy": [
+          {
+            "@odata.id": "/redfish/v1/Chassis/1/Power#/Redundancy/0",
+            "@odata.type": "#Redundancy.v1_2_0.Redundancy",
+            "MemberId": "0",
+            "Name": "PowerSupply Redundancy Group 1",
+            "Mode": "Failover",
+            "MaxNumSupported": 8,
+            "MinNumNeeded": 1,
+            "Status": {
+              "State": "Enabled",
+              "Health": "OK"
+            },
+            "RedundancySet": [
+              {
+                "@odata.id": "/redfish/v1/Chassis/1/Power#/PowerSupplies/0"
+              },
+              {
+                "@odata.id": "/redfish/v1/Chassis/1/Power#/PowerSupplies/1"
+              },
+              {
+                "@odata.id": "/redfish/v1/Chassis/1/Power#/PowerSupplies/2"
+              },
+              {
+                "@odata.id": "/redfish/v1/Chassis/1/Power#/PowerSupplies/3"
+              },
+              {
+                "@odata.id": "/redfish/v1/Chassis/1/Power#/PowerSupplies/4"
+              },
+              {
+                "@odata.id": "/redfish/v1/Chassis/1/Power#/PowerSupplies/5"
+              }
+            ]
+          }
+        ],
+        "Oem": {
+          "Supermicro": {
+            "@odata.type": "#SmcPowerExtensions.v1_0_0.Power",
+            "Battery": {
+              "SensorNumber": 51,
+              "Name": "VBAT",
+              "Status": {
+                "State": "Enabled",
+                "Health": "OK"
+              }
+            }
+          }
+        },
+        "@odata.etag": "\"d33c8e5f99548050ec42893439fd270b\""
+      }
+    }
+  }
+}

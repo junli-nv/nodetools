@@ -1312,3 +1312,18 @@ HPE DL380/iLO 6 v1.80 hardware: switch PATCH returns InterfaceDisabledResetRequi
 ### Previously validated GB300 products and role baseline
 
 [NVL validation history / 历史验证范围](NVL-VALIDATION.en.md).
+
+
+### Define evidence by capability; avoid indiscriminate collection
+
+Collect evidence to support the requested development, diagnosis and reproducible validation. **Complete means complete for the required scope, not traversal of the entire Redfish tree.** Endpoint count, archive size and universal HTTP success are not acceptance criteria.
+
+- **Check existing evidence first.** For a live retest of current code, reuse completed offline validation and matching evidence, then run the relevant read-only commands. Collect only confirmed gaps affecting the requested validation. Do not turn a live retest into a new archival, certification or full-crawl project.
+
+- Before collection, map each capability to required resources/fields and its verification method. Account for actual OEM, model, CPU, BMC/BIOS firmware and layout. Reuse matching evidence and collect only real gaps.
+- BIOS configuration needs active/pending values, relevant attribute registries, types/allowed values, and system/CPU identity. Fan, PSU and temperature checks need the resources, queries and pages consumed by production commands. Include dependencies only when their purpose is explicit.
+- Do not crawl the entire Redfish tree indiscriminately. Unrelated logs, historical tasks, telemetry, repeated expansions and other subsystems are outside the default scope. Do not repeatedly increase budgets or retry unrelated endpoints. Broad diagnostics require a task-specific reason and stated scope.
+- Cover required command URIs, query variants, members, pages and registry links within scope. Explicit --path requirements must not disappear silently. Check relevant collection counts; unrelated collection gaps must not block the task.
+- Distinguish exporter omissions from device limitations. Fix missing link/page handling and add regressions. Preserve evidence for unsupported interfaces, firmware errors, permission limits and bounded retry failures; state affected capabilities and unverified conclusions. Delivery with explicit gaps is allowed; do not label it a complete backup or completed acceptance of affected capabilities.
+- A saved file, exhausted budget or passing subset of replays does not establish scoped completeness. Record scope, exclusions, missing/failed paths, HTTP status and stop reasons. Bound retries to avoid wasting time, BMC capacity and storage.
+- Publish only reusable sanitized evidence, scope manifests, checksums and executable replays. Keep provenance, raw responses and sensitive material restricted. Commit/push evidence with its code, documentation and tests rather than repeatedly leaving avoidable recollection to the user.

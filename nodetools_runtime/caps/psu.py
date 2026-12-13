@@ -125,6 +125,13 @@ def _supply_serial(detail):
     return serial
 
 
+def _supply_bay_name(detail):
+    name = detail.get("Name")
+    if not isinstance(name, str) or not any(char.isdigit() for char in name):
+        return ""
+    return name.strip().casefold()
+
+
 def _unique_supplies(details):
     """Merge physical PSU aliases before sampling metrics; never key on watts."""
     out, seen = [], {}
@@ -173,20 +180,29 @@ def _from_power_supplies(device, endpoint=None):
             power = rf.get(base + "/Power")
             if isinstance(power, dict):
                 old = [item for item in power.get("PowerSupplies", []) or [] if isinstance(item, dict)]
-        old_by_serial = {_supply_serial(item): item for item in old if _supply_serial(item)}
         matched = set()
         out = []
         for detail in current:
             serial = _supply_serial(detail)
-            if serial in old_by_serial:
-                matched.add(serial)
-                combined = dict(old_by_serial[serial])
+            aliases = [item for item in old if serial and _supply_serial(item) == serial]
+            name = _supply_bay_name(detail)
+            if not aliases and name:
+                # A unique numbered bay bridges views inside this chassis when
+                # either view omits its serial. Known conflicting serials stay separate.
+                same_current = [item for item in current if _supply_bay_name(item) == name]
+                same_old = [item for item in old if _supply_bay_name(item) == name]
+                if (len(same_current) == len(same_old) == 1
+                        and (not serial or not _supply_serial(same_old[0]))):
+                    aliases = same_old
+            if aliases:
+                matched.update(id(item) for item in aliases)
+                combined = dict(aliases[0])
                 if detail.get("Id") and "MemberId" not in detail:
                     combined.pop("MemberId", None)
                 combined.update({key: value for key, value in detail.items() if value not in (None, "")})
                 detail = combined
             out.append(detail)
-        out.extend(detail for detail in old if _supply_serial(detail) not in matched)
+        out.extend(detail for detail in old if id(detail) not in matched)
         return out
 
 

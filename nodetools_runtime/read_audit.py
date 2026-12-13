@@ -102,12 +102,16 @@ def run_case(host, case, user=None, password=None, capture=None, *,
         options.netboot_family = args.family
     options.user, options.password = user, password
     requests = []
+    log_pages = []
     original = Redfish.get_raw
     original_ssh = runtime.nvos._ssh
 
     def get_raw(transport, path, *args, **kwargs):
         status, body = original(transport, path, *args, **kwargs)
         requests.append(dict(path=path, status=status))
+        if case["cap"] == "eventlog" and path.split("?", 1)[0].rstrip("/").endswith("/Entries"):
+            log_pages.append(status == 200 and isinstance(body, dict)
+                             and body.get("Members") == [] and body.get("Members@odata.count") == 0)
         if capture is not None:
             capture(path, status, body)
         return status, body
@@ -150,14 +154,16 @@ def run_case(host, case, user=None, password=None, capture=None, *,
     error = result.get("error")
     rows = result.get("readings", [])
     lines = result.get("lines", [])
-    if not rows and not lines and not error:
+    valid_empty_log = bool(log_pages) and all(log_pages)
+    if not rows and not lines and not error and not valid_empty_log:
         error = "empty output: completeness needs verification"
     startup = {"/redfish/v1", "/redfish/v1/", "/redfish/v1/Managers",
                "/redfish/v1/Systems", "/redfish/v1/Chassis"}
     unexpected = [r["path"] for r in requests if r["path"] in startup]
     state = "failed" if error else "discovery" if unexpected else "read_ok"
     trace(debug, "read_audit:" + host.name, f"case={case['id']} state={state} requests={len(requests)}")
-    return dict(case=case["id"], state=state, requests=requests, request_count=len(requests),
+    return dict(case=case["id"], state=state, empty_log=valid_empty_log,
+                requests=requests, request_count=len(requests),
                 rows=len(rows) if rows else len(lines), error=error,
                 readings=[{k:r.get(k) for k in ("id","value","unit","health","kind")}
                           for r in rows], discovery=unexpected)
