@@ -27,7 +27,7 @@ def records():
     for (vendor, product), platform in model._MODEL_PLATFORMS.items():
         if platform == "generic":
             add(platform, vendor, "compute", model._MODEL_GENERATIONS[(vendor, product)],
-                "ProLiant DL325 Gen10 Plus")
+                oem._GENERIC_READ_MODELS[(vendor, product)].product_name)
     evidence = Path(__file__).with_name("support-evidence.json")
     for record in json.loads(evidence.read_text()):
         cfg = record["configuration"]

@@ -1399,3 +1399,10 @@ once within the existing node deadline.
 For each new model or firmware revalidation, complete the [onboarding checklist](NEW-MODEL-CHECKLIST.en.md). Fan controls, RemoteMedia, BIOS/SPEC CPU, MAC queries and boot-order reads/settings are independent required reviews. Record evidence and gaps; review scope does not authorize writes.
 
 The reusable [blank template](templates/new-model-onboarding.en.md) includes the capability matrix, per-check evidence, restoration and gaps. Template-only work does not create a device-specific report.
+
+DL380 Gen11 reuses iLO parsers with exact model/generation selection and independent
+samples. For declared fixed fan sets, `fan_scoped_fallback` revalidates the same
+complete resource instead of losing identity/unit checks in loose legacy parsing.
+Strict production replay now also accepts VirtualMedia status and boot-order reads;
+write replay remains unavailable. Existing models retain their normal request paths
+and write-transport contract.

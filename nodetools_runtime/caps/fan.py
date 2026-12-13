@@ -149,6 +149,14 @@ def _from_host_manager(device):
 def collect(device):
     steps = [("oem_fixed", lambda: fixed.collect(device, "fan"))]
     odm = getattr(device, "odm", None)
+    specs = getattr(odm, "direct_read_sets", {}).get("fan", ())
+    selected = device.vars.get("chassis_id")
+    if (specs and getattr(odm, "fan_scoped_fallback", False)
+            and (not selected or all(s["path"].split("/")[4] == selected for s in specs))):
+        # Revalidate the same complete resource on fallback; loose legacy
+        # parsing would discard the failed identity/unit/completeness checks.
+        rows = fixed.collect(device, "fan")
+        return rows or fixed.collect(device, "fan")
     ipmi_first = getattr(odm, "fan_read_ipmi", False)
     if ipmi_first:
         steps.append(("oem_ipmi", lambda: _from_ipmi(device)))

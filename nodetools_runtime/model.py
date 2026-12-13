@@ -110,6 +110,7 @@ _GENERATION = re.compile(r"\b(gb|b)[ _-]?(200|300)\b", re.I)
 
 
 _MODEL_GENERATIONS = {
+    ("hpe", "PROLIANT DL380 GEN11"): "gen11",
     ("hpe", "PROLIANT DL325 GEN10 PLUS"): "gen10plus",
     ("cisco", "UCS C880A M8"): "b300",
     ("cisco", "UCS C880A M8 RACK SERVER"): "b300",
@@ -147,6 +148,7 @@ def generation_for(device):
 
 # Platform-only aliases for product names that omit the accelerator generation.
 _MODEL_PLATFORMS = {
+    ("hpe", "PROLIANT DL380 GEN11"): "generic",
     ("hpe", "PROLIANT DL325 GEN10 PLUS"): "generic",
     ("hpe", "XD685"): "hgx",
     ("hpe", "XD690"): "hgx",

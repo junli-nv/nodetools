@@ -833,5 +833,155 @@
     "model": "ProLiant DL325 Gen10 Plus",
     "bmc_firmware": "iLO 5 v2.96",
     "capability": "monitor"
+  },
+  {
+    "configuration": {
+      "platform": "generic",
+      "generation": "gen11",
+      "oem": "hpe",
+      "role": "compute",
+      "system_model": "ProLiant DL380 Gen11",
+      "system_id": "1",
+      "manager_id": "1",
+      "chassis_id": "1"
+    },
+    "model": "ProLiant DL380 Gen11",
+    "bmc_firmware": "iLO 6 v1.80",
+    "capability": "fan"
+  },
+  {
+    "configuration": {
+      "platform": "generic",
+      "generation": "gen11",
+      "oem": "hpe",
+      "role": "compute",
+      "system_model": "ProLiant DL380 Gen11",
+      "system_id": "1",
+      "manager_id": "1",
+      "chassis_id": "1"
+    },
+    "model": "ProLiant DL380 Gen11",
+    "bmc_firmware": "iLO 6 v1.80",
+    "capability": "psu"
+  },
+  {
+    "configuration": {
+      "platform": "generic",
+      "generation": "gen11",
+      "oem": "hpe",
+      "role": "compute",
+      "system_model": "ProLiant DL380 Gen11",
+      "system_id": "1",
+      "manager_id": "1",
+      "chassis_id": "1"
+    },
+    "model": "ProLiant DL380 Gen11",
+    "bmc_firmware": "iLO 6 v1.80",
+    "capability": "psu"
+  },
+  {
+    "configuration": {
+      "platform": "generic",
+      "generation": "gen11",
+      "oem": "hpe",
+      "role": "compute",
+      "system_model": "ProLiant DL380 Gen11",
+      "system_id": "1",
+      "manager_id": "1",
+      "chassis_id": "1"
+    },
+    "model": "ProLiant DL380 Gen11",
+    "bmc_firmware": "iLO 6 v1.80",
+    "capability": "temp"
+  },
+  {
+    "configuration": {
+      "platform": "generic",
+      "generation": "gen11",
+      "oem": "hpe",
+      "role": "compute",
+      "system_model": "ProLiant DL380 Gen11",
+      "system_id": "1",
+      "manager_id": "1",
+      "chassis_id": "1"
+    },
+    "model": "ProLiant DL380 Gen11",
+    "bmc_firmware": "iLO 6 v1.80",
+    "capability": "inlet"
+  },
+  {
+    "configuration": {
+      "platform": "generic",
+      "generation": "gen11",
+      "oem": "hpe",
+      "role": "compute",
+      "system_model": "ProLiant DL380 Gen11",
+      "system_id": "1",
+      "manager_id": "1",
+      "chassis_id": "1"
+    },
+    "model": "ProLiant DL380 Gen11",
+    "bmc_firmware": "iLO 6 v1.80",
+    "capability": "monitor"
+  },
+  {
+    "configuration": {
+      "platform": "generic",
+      "generation": "gen11",
+      "oem": "hpe",
+      "role": "compute",
+      "system_model": "ProLiant DL380 Gen11",
+      "system_id": "1",
+      "manager_id": "1",
+      "chassis_id": "1"
+    },
+    "model": "ProLiant DL380 Gen11",
+    "bmc_firmware": "iLO 6 v1.80",
+    "capability": "power"
+  },
+  {
+    "configuration": {
+      "platform": "generic",
+      "generation": "gen11",
+      "oem": "hpe",
+      "role": "compute",
+      "system_model": "ProLiant DL380 Gen11",
+      "system_id": "1",
+      "manager_id": "1",
+      "chassis_id": "1"
+    },
+    "model": "ProLiant DL380 Gen11",
+    "bmc_firmware": "iLO 6 v1.80",
+    "capability": "vm"
+  },
+  {
+    "configuration": {
+      "platform": "generic",
+      "generation": "gen11",
+      "oem": "hpe",
+      "role": "compute",
+      "system_model": "ProLiant DL380 Gen11",
+      "system_id": "1",
+      "manager_id": "1",
+      "chassis_id": "1"
+    },
+    "model": "ProLiant DL380 Gen11",
+    "bmc_firmware": "iLO 6 v1.80",
+    "capability": "macs"
+  },
+  {
+    "configuration": {
+      "platform": "generic",
+      "generation": "gen11",
+      "oem": "hpe",
+      "role": "compute",
+      "system_model": "ProLiant DL380 Gen11",
+      "system_id": "1",
+      "manager_id": "1",
+      "chassis_id": "1"
+    },
+    "model": "ProLiant DL380 Gen11",
+    "bmc_firmware": "iLO 6 v1.80",
+    "capability": "bootorder"
   }
 ]

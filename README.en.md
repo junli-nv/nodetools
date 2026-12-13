@@ -722,3 +722,8 @@ actions, options, inventory nodes/groups and file paths. No device is queried.
 Import accepts any credential filename, including `password.sh`. An optional
 third positional argument selects another output file. It writes both host and
 credential data atomically; no empty target file or confirmation flag is needed.
+
+HPE ProLiant DL380 Gen11 (iLO 6 v1.80) has independent samples and read-only
+acceptance. See [inventory.dl380.example.ini](inventory.dl380.example.ini) and
+[capability boundaries](docs/SUPPORTED_PLATFORMS.md). Fan controls and media
+mount/eject require independent hardware acceptance before activation.

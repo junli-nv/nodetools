@@ -2367,6 +2367,388 @@
         "device-control writes"
       ],
       "adapter": "nodetools_runtime.oem.generic.hpe.HpeDl325"
+    },
+    {
+      "id": "hpe_dl380_gen11_fan",
+      "status": "verified",
+      "model": "ProLiant DL380 Gen11",
+      "bmc_firmware": "iLO 6 v1.80",
+      "configuration": {
+        "platform": "generic",
+        "generation": "gen11",
+        "oem": "hpe",
+        "role": "compute",
+        "system_model": "ProLiant DL380 Gen11",
+        "system_id": "1",
+        "manager_id": "1",
+        "chassis_id": "1"
+      },
+      "command": "nodefan",
+      "capability": "fan",
+      "direct_requests": [
+        "/redfish/v1/Chassis/1/Thermal"
+      ],
+      "request_count": 1,
+      "expected_rows": 6,
+      "options": [],
+      "interpretation": "Fan Percent; PSU output watts only; preserve Absent temperatures and zero values. MACs are host interfaces; boot entries preserve their UEFI identities.",
+      "fallback": "Reject incomplete fixed sensor sets; honor explicit resource selection. Other models are not covered.",
+      "fixture": "generic_gen11_hpe_dl380",
+      "test": "tests/test_hpe_dl380_gen11.py",
+      "live_validation": "2026-12-13 production Runner: 0.648s; 1 successful logical GETs; 0 recovered peer disconnects (additional retry attempts). Writes and physical scale tracked separately.",
+      "unverified_scope": [
+        "other models/firmware",
+        "physical multi-node scale",
+        "PSU input watts",
+        "BIOS/boot-order/firmware/power/SOL writes"
+      ],
+      "adapter": "nodetools_runtime.oem.generic.hpe.HpeDl380Gen11"
+    },
+    {
+      "id": "hpe_dl380_gen11_psu",
+      "status": "verified",
+      "model": "ProLiant DL380 Gen11",
+      "bmc_firmware": "iLO 6 v1.80",
+      "configuration": {
+        "platform": "generic",
+        "generation": "gen11",
+        "oem": "hpe",
+        "role": "compute",
+        "system_model": "ProLiant DL380 Gen11",
+        "system_id": "1",
+        "manager_id": "1",
+        "chassis_id": "1"
+      },
+      "command": "nodepsu",
+      "capability": "psu",
+      "direct_requests": [
+        "/redfish/v1/Chassis/1/Power"
+      ],
+      "request_count": 1,
+      "expected_rows": 2,
+      "options": [],
+      "interpretation": "Fan Percent; PSU output watts only; preserve Absent temperatures and zero values. MACs are host interfaces; boot entries preserve their UEFI identities.",
+      "fallback": "Reject incomplete fixed sensor sets; honor explicit resource selection. Other models are not covered.",
+      "fixture": "generic_gen11_hpe_dl380",
+      "test": "tests/test_hpe_dl380_gen11.py",
+      "live_validation": "2026-12-13 production Runner: 0.682s; 1 successful logical GETs; 0 recovered peer disconnects (additional retry attempts). Writes and physical scale tracked separately.",
+      "unverified_scope": [
+        "other models/firmware",
+        "physical multi-node scale",
+        "PSU input watts",
+        "BIOS/boot-order/firmware/power/SOL writes"
+      ],
+      "adapter": "nodetools_runtime.oem.generic.hpe.HpeDl380Gen11"
+    },
+    {
+      "id": "hpe_dl380_gen11_psu_details",
+      "status": "verified",
+      "model": "ProLiant DL380 Gen11",
+      "bmc_firmware": "iLO 6 v1.80",
+      "configuration": {
+        "platform": "generic",
+        "generation": "gen11",
+        "oem": "hpe",
+        "role": "compute",
+        "system_model": "ProLiant DL380 Gen11",
+        "system_id": "1",
+        "manager_id": "1",
+        "chassis_id": "1"
+      },
+      "command": "nodepsu",
+      "capability": "psu",
+      "direct_requests": [
+        "/redfish/v1/Chassis/1/Power"
+      ],
+      "request_count": 1,
+      "expected_rows": 2,
+      "options": [
+        "--details"
+      ],
+      "interpretation": "Fan Percent; PSU output watts only; preserve Absent temperatures and zero values. MACs are host interfaces; boot entries preserve their UEFI identities.",
+      "fallback": "Reject incomplete fixed sensor sets; honor explicit resource selection. Other models are not covered.",
+      "fixture": "generic_gen11_hpe_dl380",
+      "test": "tests/test_hpe_dl380_gen11.py",
+      "live_validation": "2026-12-13 production Runner: 0.659s; 1 successful logical GETs; 0 recovered peer disconnects (additional retry attempts). Writes and physical scale tracked separately.",
+      "unverified_scope": [
+        "other models/firmware",
+        "physical multi-node scale",
+        "PSU input watts",
+        "BIOS/boot-order/firmware/power/SOL writes"
+      ],
+      "adapter": "nodetools_runtime.oem.generic.hpe.HpeDl380Gen11"
+    },
+    {
+      "id": "hpe_dl380_gen11_temp",
+      "status": "verified",
+      "model": "ProLiant DL380 Gen11",
+      "bmc_firmware": "iLO 6 v1.80",
+      "configuration": {
+        "platform": "generic",
+        "generation": "gen11",
+        "oem": "hpe",
+        "role": "compute",
+        "system_model": "ProLiant DL380 Gen11",
+        "system_id": "1",
+        "manager_id": "1",
+        "chassis_id": "1"
+      },
+      "command": "nodetemp",
+      "capability": "temp",
+      "direct_requests": [
+        "/redfish/v1/Chassis/1/Thermal"
+      ],
+      "request_count": 1,
+      "expected_rows": 40,
+      "options": [],
+      "interpretation": "Fan Percent; PSU output watts only; preserve Absent temperatures and zero values. MACs are host interfaces; boot entries preserve their UEFI identities.",
+      "fallback": "Reject incomplete fixed sensor sets; honor explicit resource selection. Other models are not covered.",
+      "fixture": "generic_gen11_hpe_dl380",
+      "test": "tests/test_hpe_dl380_gen11.py",
+      "live_validation": "2026-12-13 production Runner: 0.687s; 1 successful logical GETs; 0 recovered peer disconnects (additional retry attempts). Writes and physical scale tracked separately.",
+      "unverified_scope": [
+        "other models/firmware",
+        "physical multi-node scale",
+        "PSU input watts",
+        "BIOS/boot-order/firmware/power/SOL writes"
+      ],
+      "adapter": "nodetools_runtime.oem.generic.hpe.HpeDl380Gen11"
+    },
+    {
+      "id": "hpe_dl380_gen11_inlet",
+      "status": "verified",
+      "model": "ProLiant DL380 Gen11",
+      "bmc_firmware": "iLO 6 v1.80",
+      "configuration": {
+        "platform": "generic",
+        "generation": "gen11",
+        "oem": "hpe",
+        "role": "compute",
+        "system_model": "ProLiant DL380 Gen11",
+        "system_id": "1",
+        "manager_id": "1",
+        "chassis_id": "1"
+      },
+      "command": "nodeinlet",
+      "capability": "inlet",
+      "direct_requests": [
+        "/redfish/v1/Chassis/1/Thermal"
+      ],
+      "request_count": 1,
+      "expected_rows": 1,
+      "options": [],
+      "interpretation": "Fan Percent; PSU output watts only; preserve Absent temperatures and zero values. MACs are host interfaces; boot entries preserve their UEFI identities.",
+      "fallback": "Reject incomplete fixed sensor sets; honor explicit resource selection. Other models are not covered.",
+      "fixture": "generic_gen11_hpe_dl380",
+      "test": "tests/test_hpe_dl380_gen11.py",
+      "live_validation": "2026-12-13 production Runner: 0.668s; 1 successful logical GETs; 0 recovered peer disconnects (additional retry attempts). Writes and physical scale tracked separately.",
+      "unverified_scope": [
+        "other models/firmware",
+        "physical multi-node scale",
+        "PSU input watts",
+        "BIOS/boot-order/firmware/power/SOL writes"
+      ],
+      "adapter": "nodetools_runtime.oem.generic.hpe.HpeDl380Gen11"
+    },
+    {
+      "id": "hpe_dl380_gen11_monitor",
+      "status": "verified",
+      "model": "ProLiant DL380 Gen11",
+      "bmc_firmware": "iLO 6 v1.80",
+      "configuration": {
+        "platform": "generic",
+        "generation": "gen11",
+        "oem": "hpe",
+        "role": "compute",
+        "system_model": "ProLiant DL380 Gen11",
+        "system_id": "1",
+        "manager_id": "1",
+        "chassis_id": "1"
+      },
+      "command": "nodemon",
+      "capability": "monitor",
+      "direct_requests": [
+        "/redfish/v1/Chassis/1/Power",
+        "/redfish/v1/Chassis/1/Thermal"
+      ],
+      "request_count": 2,
+      "expected_rows": 4,
+      "options": [],
+      "interpretation": "Fan Percent; PSU output watts only; preserve Absent temperatures and zero values. MACs are host interfaces; boot entries preserve their UEFI identities.",
+      "fallback": "Reject incomplete fixed sensor sets; honor explicit resource selection. Other models are not covered.",
+      "fixture": "generic_gen11_hpe_dl380",
+      "test": "tests/test_hpe_dl380_gen11.py",
+      "live_validation": "2026-12-13 production Runner: 1.444s; 2 successful logical GETs; 0 recovered peer disconnects (additional retry attempts). Writes and physical scale tracked separately.",
+      "unverified_scope": [
+        "other models/firmware",
+        "physical multi-node scale",
+        "PSU input watts",
+        "BIOS/boot-order/firmware/power/SOL writes"
+      ],
+      "adapter": "nodetools_runtime.oem.generic.hpe.HpeDl380Gen11"
+    },
+    {
+      "id": "hpe_dl380_gen11_power",
+      "status": "verified",
+      "model": "ProLiant DL380 Gen11",
+      "bmc_firmware": "iLO 6 v1.80",
+      "configuration": {
+        "platform": "generic",
+        "generation": "gen11",
+        "oem": "hpe",
+        "role": "compute",
+        "system_model": "ProLiant DL380 Gen11",
+        "system_id": "1",
+        "manager_id": "1",
+        "chassis_id": "1"
+      },
+      "command": "nodepower",
+      "capability": "power",
+      "direct_requests": [
+        "/redfish/v1/Systems/1"
+      ],
+      "request_count": 1,
+      "expected_rows": 1,
+      "options": [],
+      "interpretation": "Fan Percent; PSU output watts only; preserve Absent temperatures and zero values. MACs are host interfaces; boot entries preserve their UEFI identities.",
+      "fallback": "Reject incomplete fixed sensor sets; honor explicit resource selection. Other models are not covered.",
+      "fixture": "generic_gen11_hpe_dl380",
+      "test": "tests/test_hpe_dl380_gen11.py",
+      "live_validation": "2026-12-13 production Runner: 0.725s; 1 successful logical GETs; 0 recovered peer disconnects (additional retry attempts). Writes and physical scale tracked separately.",
+      "unverified_scope": [
+        "other models/firmware",
+        "physical multi-node scale",
+        "PSU input watts",
+        "BIOS/boot-order/firmware/power/SOL writes"
+      ],
+      "adapter": "nodetools_runtime.oem.generic.hpe.HpeDl380Gen11"
+    },
+    {
+      "id": "hpe_dl380_gen11_vm",
+      "status": "verified",
+      "model": "ProLiant DL380 Gen11",
+      "bmc_firmware": "iLO 6 v1.80",
+      "configuration": {
+        "platform": "generic",
+        "generation": "gen11",
+        "oem": "hpe",
+        "role": "compute",
+        "system_model": "ProLiant DL380 Gen11",
+        "system_id": "1",
+        "manager_id": "1",
+        "chassis_id": "1"
+      },
+      "command": "nodevm",
+      "capability": "vm",
+      "direct_requests": [
+        "/redfish/v1/Managers/1/VirtualMedia/1",
+        "/redfish/v1/Managers/1/VirtualMedia/2"
+      ],
+      "request_count": 2,
+      "expected_rows": 2,
+      "options": [],
+      "interpretation": "Fan Percent; PSU output watts only; preserve Absent temperatures and zero values. MACs are host interfaces; boot entries preserve their UEFI identities.",
+      "fallback": "Reject incomplete fixed sensor sets; honor explicit resource selection. Other models are not covered.",
+      "fixture": "generic_gen11_hpe_dl380",
+      "test": "tests/test_hpe_dl380_gen11.py",
+      "live_validation": "2026-12-13 production Runner: 1.280s; 2 successful logical GETs; 0 recovered peer disconnects (additional retry attempts). Writes and physical scale tracked separately.",
+      "unverified_scope": [
+        "other models/firmware",
+        "physical multi-node scale",
+        "PSU input watts",
+        "BIOS/boot-order/firmware/power/SOL writes"
+      ],
+      "adapter": "nodetools_runtime.oem.generic.hpe.HpeDl380Gen11"
+    },
+    {
+      "id": "hpe_dl380_gen11_macs",
+      "status": "verified",
+      "model": "ProLiant DL380 Gen11",
+      "bmc_firmware": "iLO 6 v1.80",
+      "configuration": {
+        "platform": "generic",
+        "generation": "gen11",
+        "oem": "hpe",
+        "role": "compute",
+        "system_model": "ProLiant DL380 Gen11",
+        "system_id": "1",
+        "manager_id": "1",
+        "chassis_id": "1"
+      },
+      "command": "nodemacs",
+      "capability": "macs",
+      "direct_requests": [
+        "/redfish/v1/Systems/1/EthernetInterfaces",
+        "/redfish/v1/Systems/1/EthernetInterfaces/9",
+        "/redfish/v1/Systems/1/EthernetInterfaces/10",
+        "/redfish/v1/Systems/1/EthernetInterfaces/11",
+        "/redfish/v1/Systems/1/EthernetInterfaces/12",
+        "/redfish/v1/Systems/1/EthernetInterfaces/141",
+        "/redfish/v1/Systems/1/EthernetInterfaces/142"
+      ],
+      "request_count": 7,
+      "expected_rows": 6,
+      "options": [],
+      "interpretation": "Fan Percent; PSU output watts only; preserve Absent temperatures and zero values. MACs are host interfaces; boot entries preserve their UEFI identities.",
+      "fallback": "Reject incomplete fixed sensor sets; honor explicit resource selection. Other models are not covered.",
+      "fixture": "generic_gen11_hpe_dl380",
+      "test": "tests/test_hpe_dl380_gen11.py",
+      "live_validation": "2026-12-13 production Runner: 4.269s; 7 successful logical GETs; 6 recovered peer disconnects (additional retry attempts). Writes and physical scale tracked separately.",
+      "unverified_scope": [
+        "other models/firmware",
+        "physical multi-node scale",
+        "PSU input watts",
+        "BIOS/boot-order/firmware/power/SOL writes"
+      ],
+      "adapter": "nodetools_runtime.oem.generic.hpe.HpeDl380Gen11"
+    },
+    {
+      "id": "hpe_dl380_gen11_bootorder",
+      "status": "verified",
+      "model": "ProLiant DL380 Gen11",
+      "bmc_firmware": "iLO 6 v1.80",
+      "configuration": {
+        "platform": "generic",
+        "generation": "gen11",
+        "oem": "hpe",
+        "role": "compute",
+        "system_model": "ProLiant DL380 Gen11",
+        "system_id": "1",
+        "manager_id": "1",
+        "chassis_id": "1"
+      },
+      "command": "nodebootorder",
+      "capability": "bootorder",
+      "direct_requests": [
+        "/redfish/v1/Systems/1",
+        "/redfish/v1/Systems/1/BootOptions",
+        "/redfish/v1/Systems/1/BootOptions/1",
+        "/redfish/v1/Systems/1/BootOptions/2",
+        "/redfish/v1/Systems/1/BootOptions/3",
+        "/redfish/v1/Systems/1/BootOptions/4",
+        "/redfish/v1/Systems/1/BootOptions/5",
+        "/redfish/v1/Systems/1/BootOptions/6",
+        "/redfish/v1/Systems/1/BootOptions/7",
+        "/redfish/v1/Systems/1/BootOptions/8",
+        "/redfish/v1/Systems/1/BootOptions/9",
+        "/redfish/v1/Systems/1/BootOptions/10",
+        "/redfish/v1/Systems/1/BootOptions/11"
+      ],
+      "request_count": 13,
+      "expected_rows": 11,
+      "options": [],
+      "interpretation": "Fan Percent; PSU output watts only; preserve Absent temperatures and zero values. MACs are host interfaces; boot entries preserve their UEFI identities.",
+      "fallback": "Reject incomplete fixed sensor sets; honor explicit resource selection. Other models are not covered.",
+      "fixture": "generic_gen11_hpe_dl380",
+      "test": "tests/test_hpe_dl380_gen11.py",
+      "live_validation": "2026-12-13 production Runner: 9.275s; 13 successful logical GETs; 9 recovered peer disconnects (additional retry attempts). Writes and physical scale tracked separately.",
+      "unverified_scope": [
+        "other models/firmware",
+        "physical multi-node scale",
+        "PSU input watts",
+        "BIOS/boot-order/firmware/power/SOL writes"
+      ],
+      "adapter": "nodetools_runtime.oem.generic.hpe.HpeDl380Gen11"
     }
   ],
   "legacy_baseline_commit": "f6373fe63f6ea7b162b13d82f2699c0aaa9968ec",

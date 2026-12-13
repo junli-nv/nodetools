@@ -14,7 +14,10 @@ def test_hpe_catalog_and_example_do_not_need_inventory_or_network(monkeypatch, c
     assert cli.main(["inventory","platforms","--platform","generic","--json"]) == 0
     rows = json.loads(capsys.readouterr().out)
     verified = [r for r in rows if r["status"] == "hardware_verified"]
-    assert len(verified) == 1
+    assert len(verified) == 2
+    assert any(r["model"] == "ProLiant DL380 Gen11" and r["generation"] == "gen11"
+               and {"fan","psu","macs","vm","bootorder"} <= set(r["verified_capabilities"])
+               for r in verified)
     assert verified[0]["generation"] == "gen10plus" and verified[0]["oem"] == "hpe"
     assert {"fan","psu","temp","inlet","power","macs"} <= set(verified[0]["verified_capabilities"])
     assert cli.main(["inventory","platforms","--platform","generic","--examples"]) == 0

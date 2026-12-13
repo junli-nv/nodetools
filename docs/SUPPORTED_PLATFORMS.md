@@ -84,3 +84,24 @@ unverified. Per-PSU input watts were not exposed by the observed resources.
 No whole-platform or all-capability certification is claimed.
 
 Single-sample nodemon also passed: whole-node watts and inlet are reported; PSU input watts stay explicitly null.
+
+### HPE ProLiant DL380 Gen11 — read-only acceptance
+
+Independently sampled on iLO 6 v1.80 / U54 v3.00. Configure
+`platform=generic`, `oem=hpe`, `generation=gen11`,
+`system_model=ProLiant DL380 Gen11`; see `inventory.dl380.example.ini`.
+Default system, manager and chassis IDs are 1.
+
+Verified reads: fan (6 Percent), PSU and PSU details (2 output-watt readings;
+input watts unavailable), temperature (40 entries including Absent states),
+inlet (1), monitor (4), power state (1), physical host MACs (6), persistent
+UEFI boot order (11), VirtualMedia status (2 slots).
+Each capability has an independent sanitized sample and strict production replay.
+Logical GET counts are 1 for fan/PSU/temp/inlet/power, 2 for monitor/media status,
+7 for MACs and 13 for boot order; peer-disconnect retries are recorded separately.
+
+Fan control and media mount/eject are disabled pending successful hardware
+acceptance. BIOS/boot-order/firmware/power/account/SOL writes, other firmware,
+and physical multi-node scale remain unverified. Simulated paired fan/PSU bulk
+tests do not certify physical cluster scale. This is per-capability acceptance,
+not a model-complete certification.

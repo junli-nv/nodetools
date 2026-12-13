@@ -262,7 +262,7 @@ def test_new_fixed_capabilities_require_executable_certification():
     legacy = {(adapter, cap) for adapter, caps in manifest["legacy_unreviewed"].items()
               for cap in caps}
     certified = {(r["adapter"], r["capability"]) for r in manifest["records"]
-                 if r["status"] == "verified" and r["capability"] not in {"macs", "power", "eventlog", "inventory", "firmware"}}
+                 if r["status"] == "verified" and r["capability"] not in {"macs", "power", "eventlog", "inventory", "firmware", "vm", "bootorder"}}
     declared = set()
     for registry in (oem._MODULES, oem._PLATFORM_MODULES, oem._ROLE_MODULES, oem._HGX_READ_MODELS, oem._GENERIC_READ_MODELS):
         for adapter in registry.values():

@@ -101,8 +101,8 @@ def replay(args):
     if strict:
         if expected_rows is None or expected_rows < 1 or not expected_paths:
             raise NodetoolsError("strict replay requires positive --expect-rows and at least one --expect-path")
-        if runner_kind is not runtime.Runner and subject not in {"macs", "inventory", "power"}:
-            raise NodetoolsError("strict replay is only available for Redfish sensor, MAC, inventory and power reads")
+        if runner_kind is not runtime.Runner and subject not in {"macs", "inventory", "power", "vm", "bootorder"}:
+            raise NodetoolsError("strict replay is only available for Redfish sensor, MAC, inventory, power, virtual-media status and boot-order reads")
         if not all(metadata.get(field) for field in ("platform", "oem", "generation")):
             raise NodetoolsError("strict replay needs snapshot platform, oem and generation")
         expected_paths = [redfish_snapshot.resource_path(path) for path in expected_paths]

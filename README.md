@@ -662,3 +662,8 @@ source ~/.local/share/nodetools/completion.bash
 ## Supported inventory platforms
 
 Run `./nodetools inventory platforms` before configuring hosts. Use `--platform generic --examples` for HPE DL325 configuration. See [platform/model support and validation](docs/SUPPORTED_PLATFORMS.md) and [generic inventory example](inventory.generic.example.ini).
+
+HPE ProLiant DL380 Gen11（iLO 6 v1.80）已有独立实机样本和只读验收。
+配置见 [inventory.dl380.example.ini](inventory.dl380.example.ini)，
+能力和未验证范围见 [支持清单](docs/SUPPORTED_PLATFORMS.md)。
+风扇调速与 RemoteMedia 挂载/弹出须独立通过实机验收后开放。

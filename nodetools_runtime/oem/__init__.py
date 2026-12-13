@@ -1,7 +1,7 @@
 """ODM module registry."""
 
 from .. import model
-from .generic.hpe import HpeDl325
+from .generic.hpe import HpeDl325, HpeDl380Gen11
 from ..inventory import RESOURCE_ID_KEYS
 from .hgx.aivres import Aivres
 from .hgx.ami import Ami
@@ -52,7 +52,10 @@ _MODULES = {
 
 _NVL_COMPUTE = ReadOnlyCompute()
 _GENERIC_COMPUTE = ReadOnlyCompute(name="generic", family="generic")
-_GENERIC_READ_MODELS = {("hpe", "PROLIANT DL325 GEN10 PLUS"): HpeDl325()}
+_GENERIC_READ_MODELS = {
+    ("hpe", "PROLIANT DL325 GEN10 PLUS"): HpeDl325(),
+    ("hpe", "PROLIANT DL380 GEN11"): HpeDl380Gen11(),
+}
 _HPE_NVL = HpeNvl()
 _DGX_BLACKWELL = DgxBlackwell()
 
@@ -125,7 +128,7 @@ def for_device(device, capability=None, *, configured_read=False):
         product = str(model.hardware_identity(device).get("model") or
                       device.vars.get("system_model") or "").strip().upper()
         adapter = _GENERIC_READ_MODELS.get((odm, product))
-        if adapter is not None and model.generation_for(device) == "gen10plus":
+        if adapter is not None and model.generation_for(device) == model._MODEL_GENERATIONS.get((odm, product)):
             return adapter
         return _GENERIC_COMPUTE
     key = (platform, odm, device.role)

@@ -135,6 +135,9 @@ Prefer moves all matching entries ahead in their current order. Remove
 --dry-run to write the persistent priority, then reboot separately.""",
     "vm": """Examples
   nodevm HGX390 status
+  nodevm dl380 status
+
+HPE DL380 Gen11 currently verifies status only; mount/eject remain unverified.
 
 Lenovo GB300 CIFS example
   node=gb300-ctr-01

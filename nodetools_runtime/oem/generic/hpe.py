@@ -1,4 +1,4 @@
-"""HPE ProLiant DL325 Gen10 Plus, independently sampled on iLO 5 v2.96."""
+"""HPE ProLiant models with independently sampled iLO layouts."""
 
 from ..fixed_reads import FixedManagementReads
 from ..redfish import ReadOnlyCompute
@@ -7,6 +7,7 @@ _THERMAL = "/redfish/v1/Chassis/1/Thermal"
 
 
 class HpeDl325(FixedManagementReads, ReadOnlyCompute):
+    product_name = "ProLiant DL325 Gen10 Plus"
     system_id = "1"
     bmc_id = "1"
     read_manager_id = "1"
@@ -72,3 +73,38 @@ class HpeDl325(FixedManagementReads, ReadOnlyCompute):
         if not rows or len({mac for _, mac in rows}) != len(rows):
             raise CapUnsupported("HPE physical Ethernet port list is empty or duplicated")
         return self._label_lines(device, [label + "," + mac for label, mac in rows])
+
+
+class HpeDl380Gen11(HpeDl325):
+    """DL380 Gen11 / iLO 6 v1.80; shares iLO paths, not DL325 evidence."""
+
+    product_name = "ProLiant DL380 Gen11"
+    fan_scoped_fallback = True
+    direct_read_sets = {
+        "fan": ({
+            "path": _THERMAL, "kind": "Fans",
+            "readings": {str(i): {"unit": "Percent"} for i in range(6)},
+        },),
+        "temp": ({
+            "path": _THERMAL, "kind": "Temperatures",
+            "readings": {str(i): {"unit": "Cel"} for i in range(40)},
+        },),
+    }
+
+    # Read-only acceptance is independent of device-control acceptance.
+    fan_actions = ()
+    vm_write_supported = False
+
+    def vm(self, device, action, options=None):
+        from . import hpe_controls
+        self._require_status(device, action or "status")
+        return self._label_lines(device, hpe_controls.status(device))
+
+    def macs(self, device, action):
+        from . import hpe_reads
+        return self._label_lines(device, hpe_reads.macs(device))
+
+    def bootorder(self, device, action):
+        from . import hpe_reads
+        self._require_status(device, action or "status")
+        return self._label_lines(device, hpe_reads.bootorder(device))

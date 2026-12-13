@@ -1,0 +1,137 @@
+{
+  "schema": 2,
+  "capture_date": "2026-12-13",
+  "platform": "generic",
+  "generation": "gen11",
+  "oem": "hpe",
+  "role": "compute",
+  "model": "ProLiant DL380 Gen11",
+  "samples": [
+    {
+      "file": "hpe-generic-gen11-proliant-dl380-gen11-bmc-ilo6-1.80-20261213.redfish.json.gz",
+      "oem": "hpe",
+      "role": "compute",
+      "model": "ProLiant DL380 Gen11",
+      "bmc_version": "iLO 6 v1.80",
+      "capture": {
+        "complete": true,
+        "pending": 0,
+        "scope": "Targeted read paths only; not a full BMC crawl",
+        "seconds": null,
+        "stop_reason": "targeted capability capture",
+        "transport_errors": null
+      },
+      "resource_count": 29,
+      "verified_replays": [
+        {
+          "capability": "fan",
+          "readings": 6,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/1/Thermal"
+          ],
+          "options": []
+        },
+        {
+          "capability": "psu",
+          "readings": 2,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/1/Power"
+          ],
+          "options": []
+        },
+        {
+          "capability": "psu",
+          "readings": 2,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/1/Power"
+          ],
+          "options": [
+            "--details"
+          ]
+        },
+        {
+          "capability": "temp",
+          "readings": 40,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/1/Thermal"
+          ],
+          "options": []
+        },
+        {
+          "capability": "inlet",
+          "readings": 1,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/1/Thermal"
+          ],
+          "options": []
+        },
+        {
+          "capability": "monitor",
+          "readings": 4,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/1/Power",
+            "/redfish/v1/Chassis/1/Thermal"
+          ],
+          "options": []
+        },
+        {
+          "capability": "power",
+          "readings": 1,
+          "exact_get_paths": [
+            "/redfish/v1/Systems/1"
+          ],
+          "options": []
+        },
+        {
+          "capability": "vm",
+          "readings": 2,
+          "exact_get_paths": [
+            "/redfish/v1/Managers/1/VirtualMedia/1",
+            "/redfish/v1/Managers/1/VirtualMedia/2"
+          ],
+          "options": []
+        },
+        {
+          "capability": "macs",
+          "readings": 6,
+          "exact_get_paths": [
+            "/redfish/v1/Systems/1/EthernetInterfaces",
+            "/redfish/v1/Systems/1/EthernetInterfaces/9",
+            "/redfish/v1/Systems/1/EthernetInterfaces/10",
+            "/redfish/v1/Systems/1/EthernetInterfaces/11",
+            "/redfish/v1/Systems/1/EthernetInterfaces/12",
+            "/redfish/v1/Systems/1/EthernetInterfaces/141",
+            "/redfish/v1/Systems/1/EthernetInterfaces/142"
+          ],
+          "options": []
+        },
+        {
+          "capability": "bootorder",
+          "readings": 11,
+          "exact_get_paths": [
+            "/redfish/v1/Systems/1",
+            "/redfish/v1/Systems/1/BootOptions",
+            "/redfish/v1/Systems/1/BootOptions/1",
+            "/redfish/v1/Systems/1/BootOptions/2",
+            "/redfish/v1/Systems/1/BootOptions/3",
+            "/redfish/v1/Systems/1/BootOptions/4",
+            "/redfish/v1/Systems/1/BootOptions/5",
+            "/redfish/v1/Systems/1/BootOptions/6",
+            "/redfish/v1/Systems/1/BootOptions/7",
+            "/redfish/v1/Systems/1/BootOptions/8",
+            "/redfish/v1/Systems/1/BootOptions/9",
+            "/redfish/v1/Systems/1/BootOptions/10",
+            "/redfish/v1/Systems/1/BootOptions/11"
+          ],
+          "options": []
+        }
+      ]
+    }
+  ],
+  "unverified_scope": [
+    "other models/firmware",
+    "physical multi-node scale",
+    "PSU input watts",
+    "BIOS/boot-order/firmware/power/SOL writes"
+  ]
+}
