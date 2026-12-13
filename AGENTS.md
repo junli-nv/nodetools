@@ -82,6 +82,13 @@ read-only hardware, and write or interactive hardware results separately.
 
 ## Site data
 
+For live hardware validation, run the CLI from the checkout root using
+`inventory.ini` without `-i`. Verify the selected host and role first. Reuse the
+existing file. If missing, create it locally with mode `0600` from authorized
+site settings. Never overwrite an existing site inventory or commit it.
+Use `-i` for an explicitly selected inventory or isolated tests and report
+that override. See [the developer guide](docs/DEVELOPMENT.en.md#live-inventory).
+
 Do not commit site inventories, real credentials, tokens or raw authenticated
 debug logs. Keep BCM optional; generic inventory operations must work without it.
 Preserve useful operator notes such as cmsh credential lookup instructions.

@@ -787,20 +787,19 @@ HGX609（Supermicro HGX B300）实测通过 `nodeconsole HGX609 --ssh --console`
 
 Aivres HGX390（IPMI 报告 BMC 固件 2.03）SSH 认证与断开通过。登录进入 `/smashclp>`，固件帮助未列出 SSH 串口入口。IPMI `sol info` 返回 Enabled，此次未打开 IPMI 串口。
 
+<a id="live-inventory"></a>
+
 ### 真机冒烟（改接口后必做）
 
-```sh
-# 从现有 hosts.list 生成 inventory
-./nodetools inventory import /path/to/hosts.list /path/to/passwd.sh /tmp/nt.ini
-./nodetools inventory show -i /tmp/nt.ini | head
+从项目根目录执行实机验证。先核对本地 `inventory.ini` 中的主机别名、BMC 地址和角色。已有配置直接复用，避免覆盖现场文件。缺少时，参照 [inventory.example.ini](../inventory.example.ini)，使用已获授权的现场配置创建权限为 `0600` 的 `inventory.ini`。公开示例只保留占位信息。
 
-# 单台下钻，确认字段（前缀定角色）
-./nodefan  vdc1-pro2-t10-gpu-cp-01 -i /tmp/nt.ini
-./nodetemp vdc1-pro2-t10-gpu-cp-01 -i /tmp/nt.ini --summary
-./pspsu    vdc1-pro2-t10-gpu-pwr-01 -i /tmp/nt.ini
+默认直接运行 CLI，省略 `-i`，验证默认库存加载。用户指定其他文件或需要隔离测试时可用 `-i`，并在结果中注明。确认 Git 已忽略现场文件，禁止将其加入提交。下例中的 `dl380` 换成实际计算节点别名。
 
-# 批量与只报错
-./nodetemp vdc1-pro2-t10-gpu-cp-[01-03] -i /tmp/nt.ini --errors-only
+```bash
+git check-ignore -v inventory.ini
+./nodefan dl380
+./nodepsu dl380
+./nodetemp dl380 --summary
 ```
 
 **注意**：`--action`（fan `auto/max`）会真正改动设备状态，

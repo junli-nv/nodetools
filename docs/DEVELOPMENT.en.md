@@ -903,20 +903,19 @@ On HGX609 (Supermicro HGX B300), `nodeconsole HGX609 --ssh --console` authentica
 
 On Aivres HGX390 (BMC firmware 2.03 as reported by IPMI), SSH authenticated and detached successfully. The `/smashclp>` shell's built-in help listed no SSH SOL entry. IPMI `sol info` reported SOL enabled. No IPMI serial session was opened during this check.
 
+<a id="live-inventory"></a>
+
 ### Real-hardware smoke test (required after an interface change)
 
-```sh
-# generate an inventory from an existing hosts.list
-./nodetools inventory import /path/to/hosts.list /path/to/passwd.sh /tmp/nt.ini
-./nodetools inventory show -i /tmp/nt.ini | head
+Run live checks from the repository root. Confirm the host alias, BMC address and role in the local `inventory.ini` before connecting. Reuse existing settings. If the file is missing, create it with mode `0600` using authorized site values and [inventory.example.ini](../inventory.example.ini) as a guide. Keep the example free of site data.
 
-# single host drill-down to confirm fields (prefix names the role)
-./nodefan  vdc1-pro2-t10-gpu-cp-01 -i /tmp/nt.ini
-./nodetemp vdc1-pro2-t10-gpu-cp-01 -i /tmp/nt.ini --summary
-./pspsu    vdc1-pro2-t10-gpu-pwr-01 -i /tmp/nt.ini
+Run the normal CLI without `-i` so the check exercises default inventory loading. Use `-i` for a user-selected file or isolated test and record the override. Preserve existing site files. Verify Git ignores the local inventory and never stage it. Replace `dl380` with the target compute alias.
 
-# batch and errors-only
-./nodetemp vdc1-pro2-t10-gpu-cp-[01-03] -i /tmp/nt.ini --errors-only
+```bash
+git check-ignore -v inventory.ini
+./nodefan dl380
+./nodepsu dl380
+./nodetemp dl380 --summary
 ```
 
 **Note**: `--action` (fan `auto/max`) really changes device
@@ -1191,7 +1190,7 @@ Writes and bulk certification remain separate acceptance work.
 - Author is always `junli-nv <junliz@nvidia.com>` (already in `pyproject.toml`'s
   `authors` and used as the git identity); do not sign with anyone else's
   name/email.
-- Real `inventory.ini` / `hosts.list` stay out of the repo (already in
+- Real `inventory.ini` / `hosts.list` stay out of version control (already in
   `.gitignore`); never commit passwords.
 
 ## 9. Known limitations and TODO

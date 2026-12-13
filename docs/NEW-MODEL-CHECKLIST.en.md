@@ -50,7 +50,7 @@ do not automatically create a hardware report.
 | [GOVERN-01](BMC-ADAPTATION-STANDARD.en.md#GOVERN-01) | Record standard version, justified exceptions and remediation; synchronize languages, full pytest, diff checks and delivery scope. |
 | [LAYER-01](BMC-ADAPTATION-STANDARD.en.md#LAYER-01) | Check common/vendor boundaries and independent product powershelf implementations. |
 | [DATA-01](BMC-ADAPTATION-STANDARD.en.md#DATA-01) | Verify vendor/model evidence indexes, immutable payload hashes and strict replays. |
-| [INVENTORY-01](BMC-ADAPTATION-STANDARD.en.md#INVENTORY-01) | Parse the single example, check vendor/role routing and update related documents together. |
+| [INVENTORY-01](BMC-ADAPTATION-STANDARD.en.md#INVENTORY-01) | Parse the single example, check vendor/role routing and update related documents together. For live checks, verify [default inventory loading](DEVELOPMENT.en.md#live-inventory) from the repository root without `-i`, or document the override. |
 
 ## Records and conclusions
 

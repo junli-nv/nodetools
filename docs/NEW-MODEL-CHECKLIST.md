@@ -44,7 +44,7 @@
 | [GOVERN-01](BMC-ADAPTATION-STANDARD.md#GOVERN-01) | 记录标准版本、例外依据和整改项；同步双语、完整 pytest、diff 检查及交付范围。 |
 | [LAYER-01](BMC-ADAPTATION-STANDARD.md#LAYER-01) | 核对通用/厂商边界及产品内独立 powershelf 实现。 |
 | [DATA-01](BMC-ADAPTATION-STANDARD.md#DATA-01) | 核对厂商/机型索引、原始响应哈希、校验和及严格回放。 |
-| [INVENTORY-01](BMC-ADAPTATION-STANDARD.md#INVENTORY-01) | 解析唯一示例，检查厂商/角色选路，同次更新相关文档。 |
+| [INVENTORY-01](BMC-ADAPTATION-STANDARD.md#INVENTORY-01) | 解析唯一示例，检查厂商/角色选路，同次更新相关文档。 实机核查从项目根目录省略 `-i`，验证[默认加载 inventory.ini](DEVELOPMENT.md#live-inventory)，使用其他库存时注明原因。 |
 
 ## 记录与结论
 
