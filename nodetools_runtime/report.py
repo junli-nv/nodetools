@@ -77,7 +77,7 @@ def _partial_psu_rows(result):
 
 def _partial_sensor_rows(result):
     """Match shelf readings by OEM sensor ID, never by array position."""
-    units = result["shelf_units"]
+    units = result.get("fan_units") or result["shelf_units"]
     rows = {}
     for row in result["readings"]:
         ident = row.get("id")
@@ -200,6 +200,14 @@ def format_lines(result):
 def render(results, summary=False, errors_only=False, details=False, fan_speeds=False):
     lines = []
     for result in results:
+        if result.get("fan_units") and not summary:
+            rows = _partial_sensor_rows(result)
+            if rows is not None:
+                result = dict(result, error=None, readings=[
+                    dict(row, health=row.get("state") or "NA")
+                    if row.get("value") == "NA" and _is_ok(row.get("health"))
+                    else row for row in rows
+                ])
         if result.get("cap") == "fan" and result.get("role") == "compute":
             result = dict(result, readings=[
                 dict(row, value=_integer(row["value"]))

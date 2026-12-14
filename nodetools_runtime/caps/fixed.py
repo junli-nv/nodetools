@@ -41,7 +41,11 @@ def collect(device, capability):
             rule = expected[ident]
             raw = item.get("ReadingCelsius") if kind == "Temperatures" else item.get("Reading")
             numeric = isinstance(raw, (int, float)) and not isinstance(raw, bool) and math.isfinite(raw)
-            if not numeric and not (raw is None and rule.get("nullable")):
+            offline = (capability == "fan" and getattr(device, "role", None) == "compute"
+                       and (item.get("Status") or {}).get("State") == "UnavailableOffline")
+            if offline:
+                raw = None
+            elif not numeric and not (raw is None and rule.get("nullable")):
                 valid = False
             if kind == "Members":
                 if item.get("ReadingUnits") != rule["unit"] or item.get("ReadingType") != rule["type"]:
@@ -59,6 +63,8 @@ def collect(device, capability):
                 ident, item.get("Name") or item.get("DeviceName") or ident,
                 raw, health, unit=rule["unit"], source=source or path, available=raw is not None,
             )
+            if offline:
+                found[ident]["state"] = "UnavailableOffline"
         if found.keys() != expected.keys():
             valid = False
         for ident, row in found.items():

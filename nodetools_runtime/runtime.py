@@ -284,6 +284,11 @@ class Runner:
                     layout = getattr(device.odm, "psu_legacy_slots", None)
                     if layout:
                         result["psu_slot_count"] = layout[2]
+                elif host.role == "compute" and self.capability == "fan" and readings:
+                    result["fan_units"] = {
+                        ident: rule["unit"] for spec in device.odm.direct_read_sets["fan"]
+                        for ident, rule in spec["readings"].items()
+                    }
                 elif host.role == "powershelf" and self.capability in ("fan", "temp"):
                     specs = device.odm.direct_read_sets[self.capability]
                     result["shelf_units"] = {
