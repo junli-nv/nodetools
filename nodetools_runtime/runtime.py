@@ -165,6 +165,8 @@ class Runner:
         if self.capability == "monitor":
             identity = model.hardware_identity(device)
             result["model"] = str(identity.get("model") or host.get("system_model") or "").strip() or None
+            if not result["model"] and host.get("generation"):
+                result["model"] = " ".join(filter(None, (host.get("oem"), host.get("generation")))).upper()
         return result
 
     def _control(self, device, module):

@@ -15,6 +15,7 @@ import io
 import sys
 
 from .errors import is_timeout
+from .monitor_report import _integer
 
 
 def emit_timeout(name, error):
@@ -199,6 +200,12 @@ def format_lines(result):
 def render(results, summary=False, errors_only=False, details=False, fan_speeds=False):
     lines = []
     for result in results:
+        if result.get("cap") == "fan" and result.get("role") == "compute":
+            result = dict(result, readings=[
+                dict(row, value=_integer(row["value"]))
+                if type(row.get("value")) in (int, float) and math.isfinite(row["value"])
+                else row for row in result.get("readings", [])
+            ])
         if "lines" in result:
             block = format_lines(result)
         elif result.get("notice"):

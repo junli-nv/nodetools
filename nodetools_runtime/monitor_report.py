@@ -1,6 +1,7 @@
 """Stream one compact CSV row per completed node sample."""
 
 import csv
+from decimal import Decimal, ROUND_HALF_UP
 import json
 
 _FIELDS = ("TIMESTAMP", "NODE", "MODEL", "TEMP_INLET_C", "POWER_NODE_W")
@@ -58,6 +59,12 @@ class MonitorCSV:
         self.stream.flush()
 
 
+def _integer(value):
+    if value is None:
+        return "NA"
+    return str(int(Decimal(str(value)).to_integral_value(rounding=ROUND_HALF_UP)))
+
+
 class TrayCSV:
     """Use one header for the entire batch, including failed or mixed nodes."""
 
@@ -72,5 +79,5 @@ class TrayCSV:
     def write(self, result):
         values = {item["kind"]: item.get("value") for item in result["readings"]}
         self.writer.writerow([result["timestamp"], result["name"], result.get("model") or "NA",
-                              *(_number(values.get(k)) for k in self.kinds)])
+                              *(_integer(values.get(k)) for k in self.kinds)])
         self.stream.flush()

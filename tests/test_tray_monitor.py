@@ -40,3 +40,13 @@ class TrayMonitor(unittest.TestCase):
         rows, error = mon.collect(SimpleNamespace(redfish=SimpleNamespace(get=get)), "smc200")
         self.assertTrue(error)
         self.assertEqual([r["value"] for r in rows], [None, None, None, 0, 800])
+
+    def test_csv_rounding(self):
+        import io
+        from nodetools_runtime.monitor_report import TrayCSV
+        stream = io.StringIO()
+        values = [26.5, 1778.711656, None, 0, 33897]
+        rows = [dict(kind=f[0], value=v) for f, v in zip(mon.FIELDS, values)]
+        TrayCSV(stream).write(dict(timestamp="t", name="n", model="SMC GB300", readings=rows))
+        self.assertEqual(stream.getvalue().splitlines()[1], "t,n,SMC GB300,27,1779,NA,0,33897")
+        self.assertEqual(rows[0]["value"], 26.5)
