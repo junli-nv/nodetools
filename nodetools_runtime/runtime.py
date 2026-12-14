@@ -235,6 +235,17 @@ class Runner:
                     ],
                 )
             if self.capability == "monitor":
+                from .caps import tray_monitor
+                variables = dict(device.vars)
+                variables.update(
+                    system_model=model.hardware_identity(device).get("model") or variables.get("system_model"),
+                    platform=model.platform_for(device), oem=model.odm_for(device),
+                    generation=model.generation_for(device),
+                )
+                plan = tray_monitor.layout(variables)
+                if plan:
+                    readings, error = tray_monitor.collect(device, plan)
+                    return self._result(host, readings=readings, error=error, device=device)
                 device.redfish.get = lru_cache(maxsize=None)(device.redfish.get)
             if self.capability in ("fan", "psu", "temp", "inlet", "monitor"):
                 device.odm = oem.for_device(device, self.capability, configured_read=True)

@@ -221,7 +221,7 @@ GBXX uses all three prefixes; BXX only needs `node*`.
 
 Compute-node `nodefan` lists speeds on one line per node. Choose the `nodefan` display unit during model onboarding. RPM is the default. Declare `fan_display_unit = "%"` only for models verified to expose only PWM or percentage. Missing RPM stays NA or an explicit error even when PWM is present. Never convert PWM or percentages to RPM. `nodefan NODE --details` lists all channels including PWM as ID, name, value, unit and health. Keep zero and missing RPM readings distinct. Health checks, summaries and JSON retain all channels. Use `check` for per-fan health and `--errors-only` to show exceptions. OEM adapters handle `auto` and `max`. On Netweb, `low` and `opt` set fixed 50% and 80% PWM, respectively. Run each tool with `--help` for action descriptions. Common options are listed below.
 
-`nodemon` SMC GB300 NVL, SMC B200/B300 HGX and Kaytus B300 HGX use TIMESTAMP,NODE,MODEL,INLET_C,POWER_W,GPU_W,FAN_MIN,FAN_MAX (°C, W, RPM). SMC HGX GPU_W is NA. Mixed batches use this header. Legacy-only batches retain PSU columns. Use nodepsu for supply details. Supports --count, --interval and --json.
+`nodemon` SMC GB300 NVL, SMC B200/B300 HGX and Kaytus B300 HGX use TIMESTAMP,NODE,MODEL,INLET_C,POWER_W,GPU_W,FAN_MIN,FAN_MAX (°C, W, RPM). SMC B300 reads total GPU power; B200 remains NA. Missing GPU power is NA without an extra error. Mixed batches use this header. Legacy-only batches retain PSU columns. Use nodepsu for supply details. Supports --count, --interval and --json.
 
 On Lenovo GB300, `PSU_79_W` and `PSU_84_W` are the BMC's HSC0 and HSC1 power readings. If instantaneous node power is unavailable, `POWER_NODE_W` uses the BMC's chassis power average. JSON marks it with `aggregation: average`.
 

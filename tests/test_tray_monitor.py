@@ -1,3 +1,6 @@
+import csv
+import io
+import pytest
 import json
 import unittest
 from pathlib import Path
@@ -28,7 +31,7 @@ class TrayMonitor(unittest.TestCase):
                 self.assertIsNone(error)
                 self.assertEqual([c.args[0] for c in get.call_args_list], record["direct_requests"])
                 self.assertEqual(len(rows), 5)
-                self.assertEqual(rows[2]["value"] is None, plan == "smc300")
+                self.assertIsNotNone(rows[2]["value"])
                 self.assertLessEqual(rows[3]["value"], rows[4]["value"])
                 tested += 1
         self.assertEqual(tested, 6)
@@ -50,3 +53,100 @@ class TrayMonitor(unittest.TestCase):
         TrayCSV(stream).write(dict(timestamp="t", name="n", model="SMC GB300", readings=rows))
         self.assertEqual(stream.getvalue().splitlines()[1], "t,n,SMC GB300,27,1779,NA,0,33897")
         self.assertEqual(rows[0]["value"], 26.5)
+
+
+
+def saved(name):
+    return json.loads((ROOT / "tests/fixtures/certified" / (name + ".json")).read_text())
+
+@pytest.mark.parametrize("failure", ["missing", "null", "error", "wrong-unit", "wrong-id", "read-error"])
+def test_optional_gpu_unavailable_is_na_without_sample_error(failure):
+    from nodetools_runtime.errors import NodetoolsError
+    data = saved("hgx_b300_smc_01120203")
+    if failure == "missing":
+        data.pop(mon.GPU_PATH)
+    elif failure == "null":
+        data[mon.GPU_PATH]["Reading"] = None
+    elif failure == "error":
+        data[mon.GPU_PATH] = {"error": {"code": "Unavailable"}}
+    elif failure == "wrong-unit":
+        data[mon.GPU_PATH]["ReadingUnits"] = "A"
+    elif failure == "wrong-id":
+        data[mon.GPU_PATH]["Id"] = "another-sensor"
+    def get(path):
+        if failure == "read-error" and path == mon.GPU_PATH:
+            raise NodetoolsError("optional GPU sensor unavailable")
+        return data.get(path)
+    rows, error = mon.collect(SimpleNamespace(redfish=SimpleNamespace(get=get)), "smc300")
+    assert error is None and rows[2]["value"] is None
+    assert all(rows[i]["value"] is not None for i in [0, 1, 3, 4])
+
+@pytest.mark.parametrize("key", ["chassis_id", "temp_chassis_id"])
+def test_verified_hgx_chassis_one_keeps_five_metric_route(key):
+    config = {"system_model": "SYS-822GS-NB3RT", key: "1"}
+    assert mon.layout(config) == "smc300"
+    config[key] = "other"
+    assert mon.layout(config) is None
+
+@pytest.mark.parametrize("name,plan", [("hgx_b300_kaytus_203ef", "kaytus"), ("smc_gb300", "nvl")])
+def test_other_trays_also_treat_missing_gpu_as_optional(name, plan):
+    data = saved(name)
+    if plan == "kaytus":
+        rows = data[mon.BASE + "1/ThresholdSensors"]["Sensors"]
+        rows[:] = [row for row in rows if row.get("Name") != "GPU_Total_Power"]
+    else:
+        data.pop(mon.GPU_PATH, None)
+    readings, error = mon.collect(SimpleNamespace(redfish=SimpleNamespace(get=data.get)), plan)
+    assert error is None and readings[2]["value"] is None
+
+
+@pytest.mark.parametrize("configured", [True, False])
+@pytest.mark.parametrize("missing_gpu", [True, False])
+def test_cli_resolved_monitor_schema_and_optional_gpu(tmp_path, monkeypatch, capsys, configured, missing_gpu):
+    from nodetools_runtime import cli, runtime, model
+    data = saved("hgx_b300_smc_01120203")
+    if missing_gpu:
+        data.pop(mon.GPU_PATH)
+    get = Mock(side_effect=data.get)
+    def build(host, *args, **kwargs):
+        d = model.Device(host, redfish_factory=lambda _: SimpleNamespace(get=get, close=lambda: None),
+                         ipmi_factory=lambda _: None)
+        d.identity = {"manufacturer": "Supermicro", "model": "SYS-822GS-NB3RT"}
+        d.profile = {"platform": "hgx", "odm": "smc", "generation": "b300"}
+        return d
+    monkeypatch.setattr(runtime, "build_device", build)
+    inventory = tmp_path / "inventory.ini"
+    text = "[compute]\nnode host=192.0.2.1\n"
+    if configured:
+        text += "[compute:vars]\nplatform=hgx\noem=smc\ngeneration=b300\nsystem_model=SYS-822GS-NB3RT\ntemp_chassis_id=1\n"
+    inventory.write_text(text)
+    assert cli.main(["nodemon", "node", "-i", str(inventory), "--count", "1"]) == 0
+    output = capsys.readouterr()
+    assert not output.err
+    row, = csv.DictReader(io.StringIO(output.out))
+    assert (row["GPU_W"] == "NA") is missing_gpu
+    assert row["FAN_MIN"] != "NA" and row["FAN_MAX"] != "NA"
+    assert [call.args[0] for call in get.call_args_list] == [
+        mon.BASE + "1/Thermal", mon.BASE + "1/Power", mon.GPU_PATH]
+
+
+@pytest.mark.parametrize("oem,product,expected", [
+    ("smc", "SYS-822GS-NB3RT", mon.GPU_PATH),
+    ("kaytus", "KR9288-X3-A0-F0-01", mon.BASE + "1/ThresholdSensors"),
+])
+def test_machine_export_prioritizes_known_monitor_resource(tmp_path, monkeypatch, oem, product, expected):
+    from nodetools_runtime import redfish_cli, redfish_snapshot
+    inventory = tmp_path / "inventory.ini"
+    inventory.write_text("[compute]\nnode host=192.0.2.1 platform=hgx oem=" + oem +
+                         " generation=b300 system_model=" + product + " temp_chassis_id=1\n")
+    args = SimpleNamespace(workers=2, seconds=10, max_requests=100,
+                           output=str(tmp_path / "machine.json"), inventory=str(inventory),
+                           host="node", timeout=None, debug=False, path=[])
+    def capture(*args, **kwargs):
+        assert expected in kwargs["extra_paths"]
+        return {"schema": 1, "device": {}, "resources": {},
+                "capture": dict(complete=True, seconds=0, pending=0,
+                                transport_errors=0, stop_reason="completed")}
+    monkeypatch.setattr(redfish_snapshot, "capture", capture)
+    monkeypatch.setattr(redfish_cli.scan, "read_identity", lambda *args: {})
+    assert redfish_cli.dump(args) == 0

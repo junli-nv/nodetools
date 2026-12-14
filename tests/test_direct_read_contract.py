@@ -157,7 +157,7 @@ def test_certified_read_uses_exact_runtime_request_contract(record, monkeypatch)
         vendor = record["configuration"]["oem"]
         counts[record["id"]] = {
             "fan": 1, "temp": 1, "inlet": 1, "psu": 8 if vendor == "smc" else 1,
-            "monitor": 2 if vendor == "smc" else 1, "macs": 1 if vendor == "smc" else 30,
+            "monitor": 3 if vendor == "smc" else 1, "macs": 1 if vendor == "smc" else 30,
         }[record["capability"]]
     key = record["fixture"] if record["id"].startswith("liteon_pf1333_7rb_") else record["id"]
     assert record["request_count"] == counts[key]
@@ -190,7 +190,9 @@ def test_certified_read_uses_exact_runtime_request_contract(record, monkeypatch)
             from nodetools_runtime.report import render
             speeds = render([result], fan_speeds=True)[0].split(": ", 1)[1].split(",")
             assert len(speeds) == 16
-            assert speeds == [str(r["value"]) for r in rows if r["unit"] == "RPM"]
+            rpm = [r["value"] for r in rows if r["unit"] == "RPM"]
+            assert all(float(value).is_integer() for value in rpm)
+            assert speeds == [str(int(value)) for value in rpm]
             details = render([result], details=True)
             assert len(details) == 24
             assert sum(",%," in line for line in details) == 8

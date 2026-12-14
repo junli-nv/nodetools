@@ -15,13 +15,17 @@ MODELS = {"KR9288-X3-A0-F0-01": "kaytus", "SYS-822GS-NB3RT": "smc300",
 
 
 def layout(variables):
-    if variables.get("chassis_id") or variables.get("temp_chassis_id"):
-        return None
     model = str(variables.get("system_model") or "").strip().upper()
     if model in MODELS:
+        if any(variables.get(key) and str(variables[key]) != "1"
+               for key in ("chassis_id", "temp_chassis_id")):
+            return None
         return MODELS[model]
     if (variables.get("platform") == "nvl" and variables.get("generation") == "gb300"
             and variables.get("oem") == "smc"):
+        if any(variables.get(key) and str(variables[key]) != "Chassis_0"
+               for key in ("chassis_id", "temp_chassis_id")):
+            return None
         return "nvl"
     return None
 
@@ -51,16 +55,20 @@ def value(row, unit=None, kind=None, field="Reading"):
 def collect(device, plan):
     errors = []
 
-    def fetch(path):
+    def fetch(path, optional=False):
         try:
             data = device.redfish.get(path)
         except AuthError:
             raise
         except NodetoolsError as exc:
-            errors.append(str(exc))
+            if not optional:
+                errors.append(str(exc))
             return {}
-        if not isinstance(data, dict) or "error" in data or data.get("@odata.id", path).split("?")[0] != path.split("?")[0]:
-            errors.append("unavailable " + path)
+        ident = data.get("@odata.id", path) if isinstance(data, dict) else None
+        if (not isinstance(data, dict) or "error" in data or not isinstance(ident, str)
+                or ident.split("?")[0] != path.split("?")[0]):
+            if not optional:
+                errors.append("unavailable " + path)
             return {}
         return data
 
@@ -78,7 +86,7 @@ def collect(device, plan):
         rows = index(fetch(path).get("Members"), "Id")
         inlet = value(rows.get("Chassis_0_Front_IO_Temp_0", {}), "Cel", "Temperature")
         power = value(rows.get("Chassis_0_TotalHSC_Power_0", {}), "W", "Power")
-        total = fetch(GPU_PATH)
+        total = fetch(GPU_PATH, optional=True)
         gpu = value(total, "W", "Power") if total.get("Id") == GPU else None
         fans = [value(rows.get(f"Chassis_0_FAN_{i}_{side}", {}), "RPM", "Rotational")
                 for i in range(1, 9) for side in ("FRONT", "REAR")]
@@ -92,8 +100,11 @@ def collect(device, plan):
         controls = index(fetch(power_path).get("PowerControl"))
         power = value(controls.get("System Power Control", {}), field="PowerConsumedWatts")
         gpu = None
+        if plan == "smc300":
+            total = fetch(GPU_PATH, optional=True)
+            gpu = value(total, "W", "Power") if total.get("Id") == GPU else None
         fans = [value(row, "RPM") for row in index(thermal.get("Fans")).values()]
-        paths = [path, power_path, None, path, path]
+        paths = [path, power_path, GPU_PATH if plan == "smc300" else None, path, path]
 
     speeds = [v for v in fans if v is not None]
     expected = {"kaytus": 40, "smc200": 5, "smc300": 6, "nvl": 16}[plan]
@@ -102,7 +113,7 @@ def collect(device, plan):
     readings = []
     values = inlet, power, gpu, min(speeds, default=None), max(speeds, default=None)
     for (kind, key, unit), reading, source in zip(FIELDS, values, paths):
-        if reading is None and source and not kind.startswith("fan"):
+        if reading is None and source and kind not in ("gpu_power", "fan_min", "fan_max"):
             errors.append(key + " unavailable")
         readings.append(dict(kind=kind, id=key, name=key, value=reading, unit=unit,
                              source=source, estimated=False, available=reading is not None))

@@ -512,6 +512,7 @@ def _cmd_monitor(args):
 
     runner = Runner("monitor", options)
     table = None
+    legacy_slots = ()
     if args.format != "json" and any(tray_layout(host.vars) for host in hosts):
         table = TrayCSV(sys.stdout)
     elif args.format != "json":
@@ -520,7 +521,7 @@ def _cmd_monitor(args):
             for host in hosts
         }
         slots = next(iter(slot_layouts)) if len(slot_layouts) == 1 else ()
-        table = MonitorCSV(sys.stdout, multiple_nodes=len(hosts) > 1, psu_slots=slots)
+        legacy_slots = slots
     exit_code = 0
     previous_handler = signal.signal(signal.SIGINT, _interrupt_sensor_query)
     try:
@@ -528,6 +529,11 @@ def _cmd_monitor(args):
             timestamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
             for result in runner.stream(hosts):
                 result.update(timestamp=timestamp, sample=index + 1)
+                if table is None and args.format != "json":
+                    tray = any(row.get("kind") in ("gpu_power", "fan_min", "fan_max")
+                               for row in result["readings"])
+                    table = (TrayCSV(sys.stdout) if tray else
+                             MonitorCSV(sys.stdout, multiple_nodes=len(hosts) > 1, psu_slots=legacy_slots))
                 if table is None:
                     print(json.dumps(result, ensure_ascii=False, allow_nan=False), flush=True)
                 else:

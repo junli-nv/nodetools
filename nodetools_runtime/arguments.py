@@ -497,6 +497,11 @@ def build_parser():
         else:
             sw.add_argument("action", nargs="?", choices=("status", "enable"), default="status")
             sw.add_argument("--dry-run", action="store_true", help="preview enable without writes")
+        if name == "nvswhc":
+            add_examples(sw, "nvswhc switch01 --check version,health --details", "nvswhc switch01 --check logs --since 24h")
+        else:
+            add_examples(sw, "nvswuphy switch01 status", "nvswuphy switch01 enable --dry-run")
+
 
     for name, (role, subject) in SENSOR_COMMANDS.items():
         description = _COMMAND_HELP[subject]
@@ -704,6 +709,7 @@ def build_parser():
     add_examples(lst, "nodelist --by-group", "nodelist --by-group --group SMC-L1POD2",
                  "nodelist 'HGX[390-394]' --long")
     add_examples(pg, "nodeping 'HGX[390-394]'", "nodeping HGX390 --long --timeout 3", "nodeping HGX390 --json")
+    mon.description = (mon.description or "") + "\nGPU power is optional: unavailable values are NA without a sample error."
     add_examples(mon, "nodemon 'HGX[390-394]'", "nodemon HGX390 --count 3 --interval 5 --timeout 20")
     add_examples(cs, "nodeconsole HGX390 open", "nodeconsole HGX390 open --console",
                  "nodeconsole HGX390 close --timeout 20")

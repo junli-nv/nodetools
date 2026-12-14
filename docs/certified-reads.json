@@ -237,7 +237,7 @@
       ],
       "request_count": 2,
       "expected_rows": 5,
-      "interpretation": "Inlet, node watts, GPU watts (null on SMC HGX), minimum and maximum RPM",
+      "interpretation": "Inlet Celsius, node watts, optional total GPU watts, minimum and maximum RPM.",
       "fallback": "Report missing metrics independently; no path discovery.",
       "fixture": "smc_gb300_monitor",
       "test": "tests/test_direct_read_contract.py",
@@ -495,12 +495,12 @@
       ],
       "request_count": 1,
       "expected_rows": 5,
-      "interpretation": "Inlet, node watts, GPU watts (null on SMC HGX), minimum and maximum RPM",
-      "fallback": "Report missing metrics independently; no path discovery.",
+      "interpretation": "Inlet Celsius, node watts, optional total GPU watts, minimum and maximum RPM.",
+      "fallback": "Optional GPU power is NA without a sample error; required metrics retain independent errors. No discovery on configured matching layouts.",
       "fixture": "hgx_b300_kaytus_203ef",
       "test": "tests/test_direct_read_contract.py",
       "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.KaytusKr9288",
-      "live_validation": "2026-12-14: five-column fixture replay only; new request plan not revalidated live.",
+      "live_validation": "2026-12-14: production nodemon --count 1 with site inventory; all five metrics verified live. Configured SMC uses 3 GETs, KAYTUS uses 1; unconfigured SMC also verified after identity discovery.",
       "unverified_scope": [
         "writes",
         "unlisted firmware and topology"
@@ -705,12 +705,12 @@
       ],
       "request_count": 1,
       "expected_rows": 5,
-      "interpretation": "Inlet, node watts, GPU watts (null on SMC HGX), minimum and maximum RPM",
-      "fallback": "Report missing metrics independently; no path discovery.",
+      "interpretation": "Inlet Celsius, node watts, optional total GPU watts, minimum and maximum RPM.",
+      "fallback": "Optional GPU power is NA without a sample error; required metrics retain independent errors. No discovery on configured matching layouts.",
       "fixture": "hgx_b300_kaytus_203ee",
       "test": "tests/test_direct_read_contract.py",
       "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.KaytusKr9288",
-      "live_validation": "2026-12-14: five-column fixture replay only; new request plan not revalidated live.",
+      "live_validation": "2026-12-14: production nodemon --count 1 with site inventory; all five metrics verified live. Configured SMC uses 3 GETs, KAYTUS uses 1; unconfigured SMC also verified after identity discovery.",
       "unverified_scope": [
         "writes",
         "unlisted firmware and topology"
@@ -919,16 +919,17 @@
       "capability": "monitor",
       "direct_requests": [
         "/redfish/v1/Chassis/1/Thermal",
-        "/redfish/v1/Chassis/1/Power"
+        "/redfish/v1/Chassis/1/Power",
+        "/redfish/v1/Chassis/HGX_Chassis_0/Sensors/HGX_Chassis_0_TotalGPU_Power_0"
       ],
-      "request_count": 2,
+      "request_count": 3,
       "expected_rows": 5,
-      "interpretation": "Inlet, node watts, GPU watts (null on SMC HGX), minimum and maximum RPM",
-      "fallback": "Report missing metrics independently; no path discovery.",
+      "interpretation": "Inlet Celsius, node watts, optional total GPU watts, minimum and maximum RPM.",
+      "fallback": "Optional GPU power is NA without a sample error; required metrics retain independent errors. No discovery on configured matching layouts.",
       "fixture": "hgx_b300_smc_01120203",
       "test": "tests/test_direct_read_contract.py",
       "adapter": "nodetools_runtime.oem.vendors.smc.hgx.models.SmcB300",
-      "live_validation": "2026-12-14: five-column fixture replay only; new request plan not revalidated live.",
+      "live_validation": "2026-12-14: production nodemon --count 1 with site inventory; all five metrics verified live. Configured SMC uses 3 GETs, KAYTUS uses 1; unconfigured SMC also verified after identity discovery.",
       "unverified_scope": [
         "writes",
         "unlisted firmware and topology"
@@ -1108,16 +1109,17 @@
       "capability": "monitor",
       "direct_requests": [
         "/redfish/v1/Chassis/1/Thermal",
-        "/redfish/v1/Chassis/1/Power"
+        "/redfish/v1/Chassis/1/Power",
+        "/redfish/v1/Chassis/HGX_Chassis_0/Sensors/HGX_Chassis_0_TotalGPU_Power_0"
       ],
-      "request_count": 2,
+      "request_count": 3,
       "expected_rows": 5,
-      "interpretation": "Inlet, node watts, GPU watts (null on SMC HGX), minimum and maximum RPM",
-      "fallback": "Report missing metrics independently; no path discovery.",
+      "interpretation": "Inlet Celsius, node watts, optional total GPU watts, minimum and maximum RPM.",
+      "fallback": "Optional GPU power is NA without a sample error; required metrics retain independent errors. No discovery on configured matching layouts.",
       "fixture": "hgx_b300_smc_01070400",
       "test": "tests/test_direct_read_contract.py",
       "adapter": "nodetools_runtime.oem.vendors.smc.hgx.models.SmcB300",
-      "live_validation": "2026-12-14: five-column fixture replay only; new request plan not revalidated live.",
+      "live_validation": "2026-12-14: production nodemon --count 1 with site inventory; all five metrics verified live. Configured SMC uses 3 GETs, KAYTUS uses 1; unconfigured SMC also verified after identity discovery.",
       "unverified_scope": [
         "writes",
         "unlisted firmware and topology"
@@ -1297,16 +1299,17 @@
       "capability": "monitor",
       "direct_requests": [
         "/redfish/v1/Chassis/1/Thermal",
-        "/redfish/v1/Chassis/1/Power"
+        "/redfish/v1/Chassis/1/Power",
+        "/redfish/v1/Chassis/HGX_Chassis_0/Sensors/HGX_Chassis_0_TotalGPU_Power_0"
       ],
-      "request_count": 2,
+      "request_count": 3,
       "expected_rows": 5,
-      "interpretation": "Inlet, node watts, GPU watts (null on SMC HGX), minimum and maximum RPM",
-      "fallback": "Report missing metrics independently; no path discovery.",
+      "interpretation": "Inlet Celsius, node watts, optional total GPU watts, minimum and maximum RPM.",
+      "fallback": "Optional GPU power is NA without a sample error; required metrics retain independent errors. No discovery on configured matching layouts.",
       "fixture": "hgx_b300_smc_01120500",
       "test": "tests/test_direct_read_contract.py",
       "adapter": "nodetools_runtime.oem.vendors.smc.hgx.models.SmcB300",
-      "live_validation": "2026-12-14: five-column fixture replay only; new request plan not revalidated live.",
+      "live_validation": "2026-12-14: production nodemon --count 1 with site inventory; all five metrics verified live. Configured SMC uses 3 GETs, KAYTUS uses 1; unconfigured SMC also verified after identity discovery.",
       "unverified_scope": [
         "writes",
         "unlisted firmware and topology"

@@ -6,6 +6,7 @@ from pathlib import Path
 
 from . import model, redfish_snapshot, runtime, scan
 from .arguments import INFO_COMMANDS, SENSOR_COMMANDS
+from .caps import tray_monitor
 from .cli import Options, _apply_redfish_defaults, _inventory_path
 from .config import DEFAULT_TIMEOUT
 from .errors import NodetoolsError
@@ -42,6 +43,13 @@ def dump(args):
     user, password = runtime._resolve_creds(host, options)
     metadata = {key: host.vars[key] for key in _METADATA if host.vars.get(key)}
     metadata["role"] = host.role
+    extra_paths = list(args.path)
+    plan = tray_monitor.layout(metadata)
+    if plan in ("smc300", "nvl"):
+        extra_paths.append(tray_monitor.GPU_PATH)
+    elif plan == "kaytus":
+        extra_paths.append(tray_monitor.BASE + "1/ThresholdSensors")
+    extra_paths = list(dict.fromkeys(extra_paths))
     def progress(elapsed, completed, active, pending):
         print(f"Redfish dump {host.name}: {elapsed:.0f}/{args.seconds:g}s, "
               f"{completed}/{args.max_requests} completed, {active} active, {pending} queued",
@@ -50,7 +58,7 @@ def dump(args):
     try:
         snapshot = redfish_snapshot.capture(
             host.address, factory, metadata, (host.name, host.address, user, password),
-            workers=args.workers, seconds=args.seconds, limit=args.max_requests, extra_paths=args.path,
+            workers=args.workers, seconds=args.seconds, limit=args.max_requests, extra_paths=extra_paths,
             progress=progress if show_progress else None,
         )
     except KeyboardInterrupt:

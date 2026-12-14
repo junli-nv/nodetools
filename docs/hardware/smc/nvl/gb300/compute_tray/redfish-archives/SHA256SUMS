@@ -1,3 +1,4 @@
 1f2b527cfcaa06d72c77d3e6cf4cd4598afa18f529b470d393ceb9fa04b0ce10  MANIFEST.json
-3d529bc1c88e317f129e20ee92dc1cb124dee674ffea3f00db588177fd4a90b4  manifests/compute/gb-nvl.json
+5b363ec205300dee95486082cf62f5d5474f4aeca7b90c41c004c2977b438153  manifests/compute/gb-nvl.json
 489c18c9d1f791479027d2f89407010c0f1cc4b484aff4e27749957b24d1fd0f  smc-nvl-gb300-gb-nvl-bmc-70.02.02.01-20261128.redfish.json.gz
+753710407fcbf86b136af5eadd7c1bf09041f29f64b9f276dd1cfce375ee32a7  smc-nvl-gb300-gb-nvl-bmc-70.02.02.01-20261214.redfish.json.gz

@@ -158,3 +158,24 @@ Retained limitations: SMC detailed inventory exceeded the default 60-second node
 Existing saved evidence was sufficient for the requested reads and BIOS review; unrelated collection was stopped. A sanitized two-response PSU regression fixture preserves the observed alias defect and is explicitly not a full device backup.
 
 2026-12-13 follow-up: per-setting opt previews returned 0 on KAYTUS BMC 2.03.ef and 2.03.ee / BIOS 04.00.07, with 11 GETs each in 3.684/4.000s. Seven targets were planned; LLC Dead Line Alloc, Stale AtoS and unconfirmed EPB encoding were explicitly excluded. The earlier missing-description preview blocker is resolved. No live BIOS writes, reboot or performance testing occurred.
+
+
+### 2026-12-14: SMC B300 / Aivres-KAYTUS nodemon gaps
+
+Starting revision: 0ba1c8e. Six representatives used the existing site inventory
+and one production nodemon sample. Coverage includes SMC 01.12.02.03/BIOS 2.0,
+01.07.04.00/BIOS 2.0 and 1.5, 01.12.05.00/BIOS 2.0, and KAYTUS 2.03.ef/2.03.ee.
+All six returned inlet, node watts, GPU watts and minimum/maximum RPM in 2.099s.
+Configured SMC used 3 GETs, KAYTUS 1; an unconfigured SMC used 8 after identity
+discovery, and its CSV was also verified. No BMC writes occurred.
+
+Fixed hardcoded missing SMC B300 GPU power and standard chassis selections
+falling back to legacy monitoring. Missing optional GPU watts now produce NA
+without a sample error. Other required metrics remain independently checked;
+zero RPM is preserved. Known-layout exports prioritize the missing dependency.
+
+Updated normal machine Redfish archive versions, with immutable originals and
+distinct original/supplemental times retained; no command-specific archive type.
+The analogous SMC NVL archive gap was filled from existing matching-firmware
+evidence without new NVL hardware access. This is representative read-only
+coverage, not proof that every device is healthy or new whole-model acceptance.

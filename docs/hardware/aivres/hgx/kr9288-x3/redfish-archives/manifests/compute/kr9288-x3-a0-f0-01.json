@@ -52,11 +52,9 @@
         },
         {
           "capability": "monitor",
-          "readings": 10,
+          "readings": 5,
           "exact_get_paths": [
-            "/redfish/v1/Chassis/1/Power",
-            "/redfish/v1/Chassis/1/ThresholdSensors",
-            "/redfish/v1/Chassis/1/Thermal"
+            "/redfish/v1/Chassis/1/ThresholdSensors"
           ],
           "system_model": "KR9288-X3-A0-F0-01"
         }
@@ -84,6 +82,18 @@
             "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard38/NetworkPorts/1": null,
             "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard42/NetworkPorts/1": null
           }
+        }
+      ],
+      "historical_verified_replays": [
+        {
+          "capability": "monitor",
+          "readings": 10,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/1/Power",
+            "/redfish/v1/Chassis/1/ThresholdSensors",
+            "/redfish/v1/Chassis/1/Thermal"
+          ],
+          "system_model": "KR9288-X3-A0-F0-01"
         }
       ]
     }

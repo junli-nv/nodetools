@@ -1364,4 +1364,6 @@ Collect evidence to support the requested development, diagnosis and reproducibl
 
 See `caps/tray_monitor.py`. Match HGX by inventory system_model. Kaytus KR9288 uses ThresholdSensors once. SMC SYS-822GS-NBRT and NB3RT use Thermal and Power. SMC NVL GB300 uses expanded chassis sensors and the HMC TotalGPU sensor. Keep zero RPM and exclude percent. Never change power sources between samples.
 
-For SMC HGX, leave GPU_W null until verified. Capture BMC/HMC versions and idle/load samples. Check existing responses first, then one aggregate HMC, OEM or telemetry GET. Compare with all GPU board watts in the same time window. Exclude limits and duplicate memory power. Validate B200 and B300 separately. Update fixtures, request budgets and replay tests before enabling.
+SMC B300 GPU power is verified on four representative firmware/BIOS combinations. For B200, leave GPU_W null until independently verified. Capture BMC/HMC versions and idle/load samples. Check existing responses first, then one aggregate HMC, OEM or telemetry GET. Compare with all GPU board watts in the same time window. Exclude limits and duplicate memory power. Validate B200 and B300 separately. Update fixtures, request budgets and replay tests before enabling.
+
+Optional GPU power: missing, null or unavailable values produce NA without GPU_W unavailable or a sample failure. Required inlet, node power and RPM failures remain independent. Standard chassis selections retain the five-metric route.
