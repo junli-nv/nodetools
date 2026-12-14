@@ -53,22 +53,16 @@ def value(row, unit=None, kind=None, field="Reading"):
 
 
 def collect(device, plan):
-    errors = []
-
-    def fetch(path, optional=False):
+    def fetch(path):
         try:
             data = device.redfish.get(path)
         except AuthError:
             raise
-        except NodetoolsError as exc:
-            if not optional:
-                errors.append(str(exc))
+        except NodetoolsError:
             return {}
         ident = data.get("@odata.id", path) if isinstance(data, dict) else None
         if (not isinstance(data, dict) or "error" in data or not isinstance(ident, str)
                 or ident.split("?")[0] != path.split("?")[0]):
-            if not optional:
-                errors.append("unavailable " + path)
             return {}
         return data
 
@@ -86,7 +80,7 @@ def collect(device, plan):
         rows = index(fetch(path).get("Members"), "Id")
         inlet = value(rows.get("Chassis_0_Front_IO_Temp_0", {}), "Cel", "Temperature")
         power = value(rows.get("Chassis_0_TotalHSC_Power_0", {}), "W", "Power")
-        total = fetch(GPU_PATH, optional=True)
+        total = fetch(GPU_PATH)
         gpu = value(total, "W", "Power") if total.get("Id") == GPU else None
         fans = [value(rows.get(f"Chassis_0_FAN_{i}_{side}", {}), "RPM", "Rotational")
                 for i in range(1, 9) for side in ("FRONT", "REAR")]
@@ -101,20 +95,15 @@ def collect(device, plan):
         power = value(controls.get("System Power Control", {}), field="PowerConsumedWatts")
         gpu = None
         if plan == "smc300":
-            total = fetch(GPU_PATH, optional=True)
+            total = fetch(GPU_PATH)
             gpu = value(total, "W", "Power") if total.get("Id") == GPU else None
         fans = [value(row, "RPM") for row in index(thermal.get("Fans")).values()]
         paths = [path, power_path, GPU_PATH if plan == "smc300" else None, path, path]
 
     speeds = [v for v in fans if v is not None]
-    expected = {"kaytus": 40, "smc200": 5, "smc300": 6, "nvl": 16}[plan]
-    if len(speeds) != expected:
-        errors.append(f"valid RPM readings {len(speeds)}/{expected}")
     readings = []
     values = inlet, power, gpu, min(speeds, default=None), max(speeds, default=None)
     for (kind, key, unit), reading, source in zip(FIELDS, values, paths):
-        if reading is None and source and kind not in ("gpu_power", "fan_min", "fan_max"):
-            errors.append(key + " unavailable")
         readings.append(dict(kind=kind, id=key, name=key, value=reading, unit=unit,
                              source=source, estimated=False, available=reading is not None))
-    return readings, "; ".join(errors) or None
+    return readings, None

@@ -41,7 +41,7 @@ class TrayMonitor(unittest.TestCase):
                          {"Name": "B", "Reading": 800, "ReadingUnits": "RPM"}]}
         get = Mock(side_effect=[data, None])
         rows, error = mon.collect(SimpleNamespace(redfish=SimpleNamespace(get=get)), "smc200")
-        self.assertTrue(error)
+        self.assertIsNone(error)
         self.assertEqual([r["value"] for r in rows], [None, None, None, 0, 800])
 
     def test_csv_rounding(self):
@@ -150,3 +150,56 @@ def test_machine_export_prioritizes_known_monitor_resource(tmp_path, monkeypatch
     monkeypatch.setattr(redfish_snapshot, "capture", capture)
     monkeypatch.setattr(redfish_cli.scan, "read_identity", lambda *args: {})
     assert redfish_cli.dump(args) == 0
+
+
+@pytest.mark.parametrize("plan", ["smc200", "smc300", "kaytus", "nvl"])
+@pytest.mark.parametrize("failure", ["missing", "read-error"])
+def test_every_missing_monitor_value_is_na_without_extra_error(plan, failure):
+    from nodetools_runtime.errors import NodetoolsError
+    def get(path):
+        if failure == "read-error":
+            raise NodetoolsError("reading unavailable")
+        return None
+    readings, error = mon.collect(SimpleNamespace(redfish=SimpleNamespace(get=get)), plan)
+    assert error is None and len(readings) == 5
+    assert all(row["value"] is None and not row["available"] for row in readings)
+
+@pytest.mark.parametrize("missing,unavailable", [
+    ("Temperatures", {"inlet"}), ("PowerControl", {"node_power"}),
+    ("Fans", {"fan_min", "fan_max"}),
+])
+def test_other_missing_columns_preserve_available_monitor_values(missing, unavailable):
+    data = saved("hgx_b300_smc_01120203")
+    path = mon.BASE + ("1/Power" if missing == "PowerControl" else "1/Thermal")
+    data[path].pop(missing)
+    readings, error = mon.collect(SimpleNamespace(redfish=SimpleNamespace(get=data.get)), "smc300")
+    assert error is None
+    assert {row["kind"] for row in readings if row["value"] is None} == unavailable
+
+def test_absent_fans_preserve_real_zero_power_without_an_extra_line():
+    data = saved("hgx_b300_smc_01120203")
+    for fan in data[mon.BASE + "1/Thermal"]["Fans"]:
+        fan["Status"] = {"State": "Absent"}
+    for control in data[mon.BASE + "1/Power"]["PowerControl"]:
+        if control["Name"] == "System Power Control":
+            control["PowerConsumedWatts"] = 0
+    data.pop(mon.GPU_PATH)
+    readings, error = mon.collect(SimpleNamespace(redfish=SimpleNamespace(get=data.get)), "smc300")
+    assert error is None
+    assert [row["value"] for row in readings][1:] == [0, None, None, None]
+
+
+def test_cli_all_unavailable_fields_are_one_na_row(tmp_path, monkeypatch, capsys):
+    from nodetools_runtime import cli, runtime, model
+    def build(host, *args, **kwargs):
+        return model.Device(host, redfish_factory=lambda _: SimpleNamespace(
+            get=lambda path: None, close=lambda: None), ipmi_factory=lambda _: None)
+    monkeypatch.setattr(runtime, "build_device", build)
+    inventory = tmp_path / "inventory.ini"
+    inventory.write_text("[compute]\nnode host=192.0.2.1\n[compute:vars]\n"
+                         "platform=hgx\noem=smc\ngeneration=b300\nsystem_model=SYS-822GS-NB3RT\n")
+    assert cli.main(["nodemon", "node", "-i", str(inventory)]) == 0
+    output = capsys.readouterr()
+    assert output.err == ""
+    row, = csv.DictReader(io.StringIO(output.out))
+    assert [row[key] for _, key, _ in mon.FIELDS] == ["NA"] * 5

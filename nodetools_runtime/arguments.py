@@ -709,7 +709,7 @@ def build_parser():
     add_examples(lst, "nodelist --by-group", "nodelist --by-group --group SMC-L1POD2",
                  "nodelist 'HGX[390-394]' --long")
     add_examples(pg, "nodeping 'HGX[390-394]'", "nodeping HGX390 --long --timeout 3", "nodeping HGX390 --json")
-    mon.description = (mon.description or "") + "\nGPU power is optional: unavailable values are NA without a sample error."
+    mon.description = (mon.description or "") + "\nUnavailable monitor readings are NA without extra missing-value messages."
     add_examples(mon, "nodemon 'HGX[390-394]'", "nodemon HGX390 --count 3 --interval 5 --timeout 20")
     add_examples(cs, "nodeconsole HGX390 open", "nodeconsole HGX390 open --console",
                  "nodeconsole HGX390 close --timeout 20")

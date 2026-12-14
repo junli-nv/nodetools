@@ -1179,7 +1179,7 @@ HPE DL380/iLO 6 v1.80 实测：开关 PATCH 返回 InterfaceDisabledResetRequire
 | SMC SYS-822GS-NB3RT | `1/Thermal`, `1/Power`, `HGX_Chassis_0/Sensors/HGX_Chassis_0_TotalGPU_Power_0` | B300: 6 RPM groups; measured total GPU watts / 实测总 GPU 功耗 |
 | SMC NVL GB300 | `Chassis_0/Sensors?$expand=.`、`HGX_Chassis_0/Sensors/HGX_Chassis_0_TotalGPU_Power_0` | 前部 IO 温度、TotalHSC、16 路 RPM、GPU 总功率 |
 
-`INLET_C` 固定使用机箱入风或已验证的近似点。`POWER_W` 优先整机，其次完整 PSU 输入之和，最后才是明确标注的 GPU 总和。每个机型只选一种。`GPU_W` 单列，只统计 GPU，避免重复加显存功率。`FAN_MIN/FAN_MAX` 仅按有效 RPM 取极值，保留 0，排除百分比和缺失项。预期项缺失时保留其他读数、报错并返回非零。未支持的 GPU 列留空值，不判故障。
+`INLET_C` 固定使用机箱入风或已验证的近似点。`POWER_W` 优先整机，其次完整 PSU 输入之和，最后才是明确标注的 GPU 总和。每个机型只选一种。`GPU_W` 单列，只统计 GPU，避免重复加显存功率。`FAN_MIN/FAN_MAX` 仅按有效 RPM 取极值，保留 0，排除百分比和缺失项。五项读数缺失时对应列显示 NA，保留其他有效值，不单独打印缺值或数量提示，不因此判采样失败。
 
 ### SMC HGX GPU_W 验证范围
 
@@ -1188,4 +1188,4 @@ HPE DL380/iLO 6 v1.80 实测：开关 PATCH 返回 InterfaceDisabledResetRequire
 3. 同一时间窗对照全部 GPU 的板卡功率之和，检查单位、采样周期、卡数和负载变化，排除功率上限、整机功率及重复项。只在完整且口径一致时启用。两种 HGX 型号分别验证。
 4. 在 `tray_monitor.py` 固定路径和字段，保留缺值测试。更新脱敏样本、`docs/certified-reads.json`、请求数与实测耗时。运行 `python3 -m unittest discover -s tests -p test_tray_monitor.py`，再验证批量、缺卡及连续采样。归档回放和实机验收分别记录。
 
-GPU 功耗为可选读数：缺失或不可用时仅显示 NA，不输出 GPU_W unavailable，不导致采样失败。B300 已验证总 GPU 传感器，B200 尚未验证；标准机箱选择仍走五指标流程。机器 Redfish 快照补齐缺失响应，保留原始和补充时间，不另建按命令划分的快照。
+五项监控读数统一处理：缺失或不可用时仅显示 NA，不输出 unavailable 或 valid RPM readings 提示，不导致采样失败。B300 已验证总 GPU 传感器，B200 尚未验证；标准机箱选择仍走五指标流程。机器 Redfish 快照补齐缺失响应，保留原始和补充时间，不另建按命令划分的快照。

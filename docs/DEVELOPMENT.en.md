@@ -1366,4 +1366,4 @@ See `caps/tray_monitor.py`. Match HGX by inventory system_model. Kaytus KR9288 u
 
 SMC B300 GPU power is verified on four representative firmware/BIOS combinations. For B200, leave GPU_W null until independently verified. Capture BMC/HMC versions and idle/load samples. Check existing responses first, then one aggregate HMC, OEM or telemetry GET. Compare with all GPU board watts in the same time window. Exclude limits and duplicate memory power. Validate B200 and B300 separately. Update fixtures, request budgets and replay tests before enabling.
 
-Optional GPU power: missing, null or unavailable values produce NA without GPU_W unavailable or a sample failure. Required inlet, node power and RPM failures remain independent. Standard chassis selections retain the five-metric route.
+Optional GPU power: missing, null or unavailable values produce NA without GPU_W unavailable or a sample failure. All five unavailable readings are NA without extra missing-value messages or sample failures. Standard chassis selections retain the five-metric route.
