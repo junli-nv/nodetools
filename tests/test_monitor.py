@@ -140,3 +140,28 @@ def test_wistron_monitor_uses_direct_power_sensor_and_pdb_hsc():
     assert [(row["id"], row["value"]) for row in monitor._supplies(device)] == [
         ("0", 810), ("1", None),
     ]
+
+
+def test_wistron_csv_rounding_and_missing_sample(monkeypatch, capsys):
+    host = Host("tray", variables={"oem": "wistron", "platform": "nvl", "generation": "gb300"},
+                groups=["compute"])
+    inventory = SimpleNamespace(default=lambda key, value: value, default_bool=lambda key, value: value)
+    monkeypatch.setattr(cli.Inventory, "from_file", lambda _: inventory)
+    monkeypatch.setattr(cli, "_role_hosts", lambda *_: [host])
+
+    def stream(self, selected):
+        yield dict(name="tray", readings=[
+            dict(kind="inlet", value=23.375), dict(kind="node_power", value=1373.80368),
+            dict(kind="psu", id="1", value=735.981595), dict(kind="psu", id="2", value=662.5),
+        ], error=None)
+        yield dict(name="tray", readings=[], error="NodetoolsError: incomplete monitor data: unavailable readings=X")
+        yield dict(name="tray", readings=[], error="AuthError: denied")
+
+    monkeypatch.setattr(cli.Runner, "stream", stream)
+    assert cli.main(["nodemon", "tray"]) == 1
+    captured = capsys.readouterr()
+    rows = list(csv.DictReader(io.StringIO(captured.out)))
+    assert [rows[0][k] for k in ("TEMP_INLET_C", "POWER_NODE_W", "PSU_1_W", "PSU_2_W")] == [
+        "23", "1374", "736", "663"]
+    assert set(list(rows[1].values())[3:]) == {"NA"}
+    assert captured.err == "tray: AuthError: denied\n"

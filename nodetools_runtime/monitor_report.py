@@ -11,10 +11,6 @@ _MODEL_PSU_SLOTS = {
 }
 
 
-def _number(value):
-    return "NA" if value is None else format(value, ".12g")
-
-
 def _slot_order(slot):
     return (0, int(slot), slot) if slot.isascii() and slot.isdecimal() else (1, slot, "")
 
@@ -37,7 +33,7 @@ class MonitorCSV:
             elif item["kind"] == "node_power":
                 power = value
             elif item["kind"] == "psu":
-                psus[str(item["id"])] = _number(value)
+                psus[str(item["id"])] = _integer(value)
 
         if self.slots is None:
             model = (result.get("model") or "").upper()
@@ -53,7 +49,7 @@ class MonitorCSV:
         other = {slot: psus[slot] for slot in psus.keys() - set(self.slots)}
         self.writer.writerow([
             result["timestamp"], result["name"], result.get("model") or "NA",
-            _number(inlet), _number(power), *(psus.get(slot, "NA") for slot in self.slots),
+            _integer(inlet), _integer(power), *(psus.get(slot, "NA") for slot in self.slots),
             json.dumps(other, sort_keys=True, separators=(",", ":")) if other else "NA",
         ])
         self.stream.flush()

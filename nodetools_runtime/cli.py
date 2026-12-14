@@ -540,7 +540,8 @@ def _cmd_monitor(args):
                     table.write(result)
                 if result["error"]:
                     exit_code = 1
-                    if table is not None:
+                    if table is not None and not result["error"].startswith(
+                            ("NodetoolsError: incomplete monitor data:", "incomplete monitor data:")):
                         print("{}: {}".format(result["name"], result["error"]), file=sys.stderr)
             if index + 1 < args.count:
                 time.sleep(args.interval)
