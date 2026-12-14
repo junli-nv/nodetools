@@ -1,0 +1,32 @@
+import unittest
+
+from nodetools_runtime.report import render
+
+
+class ShelfReportTest(unittest.TestCase):
+    def setUp(self):
+        self.result = dict(name="s", cap="psu", role="powershelf",
+                           error="incomplete psu data", psu_slot_count=3,
+                           readings=[dict(id="2", health="Critical", value="in=0W"),
+                                     dict(id="0", health="OK", value="in=5W")])
+
+    def test_partial(self):
+        lines = ["s: 0,OK,in=5W", "s: 1,NA,NA", "s: 2,Critical,in=0W"]
+        self.assertEqual(render([self.result]), lines)
+        self.assertEqual(render([self.result], errors_only=True), lines[1:])
+        self.assertIn("Power Supply 1", render([self.result], details=True)[1])
+        self.assertTrue(self.result["error"])
+        self.assertEqual(len(self.result["readings"]), 2)
+
+    def test_empty(self):
+        self.result["readings"] = []
+        self.assertEqual(render([self.result]), [f"s: {i},NA,NA" for i in range(3)])
+
+    def test_ambiguous(self):
+        for ident in ("2", "unknown"):
+            self.result["readings"][1]["id"] = ident
+            self.assertEqual(render([self.result]), ["s: ERROR incomplete psu data"])
+
+    def test_auth(self):
+        self.assertEqual(render([dict(name="s", cap="psu", readings=[], error="HTTP 401")]),
+                         ["s: ERROR HTTP 401"])

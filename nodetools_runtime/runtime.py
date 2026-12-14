@@ -258,7 +258,12 @@ class Runner:
             from .caps.fixed import completeness_error
             incomplete = completeness_error(device, self.capability, readings)
             if incomplete:
-                return self._result(host, readings=readings, error=incomplete, device=device)
+                result = self._result(host, readings=readings, error=incomplete, device=device)
+                if host.role == "powershelf" and self.capability == "psu":
+                    layout = getattr(device.odm, "psu_legacy_slots", None)
+                    if layout:
+                        result["psu_slot_count"] = layout[2]
+                return result
             if not readings:
                 return self._result(
                     host, error="no readings (BMC unreachable or backend mismatch)", device=device

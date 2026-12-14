@@ -59,8 +59,28 @@ def _csv_fields(reading, fields):
     return stream.getvalue().rstrip("\r\n")
 
 
+def _partial_psu_rows(result):
+    """Only fill known bays. Keep ambiguous IDs as explicit layout errors."""
+    count = result["psu_slot_count"]
+    slots = [str(i) for i in range(count)]
+    by_id = {}
+    for row in result["readings"]:
+        ident = row.get("id")
+        if ident not in slots or ident in by_id:
+            return None
+        by_id[ident] = row
+    if len(by_id) == count:
+        return None
+    return [by_id.get(slot, {"id": slot, "name": "Power Supply " + slot,
+                             "health": "NA", "value": "NA"}) for slot in slots]
+
+
 def format_readings(result, details=False):
     lines = []
+    if result.get("psu_slot_count"):
+        rows = _partial_psu_rows(result)
+        if rows is not None:
+            result = dict(result, readings=rows, error=None)
     if result.get("error"):
         lines.append("{}: ERROR {}".format(result["name"], result["error"]))
         return lines
