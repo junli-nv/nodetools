@@ -608,7 +608,7 @@ be enabled in repository settings for GitHub to block merges on failure.
 Validated in this review:
 - Supermicro GB NVL / GB300, BMC `70.02.02.01`: `nodepsu` directly reads
   `PDB_0_HSC_0_Pwr_0` and `PDB_0_HSC_1_Pwr_0`; two GETs, two tray DC HSC inputs.
-  These are not rack AC PSU modules. Separately verified fan/temp/inlet/monitor reads use 1/9/1/4 GETs and return 24/50/1/4 rows. Writes remain unverified.
+  These are not rack AC PSU modules. Separately verified fan/temp/inlet/monitor reads use 1/9/1/2 GETs and return 24/50/1/5 rows. Writes remain unverified.
 - Lite-On PF-1333-7RB and PF-1333-9RB, PMC CM-14MP-1RB / `r1.3.9`:
   retain separate hardware evidence while reusing the verified layout.
   With `platform=nvl`, `oem=liteon`, `generation=gb300`, fan and default PSU
@@ -1031,8 +1031,8 @@ Only BMC access is required, so run this check before OS deployment.
 
 | B300 model | Verified BMC firmware | Compute MAC rows / GETs | `nodemon` GETs |
 | --- | --- | ---: | ---: |
-| Supermicro SYS-822GS-NB3RT | 01.07.04.00, 01.12.02.03, 01.12.05.00 | 6 / 1 | 9 |
-| Aivres/KAYTUS KR9288-X3-A0-F0-01 | 2.03.ee, 2.03.ef | 12 / 30 | 3 |
+| Supermicro SYS-822GS-NB3RT | 01.07.04.00, 01.12.02.03, 01.12.05.00 | 6 / 1 | 2 |
+| Aivres/KAYTUS KR9288-X3-A0-F0-01 | 2.03.ee, 2.03.ef | 12 / 30 | 1 |
 
 Supermicro reads system EthernetInterfaces. Aivres/KAYTUS reads ports and
 device functions from chassis NetworkAdapters. See `certified-reads.json` for
@@ -1359,3 +1359,9 @@ Collect evidence to support the requested development, diagnosis and reproducibl
 - Distinguish exporter omissions from device limitations. Fix missing link/page handling and add regressions. Preserve evidence for unsupported interfaces, firmware errors, permission limits and bounded retry failures; state affected capabilities and unverified conclusions. Delivery with explicit gaps is allowed; do not label it a complete backup or completed acceptance of affected capabilities.
 - A saved file, exhausted budget or passing subset of replays does not establish scoped completeness. Record scope, exclusions, missing/failed paths, HTTP status and stop reasons. Bound retries to avoid wasting time, BMC capacity and storage.
 - Publish only reusable sanitized evidence, scope manifests, checksums and executable replays. Keep provenance, raw responses and sensitive material restricted. Commit/push evidence with its code, documentation and tests rather than repeatedly leaving avoidable recollection to the user.
+
+## Five-metric nodemon reads
+
+See `caps/tray_monitor.py`. Match HGX by inventory system_model. Kaytus KR9288 uses ThresholdSensors once. SMC SYS-822GS-NBRT and NB3RT use Thermal and Power. SMC NVL GB300 uses expanded chassis sensors and the HMC TotalGPU sensor. Keep zero RPM and exclude percent. Never change power sources between samples.
+
+For SMC HGX, leave GPU_W null until verified. Capture BMC/HMC versions and idle/load samples. Check existing responses first, then one aggregate HMC, OEM or telemetry GET. Compare with all GPU board watts in the same time window. Exclude limits and duplicate memory power. Validate B200 and B300 separately. Update fixtures, request budgets and replay tests before enabling.

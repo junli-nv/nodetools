@@ -894,8 +894,8 @@ NVSwitch 和 Power Shelf 选至少一台代表设备，各跑一遍适用的只�
 
 | B300 机型 | 已验收 BMC 固件 | 计算托盘 MAC 行数 / GET | `nodemon` GET |
 | --- | --- | ---: | ---: |
-| Supermicro SYS-822GS-NB3RT | 01.07.04.00、01.12.02.03、01.12.05.00 | 6 / 1 | 9 |
-| Aivres/KAYTUS KR9288-X3-A0-F0-01 | 2.03.ee、2.03.ef | 12 / 30 | 3 |
+| Supermicro SYS-822GS-NB3RT | 01.07.04.00、01.12.02.03、01.12.05.00 | 6 / 1 | 2 |
+| Aivres/KAYTUS KR9288-X3-A0-F0-01 | 2.03.ee、2.03.ef | 12 / 30 | 1 |
 
 Supermicro 使用系统 EthernetInterfaces，Aivres/KAYTUS 使用机箱 NetworkAdapters 的端口及设备功能。
 每个固件组合的 GET 顺序、读数和脱敏 fixture 见 `certified-reads.json`。这两款 B300 可以用
@@ -1167,3 +1167,22 @@ HPE DL380/iLO 6 v1.80 实测：开关 PATCH 返回 InterfaceDisabledResetRequire
 - 区分代码漏采与设备限制：链接/分页/导出代码遗漏应修复并增加回归；接口不支持、固件报错、权限限制或合理重试后仍不可达时，保存失败证据，说明受影响功能及未验证结论。允许交付明确标注缺口的资料，不得冒称完整备份或完成相关验收。
 - 预算耗尽、文件已保存或部分回放通过，均不能证明所需范围完整。记录采集范围、排除项、缺失/失败路径、HTTP 状态和停止原因；重试应有边界，避免无效消耗时间、BMC 负载与存储。
 - 入库只保留有复用价值的脱敏资料、范围清单、校验和及可执行回放；来源、原始响应和敏感内容保留于受限记录。归档与相应代码、文档、测试一起提交推送，不把本应本次解决的漏采反复留给用户。
+
+## nodemon 五项批量巡检与 SMC 实机验证
+
+入口沿用 `nodemon`。采集逻辑见 `nodetools_runtime/caps/tray_monitor.py`，CSV 见 `TrayCSV`。按清单 `system_model` 匹配 HGX，按 `platform=nvl oem=smc generation=gb300` 匹配 NVL。每个采样周期只读下列固定资源，前缀为 `/redfish/v1/Chassis/`。不遍历、不运行时切换功率来源。
+
+| 机型 | 相对路径 | 指标来源 |
+|---|---|---|
+| Kaytus KR9288-X3-A0-F0-01 | `1/ThresholdSensors` | `Inlet_Temp`、`Total_Power`、`GPU_Total_Power`、40 路 `FAN0_F_Speed` 至 `FAN19_R_Speed` |
+| SMC SYS-822GS-NBRT、SYS-822GS-NB3RT | `1/Thermal`、`1/Power` | `Inlet Temp`、`System Power Control.PowerConsumedWatts`，B200/B300 分别为 5/6 组 RPM，含电源风扇组。GPU_W 暂为 NA |
+| SMC NVL GB300 | `Chassis_0/Sensors?$expand=.`、`HGX_Chassis_0/Sensors/HGX_Chassis_0_TotalGPU_Power_0` | 前部 IO 温度、TotalHSC、16 路 RPM、GPU 总功率 |
+
+`INLET_C` 固定使用机箱入风或已验证的近似点。`POWER_W` 优先整机，其次完整 PSU 输入之和，最后才是明确标注的 GPU 总和。每个机型只选一种。`GPU_W` 单列，只统计 GPU，避免重复加显存功率。`FAN_MIN/FAN_MAX` 仅按有效 RPM 取极值，保留 0，排除百分比和缺失项。预期项缺失时保留其他读数、报错并返回非零。未支持的 GPU 列留空值，不判故障。
+
+### 拿到 SMC HGX 后如何补 GPU_W
+
+1. 记录型号、BMC/HMC 固件和 GPU 数。先用 `./nodemon HOST --json` 核对当前值，分别保存空闲和稳定负载下的 Redfish 快照。现有归档未发现 GPU 总功率，不能据此断定硬件不支持。
+2. 离线检查 Thermal、Power、OEM、Sensors、TelemetryService/MetricReports 和 BMC 代理的 HMC 资源。优先复用现有响应，次选一个聚合 GET。NVL 的 TotalGPU 路径仅作线索。逐卡 GET 仅用于验证。
+3. 同一时间窗对照全部 GPU 的板卡功率之和，检查单位、采样周期、卡数和负载变化，排除功率上限、整机功率及重复项。只在完整且口径一致时启用。两种 HGX 型号分别验证。
+4. 在 `tray_monitor.py` 固定路径和字段，保留缺值测试。更新脱敏样本、`docs/certified-reads.json`、请求数与实测耗时。运行 `python3 -m unittest discover -s tests -p test_tray_monitor.py`，再验证批量、缺卡及连续采样。归档回放和实机验收分别记录。

@@ -54,6 +54,7 @@ COMMAND_ALIASES = {"list": "nodelist", "ping": "nodeping"}
 NODE_PROGRAMS = (
     tuple(SENSOR_COMMANDS)
     + tuple(INFO_COMMANDS)
+    + ("nvswhc", "nvswuphy")
     + ("nodelist", "nodeping", "nodeconsole", "nodemon", "nodealive")
 )
 
@@ -480,6 +481,23 @@ def build_parser():
     _add_output_options(alive)
     add_examples(alive, "nodealive HGX390 --timeout 20 --node-timeout 60", "nodealive 'HGX[390-394]' --slurm --json")
 
+    for name in ("nvswhc", "nvswuphy"):
+        desc = ("Check NVOS health over SSH" if name == "nvswhc" else
+                "Read all ACP modes or enable, apply, save and verify UPHY")
+        sw = sub.add_parser(name, help=desc, description=desc)
+        _add_read_opts(sw)
+        _add_output_options(sw)
+        sw.add_argument("noderange", nargs="?", help="NVSwitch hostlist")
+        sw.add_argument("--details", action="store_true", help="include individual checks or ports")
+        sw.add_argument("--errors-only", action="store_true", help="omit healthy results")
+        if name == "nvswhc":
+            sw.add_argument("--check", default="all",
+                            help="comma-separated version,health,app,link,uphy,env,partition,logs,rip")
+            sw.add_argument("--since", default="24h", help="log window such as 30m, 24h or 2d")
+        else:
+            sw.add_argument("action", nargs="?", choices=("status", "enable"), default="status")
+            sw.add_argument("--dry-run", action="store_true", help="preview enable without writes")
+
     for name, (role, subject) in SENSOR_COMMANDS.items():
         description = _COMMAND_HELP[subject]
         if role == "nvswitch":
@@ -574,7 +592,7 @@ def build_parser():
             add_examples(info, *examples)
 
     mon = sub.add_parser("nodemon", help="sample node temperature and power",
-                         description="Read inlet temperature, whole-node power, and per-PSU input watts.\n"
+                         description="Read inlet, node and GPU watts, and fan RPM range on supported trays.\n"
                                      "Each completed node is printed immediately. The default is one CSV sample.")
     mon.add_argument("noderange", nargs="?", metavar="HOSTS", help="hostlist expression (defaults to every compute host)")
     _add_read_opts(mon)

@@ -1,5 +1,13 @@
 """Translations for help text. Keep executable examples in the parser."""
 MESSAGES = {
+    "Check NVOS health over SSH": "通过 SSH 检查 NVOS 健康状态",
+    "Read all ACP modes or enable, apply, save and verify UPHY": "查询全部 ACP，或启用、应用、保存并验证 UPHY",
+    "NVSwitch hostlist": "NVSwitch 主机列表",
+    "include individual checks or ports": "显示各检查项或端口状态",
+    "omit healthy results": "只显示异常或未知结果",
+    "comma-separated version,health,app,link,uphy,env,partition,logs,rip": "用逗号分隔 version,health,app,link,uphy,env,partition,logs,rip",
+    "log window such as 30m, 24h or 2d": "日志时间范围，例如 30m、24h 或 2d",
+    "preview enable without writes": "预览启用计划，不写入配置",
     'Firmware registry required. Manual --set remains available.': '要求固件提供属性注册表；仍可使用 --set 手动修改。',
     'Aivres/KAYTUS: Intel SNC off; AMD NPS1; CPU virtualization off.': 'Aivres/KAYTUS：Intel 关闭 SNC；AMD 设置 NPS1；关闭 CPU 虚拟化。',
     'SMC: Intel only; OS controls EPB. SMC AMD opt is not implemented.': 'SMC：仅 Intel，EPB 由 OS 控制；SMC AMD 暂无 opt 配置。',
@@ -39,7 +47,7 @@ MESSAGES = {
     "status   Show the model-defined unit (RPM or percent), without switching on missing data.": "status   按机型固定显示 RPM 或百分比，缺失时不切换单位。",
     "show all fan sensors including PWM, with units and health": "显示含 PWM 在内的所有风扇传感器、单位及健康状态",
     "Read fan speeds or set an OEM fan mode.": "查询风扇转速或设置厂商风扇模式。",
-    "Read inlet temperature, whole-node power, and per-PSU input watts.": "采集入风温度、整机功耗和各 PSU 输入功率。",
+    "Read inlet, node and GPU watts, and fan RPM range on supported trays.": "在适配机型上采集进风温度、整机和 GPU 功耗及风扇转速范围。",
     "Read or change BIOS settings.": "查看或更改 BIOS 设置。",
     "Read or clear hardware event logs.": "查看或清理硬件事件日志。",
     "Read or control power.": "查看或控制电源。",

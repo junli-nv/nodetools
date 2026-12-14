@@ -94,6 +94,8 @@ def prepare(record, monkeypatch):
                 ident = "PDB_0_HSC_{}_Pwr_0".format(i)
                 data[PDB+ident] = {"Id":ident, "ReadingType":"Power",
                     "ReadingUnits":"W", "Reading":900.0, "Status":{"Health":"OK"}}
+        if record["fixture"] == "smc_gb300_monitor":
+            data.update(json.loads((ROOT / "tests/fixtures/certified/smc_gb300_gpu_power.json").read_text()))
     elif record["fixture"] == "nvidia_n5500_temp":
         data = json.loads((ROOT / "tests/fixtures/certified/nvidia_n5500_sensors.json").read_text())
     elif record["fixture"] == "nvidia_n5500_hsc":
@@ -141,7 +143,7 @@ def test_certified_read_uses_exact_runtime_request_contract(record, monkeypatch)
     counts = {
         "smc_gb300_psu": 2, "liteon_pf1333_psu": 1, "liteon_pf1333_psu_details": 8,
         "smc_gb300_fan": 1, "smc_gb300_temp": 9,
-        "smc_gb300_inlet": 1, "smc_gb300_monitor": 4, "nvidia_n5500_temp": 3, "nvidia_n5500_hsc": 1,
+        "smc_gb300_inlet": 1, "smc_gb300_monitor": 2, "nvidia_n5500_temp": 3, "nvidia_n5500_hsc": 1,
         "liteon_pf1333_fan": 1, "liteon_pf1333_temp": 1,
         "wistron_gb300_fan": 1, "wistron_gb300_psu": 2,
         "wistron_gb300_inlet": 1, "wistron_gb300_monitor": 4,
@@ -155,7 +157,7 @@ def test_certified_read_uses_exact_runtime_request_contract(record, monkeypatch)
         vendor = record["configuration"]["oem"]
         counts[record["id"]] = {
             "fan": 1, "temp": 1, "inlet": 1, "psu": 8 if vendor == "smc" else 1,
-            "monitor": 9 if vendor == "smc" else 3, "macs": 1 if vendor == "smc" else 30,
+            "monitor": 2 if vendor == "smc" else 1, "macs": 1 if vendor == "smc" else 30,
         }[record["capability"]]
     key = record["fixture"] if record["id"].startswith("liteon_pf1333_7rb_") else record["id"]
     assert record["request_count"] == counts[key]

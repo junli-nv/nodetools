@@ -207,6 +207,14 @@ class Runner:
                     raise NodetoolsError("nvswitch_sensor_backend must be nvos or bmc")
             if not host.address:
                 return self._result(host, error="no BMC address (missing from inventory)")
+            if self.capability == "monitor" and not self.options.action:
+                from .caps import tray_monitor
+                plan = tray_monitor.layout(host.vars)
+                if plan:
+                    device = (self.device_factory(host) if self.device_factory else
+                              build_device(host, self.options, load_profile=False))
+                    readings, error = tray_monitor.collect(device, plan)
+                    return self._result(host, readings=readings, error=error, device=device)
             device = self._device(host)
             if self.options.action:
                 module = oem.for_device(device, self.capability)

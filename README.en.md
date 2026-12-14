@@ -221,7 +221,7 @@ GBXX uses all three prefixes; BXX only needs `node*`.
 
 Compute-node `nodefan` lists speeds on one line per node. Choose the `nodefan` display unit during model onboarding. RPM is the default. Declare `fan_display_unit = "%"` only for models verified to expose only PWM or percentage. Missing RPM stays NA or an explicit error even when PWM is present. Never convert PWM or percentages to RPM. `nodefan NODE --details` lists all channels including PWM as ID, name, value, unit and health. Keep zero and missing RPM readings distinct. Health checks, summaries and JSON retain all channels. Use `check` for per-fan health and `--errors-only` to show exceptions. OEM adapters handle `auto` and `max`. On Netweb, `low` and `opt` set fixed 50% and 80% PWM, respectively. Run each tool with `--help` for action descriptions. Common options are listed below.
 
-`nodemon` Reads inlet temperature, whole-node power, and per-PSU input. Whole-node and PSU power are in watts, with units in the column names. The tool prefers reported PSU input watts, uses NA when conversion inputs are insufficient, and marks calculated readings as estimated in JSON. The default is one CSV sample per node, written as soon as it finishes. Missing values are NA and additional slots appear in PSU_OTHER_W. Use --count and --interval for repeated rounds (default interval: 5 seconds) and --format json for JSON Lines. Use nodefan for fan speeds.
+`nodemon` SMC GB300 NVL, SMC B200/B300 HGX and Kaytus B300 HGX use TIMESTAMP,NODE,MODEL,INLET_C,POWER_W,GPU_W,FAN_MIN,FAN_MAX (°C, W, RPM). SMC HGX GPU_W is NA. Mixed batches use this header. Legacy-only batches retain PSU columns. Use nodepsu for supply details. Supports --count, --interval and --json.
 
 On Lenovo GB300, `PSU_79_W` and `PSU_84_W` are the BMC's HSC0 and HSC1 power readings. If instantaneous node power is unavailable, `POWER_NODE_W` uses the BMC's chassis power average. JSON marks it with `aggregation: average`.
 
@@ -766,3 +766,21 @@ Check existing evidence before collecting. Fill only gaps affecting required cap
 Aivres/KAYTUS `nodebios NODE opt --dry-run` reports adopted settings and individual exclusions. KR9288 / BIOS 04.00.07 supports known value mappings when firmware option descriptions are absent. See the [settings and SPEC sources](docs/hardware/aivres/hgx/kr9288-x3/bios-profiles/README.md).
 
 The [AMI MegaRAC firmware adapter](nodetools_runtime/oem/vendors/ami/hgx.py) lives in the vendor tree; Redfish, IPMI and SSH communication lives in `transport/`.
+
+## NVSwitch health and UPHY
+
+Use NVOS inventory credentials and a switch with Python 3 and NVUE. Select hosts, `--group` or `--all`. Set `--jobs` for node concurrency. Each switch uses one SSH connection and up to four concurrent port reads.
+
+```bash
+./nvswhc sw01 --check version,health,app,link,env,partition
+./nvswhc sw01 --check logs,rip --since 24h --json
+./nvswhc sw01 --details --errors-only
+./nvswuphy sw01 status --details --errors-only
+./nvswuphy sw01 enable --dry-run
+```
+
+The default includes all checks. `logs` counts IB_TIMEOUT and HealthNG in available rotated logs using switch time. `rip` reads the kernel buffer with noninteractive sudo. Mixed versions raise a warning. Set `nvswitch_expected_apps=nmx-controller,nmx-telemetry` and `nvswitch_acp_count=144` per host to detect missing apps and trailing ports. Otherwise only discovered resources are checked.
+
+UPHY reads each port. The default node budget is at least 300 seconds. Override with `--node-timeout` and use `--timeout` per command. Unknown ports count separately. Any non-OK result exits 1.
+
+Omitting `--dry-run` stages only disabled ports, applies, saves and verifies. Preview lists targets only. Avoid concurrent changes after the pending diff check. Inspect failures before retrying. No automatic rollback, GPU reset or reboot occurs. Check firmware-specific follow-up requirements.

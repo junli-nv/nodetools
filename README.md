@@ -211,7 +211,7 @@ nodetemp --group compute --summary
 
 计算节点 `nodefan` 默认每节点一行列出转速。接入时按机型固定 `nodefan` 显示单位。默认 RPM，确认仅提供 PWM 或百分比的机型声明 `fan_display_unit = "%"`。RPM 缺失时显示 NA 或明确报错，即使仍有 PWM 也不切换单位。禁止把 PWM 或百分比换算成 RPM。`nodefan NODE --details` 按编号、名称、数值、单位、健康状态列出全部通道（含 PWM）。保留零转速和缺失值的区别。健康检查、汇总和 JSON 保留全部通道。`check` 逐风扇显示健康状态，配合 `--errors-only` 可只看异常。`auto` 和 `max` 由 OEM 适配器处理，Netweb 的 `low` 和 `opt` 分别固定为 50% 和 80% PWM。用各工具的 `--help` 查看动作含义，通用参数见下文。
 
-`nodemon` 只读采集进风温度、整机功耗和各 PSU 的输入读数。整机和 PSU 功耗统一以 W 为单位，只在列名标单位。优先使用 BMC 直接报告的输入功耗，换算所需读数不足时填 NA。JSON 用 estimated 标记换算值。默认采样一次，CSV 每节点一行，采完立即输出。缺测填 NA，额外槽位进入 PSU_OTHER_W。用 --count 和 --interval 指定轮数和轮间等待（默认 5 秒），用 --format json 输出 JSON Lines。风扇转速用 nodefan 查询。
+`nodemon` 适配的 SMC GB300 NVL、SMC B200/B300 HGX 和 Kaytus B300 HGX 输出 TIMESTAMP,NODE,MODEL,INLET_C,POWER_W,GPU_W,FAN_MIN,FAN_MAX，单位为 °C、W、RPM。SMC HGX 的 GPU_W 暂为 NA。混合批次使用同一表头。仅旧机型批次保留逐路 PSU 格式。逐路供电请用 nodepsu。支持 --count、--interval 和 --json。
 
 Lenovo GB300 的 `PSU_79_W` 和 `PSU_84_W` 是 BMC 的 HSC0 和 HSC1 功耗读数。整机瞬时功耗缺测时，`POWER_NODE_W` 使用 BMC 报告的机箱平均功耗，JSON 会标记 `aggregation: average`。
 
@@ -702,3 +702,21 @@ RemoteMedia HTTP/HTTPS 挂载/弹出、风扇 max/auto 均已独立实测通过�
 Aivres/KAYTUS `nodebios NODE opt --dry-run` 会列出逐项采用和未采用的原因；已支持 KR9288 / BIOS 04.00.07 在缺少固件选项说明时使用已知值映射。具体设置与 SPEC 来源见 [配置说明](docs/hardware/aivres/hgx/kr9288-x3/bios-profiles/README.md)。
 
 [AMI MegaRAC 固件适配](nodetools_runtime/oem/vendors/ami/hgx.py)统一放在厂商适配目录；Redfish、IPMI、SSH 通信实现放在 `transport/`。
+
+## NVSwitch 健康检查和 UPHY
+
+使用清单中的 NVSwitch OS 账号。交换机需要 Python 3 和 NVUE。显式选择主机、`--group` 或 `--all`。多个节点使用 `--jobs` 控制并发。每台设备一次 SSH 连接，最多同时读取 4 个端口。
+
+```bash
+./nvswhc sw01 --check version,health,app,link,env,partition
+./nvswhc sw01 --check logs,rip --since 24h --json
+./nvswhc sw01 --details --errors-only
+./nvswuphy sw01 status --details --errors-only
+./nvswuphy sw01 enable --dry-run
+```
+
+默认巡检包含全部检查。`logs` 统计 NVLSM 的 IB_TIMEOUT 和 syslog 的 HealthNG，按交换机本地时间读取可用的轮转日志。`rip` 检查当前内核缓冲区，需要免交互的 sudo 权限。版本不一致会告警。可按节点配置 `nvswitch_expected_apps=nmx-controller,nmx-telemetry` 和 `nvswitch_acp_count=144`。未配置时只检查发现的应用和端口，无法判断末尾端口是否缺失。
+
+UPHY 按端口读取，默认节点时限至少 300 秒，可用 `--node-timeout` 覆盖。`--timeout` 控制单次命令。未知项不计入关闭数量。异常、未知或失败时退出码为 1。
+
+去掉 `--dry-run` 会对已确认关闭的端口执行配置、应用、保存和回读。预览只列出目标。写入前检查待应用差异，操作期间请避免其他人同时修改配置。失败后先检查设备状态，工具不会自动回滚、重置 GPU 或重启计算托盘。请核对对应固件的后续要求。

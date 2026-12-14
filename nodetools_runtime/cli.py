@@ -33,7 +33,8 @@ from . import console
 from .diagnostics import debug
 from .errors import NodetoolsError
 from .inventory import Inventory
-from .monitor_report import MonitorCSV
+from .monitor_report import MonitorCSV, TrayCSV
+from .caps.tray_monitor import layout as tray_layout
 from .report import emit_timeout, format_inlet_temperature, render
 from .subjects import netboot
 from .subjects.vm import image_source
@@ -511,7 +512,9 @@ def _cmd_monitor(args):
 
     runner = Runner("monitor", options)
     table = None
-    if args.format != "json":
+    if args.format != "json" and any(tray_layout(host.vars) for host in hosts):
+        table = TrayCSV(sys.stdout)
+    elif args.format != "json":
         slot_layouts = {
             tuple(getattr(oem.for_device(model.Device(host)), "monitor_hsc_sensors", ()))
             for host in hosts
@@ -734,6 +737,12 @@ def main(argv=None):
             return _cmd_console(args)
         if command == "nodemon":
             return _cmd_monitor(args)
+        if command in ("nvswhc", "nvswuphy"):
+            from . import switch_cli
+            inv = Inventory.from_file(_inventory_path(args.inventory))
+            options = Options(args)
+            _apply_defaults(options, inv, args)
+            return switch_cli.run(args, options, _role_hosts(args, inv, "nvswitch"))
         if command in INFO_COMMANDS:
             return _cmd_info(args)
         if command in SENSOR_COMMANDS:
