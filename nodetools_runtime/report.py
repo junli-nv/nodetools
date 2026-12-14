@@ -69,13 +69,11 @@ def _partial_psu_rows(result):
         if ident not in slots or ident in by_id:
             return None
         by_id[ident] = row
-    if len(by_id) == count:
-        return None
     return [by_id.get(slot, {"id": slot, "name": "Power Supply " + slot,
                              "health": "NA", "value": "NA"}) for slot in slots]
 
 
-def format_readings(result, details=False):
+def format_readings(result, details=False, errors_only=False):
     lines = []
     if result.get("psu_slot_count"):
         rows = _partial_psu_rows(result)
@@ -86,6 +84,11 @@ def format_readings(result, details=False):
         return lines
     fields = _fields(result["cap"])
     for reading in result["readings"]:
+        if result.get("psu_slot_count"):
+            if errors_only and reading.get("health") == "OK" and reading.get("input_watts") is not None:
+                continue
+            if reading.get("value") in (None, ""):
+                reading = dict(reading, value="NA")
         if not details and result["cap"] == "fan" and _fan_unit(reading) == "%":
             reading = {**reading, "value": _fan_speed(reading)}
         if details and result["cap"] == "fan":
@@ -182,7 +185,10 @@ def render(results, summary=False, errors_only=False, details=False, fan_speeds=
         elif fan_speeds:
             block = format_fan_speeds(result)
         else:
-            block = format_readings(result, details=details)
+            block = format_readings(result, details=details, errors_only=errors_only)
+            if errors_only and result.get("psu_slot_count"):
+                lines.extend(block)
+                continue
         if errors_only:
             block = [line for line in block if "ERROR" in line or ",OK" not in line]
         lines.extend(block)
