@@ -115,9 +115,9 @@ def test_avr_legacy_psu_power_and_details():
     device.profile = {"caps": {"1": {"Power": True, "PowerSupplies": 0}}}
     assert psu.collect(device) == readings
     result = {"name": "cp-01", "cap": "psu", "readings": readings}
-    assert render([result]) == ["cp-01: 0,OK,in=0W/out=303.0W"]
+    assert render([result]) == ["cp-01: 0,OK,in=0W/out=303W"]
     assert render([result], details=True) == [
-        "cp-01: PSU_0,Great Wall,CRPS3200TW,00.01.02,OK,0,303.0"
+        "cp-01: PSU_0,Great Wall,CRPS3200TW,00.01.02,OK,0,303"
     ]
 
 

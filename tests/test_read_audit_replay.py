@@ -206,3 +206,43 @@ def test_gb300_field_resources():
             assert len(resources["/redfish/v1/UpdateService/FirmwareInventory?$expand=."]["body"]["Members"]) == 4
         if snap["device"].get("oem") == "wistron":
             assert resources["/redfish/v1/Systems/system"]["body"]["PowerState"] == "On"
+
+
+@pytest.fixture(autouse=True)
+def verify_rendered_sensors(monkeypatch):
+    """Exercise the display layer on actual sensor rows, including NVOS responses."""
+    import csv
+    import re
+    from nodetools_runtime import report
+
+    invoke = read_audit._invoke
+
+    def checked(host, case, options):
+        result = invoke(host, case, options)
+        cap = case["cap"]
+        if cap not in ("fan", "temp", "inlet", "psu") or result.get("error"):
+            return result
+        before = cli._json_readings(result)
+        for details in (False, True):
+            lines = report.render([result], details=details)
+            assert len(lines) == len(result["readings"])
+            for line, row in zip(lines, result["readings"]):
+                cells = next(csv.reader([line.split(": ", 1)[1]]))
+                if cap == "psu" and details:
+                    watts = cells[-2:]
+                    if row["id"] == "HSC-DC-IN":
+                        assert len(cells) == 4
+                        assert all(re.fullmatch(r"NA|-?\d+\.\d", v) for v in cells[1:3])
+                        watts = cells[-1:]
+                    assert all(re.fullmatch(r"NA|-?\d+", v) for v in watts)
+                elif cap == "psu":
+                    if cells[-1].startswith(("in=", "out=")):
+                        for part in cells[-1].split("/"):
+                            assert re.fullmatch(r"(in|out)=-?\d+(W|\.\d[AV])", part)
+                else:
+                    field = cells[2] if cap == "fan" else cells[-1]
+                    assert re.fullmatch(r"NA|-?\d+%?", field)
+        assert cli._json_readings(result) == before
+        return result
+
+    monkeypatch.setattr(read_audit, "_invoke", checked)

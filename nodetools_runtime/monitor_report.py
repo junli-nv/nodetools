@@ -1,13 +1,8 @@
 """Stream one compact CSV row per completed node sample."""
 
 import csv
-from decimal import Decimal, ROUND_HALF_UP
 
-
-def _integer(value):
-    if value is None:
-        return "NA"
-    return str(int(Decimal(str(value)).to_integral_value(rounding=ROUND_HALF_UP)))
+from .report import sensor_text
 
 
 class TrayCSV:
@@ -24,5 +19,5 @@ class TrayCSV:
     def write(self, result):
         values = {item["kind"]: item.get("value") for item in result["readings"]}
         self.writer.writerow([result["timestamp"], result["name"], result.get("model") or "NA",
-                              *(_integer(values.get(k)) for k in self.kinds)])
+                              *(sensor_text(values.get(k)) for k in self.kinds)])
         self.stream.flush()

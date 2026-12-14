@@ -324,8 +324,7 @@ Follow standard v1.4 LAYER-01, DATA-01 and INVENTORY-01. Keep vendor implementat
   from `BootOptions` in `oem/vendors/lenovo/nvl/gb300/compute_tray.py`, within that adapter's scope.
 - **Justify shared interface changes and verify compatibility.** Explain why the
   existing extension points are insufficient. Identify affected callers, adapters,
-  and external behavior. Prefer backward-compatible extensions. For an unavoidable
-  breaking change, document the migration path. Test the target model, add or run
+  and external behavior. Document migration when conventions change. Avoid compatibility-only options. Test the target model, add or run
   regression tests for affected existing implementations, and validate representative
   hardware as described in section 7. Record cases where hardware is unavailable.
   Results from one vendor apply to the models tested for that vendor.
@@ -1124,6 +1123,12 @@ The root `hardware/MANIFEST.json` uses schema 3 to locate all model/role indexes
 
 ## 8. Code style and commit conventions
 
+### CLI simplicity and sensor precision
+
+Add an option only for a concrete user need. When an agreed convention supersedes old behavior, update the implementation, help, documentation and tests together and explain the impact on callers. Do not add flags, wrappers, duplicate implementations or alternate output branches solely for legacy compatibility. Keep vendor differences in adapters and use one interface for equivalent operations.
+
+Use report.sensor_text for default sensor text, detail rows and CSV. Round decimal ties away from zero. Show whole watts, degrees Celsius, RPM and percentages. Show volts and amps with exactly one decimal place. Display missing readings as NA and retain measured zeros. Apply rounding only during rendering. Preserve collected precision in JSON, calculations, threshold comparisons and health checks. Verify shared changes against the final output of all applicable vendor and role snapshots.
+
 ### Keep commands concise
 
 - Daily operations must use a few positional arguments and useful defaults. Use `COMMAND NODE(S) [ACTION]`; the default is a read-only query, without requiring an explicit `status`.
@@ -1151,7 +1156,7 @@ the same heading. The public help catalog checks layout, visibility and parsing.
 
 Device commands use PROGRAM NODE(S) [RESOURCE] [ACTION] [ARGS].
 Defaults are read-only. Use `nodefw NODE`, `nodefw -x NODE show`,
-or `nodeos NODE bmc listuser`. Prefer node-first help/examples and preserve legacy syntax.
+or `nodeos NODE bmc listuser`. Use node-first help and examples.
 Every public command and independently parsed subcommand must support -x/--debug,
 propagate it to execution and retain it across nested parsers. Redfish debug includes
 reproducible curl requests, exact URIs and HTTP status. Test parser scopes,

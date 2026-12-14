@@ -25,7 +25,7 @@ def test_psu_line_format():
         [{"id": "PSU_1", "name": "psu", "value": "1318.8", "health": "OK"}]
     )
     result["cap"] = "psu"
-    assert render([result]) == ["cp-01: PSU_1,OK,1318.8"]
+    assert render([result]) == ["cp-01: PSU_1,OK,1319"]
 
 
 def test_grep_not_ok_compatible():
@@ -112,3 +112,39 @@ def test_nodefan_never_substitutes_pwm_for_missing_rpm(monkeypatch, tmp_path, ca
     rows[1] = {"unit": "RPM", "value": 0}
     assert cli.main(argv) == 0
     assert capsys.readouterr().out.strip() == "cp-01: 0,NA"
+
+
+def test_power_precision_and_unmodified_json():
+    from nodetools_runtime import cli
+
+    row = dict(id="PDB_0_HSC_0_Pwr_0", health="OK", value="in=3386.288343W",
+               input_watts=3386.288343, unit="W")
+    result = dict(_result([row]), cap="psu")
+    assert render([result]) == ["cp-01: PDB_0_HSC_0_Pwr_0,OK,in=3386W"]
+    assert cli._json_readings(result)[0]["input_watts"] == 3386.288343
+    assert row["value"] == "in=3386.288343W"
+    row.update(id="HSC-DC-IN", value=634.5, input_watts=634.5,
+               input_volts=50.25, input_amps=12.64)
+    result["role"] = "nvswitch"
+    assert render([result], details=True) == ["cp-01: HSC-DC-IN,50.3,12.6,635"]
+    assert render([result]) == ["cp-01: HSC-DC-IN,OK,635"]
+    assert cli._json_readings(result)[0]["input_volts"] == 50.25
+    row.update(id="5", value="in=0A/out=0.05A", health="Critical")
+    result["role"] = "powershelf"
+    assert render([result], errors_only=True) == ["cp-01: 5,Critical,in=0.0A/out=0.1A"]
+
+
+def test_sensor_display_boundaries():
+    from nodetools_runtime.report import sensor_text
+
+    assert [sensor_text(v, "V") for v in (220.75, 0, None)] == ["220.8", "0.0", "NA"]
+    assert [sensor_text(v, "A") for v in (0.049, -0.01, 1.05)] == ["0.0", "0.0", "1.1"]
+    assert [sensor_text(v) for v in (-2.5, 0.49, "NA", float("nan"))] == ["-3", "0", "NA", "NA"]
+    row = dict(id="1", name="inlet", value=23.51, health="HIGH")
+    result = dict(_result([row]), cap="inlet")
+    assert format_inlet_temperature(result) == "cp-01: 24"
+    assert render([result]) == ["cp-01: 1,HIGH,24"]
+    row.update(unit="Percent", value=63.92)
+    result.update(cap="fan", role="powershelf", fan_display_unit="%")
+    assert render([result], fan_speeds=True) == ["cp-01: 64%"]
+    assert render([result], details=True) == ["cp-01: 1,inlet,64,%,HIGH"]

@@ -167,6 +167,8 @@ IB/Ethernet 条目可在清单中补充。生成后的 inventory 可独立使用
 `node`、`command`、`role` 和 `status`。传感器记录包含 `readings` 和 `error`，
 逐路健康状态见 `health`。缺失读数为 `null`。`nodemon --json` 等同于原有的 `--format json`。
 
+传感器文本、详情和 CSV 中，功耗、温度、风扇转速和百分比四舍五入到整数，电压和电流保留一位小数。缺失读数显示 NA。JSON 和健康判断保留采集精度。
+
 ### IB 和 SPX 交换机健康检查
 
 在 `inventory.ini` 的 `[switch]` 中添加交换机。`host` 是 SSH 管理地址，

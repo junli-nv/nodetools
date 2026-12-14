@@ -10,12 +10,13 @@ Sensor lines are ``<node>: <field>,<field>,...`` so ``grep -v ,OK`` still works:
 """
 
 import csv
-import math
 import io
+import math
+import re
 import sys
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP, localcontext
 
 from .errors import is_timeout
-from .monitor_report import _integer
 
 
 def emit_timeout(name, error):
@@ -38,6 +39,42 @@ _FIELDS = {
 _DEFAULT_FIELDS = ("id", "name", "value", "health")
 
 
+_DETAIL_UNITS = {"input_volts": "V", "input_amps": "A", "input_watts": "W", "output_watts": "W"}
+_ONE_DECIMAL = {"v", "volt", "volts", "a", "amp", "amps", "ampere", "amperes"}
+_POWER_PART = re.compile(r"(in|out)=([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)([WVA])")
+
+
+def sensor_text(value, unit=None):
+    """Round only for display. Keep raw numbers for JSON and decisions."""
+    if value in (None, "", "NA", "N/A") or isinstance(value, bool):
+        return "NA"
+    try:
+        number = Decimal(str(value))
+    except InvalidOperation:
+        return str(value)
+    if not number.is_finite():
+        return "NA"
+    step = Decimal("0.1") if str(unit).lower() in _ONE_DECIMAL else Decimal("1")
+    with localcontext() as context:
+        context.prec = max(context.prec, number.adjusted() + 3)
+        rounded = number.quantize(step, rounding=ROUND_HALF_UP)
+    return str(rounded if rounded else rounded.copy_abs())
+
+
+def _sensor_value(reading):
+    value = reading.get("value")
+    if isinstance(value, str) and value.startswith(("in=", "out=")):
+        parts = []
+        for part in value.split("/"):
+            match = _POWER_PART.fullmatch(part)
+            if not match:
+                return value
+            label, number, unit = match.groups()
+            parts.append(f"{label}={sensor_text(number, unit)}{unit}")
+        return "/".join(parts)
+    return sensor_text(value, reading.get("unit"))
+
+
 def _clean(value):
     return str(value).replace(" ", "_").replace(",", "_")
 
@@ -51,7 +88,8 @@ def _fields(cap):
 
 
 def _csv_fields(reading, fields):
-    row = [reading.get(field) for field in fields]
+    row = [sensor_text(reading.get(field), _DETAIL_UNITS[field]) if field in _DETAIL_UNITS else reading.get(field)
+           for field in fields]
     cells = [
         str(value).replace("\r", " ").replace("\n", " ") if value not in (None, "") else "NA"
         for value in row
@@ -113,8 +151,9 @@ def format_readings(result, details=False, errors_only=False):
         if (errors_only and result.get("shelf_units") and reading.get("health") == "OK"
                 and reading.get("value") != "NA"):
             continue
-        if not details and result["cap"] == "fan" and _fan_unit(reading) == "%":
-            reading = {**reading, "value": _fan_speed(reading)}
+        if result["cap"] in _FIELDS:
+            value = _fan_speed(reading) if result["cap"] == "fan" and not details else _sensor_value(reading)
+            reading = dict(reading, value=value)
         if details and result["cap"] == "fan":
             cells = _csv_fields({**reading, "unit": _fan_unit(reading)},
                                 ("id", "name", "value", "unit", "health"))
@@ -134,9 +173,8 @@ def format_readings(result, details=False, errors_only=False):
 
 def format_inlet_temperature(result):
     for reading in result["readings"]:
-        value = reading.get("value")
-        if value not in (None, "", "NA"):
-            temperature = format(value, "g") if isinstance(value, (int, float)) else value
+        temperature = sensor_text(reading.get("value"))
+        if temperature != "NA":
             return "{}: {}".format(result["name"], temperature)
     return "{}: NA".format(result["name"])
 
@@ -151,12 +189,12 @@ def _fan_unit(reading):
 
 
 def _fan_speed(reading):
-    value = reading["value"]
-    if value in (None, "", "NA"):
+    value = _sensor_value(reading)
+    if value == "NA":
         return "NA"
     if _fan_unit(reading) == "%":
         return "{}%".format(value)
-    return str(value)
+    return value
 
 
 def fan_display_rows(result):
@@ -208,12 +246,6 @@ def render(results, summary=False, errors_only=False, details=False, fan_speeds=
                     if row.get("value") == "NA" and _is_ok(row.get("health"))
                     else row for row in rows
                 ])
-        if result.get("cap") == "fan" and result.get("role") == "compute":
-            result = dict(result, readings=[
-                dict(row, value=_integer(row["value"]))
-                if type(row.get("value")) in (int, float) and math.isfinite(row["value"])
-                else row for row in result.get("readings", [])
-            ])
         if "lines" in result:
             block = format_lines(result)
         elif result.get("notice"):

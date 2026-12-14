@@ -173,6 +173,8 @@ records have `node`, `command`, `role`, and `status`. Sensor records have
 `readings` and `error`, with per-sensor health under `health`. Missing
 readings are `null`. `nodemon --json` is an alias for the existing `--format json`.
 
+Sensor text, details and CSV show whole watts, °C, RPM and percentages, with one decimal place for volts and amps. Missing readings show NA. JSON and health checks retain collected precision.
+
 ### IB and SPX switch health
 
 Add switches under `[switch]` in `inventory.ini`. `host` is the SSH management

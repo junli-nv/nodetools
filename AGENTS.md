@@ -141,7 +141,7 @@ Reconsider another switch model only with independently verified evidence.
 ## CLI consistency and debugging
 
 Device commands use PROGRAM NODE(S) [RESOURCE] [ACTION] [ARGS].
-Defaults are read-only. Prefer node-first help/examples and preserve legacy syntax.
+Defaults are read-only. Use node-first help and examples.
 Every public command and independently parsed subcommand must support -x/--debug.
 Propagate debug to actual execution and retain it across nested parsers.
 Redfish debug includes reproducible curl requests and HTTP status.
@@ -182,6 +182,12 @@ Show short workflows in normal help and technical overrides in --help-full.
 Keep nodebmc for BMC-interface operations. Test debug and help with each action.
 
 ## Keep the CLI concise
+
+### CLI simplicity and sensor precision
+
+Add an option only for a concrete user need. When an agreed convention supersedes old behavior, update the implementation, help, documentation and tests together and explain the impact on callers. Do not add flags, wrappers, duplicate implementations or alternate output branches solely for legacy compatibility. Keep vendor differences in adapters and use one interface for equivalent operations.
+
+Use report.sensor_text for default sensor text, detail rows and CSV. Round decimal ties away from zero. Show whole watts, degrees Celsius, RPM and percentages. Show volts and amps with exactly one decimal place. Display missing readings as NA and retain measured zeros. Apply rounding only during rendering. Preserve collected precision in JSON, calculations, threshold comparisons and health checks. Verify shared changes against the final output of all applicable vendor and role snapshots.
 
 Follow docs/DEVELOPMENT.md section 8 and its English counterpart for concise commands, positional inventory import, layered help and Bash completion. Do not restore inventory import -i/--apply/--from.
 
