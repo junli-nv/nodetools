@@ -1369,3 +1369,9 @@ See `caps/tray_monitor.py`. Match HGX by inventory system_model. Kaytus KR9288 u
 SMC B300 GPU power is verified on four representative firmware/BIOS combinations. For B200, leave GPU_W null until independently verified. Capture BMC/HMC versions and idle/load samples. Check existing responses first, then one aggregate HMC, OEM or telemetry GET. Compare with all GPU board watts in the same time window. Exclude limits and duplicate memory power. Validate B200 and B300 separately. Update fixtures, request budgets and replay tests before enabling.
 
 Optional GPU power: missing, null or unavailable values produce NA without GPU_W unavailable or a sample failure. All five unavailable readings are NA without extra missing-value messages or sample failures. Standard chassis selections retain the five-metric route.
+
+## Maintaining read evidence
+
+Keep one complete snapshot per OEM, role, model, firmware and resource layout. Keep distinct fault states separately. Compare paths and successful responses before replacement. Record the previous Git commit, filename and SHA256 in previous_capture. Preserve resource timestamps. Keep the NVOS sample under the switch role. Record key field results in HARDWARE-VALIDATION.en.md. Use dates as metadata and avoid per-run directories and standalone batch reports.
+
+For a shared read change, run python3 -m pytest -q tests/test_read_audit_replay.py tests/test_published_redfish_archives.py. Enumerate public reads by role across every sample, independently of OEM registrations and certificates. Review offline_reads rows and gaps for each model. These are regression expectations, not certification. Add observed cases to read_audit. Keep monitor_csv expectations for every compute sample. Private logs and tasks stay out of public snapshots. A gap remains open until matching evidence is available.

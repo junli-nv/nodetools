@@ -8,26 +8,6 @@
   "model": "N5500_LD",
   "samples": [
     {
-      "file": "nvidia-nvl-gb300-nvswitch-n5500-ld-bmc-88.0002.1961-20261128.redfish.json.gz",
-      "oem": "nvidia",
-      "role": "nvswitch",
-      "model": "N5500_LD",
-      "bmc_version": "88.0002.1961",
-      "capture": {
-        "complete": false,
-        "pending": 100,
-        "seconds": 32.0,
-        "stop_reason": "time budget",
-        "transport_errors": 4
-      },
-      "resource_count": 215,
-      "verified_replays": [],
-      "nv_os_certificates": [
-        "nvidia_n5500_1961_psu",
-        "nvidia_n5500_1961_temp"
-      ]
-    },
-    {
       "file": "nvidia-nvl-gb300-nvswitch-n5500-ld-bmc-88.0002.1962-20261128.redfish.json.gz",
       "oem": "nvidia",
       "role": "nvswitch",
@@ -54,7 +34,19 @@
       ],
       "nv_os_certificates": [
         "nvidia_n5500_hsc"
-      ]
+      ],
+      "offline_reads": {
+        "rows": {
+          "nvswtemp": 3,
+          "nvswpower": 1,
+          "nvswinventory": 11,
+          "nvswinventory/details": 1
+        },
+        "gaps": {
+          "nvswpsu": "missing",
+          "nvswpsu/details": "missing"
+        }
+      }
     },
     {
       "file": "nvidia-nvl-gb300-nvswitch-n5500-ld-bmc-88.0002.1961-20261214.redfish.json.gz",
@@ -104,6 +96,80 @@
           "/redfish/v1/UpdateService/FirmwareInventory?$expand=.": 1797250846.6229901
         },
         "scope": "Read-only samples matched by model and firmware. Only listed paths refreshed. Other resources retain their original provenance."
+      },
+      "read_audit": {
+        "commit": "2c0cb81ff285b4eadd50e07ca82919906112112b",
+        "date": "2026-12-14",
+        "cases": {
+          "nodebmc_info": {
+            "case": "nodebmc/info",
+            "rows": 4
+          },
+          "nodebmc_time": {
+            "case": "nodebmc/time",
+            "rows": 1
+          },
+          "nodefru": {
+            "case": "nodefru",
+            "rows": 1
+          },
+          "nodefw_show": {
+            "case": "nodefw/show",
+            "rows": 12
+          },
+          "nvswinventory": {
+            "case": "nvswinventory",
+            "rows": 11
+          },
+          "nvswinventory_details": {
+            "case": "nvswinventory/details",
+            "rows": 13
+          },
+          "nvswpower": {
+            "case": "nvswpower",
+            "rows": 1
+          },
+          "nvswpsu": {
+            "case": "nvswpsu",
+            "rows": 1
+          },
+          "nvswpsu_details": {
+            "case": "nvswpsu/details",
+            "rows": 1
+          },
+          "nvswtemp": {
+            "case": "nvswtemp",
+            "rows": 8
+          },
+          "nvswtemp_bmc": {
+            "case": "nvswtemp",
+            "rows": 3,
+            "variables": {
+              "nvswitch_sensor_backend": "bmc"
+            }
+          }
+        },
+        "exceptions": {
+          "switch-temp": "read-exceptions/switch-temp.redfish.json.gz"
+        },
+        "nvos": "nvos/n5500-ld-25.02.4347.json"
+      },
+      "previous_capture": {
+        "commit": "34c18af322f89db8c6644cb4e67cea4f12524cc4",
+        "file": "nvidia-nvl-gb300-nvswitch-n5500-ld-bmc-88.0002.1961-20261128.redfish.json.gz",
+        "sha256": "752106e6baf9161414b1667d3754bc4c473d1051ea61e041783cdc0466240202"
+      },
+      "offline_reads": {
+        "rows": {
+          "nvswtemp": 3,
+          "nvswpower": 1,
+          "nvswinventory": 11,
+          "nvswinventory/details": 13
+        },
+        "gaps": {
+          "nvswpsu": "empty_psu",
+          "nvswpsu/details": "empty_psu"
+        }
       }
     }
   ]

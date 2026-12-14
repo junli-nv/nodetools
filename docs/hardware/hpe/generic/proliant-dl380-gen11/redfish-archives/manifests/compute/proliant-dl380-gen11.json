@@ -125,7 +125,42 @@
           ],
           "options": []
         }
-      ]
+      ],
+      "monitor_csv": [
+        "20",
+        "190",
+        "NA",
+        "NA",
+        "NA"
+      ],
+      "offline_reads": {
+        "rows": {
+          "nodefan": 6,
+          "nodefan/check": 6,
+          "nodepsu": 2,
+          "nodepsu/details": 2,
+          "nodetemp": 40,
+          "nodeinlet": 1,
+          "nodeinlet/check": 1,
+          "nodemon": 4,
+          "nodepower": 1,
+          "nodebootorder": 11,
+          "nodemacs": 6,
+          "nodebios": 276,
+          "nodevm": 2,
+          "nodebmc/info": 4,
+          "nodebmc/time": 1,
+          "nodefru": 1
+        },
+        "gaps": {
+          "nodeinventory": "missing",
+          "nodeinventory/details": "missing",
+          "nodeinventory/gpu": "missing",
+          "nodenetboot": "missing",
+          "nodebios/pending": "missing",
+          "nodefw/show": "missing"
+        }
+      }
     }
   ],
   "unverified_scope": [

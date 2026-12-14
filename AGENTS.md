@@ -293,3 +293,13 @@ Required topology/virtualization policy still blocks writes when unmet.
 Missing firmware option descriptions require investigating matching evidence
 and established OEM mappings, not abandoning adaptation or guessing values.
 Do not independently downgrade the user's request to an unsupported notice.
+
+## Read evidence maintenance
+
+Keep one current Redfish snapshot per vendor, role, model, firmware and layout.
+Retain distinct exceptional states and track replaced payloads through Git
+and previous_capture metadata. Store site validation summaries in the existing
+bilingual hardware validation guides. Do not create dated audit directories
+or separate batch history files. Follow the developer guide and run both
+tests/test_read_audit_replay.py and tests/test_published_redfish_archives.py
+for shared reads. Derive applicability from roles, independent of OEM registration.

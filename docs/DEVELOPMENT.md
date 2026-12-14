@@ -1191,3 +1191,9 @@ HPE DL380/iLO 6 v1.80 实测：开关 PATCH 返回 InterfaceDisabledResetRequire
 4. 在 `tray_monitor.py` 固定路径和字段，保留缺值测试。更新脱敏样本、`docs/certified-reads.json`、请求数与实测耗时。运行 `python3 -m unittest discover -s tests -p test_tray_monitor.py`，再验证批量、缺卡及连续采样。归档回放和实机验收分别记录。
 
 五项监控读数统一处理：缺失或不可用时仅显示 NA，不输出 unavailable 或 valid RPM readings 提示，不导致采样失败。B300 已验证总 GPU 传感器，B200 尚未验证；标准机箱选择仍走五指标流程。机器 Redfish 快照补齐缺失响应，保留原始和补充时间，不另建按命令划分的快照。
+
+## 只读证据维护
+
+同一厂商、角色、机型、固件和资源布局保留一份最完整的快照。不同故障状态单独留样。替换前核对资源路径和成功响应，保留各资源采集时间，在 previous_capture 记录旧版 Git 提交号、文件名和 SHA256。NVOS 样本归入交换托盘角色目录。实机关键结论写入 HARDWARE-VALIDATION.md。日期作为元数据，不按次新建目录或独立统计文件。
+
+公共读取变更后运行 python3 -m pytest -q tests/test_read_audit_replay.py tests/test_published_redfish_archives.py。按角色枚举所有适用命令和样本，不按厂商注册或已有认证筛选。逐机型核对 offline_reads 中的行数和缺口，这些回归预期不授予认证。实测用例写入 read_audit，每份计算节点样本都要记录 monitor_csv 预期值。公开快照不含私有日志和任务。缺口须有匹配证据才能关闭。

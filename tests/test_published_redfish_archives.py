@@ -206,17 +206,20 @@ def test_all_certification_records_name_existing_contract_tests():
     for directory, manifest in MANIFESTS.items() for sample in manifest["samples"]
     if redfish_snapshot.load(directory / sample["file"])["device"]["role"] == "compute"
 ], ids=lambda path: path.name)
-def test_nodemon_csv_archive(archive, monkeypatch, capsys):
+@pytest.mark.parametrize("omit_gpu", [False, True], ids=["recorded", "missing-gpu"])
+def test_nodemon_csv_archive(archive, monkeypatch, capsys, omit_gpu):
     import csv
     import io
     from nodetools_runtime import cli
     from nodetools_runtime.inventory import Host
 
     snapshot = redfish_snapshot.load(archive)
+    from nodetools_runtime.caps.tray_monitor import GPU_PATH
+    removed = omit_gpu and snapshot["resources"].pop(GPU_PATH, None) is not None
     variables = dict(snapshot["device"])
-    model = next(s["model"] for s in MANIFESTS[archive.parent]["samples"] if s["file"] == archive.name)
-    if model:
-        variables.setdefault("system_model", model)
+    sample = next(s for s in MANIFESTS[archive.parent]["samples"] if s["file"] == archive.name)
+    if sample.get("model"):
+        variables.setdefault("system_model", sample["model"])
     host = Host("snapshot", address="snapshot", variables=variables, groups=["compute"])
     transport = redfish_snapshot.Replay(snapshot)
     from functools import partial
@@ -227,29 +230,17 @@ def test_nodemon_csv_archive(archive, monkeypatch, capsys):
     status = cli.main(["nodemon", "snapshot", "-i", "inventory.example.ini"])
     output = capsys.readouterr()
     header, row = list(csv.reader(io.StringIO(output.out)))
-    expected = {
-        "aivres-kaytus": "23 15080 7474 14310 16860",
-        "hpe-generic-gen10plus": "38 388 NA NA NA",
-        "hpe-generic-gen11": "20 190 NA NA NA",
-        "01.07.04.00-20261128": "28 6415 NA 11500 16380",
-        "01.07.04.00-20261214": "28 6415 6173 11500 16380",
-        "01.12.02.03-20261128": "24 6488 NA 11500 16100",
-        "01.12.02.03-20261214": "24 6488 1930 11500 16100",
-        "20261205-active": "24 6600 NA 11600 17400",
-        "20261205-absent-fans": "NA 318 NA NA NA",
-        "70.02.02.01-20261128": "26 1816 NA 27306 32768",
-        "70.02.02.01-20261214": "26 1816 922 27306 32768",
-        "01.05.26.0305-20261128": "23 5349 NA 28912 33897",
-        "01.05.26.0305-20261214": "24 1435 702 13107 25869",
-    }
-    assert [v.split() for key, v in expected.items() if key in archive.name] == [row[3:]]
+    expected = list(sample["monitor_csv"])
+    if removed:
+        expected[2] = "NA"
+    assert expected == row[3:]
     if variables["oem"] == "wistron":
-        from nodetools_runtime.caps.tray_monitor import BASE, GPU_PATH
+        from nodetools_runtime.caps.tray_monitor import BASE
         assert [path for path, _ in transport.requests] == [
             BASE + "Chassis_0/Sensors/Chassis_0_Front_IO_Temp_0",
             BASE + "Chassis_0/Sensors/Chassis_0_TotalHSC_Power_0",
             GPU_PATH, BASE + "Chassis_0/ThermalSubsystem/Fans?$expand=."]
         assert not transport.failed
-        assert transport.missing == ({GPU_PATH} if "20261128" in archive.name else set())
+        assert transport.missing == ({GPU_PATH} if removed else set())
     assert header == "TIMESTAMP,NODE,MODEL,INLET_C,POWER_W,GPU_W,FAN_MIN,FAN_MAX".split(",")
     assert len(row) == 8 and not output.err and status == 0

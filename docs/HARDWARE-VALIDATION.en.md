@@ -179,3 +179,21 @@ distinct original/supplemental times retained; no command-specific archive type.
 The analogous SMC NVL archive gap was filled from existing matching-firmware
 evidence without new NVL hardware access. This is representative read-only
 coverage, not proof that every device is healthy or new whole-model acceptance.
+
+## GB300 NVL read audit · 2026-12-14
+
+Capture baseline 2c0cb81. Run python3 -m pytest -q tests/test_read_audit_replay.py from the repository root. The table shows the initial batch. All selected devices completed the query.
+
+| Command | Passed / selected | Jobs | Readings per device | Requests | Seconds | P95 seconds | Max seconds | CPU seconds | Peak KiB |
+|---|---|---|---|---|---|---|---|---|---|
+| psfan | 376 / 376 | 48 | 12 | 1848 | 8.01 | 1.1252 | 1.1817 | 2.261 | 18432 |
+| nvswpsu | 422 / 423 | 24 | 1 | 836 | 16.398 | 0.9648 | 3.0898 | 0.56 | 18432 |
+| nodefan | 846 / 846 | 64 | 16 | 874 | 12.046 | 1.101 | 7.8406 | 1.933 | 18432 |
+| pspsu | 376 / 376 | 48 | 6 | 6728 | 23.761 | 3.0911 | 3.1341 | 6.127 | 18432 |
+| nodepsu | 846 / 846 | 64 | 2 | 1692 | 9.005 | 0.766 | 3.2421 | 2.129 | 36864 |
+
+Of 1,960 devices, 1,645 reported identity and firmware. Nine racks with 315 devices did not respond. One representative per confirmed model and firmware ran the read suite. The 43 offline cases verify output counts for three representative devices. Five additional samples cover exceptions. The replay excludes event logs, task records, IPMI, UPHY and health commands. NVOS samples are separate. Each resource has its own capture time.
+
+- Compute trays. All 846 returned fan and power readings. Monitoring returned all five metrics on 833 initially and 13 on retry. Temperature met the 57-field contract, including four nullable slots, on 833 initially, nine on retry and two on individual checks. Two remained incomplete due to extra absent SSD sensors or a missing aggregate response. Redfish power status needed system_id=system. IPMI was checked independently.
+- Switch trays. NVOS HSC succeeded on 422 of 423. One denied access. A different tray returned two BMC temperatures and eight NVOS readings. The representative ran NVOS 25.02.4347 with 144/144 UPHY enabled. An empty BMC PSU collection does not rule out HSC telemetry.
+- Power shelves. All 376 returned complete PSU, fan and temperature fields. Two slot 5 supplies reported Critical / Disabled at 0 W output. Generic firmware discovery received HTTP 400 from Systems. psinventory returned four components.

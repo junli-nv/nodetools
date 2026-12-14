@@ -95,7 +95,42 @@
           ],
           "system_model": "KR9288-X3-A0-F0-01"
         }
-      ]
+      ],
+      "monitor_csv": [
+        "23",
+        "15080",
+        "7474",
+        "14310",
+        "16860"
+      ],
+      "offline_reads": {
+        "rows": {
+          "nodefan": 40,
+          "nodefan/check": 40,
+          "nodepsu": 8,
+          "nodepsu/details": 8,
+          "nodetemp": 71,
+          "nodeinlet": 1,
+          "nodeinlet/check": 1,
+          "nodemon": 5,
+          "nodepower": 1,
+          "nodeinventory": 25,
+          "nodeinventory/details": 2,
+          "nodebootorder": 12,
+          "nodenetboot": 12,
+          "nodebios": 560,
+          "nodebios/pending": 1,
+          "nodevm": 5,
+          "nodebmc/info": 4,
+          "nodebmc/time": 1,
+          "nodefru": 1,
+          "nodefw/show": 27
+        },
+        "gaps": {
+          "nodeinventory/gpu": "missing",
+          "nodemacs": "missing"
+        }
+      }
     }
   ],
   "missing_archives": [

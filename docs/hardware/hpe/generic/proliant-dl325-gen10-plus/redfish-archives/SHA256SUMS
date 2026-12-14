@@ -1,3 +1,3 @@
 d146a05273b42bcf088fa0ae0a1bcd273543fe675233a5bf91589d8b17729136  MANIFEST.json
 07dd50d62ccf6605fa39a6fdb8d05538e2e4035500e8c1813787475acc62a64b  hpe-generic-gen10plus-proliant-dl325-gen10-plus-bmc-ilo5-2.96-20261210.redfish.json.gz
-6c67d0b2feaa6a74f88af7ac8f7a6410ae25a593df6e49de1731b0cc2fe28017  manifests/compute/proliant-dl325-gen10-plus.json
+d564107ca9a636b57f5ad7075b4c61dbc970d937d0839fd3c4045ad54bfb0b1c  manifests/compute/proliant-dl325-gen10-plus.json

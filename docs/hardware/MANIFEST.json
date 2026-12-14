@@ -153,15 +153,9 @@
     "smc/hgx/sys-822gs-nbrt/redfish-archives/supermicro-hgx-b200-sys-822gs-nbrt-bmc-01.07.07.00-20261205-active.redfish.json.gz": "3f800ba08eea73430819c45745bea163b6e641ca0a96a1c8ce8dc5f8a1424d40",
     "smc/hgx/sys-822gs-nbrt/redfish-archives/supermicro-hgx-b200-sys-822gs-nbrt-bmc-01.07.07.00-20261205-absent-fans.redfish.json.gz": "c2e9db896e0726df0825520bb26d9452055ed79d8e119158e54dbe26c12de306",
     "aivres/hgx/kr9288-x3/redfish-archives/aivres-kaytus-hgx-b300-kr9288-x3-a0-f0-01-bmc-2.03.ef-20261128.redfish.json.gz": "1ba8ba7f45f56134caba3d3aa5a32e9f107c2ca671496c7cc44103b7d4398bf0",
-    "smc/hgx/sys-822gs-nb3rt/redfish-archives/supermicro-hgx-b300-sys-822gs-nb3rt-bmc-01.07.04.00-20261128.redfish.json.gz": "92ea31d0a35fb2f667718263ad5ca36e82003084fdf5afe7c08dfef4833d1ee8",
-    "smc/hgx/sys-822gs-nb3rt/redfish-archives/supermicro-hgx-b300-sys-822gs-nb3rt-bmc-01.12.02.03-20261128.redfish.json.gz": "218f86ec41e64e837465916fe28c5847b401a4e67446b3214166a0c5b5839aa5",
-    "wistron/nvl/gb300/powershelf/redfish-archives/delta-nvl-gb300-powershelf-nvidia-pmc-bmc-3.1.6-20261128.redfish.json.gz": "04e6a2b046f1a27ff79c19f1c4da7fbfc8fb79a53436ef18d9f860ab1b768dcb",
     "liteon/nvl/gb300/powershelf/redfish-archives/liteon-nvl-gb300-powershelf-pf-1333-7rb-bmc-r1.3.9-20261128.redfish.json.gz": "a6e0214f1a754dde2cb68c97832d9f57329ba787c2db0f464c8d9773319e543a",
     "liteon/nvl/gb300/powershelf/redfish-archives/liteon-nvl-gb300-powershelf-pf-1333-9rb-bmc-r1.3.9-20261128.redfish.json.gz": "b15ecc257a0de6eba14a5635d24ee0f7588ab79b225dda35d9c0d2cf8b94cfc1",
-    "nvidia/nvl/gb300/nvswitch_tray/redfish-archives/nvidia-nvl-gb300-nvswitch-n5500-ld-bmc-88.0002.1961-20261128.redfish.json.gz": "752106e6baf9161414b1667d3754bc4c473d1051ea61e041783cdc0466240202",
     "nvidia/nvl/gb300/nvswitch_tray/redfish-archives/nvidia-nvl-gb300-nvswitch-n5500-ld-bmc-88.0002.1962-20261128.redfish.json.gz": "d245431e8acc9968eacceb106247c6fb3f38c3e95a0e94f747c2efb55662c6d6",
-    "smc/nvl/gb300/compute_tray/redfish-archives/smc-nvl-gb300-gb-nvl-bmc-70.02.02.01-20261128.redfish.json.gz": "489c18c9d1f791479027d2f89407010c0f1cc4b484aff4e27749957b24d1fd0f",
-    "wistron/nvl/gb300/compute_tray/redfish-archives/wistron-nvl-gb300-gb300-bianca-pdb-bmc-01.05.26.0305-20261128.redfish.json.gz": "ca8a64dc840ca38cf612af5680a962f5e26d549515a0db01cc3fb7e4635fa016",
     "smc/hgx/sys-822gs-nbrt/bios-profiles/sys-822gs-nbrt-opt-read.json": "a378d2b71d8467fe089a1a7b5d9b75139c62cb1c135bed6b2151de7a5172c986",
     "smc/hgx/sys-822gs-nbrt/bios-profiles/sys-822gs-nbrt-hgx125-opt-validation.json": "012d1db07b54a42d7c69b7b5df736e198b318689efb6635931c583a405b6999d",
     "smc/hgx/sys-822gs-nb3rt/redfish-archives/supermicro-hgx-b300-sys-822gs-nb3rt-bmc-01.07.04.00-20261214.redfish.json.gz": "155fae30305033b1114ecb638aacffb02bd044780904913bf9bc2c3801fb563f",
@@ -174,6 +168,7 @@
     "wistron/nvl/gb300/powershelf/read-exceptions/shelf-b.redfish.json.gz": "8cffa85e3b495785bff366675251b9a2cb27d9997d91c8bb091078b1cf8abb38",
     "wistron/nvl/gb300/compute_tray/read-exceptions/ssd-absent.redfish.json.gz": "ec4aa30a9e8a73f687fc544af94ccb11249a812da96b7e841c455d9a0fac9ffe",
     "wistron/nvl/gb300/compute_tray/read-exceptions/individual-temp.redfish.json.gz": "86719984ed80d39ee448157e06566c1331e5ee4832629e00eee223c18833a68b",
-    "nvidia/nvl/gb300/nvswitch_tray/read-exceptions/switch-temp.redfish.json.gz": "1c61cfc2981a8ea7b56ac1f9d9f0d720b12d44399310c4db143167bac47ff21a"
+    "nvidia/nvl/gb300/nvswitch_tray/read-exceptions/switch-temp.redfish.json.gz": "1c61cfc2981a8ea7b56ac1f9d9f0d720b12d44399310c4db143167bac47ff21a",
+    "nvidia/nvl/gb300/nvswitch_tray/nvos/n5500-ld-25.02.4347.json": "f8c79d89836905c9bd358498a9d3d0b20a54436ef602a00fdf4a7f196a205926"
   }
 }

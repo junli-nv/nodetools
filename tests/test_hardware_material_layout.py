@@ -13,7 +13,18 @@ def test_all_indexes_and_immutable_payloads_are_reachable():
     frozen=json.loads((ROOT/"tests/fixtures/preserved_evidence_hashes.json").read_text())
     assert len(frozen)==16
     current={Path(name).name:digest for name,digest in payloads.items()}
-    assert frozen.items()<=current.items()
+    for manifest in base.rglob("redfish-archives/manifests/*/*.json"):
+        layouts = set()
+        for sample in json.loads(manifest.read_text())["samples"]:
+            layout = (sample["bmc_version"], sample.get("layout"), sample.get("state"))
+            assert layout not in layouts, (manifest, layout)
+            layouts.add(layout)
+            prior = sample.get("previous_capture")
+            if prior:
+                assert re.fullmatch(r"[0-9a-f]{40}", prior["commit"])
+                assert prior["file"] not in current
+                current[prior["file"]] = prior["sha256"]
+    assert frozen.items() <= current.items()
     assert {p.relative_to(base).as_posix() for p in base.rglob("*.gz")}<set(payloads)
     for path,digest in payloads.items():
         assert hashlib.sha256((base/path).read_bytes()).hexdigest()==digest

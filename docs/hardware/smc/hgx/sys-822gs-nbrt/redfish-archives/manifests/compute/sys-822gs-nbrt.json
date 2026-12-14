@@ -60,7 +60,42 @@
           ],
           "acceptance": "passed"
         }
-      ]
+      ],
+      "monitor_csv": [
+        "24",
+        "6600",
+        "NA",
+        "11600",
+        "17400"
+      ],
+      "offline_reads": {
+        "rows": {
+          "nodefan": 5,
+          "nodefan/check": 5,
+          "nodepsu": 6,
+          "nodepsu/details": 6,
+          "nodeinlet": 1,
+          "nodeinlet/check": 1,
+          "nodemon": 5,
+          "nodepower": 1
+        },
+        "gaps": {
+          "nodetemp": "missing",
+          "nodeinventory": "missing",
+          "nodeinventory/details": "missing",
+          "nodeinventory/gpu": "missing",
+          "nodebootorder": "missing",
+          "nodenetboot": "missing",
+          "nodemacs": "missing",
+          "nodebios": "missing",
+          "nodebios/pending": "missing",
+          "nodevm": "missing",
+          "nodebmc/info": "missing",
+          "nodebmc/time": "missing",
+          "nodefru": "missing",
+          "nodefw/show": "missing"
+        }
+      }
     },
     {
       "file": "supermicro-hgx-b200-sys-822gs-nbrt-bmc-01.07.07.00-20261205-absent-fans.redfish.json.gz",
@@ -104,7 +139,42 @@
           ],
           "acceptance": "passed"
         }
-      ]
+      ],
+      "monitor_csv": [
+        "NA",
+        "318",
+        "NA",
+        "NA",
+        "NA"
+      ],
+      "offline_reads": {
+        "rows": {
+          "nodefan": 5,
+          "nodefan/check": 5,
+          "nodepsu": 6,
+          "nodepsu/details": 6,
+          "nodepower": 1
+        },
+        "gaps": {
+          "nodetemp": "missing",
+          "nodeinlet": "missing",
+          "nodeinlet/check": "missing",
+          "nodemon": "missing",
+          "nodeinventory": "missing",
+          "nodeinventory/details": "missing",
+          "nodeinventory/gpu": "missing",
+          "nodebootorder": "missing",
+          "nodenetboot": "missing",
+          "nodemacs": "missing",
+          "nodebios": "missing",
+          "nodebios/pending": "missing",
+          "nodevm": "missing",
+          "nodebmc/info": "missing",
+          "nodebmc/time": "missing",
+          "nodefru": "missing",
+          "nodefw/show": "missing"
+        }
+      }
     }
   ],
   "missing_archives": [],

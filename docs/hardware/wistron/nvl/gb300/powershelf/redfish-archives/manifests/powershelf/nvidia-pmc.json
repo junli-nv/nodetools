@@ -8,76 +8,6 @@
   "model": "NVIDIA_PMC",
   "samples": [
     {
-      "file": "delta-nvl-gb300-powershelf-nvidia-pmc-bmc-3.1.6-20261128.redfish.json.gz",
-      "oem": "delta",
-      "role": "powershelf",
-      "model": "NVIDIA_PMC",
-      "bmc_version": "3.1.6",
-      "capture": {
-        "complete": false,
-        "pending": 8,
-        "seconds": 32.0,
-        "stop_reason": "time budget",
-        "transport_errors": 4
-      },
-      "resource_count": 235,
-      "verified_replays": [
-        {
-          "capability": "fan",
-          "readings": 12,
-          "exact_get_paths": [
-            "/redfish/v1/Chassis/PowerShelf_0/ThermalSubsystem/Fans?$expand=."
-          ]
-        },
-        {
-          "capability": "psu",
-          "readings": 6,
-          "exact_get_paths": [
-            "/redfish/v1/Chassis/PowerShelf_0/PowerSubsystem/PowerSupplies?$expand=.",
-            "/redfish/v1/Chassis/PowerShelf_0/PowerSubsystem/PowerSupplies/1",
-            "/redfish/v1/Chassis/PowerShelf_0/PowerSubsystem/PowerSupplies/2",
-            "/redfish/v1/Chassis/PowerShelf_0/PowerSubsystem/PowerSupplies/3",
-            "/redfish/v1/Chassis/PowerShelf_0/PowerSubsystem/PowerSupplies/4",
-            "/redfish/v1/Chassis/PowerShelf_0/PowerSubsystem/PowerSupplies/5",
-            "/redfish/v1/Chassis/PowerShelf_0/PowerSubsystem/PowerSupplies/6",
-            "/redfish/v1/Chassis/PowerShelf_0/PowerSubsystem/PowerSupplies/1/Metrics",
-            "/redfish/v1/Chassis/PowerShelf_0/PowerSubsystem/PowerSupplies/2/Metrics",
-            "/redfish/v1/Chassis/PowerShelf_0/PowerSubsystem/PowerSupplies/3/Metrics",
-            "/redfish/v1/Chassis/PowerShelf_0/PowerSubsystem/PowerSupplies/4/Metrics",
-            "/redfish/v1/Chassis/PowerShelf_0/PowerSubsystem/PowerSupplies/5/Metrics",
-            "/redfish/v1/Chassis/PowerShelf_0/PowerSubsystem/PowerSupplies/6/Metrics"
-          ]
-        },
-        {
-          "capability": "temp",
-          "readings": 33,
-          "exact_get_paths": [
-            "/redfish/v1/Chassis/PowerShelf_0/ThermalSubsystem/ThermalMetrics"
-          ]
-        },
-        {
-          "capability": "power",
-          "readings": 1,
-          "exact_get_paths": [
-            "/redfish/v1/Chassis/PowerShelf_0"
-          ]
-        },
-        {
-          "capability": "inventory",
-          "readings": 4,
-          "exact_get_paths": [
-            "/redfish/v1/UpdateService/FirmwareInventory?$expand=."
-          ]
-        }
-      ],
-      "private_evidence": [
-        {
-          "capability": "eventlog",
-          "reason": "Event log entries can identify the site and are excluded from published captures."
-        }
-      ]
-    },
-    {
       "file": "delta-nvl-gb300-powershelf-nvidia-pmc-bmc-3.1.6-20261214.redfish.json.gz",
       "oem": "delta",
       "role": "powershelf",
@@ -172,6 +102,78 @@
           "/redfish/v1/UpdateService/FirmwareInventory?$expand=.": 1797251552.4145398
         },
         "scope": "Read-only samples matched by model and firmware. Only listed paths refreshed. Other resources retain their original provenance."
+      },
+      "read_audit": {
+        "commit": "2c0cb81ff285b4eadd50e07ca82919906112112b",
+        "date": "2026-12-14",
+        "cases": {
+          "nodebmc_info": {
+            "case": "nodebmc/info",
+            "rows": 5
+          },
+          "nodebmc_time": {
+            "case": "nodebmc/time",
+            "rows": 1
+          },
+          "nodefru": {
+            "case": "nodefru",
+            "rows": 1
+          },
+          "psfan": {
+            "case": "psfan",
+            "rows": 12
+          },
+          "psfan_check": {
+            "case": "psfan/check",
+            "rows": 12
+          },
+          "psinventory": {
+            "case": "psinventory",
+            "rows": 4
+          },
+          "psinventory_details": {
+            "case": "psinventory/details",
+            "rows": 1
+          },
+          "pspower": {
+            "case": "pspower",
+            "rows": 1
+          },
+          "pspsu": {
+            "case": "pspsu",
+            "rows": 6
+          },
+          "pspsu_details": {
+            "case": "pspsu/details",
+            "rows": 6
+          },
+          "pstemp": {
+            "case": "pstemp",
+            "rows": 33
+          }
+        },
+        "exceptions": {
+          "shelf-a": "read-exceptions/shelf-a.redfish.json.gz",
+          "shelf-b": "read-exceptions/shelf-b.redfish.json.gz"
+        }
+      },
+      "previous_capture": {
+        "commit": "34c18af322f89db8c6644cb4e67cea4f12524cc4",
+        "file": "delta-nvl-gb300-powershelf-nvidia-pmc-bmc-3.1.6-20261128.redfish.json.gz",
+        "sha256": "04e6a2b046f1a27ff79c19f1c4da7fbfc8fb79a53436ef18d9f860ab1b768dcb"
+      },
+      "offline_reads": {
+        "rows": {
+          "psfan": 12,
+          "psfan/check": 12,
+          "pspsu": 6,
+          "pspsu/details": 6,
+          "pstemp": 33,
+          "pspower": 1,
+          "psinventory": 4,
+          "psinventory/details": 1
+        },
+        "gaps": {}
       }
     }
   ]

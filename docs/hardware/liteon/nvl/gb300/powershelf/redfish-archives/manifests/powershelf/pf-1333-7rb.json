@@ -60,7 +60,20 @@
             "--details"
           ]
         }
-      ]
+      ],
+      "offline_reads": {
+        "rows": {
+          "psfan": 6,
+          "psfan/check": 6,
+          "pspsu": 6,
+          "pspsu/details": 6,
+          "pstemp": 21,
+          "pspower": 1,
+          "psinventory": 8,
+          "psinventory/details": 1
+        },
+        "gaps": {}
+      }
     }
   ]
 }
