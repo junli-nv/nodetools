@@ -10,6 +10,7 @@ Sensor lines are ``<node>: <field>,<field>,...`` so ``grep -v ,OK`` still works:
 """
 
 import csv
+import math
 import io
 import sys
 
@@ -73,10 +74,29 @@ def _partial_psu_rows(result):
                              "health": "NA", "value": "NA"}) for slot in slots]
 
 
+def _partial_sensor_rows(result):
+    """Match shelf readings by OEM sensor ID, never by array position."""
+    units = result["shelf_units"]
+    rows = {}
+    for row in result["readings"]:
+        ident = row.get("id")
+        if ident not in units or ident in rows:
+            return None
+        if result["cap"] == "fan" and row.get("unit") != units[ident]:
+            return None
+        value = row.get("value")
+        if isinstance(value, bool) or not isinstance(value, (float, int)) or not math.isfinite(value):
+            row = dict(row, value="NA")
+        rows[ident] = row
+    return [rows.get(ident, dict(id=ident, name="NA", unit=unit, health="NA", value="NA"))
+            for ident, unit in units.items()]
+
+
 def format_readings(result, details=False, errors_only=False):
     lines = []
-    if result.get("psu_slot_count"):
-        rows = _partial_psu_rows(result)
+    if result.get("psu_slot_count") or result.get("shelf_units"):
+        rows = (_partial_sensor_rows(result) if result.get("shelf_units")
+                else _partial_psu_rows(result))
         if rows is not None:
             result = dict(result, readings=rows, error=None)
     if result.get("error"):
@@ -89,6 +109,9 @@ def format_readings(result, details=False, errors_only=False):
                 continue
             if reading.get("value") in (None, ""):
                 reading = dict(reading, value="NA")
+        if (errors_only and result.get("shelf_units") and reading.get("health") == "OK"
+                and reading.get("value") != "NA"):
+            continue
         if not details and result["cap"] == "fan" and _fan_unit(reading) == "%":
             reading = {**reading, "value": _fan_speed(reading)}
         if details and result["cap"] == "fan":
@@ -186,7 +209,7 @@ def render(results, summary=False, errors_only=False, details=False, fan_speeds=
             block = format_fan_speeds(result)
         else:
             block = format_readings(result, details=details, errors_only=errors_only)
-            if errors_only and result.get("psu_slot_count"):
+            if errors_only and (result.get("psu_slot_count") or result.get("shelf_units")):
                 lines.extend(block)
                 continue
         if errors_only:
