@@ -1,12 +1,10 @@
 import csv
 import io
-import json
 from types import SimpleNamespace
 
 from nodetools_runtime import cli, model, oem
 from nodetools_runtime.inventory import Host
 from nodetools_runtime.caps import monitor, psu
-from nodetools_runtime.monitor_report import MonitorCSV
 
 
 def test_node_power_ignores_subsystem_power_and_keeps_zero():
@@ -46,19 +44,6 @@ def test_monitor_psus_report_only_watts(monkeypatch):
         (900, "W", True), (800, "W", True),
     ]
 
-    output = io.StringIO()
-    table = MonitorCSV(output, multiple_nodes=True)
-    first = dict(model="KR9288-X3-A0-F0-01", name="HGX390",
-                 timestamp="2026-11-23T00:00:00+00:00", readings=readings[:-1])
-    table.write(first)
-    table.write(dict(first, name="HGX474", readings=readings[-1:]))
-    rows = list(csv.DictReader(io.StringIO(output.getvalue())))
-    assert rows[0]["PSU_1_W"] == "0"
-    assert rows[0]["PSU_2_W"] == "NA"
-    assert rows[0]["PSU_3_W"] == "240"
-    assert rows[1]["PSU_1_W"] == "NA"
-    assert json.loads(rows[1]["PSU_OTHER_W"]) == {"12": "800"}
-    assert len(rows[0]) == len(rows[1]) == 14
 
 
 def test_monitor_csv_outputs_fast_node_before_slow_node_finishes(monkeypatch, capsys):
@@ -73,7 +58,7 @@ def test_monitor_csv_outputs_fast_node_before_slow_node_finishes(monkeypatch, ca
         yield dict(name="fast", readings=[], error=None)
         first = list(csv.reader(io.StringIO(capsys.readouterr().out)))
         assert first[0][:3] == ["TIMESTAMP", "NODE", "MODEL"]
-        assert first[0][5:] == ["PSU_79_W", "PSU_84_W", "PSU_OTHER_W"]
+        assert first[0][5:] == ["GPU_W", "FAN_MIN", "FAN_MAX"]
         assert len(first) == 2 and first[1][1] == "fast"
         yield dict(name="slow", readings=[], error=None)
 
@@ -161,7 +146,6 @@ def test_wistron_csv_rounding_and_missing_sample(monkeypatch, capsys):
     assert cli.main(["nodemon", "tray"]) == 1
     captured = capsys.readouterr()
     rows = list(csv.DictReader(io.StringIO(captured.out)))
-    assert [rows[0][k] for k in ("TEMP_INLET_C", "POWER_NODE_W", "PSU_1_W", "PSU_2_W")] == [
-        "23", "1374", "736", "663"]
+    assert list(rows[0].values())[3:] == ["23", "1374", "NA", "NA", "NA"]
     assert set(list(rows[1].values())[3:]) == {"NA"}
     assert captured.err == "tray: AuthError: denied\n"

@@ -1362,6 +1362,8 @@ Collect evidence to support the requested development, diagnosis and reproducibl
 
 ## Five-metric nodemon reads
 
+All vendors use eight CSV columns. After collector or output changes, run the nodemon CLI on every compute snapshot via tests/test_published_redfish_archives.py. Check the header, five rounded values or NA, exit status and stderr. Never filter by layout or existing certifications. Wistron GB300 firmware 01.05.26.0305 uses four GETs for inlet, node power, total GPU power and 16 expanded fans in order. JSON and strict replay retain individual HSC readings.
+
 See `caps/tray_monitor.py`. Match HGX by inventory system_model. Kaytus KR9288 uses ThresholdSensors once. SMC SYS-822GS-NBRT and NB3RT use Thermal and Power. SMC NVL GB300 uses expanded chassis sensors and the HMC TotalGPU sensor. Keep zero RPM and exclude percent. Never change power sources between samples.
 
 SMC B300 GPU power is verified on four representative firmware/BIOS combinations. For B200, leave GPU_W null until independently verified. Capture BMC/HMC versions and idle/load samples. Check existing responses first, then one aggregate HMC, OEM or telemetry GET. Compare with all GPU board watts in the same time window. Exclude limits and duplicate memory power. Validate B200 and B300 separately. Update fixtures, request budgets and replay tests before enabling.

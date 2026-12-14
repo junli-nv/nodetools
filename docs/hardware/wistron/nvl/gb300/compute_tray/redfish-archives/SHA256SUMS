@@ -1,3 +1,4 @@
-fb652b805a9503ea8c3ca62286fd9e220c7797d07b1441ec2dd85079821997d6  MANIFEST.json
-32129feae9964b764aaf9f5c99c1fa95c6bbaa22ca443510857a1fb3cc81ee46  manifests/compute/gb300-bianca-pdb.json
+99104499faa1623d07cb68b7953b79ccefcb7f33ee5df57311826c5af3ab1cfc  MANIFEST.json
+492df6527210872c47bc75d81e7cb0fa24e22b4ea2222a2d09cc0bba829b72e3  manifests/compute/gb300-bianca-pdb.json
 ca8a64dc840ca38cf612af5680a962f5e26d549515a0db01cc3fb7e4635fa016  wistron-nvl-gb300-gb300-bianca-pdb-bmc-01.05.26.0305-20261128.redfish.json.gz
+ae16c52eae2ab248ace01776ceeb6ddc9306ae2b640a45f7d280b3e1047fc366  wistron-nvl-gb300-gb300-bianca-pdb-bmc-01.05.26.0305-20261214.redfish.json.gz

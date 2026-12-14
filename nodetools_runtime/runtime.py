@@ -268,6 +268,12 @@ class Runner:
                         "NVSwitch chip power is not PSU input power."
                     ).format(path), device=device)
                 raise CapUnsupported("BMC PSU layout requires validation at " + path)
+            if self.capability == "monitor" and getattr(self.options, "monitor_csv", False):
+                readings = tray_monitor.collect_summary(device)
+                error = getattr(device.redfish, "read_error", None)
+                if error is not None:
+                    raise error
+                return self._result(host, readings=readings, device=device)
             collector = caps.collector_for(self.capability)
             readings = collector(device)
             if getattr(device.redfish, "read_error", None) is not None:

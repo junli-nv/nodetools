@@ -211,7 +211,7 @@ nodetemp --group compute --summary
 
 计算节点 `nodefan` 默认每节点一行列出转速。接入时按机型固定 `nodefan` 显示单位。默认 RPM，确认仅提供 PWM 或百分比的机型声明 `fan_display_unit = "%"`。RPM 缺失时显示 NA 或明确报错，即使仍有 PWM 也不切换单位。禁止把 PWM 或百分比换算成 RPM。`nodefan NODE --details` 按编号、名称、数值、单位、健康状态列出全部通道（含 PWM）。保留零转速和缺失值的区别。健康检查、汇总和 JSON 保留全部通道。`check` 逐风扇显示健康状态，配合 `--errors-only` 可只看异常。`auto` 和 `max` 由 OEM 适配器处理，Netweb 的 `low` 和 `opt` 分别固定为 50% 和 80% PWM。用各工具的 `--help` 查看动作含义，通用参数见下文。
 
-`nodemon` 适配的 SMC GB300 NVL、SMC B200/B300 HGX 和 Kaytus B300 HGX 输出 TIMESTAMP,NODE,MODEL,INLET_C,POWER_W,GPU_W,FAN_MIN,FAN_MAX，单位为 °C、W、RPM。SMC B300 已读取总 GPU 功耗；B200 暂为 NA。所有厂商的 CSV 读数均四舍五入到整数。所有监控读数无有效值时均显示 NA，不单独打印缺值提示。混合批次使用同一表头。仅旧机型批次保留逐路 PSU 格式。逐路供电请用 nodepsu。支持 --count、--interval 和 --json。
+`nodemon` 所有计算节点的 CSV 统一输出 TIMESTAMP,NODE,MODEL,INLET_C,POWER_W,GPU_W,FAN_MIN,FAN_MAX，单位为 °C、W、RPM。SMC B300 已读取总 GPU 功耗；B200 暂为 NA。所有厂商的 CSV 读数均四舍五入到整数。所有监控读数无有效值时均显示 NA，不单独打印缺值提示。混合批次使用同一表头。逐路供电请用 nodepsu。支持 --count、--interval 和 --json。
 
 Lenovo GB300 的 `PSU_79_W` 和 `PSU_84_W` 是 BMC 的 HSC0 和 HSC1 功耗读数。整机瞬时功耗缺测时，`POWER_NODE_W` 使用 BMC 报告的机箱平均功耗，JSON 会标记 `aggregation: average`。
 

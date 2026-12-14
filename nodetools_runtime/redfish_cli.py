@@ -49,6 +49,10 @@ def dump(args):
         extra_paths.append(tray_monitor.GPU_PATH)
     elif plan == "kaytus":
         extra_paths.append(tray_monitor.BASE + "1/ThresholdSensors")
+    if metadata.get("role") == "compute" and not metadata.get("chassis_id"):
+        from . import oem
+        adapter = oem.for_device(model.Device(host))
+        extra_paths.extend(getattr(adapter, "monitor_snapshot_paths", ()))
     extra_paths = list(dict.fromkeys(extra_paths))
     def progress(elapsed, completed, active, pending):
         print(f"Redfish dump {host.name}: {elapsed:.0f}/{args.seconds:g}s, "

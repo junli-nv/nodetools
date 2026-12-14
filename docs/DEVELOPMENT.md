@@ -1170,6 +1170,8 @@ HPE DL380/iLO 6 v1.80 实测：开关 PATCH 返回 InterfaceDisabledResetRequire
 
 ## nodemon 五项批量巡检与 SMC 实机验证
 
+所有厂商统一使用八列 CSV。修改采集或输出后，必须通过 tests/test_published_redfish_archives.py 对每份 compute 快照运行 nodemon CLI，核对表头、五项整数或 NA、退出码和错误输出。不得按 layout 或已有认证过滤。Wistron GB300 固件 01.05.26.0305 使用四次 GET，依次读取进风、整机、GPU 总功耗和展开的 16 路风扇。JSON 和严格回放保留 HSC 分路数据。
+
 入口沿用 `nodemon`。采集逻辑见 `nodetools_runtime/caps/tray_monitor.py`，CSV 见 `TrayCSV`。按清单 `system_model` 匹配 HGX，按 `platform=nvl oem=smc generation=gb300` 匹配 NVL。每个采样周期只读下列固定资源，前缀为 `/redfish/v1/Chassis/`。不遍历、不运行时切换功率来源。
 
 | 机型 | 相对路径 | 指标来源 |

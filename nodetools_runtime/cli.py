@@ -9,7 +9,7 @@ import sys
 import time
 from datetime import datetime, timezone
 
-from . import alive, bak, fan_profiles, hostlist, model, oem, reach, selection
+from . import alive, bak, fan_profiles, hostlist, reach, selection
 from .arguments import (
     INFO_COMMANDS,
     NODE_PROGRAMS,
@@ -33,8 +33,7 @@ from . import console
 from .diagnostics import debug
 from .errors import NodetoolsError
 from .inventory import Inventory
-from .monitor_report import MonitorCSV, TrayCSV
-from .caps.tray_monitor import layout as tray_layout
+from .monitor_report import TrayCSV
 from .report import emit_timeout, format_inlet_temperature, render
 from .subjects import netboot
 from .subjects.vm import image_source
@@ -510,18 +509,9 @@ def _cmd_monitor(args):
     for host in hosts:
         estimate_settings(host.vars, options)
 
+    options.monitor_csv = args.format != "json"
     runner = Runner("monitor", options)
-    table = None
-    legacy_slots = ()
-    if args.format != "json" and any(tray_layout(host.vars) for host in hosts):
-        table = TrayCSV(sys.stdout)
-    elif args.format != "json":
-        slot_layouts = {
-            tuple(getattr(oem.for_device(model.Device(host)), "monitor_hsc_sensors", ()))
-            for host in hosts
-        }
-        slots = next(iter(slot_layouts)) if len(slot_layouts) == 1 else ()
-        legacy_slots = slots
+    table = TrayCSV(sys.stdout) if options.monitor_csv else None
     exit_code = 0
     previous_handler = signal.signal(signal.SIGINT, _interrupt_sensor_query)
     try:
@@ -529,11 +519,6 @@ def _cmd_monitor(args):
             timestamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
             for result in runner.stream(hosts):
                 result.update(timestamp=timestamp, sample=index + 1)
-                if table is None and args.format != "json":
-                    tray = any(row.get("kind") in ("gpu_power", "fan_min", "fan_max")
-                               for row in result["readings"])
-                    table = (TrayCSV(sys.stdout) if tray else
-                             MonitorCSV(sys.stdout, multiple_nodes=len(hosts) > 1, psu_slots=legacy_slots))
                 if table is None:
                     print(json.dumps(result, ensure_ascii=False, allow_nan=False), flush=True)
                 else:

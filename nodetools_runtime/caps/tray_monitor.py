@@ -107,3 +107,34 @@ def collect(device, plan):
         readings.append(dict(kind=kind, id=key, name=key, value=reading, unit=unit,
                              source=source, estimated=False, available=reading is not None))
     return readings, None
+
+
+def collect_summary(device):
+    """Summarize native monitor and fan readings without querying PSU slots."""
+    from . import fan, monitor
+
+    def read(reader):
+        try:
+            return reader(device)
+        except AuthError:
+            raise
+        except NodetoolsError:
+            return []
+
+    readings = []
+    for reader in (monitor._inlet, monitor._power):
+        rows = read(reader)
+        readings.extend(rows[:1])
+    gpu_path = getattr(device.odm, "monitor_gpu_path", None)
+    if gpu_path and device.vars.get("chassis_id") in (None, device.odm.monitor_chassis):
+        sensor = read(lambda d: d.redfish.get(gpu_path)) or {}
+        if (isinstance(sensor, dict) and sensor.get("Id") == gpu_path.rsplit("/", 1)[1]
+                and sensor.get("@odata.id", gpu_path) == gpu_path):
+            readings.append(dict(kind="gpu_power", value=value(sensor, "W", "Power"),
+                                 unit="W", source=gpu_path))
+    speeds = [_number(row.get("value")) for row in read(fan.collect) if row.get("unit") == "RPM"]
+    speeds = [rpm for rpm in speeds if rpm is not None and rpm >= 0]
+    if speeds:
+        readings.extend([dict(kind="fan_min", value=min(speeds), unit="RPM"),
+                         dict(kind="fan_max", value=max(speeds), unit="RPM")])
+    return readings

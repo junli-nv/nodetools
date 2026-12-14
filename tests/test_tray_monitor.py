@@ -132,6 +132,7 @@ def test_cli_resolved_monitor_schema_and_optional_gpu(tmp_path, monkeypatch, cap
 
 @pytest.mark.parametrize("oem,product,expected", [
     ("smc", "SYS-822GS-NB3RT", mon.GPU_PATH),
+    ("wistron", "GB300", mon.GPU_PATH),
     ("kaytus", "KR9288-X3-A0-F0-01", mon.BASE + "1/ThresholdSensors"),
 ])
 def test_machine_export_prioritizes_known_monitor_resource(tmp_path, monkeypatch, oem, product, expected):
@@ -139,6 +140,8 @@ def test_machine_export_prioritizes_known_monitor_resource(tmp_path, monkeypatch
     inventory = tmp_path / "inventory.ini"
     inventory.write_text("[compute]\nnode host=192.0.2.1 platform=hgx oem=" + oem +
                          " generation=b300 system_model=" + product + " temp_chassis_id=1\n")
+    if oem == "wistron":
+        inventory.write_text("[compute]\nnode host=192.0.2.1 platform=nvl oem=wistron generation=gb300\n")
     args = SimpleNamespace(workers=2, seconds=10, max_requests=100,
                            output=str(tmp_path / "machine.json"), inventory=str(inventory),
                            host="node", timeout=None, debug=False, path=[])

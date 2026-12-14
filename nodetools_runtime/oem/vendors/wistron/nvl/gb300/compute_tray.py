@@ -10,6 +10,13 @@ class WistronGb300(WistronRedfish):
     hardware_inventory_workers = 4
     monitor_reading_ids = (Wistron.monitor_power_sensor, Wistron.inlet_sensor[1], *Wistron.monitor_hsc_sensors)
     monitor_power_unit = "W"
+    monitor_gpu_path = "/redfish/v1/Chassis/HGX_Chassis_0/Sensors/HGX_Chassis_0_TotalGPU_Power_0"
+    monitor_snapshot_paths = (
+        monitor_gpu_path,
+        "/redfish/v1/Chassis/Chassis_0/Sensors/Chassis_0_Front_IO_Temp_0",
+        "/redfish/v1/Chassis/Chassis_0/Sensors/Chassis_0_TotalHSC_Power_0",
+        "/redfish/v1/Chassis/Chassis_0/ThermalSubsystem/Fans?$expand=.",
+    )
     fan_scoped_fallback = True
     psu_sensor_details = True
     psu_sensor_collection_fallback = True
