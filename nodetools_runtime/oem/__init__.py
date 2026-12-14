@@ -5,7 +5,7 @@ from nodetools_runtime.oem.vendors.hpe.generic.models import HpeDl325
 from nodetools_runtime.oem.vendors.hpe.generic.models import HpeDl380Gen11
 from ..inventory import RESOURCE_ID_KEYS
 from nodetools_runtime.oem.vendors.aivres.hgx.models import Aivres
-from nodetools_runtime.oem.protocols.ami import Ami
+from nodetools_runtime.oem.vendors.ami.hgx import Ami
 from .base import Oem
 from nodetools_runtime.oem.vendors.byd.hgx import Byd
 from nodetools_runtime.oem.vendors.cisco.hgx import CiscoHgx

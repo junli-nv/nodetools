@@ -32,7 +32,7 @@ def build_vendor_catalog(legacy, platforms, shelves, generic_models, hgx_models)
 
     for name, adapter in legacy.items():
         if name == "ami":
-            continue  # A protocol fallback, not a machine vendor.
+            continue  # A firmware fallback, not a machine vendor.
         if adapter.family == "nvl":
             nvl(name)["nvl_fallbacks"]["compute_tray"] = adapter
         else:

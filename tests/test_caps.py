@@ -571,7 +571,7 @@ def test_wistron_fan_reads_scoped_collection_then_falls_back(monkeypatch):
 
 
 def test_hgx_psu_uses_oem_collection_and_falls_back(monkeypatch):
-    from nodetools_runtime.oem.protocols.ami import Ami
+    from nodetools_runtime.oem.vendors.ami.hgx import Ami
 
     base = "/redfish/v1/Chassis/1"
     direct = base + "/PowerSubsystem/PowerSupplies?$expand=."

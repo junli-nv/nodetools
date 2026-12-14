@@ -283,7 +283,7 @@ def test_inventory_lenovo_filters_pending():
 
 
 def test_inventory_ami_name_style():
-    from nodetools_runtime.oem.protocols.ami import Ami
+    from nodetools_runtime.oem.vendors.ami.hgx import Ami
 
     base = "/redfish/v1/UpdateService/FirmwareInventory"
     data = {
@@ -345,7 +345,7 @@ def test_bootorder_base_quoted_and_expanded():
 
 
 def test_bootorder_ami_comma_unquoted():
-    from nodetools_runtime.oem.protocols.ami import Ami
+    from nodetools_runtime.oem.vendors.ami.hgx import Ami
 
     base = "/redfish/v1/Systems/1/BootOptions"
     data = {

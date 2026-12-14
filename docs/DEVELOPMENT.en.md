@@ -109,6 +109,8 @@ nodetools (launcher)
        └─ report.py      output formatting (sensor CSV/summary + info lines)
 ```
 
+AMI MegaRAC is a BMC firmware adapter at `oem/vendors/ami/hgx.py`, not a separate communication protocol. Do not create a separate `protocols` directory for it. Redfish, IPMI and SSH communication belongs in `transport/`. Selecting the AMI fallback does not identify the system vendor or certify additional models.
+
 Data flow of one invocation:
 
 ```

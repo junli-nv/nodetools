@@ -56,7 +56,7 @@
   {
     "registry": "_MODULES",
     "key": "ami",
-    "adapter": "nodetools_runtime.oem.protocols.ami.Ami",
+    "adapter": "nodetools_runtime.oem.vendors.ami.hgx.Ami",
     "fixed": [
       "fan",
       "psu"

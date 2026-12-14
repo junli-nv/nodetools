@@ -700,3 +700,5 @@ RemoteMedia HTTP/HTTPS 挂载/弹出、风扇 max/auto 均已独立实测通过�
 资料采集须先核对已有备份，仅针对影响所需功能验证的缺口补采；真机复测不自动扩大为全量导出。详见 [开发文档](docs/DEVELOPMENT.md)。
 
 Aivres/KAYTUS `nodebios NODE opt --dry-run` 会列出逐项采用和未采用的原因；已支持 KR9288 / BIOS 04.00.07 在缺少固件选项说明时使用已知值映射。具体设置与 SPEC 来源见 [配置说明](docs/hardware/aivres/hgx/kr9288-x3/bios-profiles/README.md)。
+
+[AMI MegaRAC 固件适配](nodetools_runtime/oem/vendors/ami/hgx.py)统一放在厂商适配目录；Redfish、IPMI、SSH 通信实现放在 `transport/`。

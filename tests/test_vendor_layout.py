@@ -61,7 +61,7 @@ def test_original_switch_and_shelf_routes_are_kept():
 
 def test_obsolete_namespaces_and_identity_overrides_are_removed():
     base=ROOT/"nodetools_runtime/oem"
-    for folder in ("hgx","nvl","generic"):
+    for folder in ("hgx","nvl","generic","protocols"):
         assert not (base/folder).exists()
         with pytest.raises(ModuleNotFoundError):
             importlib.import_module("nodetools_runtime.oem."+folder)
@@ -87,7 +87,7 @@ def test_registered_device_implementations_live_under_vendor_tree():
     for record in BASELINE:
         module,name=record["adapter"].rsplit(".",1)
         cls=getattr(importlib.import_module(module),name)
-        assert "/oem/vendors/" in inspect.getfile(cls) or "/oem/protocols/" in inspect.getfile(cls)
+        assert "/oem/vendors/" in inspect.getfile(cls)
 
 
 @pytest.mark.parametrize("vendor",["nvidia","dgx"])

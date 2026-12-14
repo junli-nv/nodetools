@@ -65,13 +65,9 @@ def test_powershelf_implementations_and_layouts_are_independent():
             assert cls.__module__==shelf.__name__
         for node in ast.walk(ast.parse(source.read_text())):
             if isinstance(node,ast.ImportFrom):
-                assert not (node.module or "").startswith("nodetools_runtime.oem.protocols.")
                 assert not ((node.module or "").startswith("nodetools_runtime.oem.vendors.")
                             and not (node.module or "").startswith(shelf.__name__))
     for left,right in zip(shelves,shelves[1:]):
         assert left.DeltaPowerShelfGb300 is not right.DeltaPowerShelfGb300
         assert left.DELTA_GB300_TEMP is not right.DELTA_GB300_TEMP
         assert left.resolve("delta") is not right.resolve("delta")
-    base=ROOT/"nodetools_runtime/oem/protocols"
-    for obsolete in ("delta","liteon.py","flex.py","megmeet.py"):
-        assert not (base/obsolete).exists()

@@ -2766,7 +2766,7 @@
       "fan",
       "psu"
     ],
-    "nodetools_runtime.oem.protocols.ami.Ami": [
+    "nodetools_runtime.oem.vendors.ami.hgx.Ami": [
       "fan",
       "psu"
     ],

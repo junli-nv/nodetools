@@ -92,6 +92,8 @@ nodetools (入口)
        └─ report.py      输出格式化（传感器 CSV/汇总 + 信息逐行）
 ```
 
+AMI MegaRAC 是 BMC 固件方案适配，位于 `oem/vendors/ami/hgx.py`，不是独立通信协议，不另设 `protocols` 目录。Redfish、IPMI、SSH 的通信实现在 `transport/`。AMI 回退不代表已确认整机厂商，也不自动扩大机型支持范围。
+
 一次调用的数据流：
 
 ```
