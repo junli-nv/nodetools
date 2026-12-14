@@ -1,3 +1,4 @@
-43916105f259262cd2d34db31bab6f94c42b024ce7a42536d84efab21ee66035  MANIFEST.json
+edc3d9384457db6a93faa53c3dad431c282b79e6da920e5481b9ab6786226aef  MANIFEST.json
 04e6a2b046f1a27ff79c19f1c4da7fbfc8fb79a53436ef18d9f860ab1b768dcb  delta-nvl-gb300-powershelf-nvidia-pmc-bmc-3.1.6-20261128.redfish.json.gz
-6124497d8acd78e3be5cdb63eededdab6d9619d8ed0184ee262a219ef2d92748  manifests/powershelf/nvidia-pmc.json
+417ed6c77ecf48b01cd546102cc27e7143983d18edc4d80dd565686ab4ecf898  delta-nvl-gb300-powershelf-nvidia-pmc-bmc-3.1.6-20261214.redfish.json.gz
+da51ee9716a2ffb59266bb8454346ed5b0011e8db5422006b1a017f775c55804  manifests/powershelf/nvidia-pmc.json

@@ -167,6 +167,13 @@
     "smc/hgx/sys-822gs-nb3rt/redfish-archives/supermicro-hgx-b300-sys-822gs-nb3rt-bmc-01.07.04.00-20261214.redfish.json.gz": "155fae30305033b1114ecb638aacffb02bd044780904913bf9bc2c3801fb563f",
     "smc/hgx/sys-822gs-nb3rt/redfish-archives/supermicro-hgx-b300-sys-822gs-nb3rt-bmc-01.12.02.03-20261214.redfish.json.gz": "9c7fcd63d8cead1a8119eff5683ab35692cad05fe0723c74d3f1109c4eeb254d",
     "smc/nvl/gb300/compute_tray/redfish-archives/smc-nvl-gb300-gb-nvl-bmc-70.02.02.01-20261214.redfish.json.gz": "753710407fcbf86b136af5eadd7c1bf09041f29f64b9f276dd1cfce375ee32a7",
-    "wistron/nvl/gb300/compute_tray/redfish-archives/wistron-nvl-gb300-gb300-bianca-pdb-bmc-01.05.26.0305-20261214.redfish.json.gz": "ae16c52eae2ab248ace01776ceeb6ddc9306ae2b640a45f7d280b3e1047fc366"
+    "wistron/nvl/gb300/compute_tray/redfish-archives/wistron-nvl-gb300-gb300-bianca-pdb-bmc-01.05.26.0305-20261214.redfish.json.gz": "7e310573d35b87ce1f7f90e8926f513d6240bced132d689d4612346b1b6448a5",
+    "nvidia/nvl/gb300/nvswitch_tray/redfish-archives/nvidia-nvl-gb300-nvswitch-n5500-ld-bmc-88.0002.1961-20261214.redfish.json.gz": "334aa6bf7705a41632f41272985e0f66744d1ee492459f09e505e6cdffdd1d4d",
+    "wistron/nvl/gb300/powershelf/redfish-archives/delta-nvl-gb300-powershelf-nvidia-pmc-bmc-3.1.6-20261214.redfish.json.gz": "417ed6c77ecf48b01cd546102cc27e7143983d18edc4d80dd565686ab4ecf898",
+    "wistron/nvl/gb300/powershelf/read-exceptions/shelf-a.redfish.json.gz": "00af9eaf7d737df306e3ce14feb87b6e913e9d1c190a1876fcccb95b54396c6b",
+    "wistron/nvl/gb300/powershelf/read-exceptions/shelf-b.redfish.json.gz": "8cffa85e3b495785bff366675251b9a2cb27d9997d91c8bb091078b1cf8abb38",
+    "wistron/nvl/gb300/compute_tray/read-exceptions/ssd-absent.redfish.json.gz": "ec4aa30a9e8a73f687fc544af94ccb11249a812da96b7e841c455d9a0fac9ffe",
+    "wistron/nvl/gb300/compute_tray/read-exceptions/individual-temp.redfish.json.gz": "86719984ed80d39ee448157e06566c1331e5ee4832629e00eee223c18833a68b",
+    "nvidia/nvl/gb300/nvswitch_tray/read-exceptions/switch-temp.redfish.json.gz": "1c61cfc2981a8ea7b56ac1f9d9f0d720b12d44399310c4db143167bac47ff21a"
   }
 }

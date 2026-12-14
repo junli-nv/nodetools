@@ -240,7 +240,7 @@ def test_nodemon_csv_archive(archive, monkeypatch, capsys):
         "70.02.02.01-20261128": "26 1816 NA 27306 32768",
         "70.02.02.01-20261214": "26 1816 922 27306 32768",
         "01.05.26.0305-20261128": "23 5349 NA 28912 33897",
-        "01.05.26.0305-20261214": "23 1380 690 10570 26568",
+        "01.05.26.0305-20261214": "24 1435 702 13107 25869",
     }
     assert [v.split() for key, v in expected.items() if key in archive.name] == [row[3:]]
     if variables["oem"] == "wistron":

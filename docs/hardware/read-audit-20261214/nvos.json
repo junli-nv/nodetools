@@ -1,0 +1,17 @@
+{
+  "nvswpsu": {
+    "path": "nvos:lm5066i-vin-iin-pin",
+    "status": 0,
+    "stdout": "49716\n3562\n177542621\n0\n0\n0\n0\n0\n0\n0\n"
+  },
+  "nvswpsu_details": {
+    "path": "nvos:lm5066i-vin-iin-pin",
+    "status": 0,
+    "stdout": "49716\n3787\n188124632\n0\n0\n0\n0\n0\n0\n0\n"
+  },
+  "nvswtemp": {
+    "path": "nvos:nv show platform environment temperature -o json",
+    "status": 0,
+    "stdout": "{\"ASIC1\": {\"crit\": \"120.00\", \"current\": \"54.00\", \"max\": \"105.00\", \"state\": \"ok\"}, \"ASIC2\": {\"crit\": \"120.00\", \"current\": \"54.00\", \"max\": \"105.00\", \"state\": \"ok\"}, \"CPU-Pack-Temp\": {\"crit\": \"100.00\", \"current\": \"31.38\", \"max\": \"95.00\", \"state\": \"ok\"}, \"Drive-Temp\": {\"crit\": \"109.85\", \"current\": \"41.85\", \"max\": \"99.85\", \"min\": \"-0.15\", \"state\": \"ok\"}, \"HSC-VinDC-Temp\": {\"crit\": \"255.94\", \"current\": \"36.44\", \"max\": \"255.94\", \"state\": \"ok\"}, \"PDB-Conv-1-Temp\": {\"crit\": \"125.00\", \"current\": \"38.00\", \"state\": \"ok\"}, \"PMIC-7-Temp\": {\"crit\": \"120.00\", \"current\": \"41.00\", \"state\": \"ok\"}, \"SODIMM-1-Temp\": {\"crit\": \"95.00\", \"current\": \"31.94\", \"max\": \"85.00\", \"state\": \"ok\"}}"
+  }
+}
