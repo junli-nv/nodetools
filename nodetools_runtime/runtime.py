@@ -112,6 +112,7 @@ def build_device(host, options, apply_deadline=True, load_profile=True, *,
     # Expose run options to collectors that need a parameter (e.g. the inlet
     # target/tolerance in ``caps.inlet``); most collectors ignore this.
     device.options = options
+    device.deadline_start = deadline - float(node_timeout) if apply_deadline and node_timeout else None
     try:
         if load_profile:
             if getattr(options, "no_cache", False):
@@ -122,6 +123,17 @@ def build_device(host, options, apply_deadline=True, load_profile=True, *,
         device.close()
         raise
     return device
+
+
+def _operation_budget(device, adapter, subject, options):
+    """Use a model-specific default only for known long operations."""
+    policy = getattr(adapter, "operation_budget", None)
+    start = getattr(device, "deadline_start", None)
+    if start is None or not policy or not getattr(options, "node_timeout_default", False):
+        return
+    seconds = policy(subject, options)
+    if seconds and seconds > options.node_timeout:
+        device.redfish.set_deadline(start + seconds)
 
 
 class Runner:
@@ -215,11 +227,13 @@ class Runner:
                 if plan:
                     device = (self.device_factory(host) if self.device_factory else
                               build_device(host, self.options, load_profile=False))
+                    _operation_budget(device, oem.for_device(device), "monitor", self.options)
                     readings, error = tray_monitor.collect(device, plan)
                     return self._result(host, readings=readings, error=error, device=device)
             device = self._device(host)
             if self.options.action:
                 module = oem.for_device(device, self.capability)
+                _operation_budget(device, module, self.capability, self.options)
                 plan = self._control(device, module)
                 if plan is not None:
                     return dict(self._result(host), fan_plan=plan)
@@ -244,9 +258,12 @@ class Runner:
                 )
                 plan = tray_monitor.layout(variables)
                 if plan:
+                    _operation_budget(device, oem.for_device(device), "monitor", self.options)
                     readings, error = tray_monitor.collect(device, plan)
                     return self._result(host, readings=readings, error=error, device=device)
                 device.redfish.get = lru_cache(maxsize=None)(device.redfish.get)
+            if self.capability == "monitor" and getattr(self.options, "gpu_details", False):
+                raise CapUnsupported("GPU details unavailable for this layout")
             if self.capability in ("fan", "psu", "temp", "inlet", "monitor"):
                 device.odm = oem.for_device(device, self.capability, configured_read=True)
                 if self.capability == "monitor" and oem.hgx_read_adapter(device) is device.odm:
@@ -390,6 +407,7 @@ class InfoRunner:
             device = self._device(host)
             read = is_info_read(self.subject, self.options)
             device.odm = oem.for_device(device, configured_read=read)
+            _operation_budget(device, device.odm, self.subject, self.options)
             if getattr(device.odm, "read_management_fixed", False) and read:
                 device.redfish.get = lru_cache(maxsize=None)(device.redfish.get)
             supported = getattr(device.odm, "info_subjects", None)

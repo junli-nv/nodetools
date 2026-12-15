@@ -131,6 +131,13 @@ DL380 Gen11 RemoteMedia preflight (iLO 6 v1.80): verifies NetworkProtocol.Virtua
 PowerEdge XE9780, iDRAC 1.30.60.52, BIOS 1.9.16. Verified IPMI over LAN
 status, Redfish and IPMI power status, fan, PSU, CPU and air temperature reads
 on one system. The Dell enable operation was exercised via Redfish separately.
-CLI changes and disable use offline tests. GPU temperatures and platform-wide
-certification remain open. The fixture in `tests/fixtures/xe9780-ipmi.json`
-contains only the fields used by the IPMI tests.
+CLI changes and disable use offline tests.
+
+Both host-only and HGX layouts have replay coverage for fans, PSUs, temperature,
+inlet and Ethernet MAC reads. Monitor certification covers the HGX layout.
+See `certified-reads.json` for the exact scope. The two layouts expose different
+firmware inventories. The host-only sample lacks per-GPU sensor data.
+
+Use `nodemon node01 --gpu-details --json` for per-card GPU temperature, HBM temperature and power when iDRAC exposes HGX sensors. The default CSV reports `NA` for missing GPU power.
+
+`nodefan node01 max` and `nodefan node01 auto` change only FanSpeedOffset and preserve ThermalProfile. Success confirms configuration readback. Check actual RPM with `nodefan node01` while fans settle. The default per-node control budget is 180 seconds. Override it with `--node-timeout`.

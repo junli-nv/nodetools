@@ -1203,3 +1203,7 @@ HPE DL380/iLO 6 v1.80 实测：开关 PATCH 返回 InterfaceDisabledResetRequire
 同一厂商、角色、机型、固件和资源布局保留一份最完整的快照。不同故障状态单独留样。替换前核对资源路径和成功响应，保留各资源采集时间，在 previous_capture 记录旧版 Git 提交号、文件名和 SHA256。NVOS 样本归入交换托盘角色目录。实机关键结论写入 HARDWARE-VALIDATION.md。日期作为元数据，不按次新建目录或独立统计文件。
 
 公共读取变更后运行 python3 -m pytest -q tests/test_read_audit_replay.py tests/test_published_redfish_archives.py。按角色枚举所有适用命令和样本，不按厂商注册或已有认证筛选。逐机型核对 offline_reads 中的行数和缺口，这些回归预期不授予认证。实测用例写入 read_audit，每份计算节点样本都要记录 monitor_csv 预期值。公开快照不含私有日志和任务。缺口须有匹配证据才能关闭。
+
+## Dell PowerEdge XE9780
+
+双系统发现优先选择主机和 iDRAC，保留显式指定的资源。固定路径和耗时操作预算由机型适配器提供，站点或命令行显式超时优先。风扇写入遇到 412 时重新读取偏移和散热配置，发现并发变更则停止。用 `tests/test_xe9780_reads.py` 检查两种布局、请求数量和延迟生效。

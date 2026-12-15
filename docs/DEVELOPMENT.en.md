@@ -1380,3 +1380,7 @@ Optional GPU power: missing, null or unavailable values produce NA without GPU_W
 Keep one complete snapshot per OEM, role, model, firmware and resource layout. Keep distinct fault states separately. Compare paths and successful responses before replacement. Record the previous Git commit, filename and SHA256 in previous_capture. Preserve resource timestamps. Keep the NVOS sample under the switch role. Record key field results in HARDWARE-VALIDATION.en.md. Use dates as metadata and avoid per-run directories and standalone batch reports.
 
 For a shared read change, run python3 -m pytest -q tests/test_read_audit_replay.py tests/test_published_redfish_archives.py. Enumerate public reads by role across every sample, independently of OEM registrations and certificates. Review offline_reads rows and gaps for each model. These are regression expectations, not certification. Add observed cases to read_audit. Keep monitor_csv expectations for every compute sample. Private logs and tasks stay out of public snapshots. A gap remains open until matching evidence is available.
+
+## Dell PowerEdge XE9780
+
+Prefer the host and iDRAC during dual-system discovery and honor explicit resource IDs. The adapter supplies fixed paths and operation budgets. Explicit site or CLI timeouts take precedence. After HTTP 412, reread offset and profile and stop on concurrent changes. Run `tests/test_xe9780_reads.py` for both layouts, request counts and delayed application.

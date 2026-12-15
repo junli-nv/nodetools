@@ -16,6 +16,10 @@ MODELS = {"KR9288-X3-A0-F0-01": "kaytus", "SYS-822GS-NB3RT": "smc300",
 
 def layout(variables):
     model = str(variables.get("system_model") or "").strip().upper()
+    from .. import oem
+    handler = oem.monitor_plan(variables)
+    if handler:
+        return handler
     if model in MODELS:
         if any(variables.get(key) and str(variables[key]) != "1"
                for key in ("chassis_id", "temp_chassis_id")):
@@ -66,7 +70,9 @@ def collect(device, plan):
             return {}
         return data
 
-    if plan == "kaytus":
+    if callable(plan):
+        inlet, power, gpu, fans, paths = plan(fetch, value, index)
+    elif plan == "kaytus":
         path = BASE + "1/ThresholdSensors"
         rows = index(fetch(path).get("Sensors"))
         inlet = value(rows.get("Inlet_Temp", {}), "deg_c")
@@ -106,6 +112,16 @@ def collect(device, plan):
     for (kind, key, unit), reading, source in zip(FIELDS, values, paths):
         readings.append(dict(kind=kind, id=key, name=key, value=reading, unit=unit,
                              source=source, estimated=False, available=reading is not None))
+    if getattr(getattr(device, "options", None), "gpu_details", False):
+        from .. import oem
+        reader = getattr(oem.for_device(device), "gpu_details", None)
+        if not reader or not callable(plan):
+            raise NodetoolsError("GPU details unavailable for this layout")
+        details = reader(fetch, value)
+        readings.extend(details)
+        missing = sum(not r["available"] for r in details)
+        if missing:
+            return readings, f"{missing} GPU readings unavailable"
     return readings, None
 
 

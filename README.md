@@ -731,3 +731,9 @@ Dell PowerEdge XE9780 单机可用 `./nodebmc HOST ipmi --set enable` 或
 仅修改协议开关，保留权限上限，不重启。关闭后 IPMI 命令将无法连接。
 开启后会查询电源状态，若验证失败，先回读开关，变更可能已经生效。
 单节点默认 `nodepower` 查询失败后会尝试通过 Redfish 判断协议是否关闭。
+
+## Dell PowerEdge XE9780
+
+`nodemon node01 --gpu-details --json` 可在 iDRAC 提供 HGX 传感器时读取每张卡的 GPU 温度、HBM 温度和功耗。默认汇总保持原 CSV 格式，缺少 GPU 功耗时显示 `NA`。
+
+`nodefan node01 max` 和 `nodefan node01 auto` 只调整 FanSpeedOffset，保留 ThermalProfile。成功表示配置已回读确认，转速可能仍在变化。可用 `nodefan node01` 核对实际转速。风扇控制默认单节点预算为 180 秒，可用 `--node-timeout` 覆盖。

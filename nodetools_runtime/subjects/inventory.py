@@ -50,9 +50,9 @@ def _hardware(device):
     return lines
 
 
-def _model_hardware(device, base, expand, workers):
+def _model_hardware(device, base, expand, workers, listing=None):
     expanded = common.resource(device, base + "?$expand=.") if expand else {}
-    collection = expanded or common.resource(device, base, required=True)
+    collection = listing or expanded or common.resource(device, base, required=True)
     members = collection.get("Members")
     total = collection.get("Members@odata.count")
     if (not isinstance(members, list) or collection.get("Members@odata.nextLink")
@@ -73,8 +73,24 @@ def _model_hardware(device, base, expand, workers):
 
     if fork and len(pending) > 1:
         count = min(workers, len(pending))
+        if getattr(device.odm, "hardware_inventory_dynamic", False):
+            from queue import Empty, Queue
+            todo = Queue()
+            for path in pending:
+                todo.put(path)
+
+            def chunks():
+                while True:
+                    try:
+                        yield todo.get_nowait()
+                    except Empty:
+                        return
+
+            work = [chunks() for _ in range(count)]
+        else:
+            work = [pending[i::count] for i in range(count)]
         with ThreadPoolExecutor(max_workers=count) as pool:
-            for records in pool.map(read_chunk, (pending[i::count] for i in range(count))):
+            for records in pool.map(read_chunk, work):
                 resources.update(records)
     else:
         resources.update((path, common.resource(device, path, required=True)) for path in pending)

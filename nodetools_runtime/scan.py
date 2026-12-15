@@ -113,7 +113,8 @@ def read_identity(redfish, selectors=None):
         redfish.get("/redfish/v1/Managers")
     )
     if members:
-        data = redfish.get(members[0])
+        idrac = "/redfish/v1/Managers/iDRAC.Embedded.1"
+        data = redfish.get(idrac if idrac in members else members[0])
         if isinstance(data, dict):
             identity["bmc_fw"] = data.get("FirmwareVersion")
             identity["model"] = data.get("Model")
@@ -130,8 +131,11 @@ def read_identity(redfish, selectors=None):
         path = members[0]
         # NVL BMCs can publish the GPU baseboard before the host system.
         host_system = "/redfish/v1/Systems/System_0"
-        if path == "/redfish/v1/Systems/HGX_Baseboard_0" and host_system in members:
-            path = host_system
+        if path == "/redfish/v1/Systems/HGX_Baseboard_0":
+            for candidate in (host_system, "/redfish/v1/Systems/System.Embedded.1"):
+                if candidate in members:
+                    path = candidate
+                    break
         data = redfish.get(path)
         if isinstance(data, dict):
             identity["model"] = data.get("Model") or identity["model"]

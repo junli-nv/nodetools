@@ -136,6 +136,10 @@ class Redfish:
         """Absolute time.monotonic() value past which no new request is made."""
         self._deadline = deadline
 
+    def use_identity_encoding(self):
+        """Request uncompressed representations for ETag-sensitive operations."""
+        self._session.headers["Accept-Encoding"] = "identity"
+
     def fork(self):
         """Create an independent HTTP session with the same node deadline."""
         _, password = self._session.auth or (None, None)

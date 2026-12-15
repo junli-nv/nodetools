@@ -110,6 +110,7 @@ _GENERATION = re.compile(r"\b(gb|b)[ _-]?(200|300)\b", re.I)
 
 
 _MODEL_GENERATIONS = {
+    ("dell", "POWEREDGE XE9780"): "b300",
     ("hpe", "PROLIANT DL380 GEN11"): "gen11",
     ("hpe", "PROLIANT DL325 GEN10 PLUS"): "gen10plus",
     ("cisco", "UCS C880A M8"): "b300",

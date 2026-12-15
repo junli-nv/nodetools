@@ -601,6 +601,8 @@ def build_parser():
                                      "Each completed node is printed immediately. The default is one CSV sample.")
     mon.add_argument("noderange", nargs="?", metavar="HOSTS", help="hostlist expression (defaults to every compute host)")
     _add_read_opts(mon)
+    mon.add_argument("--gpu-details", action="store_true",
+                     help="include per-GPU temperature, HBM temperature and watts in JSON")
     mon.add_argument("--count", type=int, default=1, help="number of samples (default 1)")
     mon.add_argument("--interval", type=float, default=5, help="seconds between rounds (default 5)")
     _add_output_options(mon, formats=("csv", "json", "text"), default="csv")

@@ -81,6 +81,9 @@ def components(device, path):
     adapter = getattr(device, "odm", None)
     if adapter is None and isinstance(device, model.Device):
         adapter = oem.for_device(device, configured_read=True)
+    reader = getattr(adapter, "firmware_members", None)
+    if reader and path == "/redfish/v1/UpdateService/FirmwareInventory":
+        return reader(device, path)
     policy = getattr(adapter, "firmware_collection_page_size", None)
     size = policy() if policy else getattr(adapter, "firmware_page_size", None)
     return collection(device, path, required=True, expand=True, page_size=size)
@@ -195,7 +198,16 @@ def task_details(path, task):
 
 
 def _legacy_inventory(device):
-    for _, system in collection(device, "/redfish/v1/Systems"):
+    from .. import oem
+    systems = list(collection(device, "/redfish/v1/Systems"))
+    hosts = [s for _, s in systems if s.get("Model") and s.get("BiosVersion")]
+    if len(hosts) == 1 and isinstance(device, model.Device) and not device.vars.get("system_id"):
+        device.identity = dict(device.identity, model=hosts[0]["Model"],
+                               manufacturer=hosts[0].get("Manufacturer"))
+        adapter = oem.hgx_read_adapter(device)
+        if getattr(adapter, "firmware_members", None):
+            device.odm = adapter
+    for _, system in systems:
         if not system.get("BiosVersion"):
             continue
         yield "{} BIOS  {}".format(system.get("Model") or system.get("Id") or "System",

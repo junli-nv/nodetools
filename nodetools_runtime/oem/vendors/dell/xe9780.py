@@ -1,0 +1,242 @@
+"""PowerEdge XE9780 Redfish reads. HGX resources are optional."""
+from .hgx import Dell
+
+SYSTEM = "/redfish/v1/Systems/System.Embedded.1"
+BASE = "/redfish/v1/Chassis/System.Embedded.1/"
+INLET = BASE + "Sensors/InletTemp"
+POWER = BASE + "Sensors/SystemBoardPwrConsumption"
+FANS = BASE + "ThermalSubsystem/Fans?$expand=*($levels=1)"
+GPU = "/redfish/v1/Chassis/HGX_Chassis_0/Sensors/HGX_Chassis_0_TotalGPU_Power_0"
+
+
+def matches(v):
+    return (str(v.get("system_model", "")).strip().upper() == "POWEREDGE XE9780"
+            and all(not v.get(k) or v[k] == "System.Embedded.1"
+                    for k in ("system_id", "chassis_id", "temp_chassis_id"))
+            and v.get("oem", "dell").lower() == "dell")
+
+
+def summary(fetch, value, index):
+    def sensor(path, units, kind):
+        row = fetch(path)
+        if row.get("Id") == path.rsplit("/", 1)[1]:
+            return value(row, units, kind)
+
+    inlet = sensor(INLET, "Cel", "Temperature")
+    power = sensor(POWER, "W", "Power")
+    gpu = sensor(GPU, "W", "Power")
+    data = fetch(FANS)
+    rows = index(data.get("Members"))
+    speeds = []
+    for n in range(1, 21):
+        row = rows.get(f"Fan{n}") or {}
+        speed = row.get("SpeedPercent") or {}
+        if speed.get("DataSourceUri") != BASE + f"Sensors/Fan{n}_1":
+            break
+        speeds.append(value({"Reading": speed.get("SpeedRPM"), "Status": row.get("Status"),
+                             "ReadingUnits": "RPM"}, "RPM"))
+    if (len(speeds) != 20 or None in speeds or data.get("Members@odata.nextLink")
+            or data.get("Members@odata.count") != 20 or len(rows) != 20):
+        speeds = []
+    return inlet, power, gpu, speeds, [INLET, POWER, GPU, FANS, FANS]
+
+
+PROFILE = """UncoreFrequencyCompute CpuInterconnectBusLinkPower PowerLimit2
+PwrPerfSwitch ProcC1E CustomUncoreFrequencyIO PowerLimit1 MemPatrolScrub
+WorkloadConfiguration UncoreFrequencyIO MonitorMwait ProcTurboMode
+CustomUncoreFrequencyCompute EnergyPerformanceBias WorkloadProfile ProcPwrPerf
+PcieAspmL1 LatencyOptimizedMode SysProfile ProcCStates MemFrequency
+EnergyEfficientTurbo MemRefreshRate""".split()
+BIOS = SYSTEM + "/Bios"
+MACS = SYSTEM + "/EthernetInterfaces?$expand=*($levels=1)"
+
+
+class XE9780(Dell):
+    @staticmethod
+    def monitor_plan(variables):
+        return summary if matches(variables) else None
+
+    inventory_fixed_caps = ("fan", "temp", "inlet", "psu", "monitor")
+    inlet_sensor = ("System.Embedded.1", "InletTemp")
+    monitor_preferred_chassis = "System.Embedded.1"
+    fan_subsystem_count = 20
+    temp_read_chassis = "System.Embedded.1"
+    temp_read_ipmi = False
+    psu_read_count = 12
+    hardware_inventory_workers = 8
+    hardware_inventory_dynamic = True
+
+    def firmware_members(self, device, path):
+        from nodetools_runtime.errors import TransportError
+        from nodetools_runtime.subjects import common, firmware, inventory
+        listing = common.resource(device, path, required=True)
+        ids = common.member_ids(listing)
+        if (not ids or len(set(ids)) != len(ids) or listing.get("Members@odata.nextLink")
+                or len(ids) != listing.get("Members@odata.count")):
+            raise TransportError("incomplete Dell firmware listing")
+        if any(p.startswith(path + "/HGX_") for p in ids):
+            rows = inventory._model_hardware(device, path, False, 5, listing=listing)
+        else:
+            rows = list(firmware.collection(device, path, required=True, expand=True))
+        if (len(rows) != len(ids) or {p for p, _ in rows} != set(ids)
+                or any(r.get("@odata.id") != p or r.get("Id") != p.split("/")[-1]
+                       or "Version" not in r for p, r in rows)):
+            raise TransportError("Dell firmware member identity or version mismatch")
+        return rows
+
+    read_system_id = "System.Embedded.1"
+    read_manager_id = "iDRAC.Embedded.1"
+
+    def bios(self, device, action):
+        if action == "pending":
+            from nodetools_runtime.subjects import common
+            from nodetools_runtime.errors import TransportError
+            system = common.system_path(device, device.vars.get("system_id") or self.read_system_id)
+            data = common.resource(device, system + "/Bios/Settings", required=True)
+            attrs = data.get("Attributes")
+            if not isinstance(attrs, dict):
+                raise TransportError("invalid pending BIOS attributes")
+            return [self._label(device, f"{k}={v}") for k, v in sorted(attrs.items())
+                    if "password" not in k.lower()] or [self._label(device, "No pending BIOS settings")]
+        if device.vars.get("system_id", self.read_system_id) != self.read_system_id:
+            from nodetools_runtime.errors import CapUnsupported
+            raise CapUnsupported("XE9780 BIOS requires the host system")
+        if action:
+            return super().bios(device, action)
+        data = device.redfish.get(BIOS) or {}
+        reg = device.redfish.get(BIOS + "/BiosRegistry") or {}
+        attrs = data.get("Attributes") or {}
+        fields = [r for r in (reg.get("RegistryEntries") or {}).get("Attributes", [])
+                  if r.get("MenuPath") == "./SysProfileSettingsRef"
+                  and r.get("Hidden") is False and r.get("AttributeName") in attrs]
+        flags = {r["AttributeName"]: r.get("ReadOnly") for r in fields}
+        if (data.get("@odata.id") != BIOS or not reg.get("Id")
+                or data.get("AttributeRegistry") != reg["Id"] or set(flags) != set(PROFILE)
+                or len(fields) != len(PROFILE)
+                or any(type(flags[k]) is not bool or attrs[k] is None for k in PROFILE)):
+            return super().bios(device, action)
+        lines = ["[Key BIOS.Setup.1-1#SysProfileSettings]"]
+        for key in PROFILE:
+            lines.append(("#" if flags[key] else "") + f"{key}={attrs[key]}")
+        return [self._label(device, line) for line in lines]
+
+    def macs(self, device, action):
+        import re
+        from nodetools_runtime.errors import TransportError
+        from nodetools_runtime.subjects import common
+        path = common.system_path(device, device.vars.get("system_id") or self.read_system_id)
+        base = path + "/EthernetInterfaces"
+
+        def valid(rows, count):
+            return (isinstance(rows, list) and len(rows) == count and count > 0
+                    and all(isinstance(r, dict) and r.get("Id") and r.get("UefiDevicePath")
+                            and r.get("@odata.id") == base + "/" + r["Id"]
+                            and re.fullmatch(r"(?:[0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}",
+                                             r.get("MACAddress") or "") for r in rows)
+                    and len({r["Id"] for r in rows}) == count
+                    and len({r["MACAddress"].lower() for r in rows}) == count)
+
+        data = common.resource(device, base + "?$expand=*($levels=1)")
+        rows = data.get("Members")
+        if data.get("Members@odata.nextLink") or not valid(rows, data.get("Members@odata.count")):
+            listing = common.resource(device, base, required=True)
+            if listing.get("Members@odata.nextLink"):
+                raise TransportError("incomplete paged EthernetInterfaces")
+            ids = common.member_ids(listing)
+            if not all(p.startswith(base + "/") and "/" not in p[len(base)+1:] for p in ids):
+                raise TransportError("invalid EthernetInterface link")
+            rows = [common.resource(device, p, required=True) for p in ids]
+            if not valid(rows, listing.get("Members@odata.count")):
+                raise TransportError("incomplete or duplicate EthernetInterfaces")
+        return sorted(self._label(device, "\t".join(r[k] for k in
+                      ("Id", "MACAddress", "UefiDevicePath"))) for r in rows)
+
+    @staticmethod
+    def gpu_details(fetch, value):
+        from concurrent.futures import ThreadPoolExecutor
+
+        def read(item):
+            slot, suffix, kind, unit, sensor_type = item
+            gpu = f"HGX_GPU_{slot}"
+            ident = gpu + "_" + suffix
+            path = f"/redfish/v1/Chassis/{gpu}/Sensors/{ident}"
+            row = fetch(path)
+            result = value(row, unit, sensor_type) if row.get("Id") == ident else None
+            return dict(kind=kind, id=ident, name=ident, gpu=slot, value=result,
+                        unit=unit, available=result is not None, source=path, estimated=False)
+
+        fields = [("TEMP_0", "gpu_temperature", "Cel", "Temperature"),
+                  ("DRAM_0_Temp_0", "hbm_temperature", "Cel", "Temperature"),
+                  ("Power_0", "gpu_device_power", "W", "Power")]
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            return list(pool.map(read, [(i, *f) for i in range(8) for f in fields]))
+
+    def fan_control(self, device, action):
+        from nodetools_runtime.errors import CapUnsupported, TransportError
+        from nodetools_runtime.subjects import common
+        import time
+        manager = "/redfish/v1/Managers/iDRAC.Embedded.1"
+        if (action not in ("max", "auto") or not matches(dict(device.vars, system_model="PowerEdge XE9780"))
+                or device.vars.get("manager_id", self.read_manager_id) != self.read_manager_id):
+            raise CapUnsupported("XE9780 fan control requires the host iDRAC")
+        system = common.resource(device, SYSTEM, required=True)
+        if (system.get("Manufacturer") != "Dell Inc." or system.get("Model") != "PowerEdge XE9780"
+                or manager not in common.member_ids({"Members": (system.get("Links") or {}).get("ManagedBy")})):
+            raise CapUnsupported("cannot confirm Dell XE9780 host manager")
+        uri = manager + "/Oem/Dell/DellAttributes/System.Embedded.1"
+        prefix = "ThermalSettings.1."
+        key = prefix + "FanSpeedOffset"
+        profile = prefix + "ThermalProfile"
+        target = {"max": "Max", "auto": "Off"}[action]
+
+        def read():
+            return common.resource(device, uri, required=True).get("Attributes") or {}
+
+        # Request the original representation ETag, without the gzip suffix.
+        device.redfish.use_identity_encoding()
+        before = read().copy()
+        if before.get(key) not in ("Off", "Low", "Medium", "High", "Max") or not before.get(profile):
+            raise CapUnsupported("unknown iDRAC thermal settings")
+        if before[key] == target:
+            return
+        try:
+            for attempt in range(3):
+                reply = device.redfish.patch(uri, {"Attributes": {key: target}})
+                if reply[0] != 412 or attempt == 2:
+                    common.require_write_success(uri, reply)
+                    break
+                fresh = read()
+                if any(fresh.get(k) != before[k] for k in (key, profile)):
+                    raise TransportError("thermal settings changed concurrently")
+        except TransportError as exc:
+            after = read()
+            if after.get(key) != target or after.get(profile) != before[profile]:
+                raise TransportError(f"fan offset {target} not confirmed after write: {exc}") from exc
+            return
+        for poll in range(25):
+            after = read()
+            if after.get(profile) != before[profile]:
+                raise TransportError("thermal profile changed during fan adjustment")
+            if after.get(key) == target:
+                return
+            if poll < 24:
+                time.sleep(5)
+        raise TransportError(f"fan offset {target} not confirmed by iDRAC")
+
+
+    def vm(self, device, action, options=None):
+        if (action or "status") != "status":
+            return super().vm(device, action, options)
+        from nodetools_runtime.subjects import common, vm
+        system = common.system_path(device, device.vars.get("system_id") or self.read_system_id)
+        return self._label_lines(device, vm.status_lines(device, [system]))
+
+
+    @staticmethod
+    def operation_budget(subject, options):
+        if subject == "inventory":
+            return 120
+        if subject == "fan" and options.action in ("max", "auto"):
+            return 180
+        if subject == "monitor" and getattr(options, "gpu_details", False):
+            return 90

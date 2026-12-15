@@ -103,6 +103,7 @@ def _apply_defaults(options, inv, args):
         inv.default("timeout", DEFAULT_TIMEOUT)
     )
     node_timeout = getattr(args, "node_timeout", None)
+    options.node_timeout_default = node_timeout is None and inv.default("node_timeout", None) is None
     options.node_timeout = node_timeout if node_timeout is not None else float(
         inv.default("node_timeout", DEFAULT_NODE_TIMEOUT)
     )
@@ -510,6 +511,9 @@ def _cmd_monitor(args):
         estimate_settings(host.vars, options)
 
     options.monitor_csv = args.format != "json"
+    options.gpu_details = args.gpu_details
+    if options.gpu_details and options.monitor_csv:
+        raise NodetoolsError("--gpu-details requires --json")
     runner = Runner("monitor", options)
     table = TrayCSV(sys.stdout) if options.monitor_csv else None
     exit_code = 0

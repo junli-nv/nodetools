@@ -796,3 +796,9 @@ Only the protocol setting changes. The privilege limit stays intact and no reset
 Disabling blocks IPMI access. Enabling checks IPMI power status. If verification
 fails, read back the setting before retrying. A failed default single-host
 `nodepower` query checks Redfish for a disabled protocol.
+
+## Dell PowerEdge XE9780
+
+Use `nodemon node01 --gpu-details --json` for per-card GPU temperature, HBM temperature and power when iDRAC exposes HGX sensors. The default CSV reports `NA` for missing GPU power.
+
+`nodefan node01 max` and `nodefan node01 auto` change only FanSpeedOffset and preserve ThermalProfile. Success confirms configuration readback. Check actual RPM with `nodefan node01` while fans settle. The default per-node control budget is 180 seconds. Override it with `--node-timeout`.

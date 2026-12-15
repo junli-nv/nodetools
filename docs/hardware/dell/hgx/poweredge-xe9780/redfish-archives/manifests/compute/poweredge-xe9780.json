@@ -1,0 +1,386 @@
+{
+  "schema": 2,
+  "platform": "hgx",
+  "generation": "b300",
+  "oem": "dell",
+  "model": "PowerEdge XE9780",
+  "role": "compute",
+  "samples": [
+    {
+      "oem": "dell",
+      "model": "PowerEdge XE9780",
+      "role": "compute",
+      "file": "xe9780-1.30.60.52-host.redfish.json.gz",
+      "layout": "host",
+      "bmc_version": "1.30.60.52",
+      "bios_version": "1.9.16",
+      "cpu": "Intel Xeon 6767P",
+      "scope": "Read dependencies only. BIOS SysProfileSettings and pending, hardware, firmware, cooling, power, network, boot and virtual media. No credentials, private logs, tasks or write payloads.",
+      "failed_gets": {
+        "/redfish/v1/Chassis/HGX_Chassis_0/Sensors/HGX_Chassis_0_TotalGPU_Power_0": 404,
+        "/redfish/v1/Managers/iDRAC.Embedded.1/VirtualMedia?$expand=.": 404,
+        "/redfish/v1/Systems/HGX_Baseboard_0/Processors": 404
+      },
+      "resource_count": 57,
+      "offline_reads": {
+        "rows": {
+          "nodefan": 20,
+          "nodefan/check": 20,
+          "nodepsu": 12,
+          "nodepsu/details": 12,
+          "nodetemp": 4,
+          "nodeinlet": 1,
+          "nodeinlet/check": 1,
+          "nodemon": 5,
+          "nodepower": 1,
+          "nodeinventory": 36,
+          "nodeinventory/details": 4,
+          "nodebootorder": 3,
+          "nodenetboot": 2,
+          "nodemacs": 4,
+          "nodebios": 24,
+          "nodebios/pending": 1,
+          "nodevm": 2,
+          "nodebmc/info": 4,
+          "nodebmc/time": 1,
+          "nodefru": 1,
+          "nodefw/show": 38
+        },
+        "gaps": {
+          "nodeinventory/gpu": "unsupported"
+        }
+      },
+      "monitor_csv": [
+        "24",
+        "7306",
+        "NA",
+        "16380",
+        "16620"
+      ],
+      "verified_replays": [
+        {
+          "capability": "fan",
+          "readings": 20,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/System.Embedded.1/ThermalSubsystem/Fans?$expand=."
+          ],
+          "system_model": "PowerEdge XE9780"
+        },
+        {
+          "capability": "psu",
+          "readings": 12,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies?$expand=.",
+            "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.2/Metrics",
+            "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.9/Metrics",
+            "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.10/Metrics",
+            "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.6/Metrics",
+            "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.12/Metrics",
+            "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.4/Metrics",
+            "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.7/Metrics",
+            "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.11/Metrics",
+            "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.1/Metrics",
+            "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.8/Metrics",
+            "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.3/Metrics",
+            "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.5/Metrics"
+          ],
+          "system_model": "PowerEdge XE9780"
+        },
+        {
+          "capability": "temp",
+          "readings": 4,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/System.Embedded.1/Thermal"
+          ],
+          "system_model": "PowerEdge XE9780"
+        },
+        {
+          "capability": "inlet",
+          "readings": 1,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/System.Embedded.1/Sensors/InletTemp"
+          ],
+          "system_model": "PowerEdge XE9780"
+        },
+        {
+          "capability": "macs",
+          "readings": 4,
+          "exact_get_paths": [
+            "/redfish/v1/Systems/System.Embedded.1/EthernetInterfaces?$expand=*($levels=1)"
+          ],
+          "system_model": "PowerEdge XE9780"
+        }
+      ],
+      "read_audit": {
+        "cases": {
+          "nodefan": {
+            "case": "nodefan",
+            "rows": 20
+          },
+          "nodepsu": {
+            "case": "nodepsu",
+            "rows": 12
+          },
+          "nodetemp": {
+            "case": "nodetemp",
+            "rows": 4
+          },
+          "nodeinlet": {
+            "case": "nodeinlet",
+            "rows": 1
+          },
+          "nodemon": {
+            "case": "nodemon",
+            "rows": 5
+          },
+          "nodepower": {
+            "case": "nodepower",
+            "rows": 1
+          },
+          "nodeinventory": {
+            "case": "nodeinventory",
+            "rows": 36
+          },
+          "nodeinventory/details": {
+            "case": "nodeinventory/details",
+            "rows": 4
+          },
+          "nodebootorder": {
+            "case": "nodebootorder",
+            "rows": 3
+          },
+          "nodenetboot": {
+            "case": "nodenetboot",
+            "rows": 2
+          },
+          "nodemacs": {
+            "case": "nodemacs",
+            "rows": 4
+          },
+          "nodebios": {
+            "case": "nodebios",
+            "rows": 24
+          },
+          "nodebios/pending": {
+            "case": "nodebios/pending",
+            "rows": 1
+          },
+          "nodevm": {
+            "case": "nodevm",
+            "rows": 2
+          },
+          "nodebmc/info": {
+            "case": "nodebmc/info",
+            "rows": 4
+          },
+          "nodebmc/time": {
+            "case": "nodebmc/time",
+            "rows": 1
+          },
+          "nodefru": {
+            "case": "nodefru",
+            "rows": 1
+          },
+          "nodefw/show": {
+            "case": "nodefw/show",
+            "rows": 38
+          }
+        }
+      }
+    },
+    {
+      "oem": "dell",
+      "model": "PowerEdge XE9780",
+      "role": "compute",
+      "file": "xe9780-1.30.60.52-hgx.redfish.json.gz",
+      "layout": "hgx",
+      "bmc_version": "1.30.60.52",
+      "bios_version": "1.9.16",
+      "cpu": "Intel Xeon 6767P",
+      "scope": "Read dependencies only. BIOS SysProfileSettings and pending, hardware, firmware, cooling, power, network, boot and virtual media. No credentials, private logs, tasks or write payloads.",
+      "failed_gets": {
+        "/redfish/v1/Managers/iDRAC.Embedded.1/VirtualMedia?$expand=.": 404
+      },
+      "resource_count": 246,
+      "offline_reads": {
+        "rows": {
+          "nodefan": 20,
+          "nodefan/check": 20,
+          "nodepsu": 12,
+          "nodepsu/details": 12,
+          "nodetemp": 12,
+          "nodeinlet": 1,
+          "nodeinlet/check": 1,
+          "nodemon": 5,
+          "nodepower": 1,
+          "nodeinventory": 85,
+          "nodeinventory/details": 80,
+          "nodeinventory/gpu": 8,
+          "nodebootorder": 3,
+          "nodenetboot": 2,
+          "nodemacs": 4,
+          "nodebios": 24,
+          "nodebios/pending": 1,
+          "nodevm": 2,
+          "nodebmc/info": 4,
+          "nodebmc/time": 1,
+          "nodefru": 1,
+          "nodefw/show": 88
+        },
+        "gaps": {}
+      },
+      "monitor_csv": [
+        "23",
+        "3783",
+        "1493",
+        "4620",
+        "4860"
+      ],
+      "verified_replays": [
+        {
+          "capability": "fan",
+          "readings": 20,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/System.Embedded.1/ThermalSubsystem/Fans?$expand=."
+          ],
+          "system_model": "PowerEdge XE9780"
+        },
+        {
+          "capability": "psu",
+          "readings": 12,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies?$expand=.",
+            "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.4/Metrics",
+            "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.9/Metrics",
+            "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.6/Metrics",
+            "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.2/Metrics",
+            "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.8/Metrics",
+            "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.7/Metrics",
+            "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.5/Metrics",
+            "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.10/Metrics",
+            "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.11/Metrics",
+            "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.12/Metrics",
+            "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.3/Metrics",
+            "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.1/Metrics"
+          ],
+          "system_model": "PowerEdge XE9780"
+        },
+        {
+          "capability": "temp",
+          "readings": 12,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/System.Embedded.1/Thermal"
+          ],
+          "system_model": "PowerEdge XE9780"
+        },
+        {
+          "capability": "inlet",
+          "readings": 1,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/System.Embedded.1/Sensors/InletTemp"
+          ],
+          "system_model": "PowerEdge XE9780"
+        },
+        {
+          "capability": "monitor",
+          "readings": 5,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/System.Embedded.1/Sensors/InletTemp",
+            "/redfish/v1/Chassis/System.Embedded.1/Sensors/SystemBoardPwrConsumption",
+            "/redfish/v1/Chassis/HGX_Chassis_0/Sensors/HGX_Chassis_0_TotalGPU_Power_0",
+            "/redfish/v1/Chassis/System.Embedded.1/ThermalSubsystem/Fans?$expand=*($levels=1)"
+          ],
+          "system_model": "PowerEdge XE9780"
+        },
+        {
+          "capability": "macs",
+          "readings": 4,
+          "exact_get_paths": [
+            "/redfish/v1/Systems/System.Embedded.1/EthernetInterfaces?$expand=*($levels=1)"
+          ],
+          "system_model": "PowerEdge XE9780"
+        }
+      ],
+      "read_audit": {
+        "cases": {
+          "nodefan": {
+            "case": "nodefan",
+            "rows": 20
+          },
+          "nodepsu": {
+            "case": "nodepsu",
+            "rows": 12
+          },
+          "nodetemp": {
+            "case": "nodetemp",
+            "rows": 12
+          },
+          "nodeinlet": {
+            "case": "nodeinlet",
+            "rows": 1
+          },
+          "nodemon": {
+            "case": "nodemon",
+            "rows": 5
+          },
+          "nodepower": {
+            "case": "nodepower",
+            "rows": 1
+          },
+          "nodeinventory": {
+            "case": "nodeinventory",
+            "rows": 85
+          },
+          "nodeinventory/details": {
+            "case": "nodeinventory/details",
+            "rows": 80
+          },
+          "nodeinventory/gpu": {
+            "case": "nodeinventory/gpu",
+            "rows": 8
+          },
+          "nodebootorder": {
+            "case": "nodebootorder",
+            "rows": 3
+          },
+          "nodenetboot": {
+            "case": "nodenetboot",
+            "rows": 2
+          },
+          "nodemacs": {
+            "case": "nodemacs",
+            "rows": 4
+          },
+          "nodebios": {
+            "case": "nodebios",
+            "rows": 24
+          },
+          "nodebios/pending": {
+            "case": "nodebios/pending",
+            "rows": 1
+          },
+          "nodevm": {
+            "case": "nodevm",
+            "rows": 2
+          },
+          "nodebmc/info": {
+            "case": "nodebmc/info",
+            "rows": 4
+          },
+          "nodebmc/time": {
+            "case": "nodebmc/time",
+            "rows": 1
+          },
+          "nodefru": {
+            "case": "nodefru",
+            "rows": 1
+          },
+          "nodefw/show": {
+            "case": "nodefw/show",
+            "rows": 88
+          }
+        }
+      }
+    }
+  ]
+}

@@ -983,5 +983,137 @@
     "model": "ProLiant DL380 Gen11",
     "bmc_firmware": "iLO 6 v1.80",
     "capability": "bootorder"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "dell",
+      "generation": "b300",
+      "role": "compute",
+      "system_model": "PowerEdge XE9780"
+    },
+    "model": "PowerEdge XE9780",
+    "bmc_firmware": "1.30.60.52",
+    "capability": "fan"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "dell",
+      "generation": "b300",
+      "role": "compute",
+      "system_model": "PowerEdge XE9780"
+    },
+    "model": "PowerEdge XE9780",
+    "bmc_firmware": "1.30.60.52",
+    "capability": "psu"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "dell",
+      "generation": "b300",
+      "role": "compute",
+      "system_model": "PowerEdge XE9780"
+    },
+    "model": "PowerEdge XE9780",
+    "bmc_firmware": "1.30.60.52",
+    "capability": "temp"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "dell",
+      "generation": "b300",
+      "role": "compute",
+      "system_model": "PowerEdge XE9780"
+    },
+    "model": "PowerEdge XE9780",
+    "bmc_firmware": "1.30.60.52",
+    "capability": "inlet"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "dell",
+      "generation": "b300",
+      "role": "compute",
+      "system_model": "PowerEdge XE9780"
+    },
+    "model": "PowerEdge XE9780",
+    "bmc_firmware": "1.30.60.52",
+    "capability": "macs"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "dell",
+      "generation": "b300",
+      "role": "compute",
+      "system_model": "PowerEdge XE9780"
+    },
+    "model": "PowerEdge XE9780",
+    "bmc_firmware": "1.30.60.52",
+    "capability": "fan"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "dell",
+      "generation": "b300",
+      "role": "compute",
+      "system_model": "PowerEdge XE9780"
+    },
+    "model": "PowerEdge XE9780",
+    "bmc_firmware": "1.30.60.52",
+    "capability": "psu"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "dell",
+      "generation": "b300",
+      "role": "compute",
+      "system_model": "PowerEdge XE9780"
+    },
+    "model": "PowerEdge XE9780",
+    "bmc_firmware": "1.30.60.52",
+    "capability": "temp"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "dell",
+      "generation": "b300",
+      "role": "compute",
+      "system_model": "PowerEdge XE9780"
+    },
+    "model": "PowerEdge XE9780",
+    "bmc_firmware": "1.30.60.52",
+    "capability": "inlet"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "dell",
+      "generation": "b300",
+      "role": "compute",
+      "system_model": "PowerEdge XE9780"
+    },
+    "model": "PowerEdge XE9780",
+    "bmc_firmware": "1.30.60.52",
+    "capability": "monitor"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "dell",
+      "generation": "b300",
+      "role": "compute",
+      "system_model": "PowerEdge XE9780"
+    },
+    "model": "PowerEdge XE9780",
+    "bmc_firmware": "1.30.60.52",
+    "capability": "macs"
   }
 ]

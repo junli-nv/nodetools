@@ -11,6 +11,7 @@ from nodetools_runtime.oem.vendors.byd.hgx import Byd
 from nodetools_runtime.oem.vendors.cisco.hgx import CiscoHgx
 from nodetools_runtime.oem.vendors.compal.hgx import Compal
 from nodetools_runtime.oem.vendors.dell.hgx import Dell
+from nodetools_runtime.oem.vendors.dell.xe9780 import XE9780
 from nodetools_runtime.oem.vendors.dell.nvl.common import DellNvl
 from nodetools_runtime.oem.vendors.wistron.nvl.gb300.powershelf import DeltaPowerShelf
 from nodetools_runtime.oem.vendors.wistron.nvl.gb300.powershelf import DeltaPowerShelfGb300
@@ -100,6 +101,7 @@ _POWER_SHELF_PSU_FALLBACKS = dict.fromkeys(
 _GENERIC = Oem()
 _KAYTUS_KR9288 = KaytusKr9288()
 _HGX_READ_MODELS = {
+    ("dell", "POWEREDGE XE9780"): XE9780(),
     ("smc", "SYS-822GS-NB3RT"): SmcB300(),
     ("kaytus", "KR9288-X3-A0-F0-01"): _KAYTUS_KR9288,
     ("aivres", "KR9288-X3-A0-F0-01"): _KAYTUS_KR9288,
@@ -198,3 +200,12 @@ def names():
 # Vendor drivers implement the common collect(host, capability, options) contract.
 from .vendors.nvidia.nvl import nvos as _nvos_backend
 CAPABILITY_BACKENDS = {"nvos": _nvos_backend}
+
+
+def monitor_plan(variables):
+    """Return an optional model-specific summary reader."""
+    key = (str(variables.get("oem", "")).lower(),
+           str(variables.get("system_model", "")).strip().upper())
+    adapter = _HGX_READ_MODELS.get(key)
+    choose = getattr(adapter, "monitor_plan", None)
+    return choose(variables) if choose else None

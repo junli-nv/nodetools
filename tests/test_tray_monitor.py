@@ -23,7 +23,12 @@ class TrayMonitor(unittest.TestCase):
                 continue
             with self.subTest(device=record["id"]):
                 name = "smc_gb300" if plan == "nvl" else record["fixture"]
-                data = json.loads((ROOT / f"tests/fixtures/certified/{name}.json").read_text())
+                if name.endswith(".redfish.json.gz"):
+                    from nodetools_runtime.redfish_snapshot import load
+                    archive, = (ROOT / "docs/hardware").rglob(name)
+                    data = {k: v["body"] for k, v in load(archive)["resources"].items()}
+                else:
+                    data = json.loads((ROOT / f"tests/fixtures/certified/{name}.json").read_text())
                 if plan == "nvl":
                     data.update(json.loads((ROOT / "tests/fixtures/certified/smc_gb300_gpu_power.json").read_text()))
                 get = Mock(side_effect=data.get)
@@ -34,7 +39,7 @@ class TrayMonitor(unittest.TestCase):
                 self.assertIsNotNone(rows[2]["value"])
                 self.assertLessEqual(rows[3]["value"], rows[4]["value"])
                 tested += 1
-        self.assertEqual(tested, 6)
+        self.assertEqual(tested, 7)
 
     def test_partial(self):
         data = {"Fans": [{"Name": "A", "Reading": 0, "ReadingUnits": "RPM"},

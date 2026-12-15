@@ -1,0 +1,16 @@
+{
+  "schema": 2,
+  "platform": "hgx",
+  "generation": "b300",
+  "models": [
+    {
+      "oem": "dell",
+      "model": "PowerEdge XE9780",
+      "role": "compute",
+      "firmware": [
+        "1.30.60.52"
+      ],
+      "manifest": "manifests/compute/poweredge-xe9780.json"
+    }
+  ]
+}

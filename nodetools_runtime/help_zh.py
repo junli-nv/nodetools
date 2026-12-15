@@ -257,6 +257,7 @@ MESSAGES = {
     "show task details": "查看任务详情",
     "show task details by ID": "按 ID 查看任务详情",
     "info shows firmware and clock; time reads the clock; reset restarts the BMC; ipmi reads IPMI over LAN": "info 查固件和时钟；time 读时钟；reset 重启 BMC，ipmi 查询 IPMI over LAN",
+    "include per-GPU temperature, HBM temperature and watts in JSON": "在 JSON 中列出每张 GPU 的核心温度、HBM 温度和功耗（瓦）",
     "time: ISO 8601 with offset; ipmi: enable or disable (one node)": "time 设置含时区的 ISO 8601 时间，ipmi 使用 enable 或 disable（单节点）",
     "Sample switch temperatures, fans and PSU status as CSV.": "采样交换机温度、风扇和 PSU 状态，输出 CSV。",
     "Read switch health and alarm logs.": "查询交换机健康状态和告警日志。",

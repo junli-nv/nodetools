@@ -145,6 +145,19 @@
       "index": "wistron/nvl/gb300/compute_tray/redfish-archives/MANIFEST.json",
       "manifest": "wistron/nvl/gb300/compute_tray/redfish-archives/manifests/compute/gb300-bianca-pdb.json",
       "product_model": "GB300"
+    },
+    {
+      "vendor": "dell",
+      "source_oem": "dell",
+      "product_vendor": null,
+      "platform": "hgx",
+      "generation": "b300",
+      "role": "compute",
+      "model": "PowerEdge XE9780",
+      "model_slug": "poweredge-xe9780",
+      "product_model": "PowerEdge XE9780",
+      "index": "dell/hgx/poweredge-xe9780/redfish-archives/MANIFEST.json",
+      "manifest": "dell/hgx/poweredge-xe9780/redfish-archives/manifests/compute/poweredge-xe9780.json"
     }
   ],
   "payload_sha256": {
@@ -169,6 +182,8 @@
     "wistron/nvl/gb300/compute_tray/read-exceptions/ssd-absent.redfish.json.gz": "ec4aa30a9e8a73f687fc544af94ccb11249a812da96b7e841c455d9a0fac9ffe",
     "wistron/nvl/gb300/compute_tray/read-exceptions/individual-temp.redfish.json.gz": "86719984ed80d39ee448157e06566c1331e5ee4832629e00eee223c18833a68b",
     "nvidia/nvl/gb300/nvswitch_tray/read-exceptions/switch-temp.redfish.json.gz": "1c61cfc2981a8ea7b56ac1f9d9f0d720b12d44399310c4db143167bac47ff21a",
-    "nvidia/nvl/gb300/nvswitch_tray/nvos/n5500-ld-25.02.4347.json": "f8c79d89836905c9bd358498a9d3d0b20a54436ef602a00fdf4a7f196a205926"
+    "nvidia/nvl/gb300/nvswitch_tray/nvos/n5500-ld-25.02.4347.json": "f8c79d89836905c9bd358498a9d3d0b20a54436ef602a00fdf4a7f196a205926",
+    "dell/hgx/poweredge-xe9780/redfish-archives/xe9780-1.30.60.52-host.redfish.json.gz": "971e6a404b0abc6e858b3dd7933c4f99455579146bd1df13c10f87bedd40a9ac",
+    "dell/hgx/poweredge-xe9780/redfish-archives/xe9780-1.30.60.52-hgx.redfish.json.gz": "b091cd0d1ce8eaf7e44c93d1e0418e89997555858b2097fa444ea6dbfcebb088"
   }
 }

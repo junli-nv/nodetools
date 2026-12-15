@@ -93,8 +93,11 @@ def test_archive_replays_match_certification(directory, sample, monkeypatch, cap
     snapshot = redfish_snapshot.load(archive)
     matching = [record for record in CERTIFICATES
                 if (record["model"], record["bmc_firmware"]) == (sample["model"], sample["bmc_version"])]
-    records = {record["capability"]: record for record in CERTIFICATES
-               if (record["model"], record["bmc_firmware"]) == (sample["model"], sample["bmc_version"])}
+    if "layout" in sample:
+        assert snapshot["layout"] == sample["layout"]
+        matching = [r for r in matching if r.get("layout", sample["layout"]) == sample["layout"]]
+        assert matching
+    records = {record["capability"]: record for record in matching}
     verified = {replay["capability"] for replay in sample["verified_replays"]}
     gaps = {gap["capability"] for gap in sample.get("replay_gaps", ())}
     nvos = {record["capability"] for record in records.values()
@@ -195,7 +198,7 @@ def verify_firmware_redfish(snapshot, record, tmp_path, monkeypatch, capsys):
 
 
 def test_all_certification_records_name_existing_contract_tests():
-    supported = {"tests/test_direct_read_contract.py", "tests/test_smc_nvl_firmware.py", "tests/test_hpe_dl325.py", "tests/test_hpe_dl380_gen11.py"}
+    supported = {"tests/test_xe9780_reads.py", "tests/test_direct_read_contract.py", "tests/test_smc_nvl_firmware.py", "tests/test_hpe_dl325.py", "tests/test_hpe_dl380_gen11.py"}
     for record in CERTIFICATES:
         assert record["test"] in supported
         assert (DOCS.parent / record["test"]).is_file()

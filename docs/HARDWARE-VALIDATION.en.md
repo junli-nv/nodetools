@@ -197,3 +197,11 @@ Of 1,960 devices, 1,645 reported identity and firmware. Nine racks with 315 devi
 - Compute trays. All 846 returned fan and power readings. Monitoring returned all five metrics on 833 initially and 13 on retry. Temperature met the 57-field contract, including four nullable slots, on 833 initially, nine on retry and two on individual checks. Two remained incomplete due to extra absent SSD sensors or a missing aggregate response. Redfish power status needed system_id=system. IPMI was checked independently.
 - Switch trays. NVOS HSC succeeded on 422 of 423. One denied access. A different tray returned two BMC temperatures and eight NVOS readings. The representative ran NVOS 25.02.4347 with 144/144 UPHY enabled. An empty BMC PSU collection does not rule out HSC telemetry.
 - Power shelves. All 376 returned complete PSU, fan and temperature fields. Two slot 5 supplies reported Critical / Disabled at 0 W output. Generic firmware discovery received HTTP 400 from Systems. psinventory returned four components.
+
+## Dell PowerEdge XE9780
+
+iDRAC 1.30.60.52, BIOS 1.9.16. Sanitized host-only and HGX captures contain 57 and 246 resources respectively. Validate firmware against each collection (36 and 85 entries). The sample has four Ethernet MACs and eight separate InfiniBand ports. HGX returned 24 readings across eight GPUs.
+
+Ten-node nodemon fell from 15.43 s to 5.78–6.22 s with GPU power on nine nodes. BIOS reads with known identity took 1.74–1.92 s. Ten-node audits returned 200 fans in 4.69 s and 120 PSUs in 4.45 s.
+
+On two systems all 20 fans reached 100% PWM after 21.8 and 66 s respectively. PWM dropped about 34 and 54.5 s after restoring Off. Both retained their thermal profiles without reboot. These observations are sample timings. See certified-reads.json for certification scope.
