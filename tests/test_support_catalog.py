@@ -34,3 +34,27 @@ def test_packaged_validation_catalog_matches_certificates():
     expected = [{k:r[k] for k in fields} for r in source if r["status"] == "verified"]
     assert json.loads((ROOT/"nodetools_runtime/support-evidence.json").read_text()) == expected
     assert {r["platform"] for r in support.records()} == {"generic","hgx","nvl"}
+
+
+def test_published_table_tracks_runtime_catalog():
+    text = (ROOT / "docs/SUPPORTED_PLATFORMS.md").read_text()
+    table = text.split("<!-- Generated from: ./nodetools inventory platforms --json -->", 1)[1]
+    actual = [[cell.strip() for cell in line.strip("|").split("|")]
+              for line in table.strip().split("\n\n", 1)[0].splitlines()[2:]]
+    assert actual == [[r["platform"], r["oem"], r["role"], r["generation"], r["model"],
+                       r["firmware"] or "-", r["status"], ",".join(r["verified_capabilities"])]
+                      for r in support.records()]
+
+
+def test_nvl_examples_use_system_owners(capsys):
+    from nodetools_runtime import model, oem
+    from nodetools_runtime.oem.catalog import COMPONENT_SUPPLIERS
+
+    assert cli.main(["inventory", "platforms", "--platform", "nvl", "--examples"]) == 0
+    inv = Inventory.from_text(capsys.readouterr().out)
+    for host in inv.hosts.values():
+        assert host.get("oem") not in COMPONENT_SUPPLIERS
+        assert oem.for_device(model.Device(host)) is not None
+    for vendor in ("smc", "lenovo", "wistron"):
+        assert {h.role for h in inv.hosts.values() if h.get("oem") == vendor
+                and h.get("platform") == "gb300"} == {"compute", "nvswitch", "powershelf"}

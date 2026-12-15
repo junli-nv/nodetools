@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from . import model, oem
+from .oem.catalog import ROLE_NAMES
 
 
 def records():
@@ -19,6 +20,11 @@ def records():
                 row["verified_capabilities"].append(capability)
     for platform, vendor, role, generation in oem._PLATFORM_MODULES:
         add(platform, vendor, role, generation or "unknown")
+    for vendor, data in oem.VENDORS.items():
+        for generation, slots in data["nvl"].items():
+            for role, slot in ROLE_NAMES.items():
+                if slots.get(slot) is not None:
+                    add("nvl", vendor, role, generation)
     aliases = {"giga": "gigabyte", "gb200": "nvidia"}
     for vendor, adapter in oem._MODULES.items():
         add(adapter.family, aliases.get(vendor, vendor), "compute", "unknown")

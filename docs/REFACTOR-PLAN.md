@@ -45,7 +45,7 @@ HGX 从厂商通用实现开始，仅覆盖型号差异。NVL 先选整机厂商
 - [x] 4. Generic 与 HGX。按第一阶段清单逐厂商整理，包括 Dell RACADM。验证型号覆盖、同厂其他型号和其他厂商，确认 Dell NVL 无 RACADM 依赖。
 - [x] 5. NVL。逐整机厂商和机型核对三角色，标明未支持项。测试不同组件供应商、身份冲突和跨代隔离。验证迁移后的实际目标，旧字段必须报错。
 - [x] 6. 公共代码。逐项迁出 GBXX 默认业务和厂商特判，删除已无调用的注册和回退。对比迁移前后的命令、输出、错误和请求。未支持的控制动作零写入。
-- [ ] 7. 验收。运行全套测试、样本回放和示例检查，更新双语文档与[支持目录](SUPPORTED_PLATFORMS.md)。按[检查表](NEW-MODEL-CHECKLIST.md)逐机型核验，包含 nodeconsole。实机缺口单列，不能用离线通过代替。
+- [x] 7. 验收。运行全套测试、样本回放和示例检查，更新双语文档与[支持目录](SUPPORTED_PLATFORMS.md)。按[检查表](NEW-MODEL-CHECKLIST.md)逐机型核验，包含 nodeconsole。实机缺口单列，不能用离线通过代替。
 
 ## 第一阶段结果
 
@@ -76,6 +76,10 @@ HGX 从厂商通用实现开始，仅覆盖型号差异。NVL 先选整机厂商
 基于 a8fe9de，1903 项离线测试通过。38 组模拟对照覆盖电源、日志、BIOS、MAC、虚拟介质，所选适配器的输出、异常、Redfish 请求及 IPMI 参数一致。未操作实机。
 
 GB 托盘行为移至 NVIDIA NVL，基础设施固定写路径限定在 NVIDIA 参考适配器。AMI 虚拟介质按适配器选择，Lenovo GB300 保留空集合状态说明。Delta 状态、SMC GPU 端点和 KAYTUS 风扇回退归属相应厂商。删除重复型号分支和单项 NVOS 映射。未知设备不再继承 GB 特定操作。未支持动作的零写入检查见 tests/test_oem_write_guards.py。
+
+## 第七阶段结果
+
+离线核对 40 项校验和、两套示例和 1008 台主机的重复导入。现场 inventory 未切换。[逐机型证据与未通过项](SUPPORTED_PLATFORMS.md#refactor-acceptance)单列，未新增实机认证。
 
 ## Inventory 迁移目标
 

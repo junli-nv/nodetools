@@ -6,7 +6,7 @@ configuration sections and `--json` for structured records.
 
 [Documentation index](README.md) · [Inventory example](../inventory.example.ini) · [GB300 validation history](NVL-VALIDATION.md)
 
-Component supplier rows are not standalone NVL system products. Product ownership and earlier role validation are recorded separately. Keep platform, OEM, generation and system_model separate. Do not combine unrelated rows.
+Component supplier rows are not standalone NVL system products. Product ownership and earlier role validation are recorded separately. The catalog uses generation as evidence metadata. In inventory set oem to the system vendor and platform to generic, hgx, gb200 or gb300. For NVL also specify role. See [routing and fallback coverage](NVL-VALIDATION.en.md).
 `unknown` means discovery. `adapter_only` means code exists, without model certification.
 `hardware_verified` covers only the listed model, firmware and read capabilities, not writes.
 
@@ -22,6 +22,7 @@ Component supplier rows are not standalone NVL system products. Product ownershi
 | hgx | byd | compute | unknown | * | - | adapter_only |  |
 | hgx | cisco | compute | unknown | * | - | adapter_only |  |
 | hgx | compal | compute | unknown | * | - | adapter_only |  |
+| hgx | dell | compute | b300 | PowerEdge XE9780 | 1.30.60.52 | hardware_verified | bios,bootorder,fan,inlet,macs,monitor,netboot,psu,temp,vm |
 | hgx | dell | compute | unknown | * | - | adapter_only |  |
 | hgx | dgx | compute | b200 | * | - | adapter_only |  |
 | hgx | dgx | compute | b300 | * | - | adapter_only |  |
@@ -47,6 +48,8 @@ Component supplier rows are not standalone NVL system products. Product ownershi
 | nvl | inventec | compute | unknown | * | - | adapter_only |  |
 | nvl | kaytus | compute | unknown | * | - | adapter_only |  |
 | nvl | lenovo | compute | gb300 | * | - | adapter_only |  |
+| nvl | lenovo | nvswitch | gb300 | * | - | adapter_only |  |
+| nvl | lenovo | powershelf | gb300 | * | - | adapter_only |  |
 | nvl | liteon | powershelf | gb300 | PF-1333-7RB | r1.3.9 | hardware_verified | fan,psu,temp |
 | nvl | liteon | powershelf | gb300 | PF-1333-9RB | r1.3.9 | hardware_verified | fan,psu,temp |
 | nvl | liteon | powershelf | unknown | * | - | adapter_only |  |
@@ -56,9 +59,13 @@ Component supplier rows are not standalone NVL system products. Product ownershi
 | nvl | nvidia | nvswitch | gb300 | N5500_LD | 88.0002.1962 | hardware_verified | psu,temp |
 | nvl | nvidia | compute | unknown | * | - | adapter_only |  |
 | nvl | smc | compute | gb300 | * | - | adapter_only |  |
+| nvl | smc | nvswitch | gb300 | * | - | adapter_only |  |
+| nvl | smc | powershelf | gb300 | * | - | adapter_only |  |
 | nvl | smc | compute | gb300 | GB NVL | 70.02.02.01 | hardware_verified | fan,firmware,inlet,monitor,psu,temp |
 | nvl | smc | compute | unknown | * | - | adapter_only |  |
 | nvl | wistron | compute | gb300 | * | - | adapter_only |  |
+| nvl | wistron | nvswitch | gb300 | * | - | adapter_only |  |
+| nvl | wistron | powershelf | gb300 | * | - | adapter_only |  |
 | nvl | wistron | compute | gb300 | GB300 Bianca PDB | 01.05.26.0305 | hardware_verified | eventlog,fan,inlet,inventory,macs,monitor,psu,temp |
 | nvl | wistron | compute | unknown | * | - | adapter_only |  |
 | nvl | wiwynn | compute | unknown | * | - | adapter_only |  |
@@ -93,7 +100,7 @@ Single-sample nodemon also passed: whole-node watts and inlet are reported; PSU 
 ### HPE ProLiant DL380 Gen11 — independently accepted capabilities
 
 Independently sampled on iLO 6 v1.80 / U54 v3.00. Configure
-`platform=generic`, `oem=hpe`, `generation=gen11`,
+`platform=generic`, `oem=hpe`,
 `system_model=ProLiant DL380 Gen11`; see `inventory.example.ini`.
 Default system, manager and chassis IDs are 1.
 
@@ -142,3 +149,26 @@ See `certified-reads.json` for the exact scope. Tests simulate missing GPU power
 Use `nodemon node01 --gpu-details --json` for per-card GPU temperature, HBM temperature and power when iDRAC exposes HGX sensors. The default CSV reports `NA` for missing GPU power.
 
 `nodefan node01 max` and `nodefan node01 auto` change only FanSpeedOffset and preserve ThermalProfile. Success confirms configuration readback. Check actual RPM with `nodefan node01` while fans settle. The default per-node control budget is 180 seconds. Override it with `--node-timeout`.
+
+## Refactor acceptance
+
+本轮只做离线验收。下表列出历史实机证据和缺口。计算节点必须用 `nodeconsole` 看到主机输出并确认退出清理。未列出的控制、恢复和批量操作均不推定通过。
+This review was offline. Historical evidence applies only to the listed operations. Compute nodes require host output and clean detach through `nodeconsole`. Unlisted controls, recovery and batch runs remain unverified.
+
+| Model / 机型 | Replay variants / 回放用例 | CAP-CONSOLE | Historical evidence and gaps / 历史证据及缺口 |
+|---|---:|---|---|
+| HPE DL325 Gen10 Plus | 8 | Pending | BIOS, boot and virtual media status |
+| HPE DL380 Gen11 | 10 | Pending | HTTP(S) mount/eject, cooling max/auto |
+| Dell XE9780 | 10 | IPMI SOL passed | Temporary ttyS0 getty, login prompt, clean detach and release. SSH attach only. Fan/PSU on 9 nodes. PXE port 1 booted. Port 2 failover and power controls pending. |
+| SMC SYS-822GS-NBRT | 2 separate on/off snapshots | Pending | 348/364 reachable, 348 PSU reads, 256 complete fan reads, 92 NA/Absent |
+| SMC SYS-822GS-NB3RT | 10 | Pending | SSH SOL without host output. Missing archive 01.12.05.00 and MAC replay for 01.07.04.00 and 01.12.02.03 |
+| KAYTUS KR9288-X3-A0-F0-01 | 5 | Pending | BMC prompt only. Missing archive 2.03.ee and MAC replay for 2.03.ef |
+| SMC GB300 GB NVL | 6 | Pending | Component bindings need confirmation |
+| Wistron GB300 Bianca PDB | 7 | Pending | Additional private event log evidence |
+| Lenovo GB300 HG635N_V2 | No new sample | Pending | Historical role checks, component bindings need confirmation |
+| GB200 | Dispatch only | Pending | No new live evidence |
+| N5500_LD | 1 Redfish | N/A | Three separate NVOS records |
+| Delta NVIDIA_PMC | 5 | N/A | Additional private event log evidence |
+| LiteOn PF-1333-7RB / -9RB | 4 each | N/A | Component reads only |
+
+[Baseline](REFACTOR-BASELINE.md) · [Checklist](NEW-MODEL-CHECKLIST.md) · [Hardware](HARDWARE-VALIDATION.md) · [Dell](DELL-XE9780.md) · [NVL](NVL-VALIDATION.md)

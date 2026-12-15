@@ -23,7 +23,7 @@ existing boot override retained its original value.
 
 #### Wistron GB300 default direct reads
 
-Set platform=nvl, oem=wistron and generation=gb300 for the compute tray. The default host system is Systems/system. An explicit system_id takes precedence. MAC collection uses one GET for seven IPv4 PXE records and falls back to the plain BootOptions collection on the same system if expansion is unavailable.
+Set platform=gb300, oem=wistron and role=compute for the compute tray. The default host system is Systems/system. An explicit system_id takes precedence. MAC collection uses one GET for seven IPv4 PXE records and falls back to the plain BootOptions collection on the same system if expansion is unavailable.
 
 Verified normal request counts and rows are 1/16 for Wistron fans, 2/2 for HSC input power, 1/1 for inlet, and 4/4 for monitoring. The Delta 3.1.6 shelf uses 1/12 for fans and 13/6 for PSUs. NVIDIA N5500_LD 88.0002.1961 uses one NVOS query each for HSC power and temperature. Wistron nodepsu --details retains the extended HSC telemetry.
 
@@ -80,7 +80,7 @@ returned four tasks.
 #### HGX direct-read coverage
 
 The two verified B300 models were checked with automatic discovery and with
-explicit inventory settings (`platform=hgx`, `generation=b300`, and
+explicit inventory settings (`platform=hgx` and
 `oem=smc` or `oem=aivres`). Sensor IDs, names, and fields matched.
 After confirming chassis coverage, set `temp_chassis_id=1` to read
 `Chassis/1/Thermal`. The temperature collector falls back to discovery
@@ -217,3 +217,5 @@ Configured InfoRunner hardware and replay matched for BIOS (2 GETs, 89 lines), B
 Base staged SNC Disabled. A separate manual RACADM job completed after reboot, with NUMA domains changing from four to two. A later network boot used BF3 port 1, verified with BootCurrent and the kernel network path. The dual-port order was set through efibootmgr. A stale iDRAC Settings order persisted. SSH serial connected and detached. New job scheduling and deferred PXE writes have offline tests. Full model certification remains open.
 
 On the reserved node, the new prefer command reconciled the stale Settings order to the active dual IPv4 order. Independent Redfish and OS checks confirmed port 1, port 2, Ubuntu. BootCurrent remained port 1. The opt, apply and jobs commands issued 7, 9 and 6 GETs respectively with no changes, no new job and no reboot. Job creation through the new CLI remains an offline result.
+
+[Offline acceptance and live gaps](SUPPORTED_PLATFORMS.md#refactor-acceptance)

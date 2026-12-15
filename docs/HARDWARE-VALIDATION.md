@@ -19,7 +19,7 @@ Wistron `GB300 Bianca PDB`（BMC `01.05.26.0305`）的主系统是 `Systems/syst
 
 #### Wistron GB300 默认直读验收
 
-计算托盘 inventory 配置 platform=nvl、oem=wistron、generation=gb300 后，默认主系统使用 Systems/system。显式 system_id 仍优先。MAC 正常路径只需 1 次 GET、7 条 PXE IPv4 记录。展开不可用时只回退到同一系统的 BootOptions 集合。
+计算托盘 inventory 配置 platform=gb300、oem=wistron、role=compute 后，默认主系统使用 Systems/system。显式 system_id 仍优先。MAC 正常路径只需 1 次 GET、7 条 PXE IPv4 记录。展开不可用时只回退到同一系统的 BootOptions 集合。
 
 | 设备与 BMC 固件 | 命令 | GET / NVOS 查询 | 读数 |
 | --- | --- | ---: | ---: |
@@ -76,7 +76,7 @@ HGX654 复测通过。`nodeeventlog status` 用分页读取全部 4096 条记录
 #### HGX 直读覆盖表
 
 两款 B300 实机分别用自动发现和显式 inventory 配置验收
-（`platform=hgx`、`generation=b300`、`oem=smc` 或 `oem=aivres`）。
+（`platform=hgx`、`oem=smc` 或 `oem=aivres`）。
 传感器 ID、名称和输出字段一致。确认机箱覆盖后，可设 `temp_chassis_id=1`
 读取 `Chassis/1/Thermal`。固定端点无读数时，温度采集会回退到发现路径。
 
@@ -278,3 +278,5 @@ iDRAC 1.30.60.52，BIOS 1.9.16。标准快照包含 251 个资源记录，22 项
 base 暂存 SNC Disabled，另用 RACADM 手工建任务。重启后 NUMA 从 4 个变为 2 个。后续网络启动由 BootCurrent 和网络内核路径确认使用 BF3 端口 1。双端口排序用 efibootmgr 设置，iDRAC Settings 仍保留旧顺序。SSH 串口连接与退出通过。新建任务和 PXE 暂存流程已有离线测试，整机认证未完成。
 
 实机补验：新 prefer 命令成功将残留的 Settings 对齐当前双 IPv4 顺序，独立 Redfish 与 OS 回读均为端口 1、端口 2、Ubuntu。BootCurrent 为端口 1。实跑 opt、apply、jobs 分别为 7、9、6 GET，目标已匹配，零写入、零新增任务、未重启。新 CLI 创建任务分支目前仅离线验证。
+
+[离线验收与实机缺口](SUPPORTED_PLATFORMS.md#refactor-acceptance)

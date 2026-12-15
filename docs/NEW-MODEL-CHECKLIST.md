@@ -29,7 +29,7 @@
 | [CAP-PSU](BMC-ADAPTATION-STANDARD.md#CAP-PSU) | 与 fan 成对检查物理 PSU 或明确 HSC 代理；未知不当健康。 |
 | [CAP-POWER](BMC-ADAPTATION-STANDARD.md#CAP-POWER) | 默认仅查状态；开机/关机实现、自动回归及实际操作证据分开。 |
 | [CAP-BIOS](BMC-ADAPTATION-STANDARD.md#CAP-BIOS) | 默认查当前/pending/registry 和无写预览；设置与激活按授权验证，保留 SPEC CPU 来源。 |
-| [CAP-CONSOLE](BMC-ADAPTATION-STANDARD.md#CAP-CONSOLE) | 计算节点必验。记录后端、认证、实际进入串口、主机输出、本地退出及清理结果。仅有 BMC 提示符不能通过。 |
+| [CAP-CONSOLE](BMC-ADAPTATION-STANDARD.md#CAP-CONSOLE) | `nodeconsole` 计算节点必验。记录后端、认证、实际进入串口、主机输出、本地退出及清理结果。仅有 BMC 提示符不能通过。 |
 | [CAP-LOG](BMC-ADAPTATION-STANDARD.md#CAP-LOG) | 查询来源、完整分页、时间/严重性及有效空日志；清除另列。 |
 | [CAP-BOOT](BMC-ADAPTATION-STANDARD.md#CAP-BOOT) | 默认查持久/pending/一次性启动；修改、重启生效与恢复分别授权验证。 |
 | [CAP-VM](BMC-ADAPTATION-STANDARD.md#CAP-VM) | 默认查服务/槽位；授权挂载先确认已生效、保护占用，逐协议验证与清理。 |
