@@ -11,7 +11,7 @@ def managed_by(system):
             and path.startswith(prefix) and "/" not in path[len(prefix):]}
 
 
-def manager(device, *, ipmi=False):
+def manager(device, *, ipmi=None):
     managers = list(firmware.collection(device, "/redfish/v1/Managers"))
     if len(managers) == 1:
         return managers[0]
@@ -40,8 +40,11 @@ def manager(device, *, ipmi=False):
             if len(linked) == 1:
                 return linked[0]
     if ipmi and not selected and len(controllers) == 2 and device.role == "compute":
-        from ..oem import compute_host
-        host = compute_host(dict(firmware.collection(device, common.SYSTEMS)))
+        from ..oem import compute_host, ipmi_host_candidate
+        if ipmi == "read" or ipmi_host_candidate(dict(controllers)):
+            host = compute_host(dict(firmware.collection(device, common.SYSTEMS)))
+        else:
+            host = None
         if host:
             paths = managed_by(host)
             for path, data in controllers:
@@ -52,7 +55,7 @@ def manager(device, *, ipmi=False):
     return None, {}
 
 
-def ipmi_state(device):
+def ipmi_state(device, *, mode=None):
     selected = device.vars.get("manager_id")
     if selected:
         prefix = "/redfish/v1/Managers/"
@@ -60,7 +63,7 @@ def ipmi_state(device):
         if not path or path.rsplit("/", 1)[0] + "/" != prefix:
             raise CapUnsupported("invalid manager_id")
     else:
-        path, _ = manager(device, ipmi=True)
+        path, _ = manager(device, ipmi=mode)
     if not path:
         raise CapUnsupported("no Redfish manager")
     data = common.resource(device, path + "/NetworkProtocol", required=True)
@@ -73,7 +76,7 @@ def ipmi_state(device):
 
 def ipmi_lan(device, value):
     from .. import oem
-    path, current = ipmi_state(device)
+    path, current = ipmi_state(device, mode="read" if value is None else "write")
     if value is None:
         return ["IPMI over LAN " + ("Enabled" if current else "Disabled")]
     if value not in ("enable", "disable") or device.role != "compute":
@@ -95,7 +98,7 @@ def ipmi_lan(device, value):
     enabled = value == "enable"
     adapter = oem.for_device(device)
     adapter.set_ipmi_lan(device, path, current, enabled)
-    if ipmi_state(device) != (path, enabled):
+    if ipmi_state(device, mode="write") != (path, enabled):
         raise TransportError("IPMI over LAN state not confirmed, check nodebmc ipmi")
     if enabled:
         device.ipmi.power("status")

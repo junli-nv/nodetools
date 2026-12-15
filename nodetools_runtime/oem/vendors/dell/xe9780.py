@@ -20,6 +20,16 @@ def direct_identity(redfish):
                     model=host["Model"], bios=host["BiosVersion"])
 
 
+def ipmi_host_candidate(controllers):
+    base = "/redfish/v1/Managers/"
+    if set(controllers) != {base + "iDRAC.Embedded.1", base + "HGX_BMC_0"}:
+        return False
+    links = controllers[base + "iDRAC.Embedded.1"].get("Links") or {}
+    servers = links.get("ManagerForServers")
+    return (isinstance(servers, list) and len(servers) == 1 and isinstance(servers[0], dict)
+            and servers[0].get("@odata.id") == SYSTEM)
+
+
 def host_pair(systems):
     if set(systems) == {"/redfish/v1/Systems/HGX_Baseboard_0", "/redfish/v1/Systems/System.Embedded.1"}:
         host = systems["/redfish/v1/Systems/System.Embedded.1"]

@@ -124,6 +124,10 @@ def direct_identity(vendor, redfish):
         return xe9780.direct_identity(redfish)
 
 
+def ipmi_host_candidate(controllers):
+    return xe9780.ipmi_host_candidate(controllers)
+
+
 def compute_host(systems):
     return xe9780.host_pair(systems)
 

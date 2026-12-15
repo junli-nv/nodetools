@@ -136,3 +136,24 @@ def test_batch(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(management_cli.firmware_cli, "build_device", Mock(side_effect=AssertionError))
     assert management_cli.main(args + ["--set", "enable"], "nodebmc") == 1
     assert "exactly one" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("case", ["other_vendor", "wrong_server", "power_diagnosis"])
+def test_unrelated_controllers_stop_at_managers(sample, case):
+    d, data = sample
+    discover(d, data)
+    base = "/redfish/v1/Managers"
+    members = data[base]["Members"]
+    if case == "other_vendor":
+        other = base + "/BMC_0"
+        members[-1]["@odata.id"] = other
+        data[other] = {"ManagerType": "BMC"}
+    elif case == "wrong_server":
+        data[M]["Links"]["ManagerForServers"][0]["@odata.id"] = "/redfish/v1/Systems/HGX_Baseboard_0"
+    with pytest.raises(CapUnsupported, match="unique host BMC"):
+        if case == "power_diagnosis":
+            management.ipmi_state(d)
+        else:
+            management.bmc(d, "ipmi", "enable")
+    assert [c.args[0] for c in d.redfish.get.call_args_list] == [base] + [m["@odata.id"] for m in members]
+    d.redfish.patch.assert_not_called()
