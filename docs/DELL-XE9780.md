@@ -14,9 +14,9 @@
 | nodeinventory.dell | `nodeinventory`、`nodefw NODE show` | DellSoftwareInventory 的 54 条 Installed 与 RACADM 当前固件按 FQDD 和版本逐项一致，38 条可用和 6 条回滚版本也逐项一致 |
 | nodeipmi.dell | `nodebmc NODE ipmi` | 之前在一台启用并验证，保留原权限，不强制 PrivLimit 4 |
 | nodemacs.dell | `nodemacs` | 回放 4 个以太网地址 |
-| nodemon.dell | `nodemon`、`--psu-mode`、`trace`、`history`、`average` | 保留 GPU_W。trace 实测每台 127 条。history 返回温度统计，不自动导出 CSV。average 依赖 OME-PMP，现场样本未发现报告 |
+| nodemon.dell | `nodemon`、`--psu-policy`、`trace`、`history`、`average` | 保留 GPU_W。trace 实测每台 127 条。history 返回温度统计，不自动导出 CSV。average 依赖 OME-PMP，现场样本未发现报告 |
 | nodenetboot.dell | `nodenetboot` | 旧 mac 动作的 Id、MACAddress 和 UefiDevicePath 由 nodemacs 提供。只读列表有回放。已删除旧固定槽位 net 分支及关联电源动作 |
-| nodepsu.dell | `nodepsu`、`--details`、`mode`、`rs` | rs 为 mode 别名。max 关闭冗余，nm 为 PSU 冗余，failover 为 A/B 电网冗余。三者默认预览，单节点加 `--apply` 才写入，写入仅模拟 |
+| nodepsu.dell | `nodepsu`、`--details`、`policy [MODE]` | `policy` 查询，`policy --help` 列出本机策略。`nm` 为模块冗余，`failover` 为 A/B 电网冗余，`max` 关闭冗余。指定模式即单机写入，预览加 `--dry-run` |
 | nodetemp.dell | `nodetemp`、`nodeinlet` | 进出风和 CPU 温度有回放 |
 | nodeuser.dell | `nodeos NODE bmc listuser` | 账号管理走 OS 入口。没有自动把固定槽位 9 提升为管理员 |
 | nodevm.dell | `nodevm`、`lic`、`enable`、`mount`、`umount` | 许可只读查询、HTTP 非启动 ISO 挂载、镜像名回读、卸载和双槽恢复均通过。未修改许可或使能状态 |
@@ -28,6 +28,14 @@
 `nodebios NODE bf3-status` 显示配置值。Disabled 对应 NIC，Enabled 对应 DPU。实际生效需另核实，参见 [NVIDIA BlueField 文档](https://docs.nvidia.com/networking/display/nvidia-bluefield-bsp-v4-13-2-2025-lts-u2.pdf#page=227)。
 
 PSU_MODE 来自 ServerPwr.1.PSRedPolicy，PSU_HEALTH 和 PSU_STATE 来自 PowerSupplyRedundancy。10 节点带策略查询用时 7.14 秒。已知机型时汇总 4 次 GET，开启选项后 6 次。其他厂商尚无同等策略认证。
+
+2026-12-15，单台 XE9780，iDRAC 1.30.60.52，12 个 3200 W PSU，固件 1B16。
+旧版 mode、rs 改为 policy。旧版顶层模式和 --apply 已移除，旧预览脚本迁移时须显式加 --dry-run。
+三种预览均未改变原策略。首次 nm 遇到 HTTP 412，回读确认原策略不变，核查 ETag 后重新执行成功，未关闭条件写入。
+用 `nodepsu NODE policy MODE` 逐次切换 failover → nm → max → failover，每阶段 12 个模块均为 OK。
+nm 回读 OK/Enabled。max 策略为 Not Redundant，运行状态由 Enabled 变为 Disabled。
+恢复 A/B Grid Redundant 后首次回读 OK/Disabled，随后 `nodepsu NODE policy` 和 `nodemon NODE --psu-policy` 均确认 OK/Enabled。
+主机仍为 On，Slurm BootTime 未变。confirmed 表示策略已回读，运行状态可能滞后。未测试断电或带载故障转移。
 
 标准快照包含主机和 HGX 资源。缺少 GPU 功耗时 GPU_W 返回 NA，该场景由离线测试模拟。
 
@@ -73,7 +81,7 @@ BIOS SerialComm=Off、SerialPortAddress=Com1、FailSafeBaud=115200。核对 Linu
 | MODEL / ARCH / LAYER / ROUTE | Dell 资源选择、PXE 端口筛选由机型实现。自动识别、显式选择、其他厂商与 NVL 优先级有回归 | 其他厂商本轮仅离线验证 |
 | READ / DATA / EVIDENCE | 251 条资源，22 项只读回放，清单与归档校验通过 | 精确请求认证仅 fan、psu、temp、inlet、monitor、macs。其他动作分别核对默认入口、异常回退和现场请求后再登记 |
 | CAP-MAC / BOOT | 双节点各 4 个 MAC、2 个 PXE 项，分别 4、7 GET。启动顺序回放 3 项 | 换槽仅模拟，未验证改序、一次性覆盖及实际启动 |
-| CAP-FAN / PSU / BULK | 9 台成对读取、两台风扇控制见硬件验证记录。此次 jobs=2 两台均成功，风扇和电源每台分别 4、16 GET | PSU 切换暂缓，未做大规模资源压力认证 |
+| CAP-FAN / PSU / BULK | 9 台成对读取、两台风扇控制见硬件验证记录。此次 jobs=2 两台均成功，风扇和电源每台分别 4、16 GET | 单台 PSU 策略切换已验证，未做断电或大规模资源压力测试 |
 | CAP-POWER / CONSOLE | IPMI 和 Redfish 状态一致。SOL 交互已通过 | 未操作电源，SSH 串口未验，未验证永久内核串口 |
 | CAP-BIOS / LOG / VM | BIOS 预览、BF3 状态、SEL 查询、HTTP 介质挂载及恢复 | BIOS 与 BF3 控制暂缓。未清日志，HTTPS、服务开启和介质启动未验 |
 | CLI / TRANSPORT / WRITE | 默认 BMC 信息三台、时间一台。单台 IPMI 已开启，真实状态查询成功，启用幂等路径在禁止写入条件下返回 unchanged，零 PATCH | 自动发现后从关闭到开启仍缺本轮实机证据。未改权限，未重置 BMC |

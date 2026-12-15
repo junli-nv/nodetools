@@ -243,7 +243,14 @@ class Runner:
                 module = oem.for_device(device, self.capability)
                 if host.role != "compute" or not hasattr(module, "psu_policy"):
                     raise CapUnsupported("PSU policy unavailable for this model")
-                if self.options.action:
+                modes = getattr(module, "psu_modes", {})
+                if getattr(self.options, "policy_help", False):
+                    names = "\n".join(f"  {key:<10} {value}" for key, value in modes.items())
+                    title = "支持的电源策略" if self.options.policy_help == "--help-zh" else "Supported PSU policies"
+                    return dict(self._result(host), policy_plan=f"{title}\n{names}")
+                if self.options.action is not None:
+                    if self.options.action not in modes:
+                        raise CapUnsupported("invalid PSU policy, choose from " + ", ".join(modes))
                     _operation_budget(device, module, "psu", self.options)
                     plan = module.psu_control(device, self.options.action, self.options.apply_policy)
                     return dict(self._result(host), policy_plan=plan)

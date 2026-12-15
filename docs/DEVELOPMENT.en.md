@@ -1380,7 +1380,7 @@ Collect evidence to support the requested development, diagnosis and reproducibl
 
 ## Five-metric nodemon reads
 
-XE9780 uses four GETs under `/redfish/v1/Chassis/` for eight CSV columns. `--psu-mode` adds two GETs for PSU_MODE, PSU_HEALTH and PSU_STATE.
+XE9780 uses four GETs under `/redfish/v1/Chassis/` for eight CSV columns. `--psu-policy` adds two GETs for PSU_MODE, PSU_HEALTH and PSU_STATE.
 
 `System.Embedded.1/Sensors/InletTemp`, `System.Embedded.1/Sensors/SystemBoardPwrConsumption`, `HGX_Chassis_0/Sensors/HGX_Chassis_0_TotalGPU_Power_0`, `System.Embedded.1/ThermalSubsystem/Fans?$expand=*($levels=1)`
 

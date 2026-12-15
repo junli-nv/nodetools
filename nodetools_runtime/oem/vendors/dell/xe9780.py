@@ -113,6 +113,7 @@ class XE9780(Dell):
 
     bios_base_preset = True
     bios_opt = staticmethod(preset.apply)
+    psu_modes = power_policy.MODES
     psu_policy = staticmethod(power_policy.read)
     psu_control = staticmethod(power_policy.control)
 

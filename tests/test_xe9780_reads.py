@@ -406,3 +406,40 @@ def test_firmware_discovery_preserves_device(monkeypatch):
     monkeypatch.setattr(firmware, "collection", members)
     assert list(firmware.inventory(d)) == ["example BIOS  1"]
     assert d.identity == {"model": "original"} and d.odm is None
+
+
+def test_policy_cli(policy_device, tmp_path, monkeypatch, capsys):
+    inv = tmp_path / "inventory.ini"
+    inv.write_text("[compute]\nx1 host=192.0.2.1\nx2 host=192.0.2.2\n")
+    d = policy_device
+    d.close = Mock()
+    monkeypatch.setattr(runtime.Runner, "_device", lambda self, host: d)
+    adapter = dell.XE9780()
+    monkeypatch.setattr(runtime.oem, "for_device", lambda *a, **kw: adapter)
+
+    def run(*args, node="x1"):
+        return cli.main(["nodepsu", "-i", str(inv), node, *args])
+
+    assert run("policy") == 0
+    assert "PSU_MODE=A/B Grid Redundant" in capsys.readouterr().out
+    assert run("policy", "--help") == 0
+    assert "Not Redundant" in capsys.readouterr().out
+    assert run("policy", "nm", "--dry-run") == 0
+    assert "preview" in capsys.readouterr().out
+    for old in ("mode", "rs", "max", "nm", "failover"):
+        assert run(old) != 0
+    with pytest.raises(SystemExit):
+        run("policy", "max", "--apply")
+    assert run("policy", "unknown") != 0
+    assert run("policy", "max", node="x[1-2]") != 0
+    d.redfish.patch.assert_not_called()
+    assert run("policy", "nm") == 0
+    p = dell.power_policy
+    d.redfish.patch.assert_called_once_with(p.ATTR, {"Attributes": {p.KEY: p.MODES["nm"]}})
+    d.redfish.reset_mock()
+    adapter = SimpleNamespace()
+    for args in ((), ("--help",), ("max",)):
+        assert run("policy", *args) != 0
+        output = capsys.readouterr()
+        assert "PSU policy unavailable" in output.out + output.err
+    d.redfish.patch.assert_not_called()

@@ -740,4 +740,5 @@ Dell PowerEdge XE9780 单机可用 `./nodebmc HOST ipmi --set enable` 或
 
 `nodefan node01 max` 和 `nodefan node01 auto` 只调整 FanSpeedOffset，保留 ThermalProfile。成功表示配置已回读确认，转速可能仍在变化。可用 `nodefan node01` 核对实际转速。风扇控制默认单节点预算为 180 秒，可用 `--node-timeout` 覆盖。
 
-旧清单的 dell 标签归入 compute，保留 DELL 分组。管理端执行 `scripts/ins-racadm.sh --check` 检查依赖。用 `nodebios node01 bf3-status` 查看网卡配置，用 `nodepsu node01 mode` 和 `nodemon node01 --psu-mode` 查看电源冗余。`nodepsu node01 max` 预览关闭冗余，切勿与风扇 max 混用。详见[旧脚本对照](docs/DELL-XE9780.md)。
+旧清单的 dell 标签归入 compute，保留 DELL 分组。管理端执行 `scripts/ins-racadm.sh --check` 检查依赖。用 `nodebios node01 bf3-status` 查看网卡配置，用 `nodepsu node01 policy` 查询策略，用 `nodepsu node01 policy --help` 查看该节点可用的模式。`nodemon node01 --psu-policy` 追加策略和运行状态。
+指定模式立即写入单台节点。例如 `nodepsu node01 policy nm` 开启模块冗余。`nodepsu node01 policy max --dry-run` 仅预览，去掉 `--dry-run` 会关闭冗余。详见[旧脚本对照](docs/DELL-XE9780.md)。

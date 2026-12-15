@@ -416,14 +416,18 @@ def _cmd_sensor(args):
     role, capability = SENSOR_COMMANDS[command]
     action = _sensor_action_word(args)
     json_output = args.format == "json"
-    policy = command == "nodepsu" and action in ("mode", "rs", "max", "failover", "nm")
-    change = policy and action not in ("mode", "rs")
-    apply_policy = getattr(args, "apply", False)
+    policy = command == "nodepsu" and action == "policy"
+    mode = getattr(args, "policy_mode", None)
+    change = policy and mode is not None
     if command == "nodepsu":
         if args.action and args.action_opt:
             raise NodetoolsError("specify only one PSU action")
-        if (apply_policy or args.dry_run) and (not change or (apply_policy and args.dry_run)):
-            raise NodetoolsError("choose --apply or --dry-run with max, nm or failover")
+        if (mode is not None and not policy) or (not policy and action not in _READ_WORDS):
+            raise NodetoolsError("PSU hardware status is read-only. For policies use nodepsu NODE policy --help")
+        if args.dry_run and not change:
+            raise NodetoolsError("--dry-run requires nodepsu NODE policy MODE")
+        if getattr(args, "policy_help", False) and (not policy or mode or json_output or not args.noderange):
+            raise NodetoolsError("use nodepsu NODE policy --help")
         if policy and (args.details or args.summary or args.errors_only):
             raise NodetoolsError("PSU policy requires normal or JSON output")
     if json_output and action not in _READ_WORDS and not (policy and not change):
@@ -436,9 +440,10 @@ def _cmd_sensor(args):
     inv = Inventory.from_file(_inventory_path(args.inventory))
     options = Options(args)
     options.psu_mode = policy and not change
-    options.apply_policy = apply_policy
-    options.action = None if action in _READ_WORDS or options.psu_mode else action
-    options.fan_dry_run = getattr(args, "dry_run", False)
+    options.policy_help = getattr(args, "policy_help", False)
+    options.action = mode if policy else (None if action in _READ_WORDS else action)
+    options.fan_dry_run = capability == "fan" and getattr(args, "dry_run", False)
+    options.apply_policy = change and not args.dry_run
     profile_path = getattr(args, "fan_profiles", None)
     if (options.fan_dry_run or profile_path) and options.action is None:
         raise NodetoolsError("--fan-profiles and --dry-run require a fan control action")
@@ -725,7 +730,10 @@ def main(argv=None):
         from . import management_cli
 
         return management_cli.main(argv[1:], argv[0])
-    args = parse_args(argv)
+    policy_help = (len(argv) >= 4 and argv[0] == "nodepsu" and argv[-2] == "policy"
+                   and argv[-1] in ("-h", "--help", "--help-zh"))
+    args = parse_args(argv[:-1] if policy_help else argv)
+    args.policy_help = argv[-1] if policy_help else False
     if getattr(args, "version", False) and not args.command:
         print("nodetools {}".format(VERSION))
         return 0

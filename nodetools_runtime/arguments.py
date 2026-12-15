@@ -518,10 +518,11 @@ def build_parser():
   auto/max Request automatic or maximum speed, where supported."""
         if name == "nodepsu":
             description += """
-  mode/rs  Show configured PSU policy and redundancy status.
-  max      Preview disabling redundancy on Dell XE9780.
-  nm       Preview PSU redundancy.
-  failover  Preview A/B grid redundancy. Use --apply on one node to write."""
+
+  policy  [MODE]  Query the PSU policy on supported models.
+  Use nodepsu NODE policy --help to list modes for that node.
+  A mode changes one node immediately. Use --dry-run to preview.
+  Record the original policy before changing it. Check policy again after the change."""
         sensor = sub.add_parser(name, help="{} {}".format(role, subject), description=description)
         _add_sensor_opts(sensor)
         _add_output_options(sensor)
@@ -543,11 +544,10 @@ def build_parser():
             examples.append(f"{name} {hosts} --summary")
         if name == "nodepsu":
             sensor.allow_abbrev = False
-            sensor.add_argument("--apply", action="store_true",
-                                help="apply PSU policy to one host (max disables redundancy)")
-            sensor.add_argument("--dry-run", action="store_true", help="preview PSU policy without writes")
-            examples.extend(["nodepsu node01 mode", "nodepsu node01 failover --dry-run"])
-            examples.append("nodepsu HGX390 --json --timeout 20 --node-timeout 60")
+            sensor.add_argument("policy_mode", nargs="?", metavar="MODE", help=argparse.SUPPRESS)
+            sensor.add_argument("--dry-run", action="store_true", help="preview a PSU policy change without writing")
+            examples.extend(["nodepsu HGX390 --json --timeout 20 --node-timeout 60",
+                             "nodepsu node01 policy"])
         add_examples(sensor, *examples)
         if subject == "fan":
             sensor.add_argument("--fan-profiles", metavar="FILE", help="use exact-model IPMI fan profiles from an INI file")
@@ -614,7 +614,7 @@ def build_parser():
     mon.add_argument("noderange", nargs="?", metavar="HOSTS", help="hostlist expression (defaults to every compute host)")
     mon.add_argument("diagnostic", nargs="?", choices=("trace", "history", "average"), help="read OEM sensors, inlet history or five-minute averages")
     _add_read_opts(mon)
-    mon.add_argument("--psu-mode", action="store_true", help="include PSU mode, health and state")
+    mon.add_argument("--psu-policy", dest="psu_mode", action="store_true", help="include PSU policy, health and state on supported models")
     mon.add_argument("--gpu-details", action="store_true",
                      help="include per-GPU temperature, HBM temperature and watts in JSON")
     mon.add_argument("--count", type=int, default=1, help="number of samples (default 1)")

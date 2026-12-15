@@ -74,5 +74,5 @@ def control(device, action, apply):
                 raise TransportError("PSU policy changed concurrently")
             return current == target
 
-        common.patch_and_confirm(device, ATTR, {KEY: target}, confirmed, inspect_command="nodepsu NODE mode")
+        common.patch_and_confirm(device, ATTR, {KEY: target}, confirmed, inspect_command="nodepsu NODE policy")
     return "{}: {} -> {}".format("confirmed" if apply else "preview", before, target)

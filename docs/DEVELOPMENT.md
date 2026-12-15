@@ -1187,7 +1187,7 @@ HPE DL380/iLO 6 v1.80 实测：开关 PATCH 返回 InterfaceDisabledResetRequire
 
 ## nodemon 五项批量巡检与 SMC 实机验证
 
-XE9780 默认四次 GET，输出八列 CSV。`--psu-mode` 增加两次 GET，追加 PSU_MODE、PSU_HEALTH 和 PSU_STATE。
+XE9780 默认四次 GET，输出八列 CSV。`--psu-policy` 增加两次 GET，追加 PSU_MODE、PSU_HEALTH 和 PSU_STATE。
 
 `System.Embedded.1/Sensors/InletTemp`, `System.Embedded.1/Sensors/SystemBoardPwrConsumption`, `HGX_Chassis_0/Sensors/HGX_Chassis_0_TotalGPU_Power_0`, `System.Embedded.1/ThermalSubsystem/Fans?$expand=*($levels=1)`
 
