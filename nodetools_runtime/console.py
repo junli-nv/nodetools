@@ -253,7 +253,7 @@ def _reap(pid, fd):
 
 def _ssh_session(host, options, *, interactive=False):
     address = host.vars.get("sol_ssh_host") or host.address
-    user = options.user or host.vars.get("sol_ssh_user") or host.vars.get("bmc_user")
+    user = options.user or host.vars.get("sol_ssh_user") or host.vars.get("bmc_username")
     try:
         port = int(host.vars.get("sol_ssh_port", 22))
     except (TypeError, ValueError):

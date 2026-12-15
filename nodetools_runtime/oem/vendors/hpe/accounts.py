@@ -7,7 +7,7 @@ from nodetools_runtime.transport.redfish import Redfish
 
 
 def delete(host, name, deadline):
-    user = host.get("bmc_user") or host.get("bmc_username")
+    user = host.get("bmc_username")
     if not user or name == user:
         raise ValueError("HPE deletion needs a separate BMC administrator account")
     client = Redfish(host.address, user, host.get("bmc_password"), timeout=5)

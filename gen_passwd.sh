@@ -30,24 +30,6 @@ export bmc_password='CHANGE_ME_COMPUTE'
 export ipmi_bmc_username=${bmc_username}
 export ipmi_bmc_password=${bmc_password}
 
-# cmsh -> device/category nvswitch -> bmcsettings
-export nvswitch_bmc_user=root
-export nvswitch_bmc_pass='CHANGE_ME_NVSWITCH_BMC'
-
-# cmsh -> device nvswitch -> accesssettings
-export nvswitch_os_user=admin
-export nvswitch_os_pass='CHANGE_ME_NVOS'
-
-# cmsh -> device powershelf -> bmcsettings
-export powershelf_bmc_user=root
-export powershelf_bmc_pass='CHANGE_ME_POWERSHELF'
-
-# Legacy IB/SPX fields, retained for downstream scripts.
-# Current ibsw*/spxsw* tools use OpenSSH configuration/keys or SSHPASS.
-export ibswitch_os_user=admin
-export ibswitch_os_pass='CHANGE_ME_IB'
-export spx_switch_os_user=cumulus
-export spx_switch_os_pass='CHANGE_ME_SPX'
 """
 trace("creating credentials template; output=" + args.output + " mode=0600")
 try:

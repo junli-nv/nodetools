@@ -31,7 +31,7 @@ def direct_identity(redfish):
 
 def ssh_console(host, user, port, address):
     v = host.vars
-    if (address == host.address and port == 22 and user and user == v.get("bmc_user")
+    if (address == host.address and port == 22 and user and user == v.get("bmc_username")
             and v.get("bmc_password")):
         return "console com2", v["bmc_password"]
 

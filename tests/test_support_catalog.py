@@ -23,7 +23,7 @@ def test_hpe_catalog_and_example_do_not_need_inventory_or_network(monkeypatch, c
     assert cli.main(["inventory","platforms","--platform","generic","--examples"]) == 0
     text = capsys.readouterr().out
     inv = Inventory.from_text(text)
-    host = inv.hosts["example01"]
+    host = next(iter(inv.hosts.values()))
     assert host.get("platform") == "generic"
     assert host.get("system_model") == "ProLiant DL325 Gen10 Plus"
 

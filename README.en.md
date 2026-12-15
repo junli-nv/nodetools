@@ -52,7 +52,7 @@ Recommended order (step 0 once; step 2 optional):
 
 ```sh
 # 0) generate the inventory (once). Each hosts.list line is `DeviceType Hostname BMC_IP`
-./nodetools inventory import hosts.list passwd.sh
+./nodetools inventory import hosts.list passwd.sh --oem smc --platform gb300
 
 # 1) see what exists and which BMCs are reachable (no scan needed)
 ./nodelist                      # aggregated node list by role
@@ -69,73 +69,31 @@ Recommended order (step 0 once; step 2 optional):
 ./nodetools nodefan cp01 check  # read fan health
 ```
 
-Use `inventory import hosts.list passwd.sh` to create or merge `inventory.ini` in one step.
+Use `inventory import hosts.list passwd.sh --oem smc --platform gb300` to create or merge `inventory.ini` in one step.
 The target need not exist. Existing host settings and conflicting addresses are preserved. Credentials remain protocol-specific; output mode is 0600.
 
 ```sh
-./nodetools inventory import hosts.list passwd.sh
+./nodetools inventory import hosts.list passwd.sh --oem smc --platform gb300
 ```
 
 ### Inventory sources and credentials
 
-BCM is optional. Edit a platform inventory template directly, or write a
-`hosts.list` using `DeviceType Hostname Management_IP`, for example:
+Import one vendor and platform per batch. Each row contains a label, hostname and BMC address. A vendor label must match `--oem`. The importer reads four assignments without executing the script. Existing addresses and manual settings are preserved. Review reported conflicts.
 
 ```text
 PhysicalNode cp01 192.0.2.11
-NVSwitch nvlsw-01 192.0.2.41
-PowerShelf shelf-01 192.0.2.51
-IBSwitch ib-leaf01 192.0.2.61
-EthernetSwitch eth-leaf01 192.0.2.62
+Switch sw01 192.0.2.41
+PowerShelf ps01 192.0.2.51
 ```
-
-An optional editable credential file can be created without BCM:
 
 ```bash
 ./gen_passwd.sh -o passwd.sh
-# Edit passwd.sh and fill in your credentials.
-./nodetools inventory import hosts.list passwd.sh inventory.generated.ini
+# Replace placeholders in passwd.sh before importing.
+./nodetools inventory import hosts.list passwd.sh inventory.generated.ini --oem smc --platform gb300
+./nodetools inventory show inventory.generated.ini
 ```
 
-`gen_passwd.sh` creates a template; it does not query BCM or overwrite an
-existing credential file. The original `cmsh` lookup notes remain available.
-The importer reads assignments and simple variable references without executing
-the file. Legacy `bmc_username` and role-specific `_pass` fields map to the
-current inventory names. Legacy IB/SPX fields are preserved for compatibility;
-current switch SSH commands use OpenSSH configuration/keys or `SSHPASS`.
-Credential templates and inventories written with `--passwd-file` use mode 0600.
-
-Compute Redfish and IPMI credentials can be configured independently:
-
-```ini
-[compute:vars]
-bmc_username=redfish-user
-bmc_password=CHANGE_ME_REDFISH
-ipmi_bmc_username=ipmi-user
-ipmi_bmc_password=CHANGE_ME_IPMI
-```
-
-`bmc_user` remains an alias for `bmc_username`; when both occur in the same
-precedence layer, `bmc_user` wins. Only absent IPMI fields inherit BMC values;
-explicit empty values are retained. `--user` and `--password` override the
-corresponding field for both protocols. NVSwitch, power-shelf and OS credentials
-remain role-specific. Importing `passwd.sh` preserves independent IPMI fields.
-Inventory files use INI content regardless of extension; pass `-i inventory.txt`
-for that filename. The default filename remains `inventory.ini`.
-
-
-On a BCM management node, the optional exporter supplies the same input format:
-
-```bash
-./gen_hosts.sh -o hosts.bcm.list
-./nodetools inventory import hosts.bcm.list passwd.sh inventory.generated.ini
-```
-
-Only `gen_hosts.sh` needs `cmsh`. It reads BCM, validates management addresses,
-and atomically writes PhysicalNode/NVSwitch/PowerShelf records. Query errors,
-missing data and empty results preserve the existing output. Add IB/Ethernet
-records manually. Generated inventories work independently of BCM. Use
-`inventory import` to merge hosts and credentials.
+BCM → hosts.list (`cmsh`) → `./gen_hosts.sh -o hosts.bcm.list`
 
 ### Inventory groups and help
 
@@ -144,7 +102,7 @@ Import the host list and credentials together. Legacy SMC/AVR labels become sele
 Use bare ranges such as HGX[531-602] in group sections to reference hosts already defined in the inventory.
 
 ```bash
-./nodetools inventory import /path/to/hosts.list /path/to/passwd.sh
+./nodetools inventory import /path/to/hosts.list /path/to/passwd.sh --oem smc --platform gb300
 ./nodelist --by-group
 ./nodelist --by-group --group SMC-L1POD2
 ./nodebios --help       # English (default)
@@ -283,7 +241,7 @@ nodeconsole   <noderange> [open|close]        # SOL serial console
 nodelist [selector] [--long | --by-group]
 nodeping [selector] [--long] [--ping-timeout S]
 nodetools scan <host> [<host> ...] [--timeout S] [--clear]
-nodetools inventory import HOSTS_LIST PASSWD_FILE [INVENTORY]
+nodetools inventory import HOSTS_LIST PASSWD_FILE [INVENTORY] --oem OEM --platform PLATFORM
 nodetools inventory show [INVENTORY]
 ```
 
@@ -438,51 +396,18 @@ reachable=$(./nodeping --long cp[01-18] \
 
 ## Inventory
 
-Inventory import maps legacy `Switch`, `NVSwitch` and `NVLSwitch`
-labels to `[nvswitch]`, regardless of hostname. Use `IBSwitch` / `SPXSwitch`
-for fabric switches under `[switch]`. Reimport can restore NVSwitch membership
-for old entries with an unknown role. Import writes the validated result directly.
-Explicit roles and address conflicts keep their original settings.
+Set `oem` to the system vendor. Set `platform` to `generic`, `hgx`, `gb200` or `gb300`. Generic and HGX default to compute. NVL requires `role=compute`, `role=nvswitch` or `role=powershelf`. Names are arbitrary. Host settings override group settings, which override `[all:vars]`.
 
-Compute trays, NVSwitches and power shelves share Redfish debug output:
+Provide all four credentials even when identical. Rename `bmc_user` to `bmc_username`. Remove `generation` and `product_vendor`. Replace `platform=nvl` with the actual model and put the system vendor in `oem`. Validate a separate file before switching.
 
-```text
-[redfish:nvlsw-01] curl -k -s --user root:CHANGE_ME --globoff -L -H 'Accept: application/json' https://192.0.2.41/redfish/v1/Systems
-[redfish:nvlsw-01] GET '/redfish/v1/Systems' HTTP 403
+```ini
+[all:vars]
+bmc_username=root
+bmc_password=CHANGE_ME
+ipmi_bmc_username=root
+ipmi_bmc_password=CHANGE_ME
 ```
 
-Copy the line starting at `curl` to reproduce the request; optionally append
-`| jq`. Credentials, URLs and JSON are shell-quoted, including query parameters.
-
-
-Ansible-style INI; see `inventory.example.ini`. Each host carries its BMC
-address via `host=`. Credentials are role-scoped and resolved with precedence
-`[all:vars] < group :vars < per-host inline`:
-
-| Role | Credential variables |
-| --- | --- |
-| compute Redfish | `bmc_username` (`bmc_user`) / `bmc_password` |
-| compute IPMI | `ipmi_bmc_username` / `ipmi_bmc_password` |
-| nvswitch | `nvswitch_bmc_user` / `nvswitch_bmc_password` |
-| powershelf | `powershelf_bmc_user` / `powershelf_bmc_password` |
-
-One OEM can have multiple platforms. Use `platform=hgx` for B200/B300,
-`platform=nvl` for GB200/GB300, and `oem=dell` to identify the manufacturer.
-The HGX template has SMC/AVR and POD groups; the NVL template follows Wistron inventory. Custom hardware groups can declare `role=compute`.
-Use `role=nvswitch` or `role=powershelf` for the corresponding devices. The three
-built-in role groups still infer their roles. For hosts in multiple groups,
-later memberships take precedence among group variables. Inline settings take precedence
-over all group variables.
-
-Omit `platform` or `oem` to detect them from the BMC. Run
-`./nodetools inventory show -i inventory.ini` to see the configured values.
-`auto` indicates automatic detection. Run `./nodevm --group dell_nvl`
-to query Dell NVL virtual media. Dell NVL currently provides read-only Redfish
-status. Mount and eject require a verified adapter.
-
-Use `generation=gb200` or `gb300` (or `b200` / `b300` for HGX) to override
-BMC model detection. It is optional. Set the OEM per device, for example
-`oem=nvidia` for an NVSwitch or `oem=liteon` for a power shelf. On a shared BMC,
 `system_id` selects the power system, `manager_id` selects the log manager, and
 `chassis_id` scopes chassis and sensor queries. Firmware inventory is BMC-wide.
 Unmapped infrastructure uses read-only Redfish discovery. Writes require a
@@ -511,7 +436,7 @@ An explicit `--timeout` overrides `redfish_timeout`. `node_timeout` still limits
 Generate a starter file from a `DeviceType Hostname BMC_IP` hosts.list:
 
 ```sh
-./nodetools inventory import hosts.list passwd.sh
+./nodetools inventory import hosts.list passwd.sh --oem smc --platform gb300
 ```
 
 `inventory.ini` contains real addresses/credentials and is git-ignored.
@@ -721,7 +646,7 @@ data, so a single build covers every ODM:
 
 Hardware identification tracks platform, OEM and role independently. HGX covers B200/B300 and NVL covers GB200/GB300. Each platform can have multiple OEMs. NVL compute trays, NVSwitches and power shelves keep their inventory roles. `scan` reports all three dimensions.
 
-Inventory host entries or group variables can override detection with `platform=hgx` / `platform=nvl` and values such as `oem=aivres` or `oem=compal`. Detection otherwise uses BMC identity and can use the hostname for the platform. OEM dispatch also works without a scan template. `--no-cache` skips the template but still reads BMC identity.
+Specify the system vendor and platform as described in [Inventory](#inventory).
 
 ## Development
 
@@ -754,7 +679,7 @@ Future Bash login shells load it from `~/.profile`. Tab completes subcommands,
 actions, options, inventory nodes/groups and file paths. No device is queried.
 
 ```bash
-./nodetools inventory import hosts.list passwd.sh
+./nodetools inventory import hosts.list passwd.sh --oem smc --platform gb300
 ./nodetools inventory show
 ./nodepower HGX001
 ./nodefan HGX001

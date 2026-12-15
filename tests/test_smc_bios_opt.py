@@ -1,3 +1,4 @@
+from inventory_fixtures import DEFAULTS
 import copy
 from types import SimpleNamespace
 
@@ -175,8 +176,8 @@ def test_opt_cli_help_and_completion():
 def test_opt_actual_cli_single_and_mixed_batch(tmp_path, monkeypatch, capsys, dry_run, failure):
     from nodetools_runtime import runtime
     inv = tmp_path / "inventory.ini"
-    inv.write_text("[compute]\nHGX002 host=192.0.2.2\nHGX003 host=192.0.2.3\n"
-                   "[compute:vars]\nplatform=hgx\noem=smc\ngeneration=b200\n")
+    inv.write_text(DEFAULTS + "[compute]\nHGX002 host=192.0.2.2\nHGX003 host=192.0.2.3\n"
+                   "[compute:vars]\nplatform=hgx\noem=smc\n")
     transports = {}
 
     def build(host, options, **kwargs):

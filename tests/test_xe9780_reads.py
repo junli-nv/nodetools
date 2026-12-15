@@ -1,3 +1,4 @@
+from inventory_fixtures import DEFAULTS
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -422,7 +423,7 @@ def test_firmware_discovery_preserves_device(monkeypatch):
 
 def test_policy_cli(policy_device, tmp_path, monkeypatch, capsys):
     inv = tmp_path / "inventory.ini"
-    inv.write_text("[compute]\nx1 host=192.0.2.1\nx2 host=192.0.2.2\n")
+    inv.write_text(DEFAULTS + "[compute]\nx1 host=192.0.2.1\nx2 host=192.0.2.2\n")
     d = policy_device
     d.close = Mock()
     monkeypatch.setattr(runtime.Runner, "_device", lambda self, host: d)
@@ -459,7 +460,7 @@ def test_policy_cli(policy_device, tmp_path, monkeypatch, capsys):
 
 def test_bios_preview_cli(policy_device, tmp_path, monkeypatch, capsys):
     inv = tmp_path / "inventory.ini"
-    inv.write_text("[compute]\nx host=192.0.2.1\n")
+    inv.write_text(DEFAULTS + "[compute]\nx host=192.0.2.1\n")
     d = policy_device
     d.close = Mock()
     d.redfish.read_error = None
@@ -626,7 +627,7 @@ def test_activation_noop_and_failures(activation_device):
 
 def test_apply_cli_guards(tmp_path, monkeypatch, capsys):
     inv = tmp_path / "hosts.ini"
-    inv.write_text("[compute]\nx1 host=192.0.2.1\nx2 host=192.0.2.2\n")
+    inv.write_text(DEFAULTS + "[compute]\nx1 host=192.0.2.1\nx2 host=192.0.2.2\n")
     monkeypatch.setattr(runtime, "build_device", lambda *a, **kw: pytest.fail("unexpected device access"))
     assert cli.main(["nodebios", "-i", str(inv), "x[1-2]", "apply"]) == 1
     assert "exactly one" in capsys.readouterr().err

@@ -1,3 +1,4 @@
+from inventory_fixtures import DEFAULTS
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -24,9 +25,10 @@ def archive(platform="nvl", generation="gb300", oem="smc", model="gb-nvl", versi
 
 def invoke(snapshot, tmp_path, monkeypatch, capsys, argv=None):
     inventory = tmp_path / "inventory.ini"
-    inventory.write_text("[compute]\nfixture host=192.0.2.1\n[compute:vars]\n" +
+    inventory.write_text(DEFAULTS + "[compute]\nfixture host=192.0.2.1\n[compute:vars]\nrole=compute\n" +
+                         "platform=" + ("gb300" if snapshot["device"]["platform"] == "nvl" else "hgx") + "\n" +
                          "".join(f"{k}={v}\n" for k, v in snapshot["device"].items()
-                                 if k not in ("system_id", "manager_id", "chassis_id")))
+                                 if k not in ("platform", "generation", "product_vendor", "system_id", "manager_id", "chassis_id")))
     from urllib.parse import urlsplit
     from nodetools_runtime.transport.redfish import Redfish
     transport = Redfish("192.0.2.1", "fixture-user", "fixture-password")

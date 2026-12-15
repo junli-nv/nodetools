@@ -126,7 +126,7 @@ def _cmd_inventory(args):
         path = args.output
         source = args.source
         additions, registered, conflicts = import_hostslist(
-            source, path, apply=True, passwd_file=args.passwd_file)
+            source, path, apply=True, passwd_file=args.passwd_file, oem=args.oem, platform=args.platform)
         for group, entries in additions.items():
             for name, address in entries:
                 suffix = f" host={address}" if address is not None else ""
@@ -148,9 +148,9 @@ def _cmd_inventory(args):
             print("  [{}] {} hosts".format(group, len(names)))
         for name in inv.order:
             host = inv.get(name)
-            print("  {} role={} platform={} oem={} generation={} host={}".format(
+            print("  {} role={} platform={} oem={} host={}".format(
                 name, host.role, host.get("platform") or "auto", host.get("oem") or "auto",
-                host.get("generation") or "auto", host.address or "-",
+                host.address or "-",
             ))
         return 0
     print("usage: nodetools inventory {platforms|import|show}", file=sys.stderr)

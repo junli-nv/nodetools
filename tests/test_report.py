@@ -1,3 +1,4 @@
+from inventory_fixtures import DEFAULTS
 from nodetools_runtime.report import format_inlet_temperature, render
 
 
@@ -98,7 +99,7 @@ def test_percent_only_and_missing_rotor_readings():
 def test_nodefan_never_substitutes_pwm_for_missing_rpm(monkeypatch, tmp_path, capsys):
     from nodetools_runtime import cli
     inventory = tmp_path / "inventory.ini"
-    inventory.write_text("[compute]\ncp-01 host=192.0.2.1\n")
+    inventory.write_text(DEFAULTS + "[compute]\ncp-01 host=192.0.2.1\n")
     rows = [{"id": "PWM", "name": "Fan PWM", "unit": "%", "value": 42, "health": "OK"}]
     monkeypatch.setattr(cli.Runner, "stream", lambda self, hosts: iter([_result(rows)]))
     argv = ["nodefan", "cp-01", "-i", str(inventory)]

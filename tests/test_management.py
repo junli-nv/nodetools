@@ -1,3 +1,4 @@
+from inventory_fixtures import DEFAULTS
 import argparse
 from types import SimpleNamespace
 
@@ -68,7 +69,7 @@ def test_fru_cli_overrides_inventory_and_outputs_na_for_slow_node(tmp_path, monk
 
     inventory = tmp_path / "inventory.ini"
     inventory.write_text(
-        "[nodehealth:defaults]\nredfish_timeout=4\nnode_timeout=10\n"
+        DEFAULTS + "[nodehealth:defaults]\nredfish_timeout=4\nnode_timeout=10\n"
         "[compute]\nslow host=192.0.2.1 system_id=1 redfish_timeout=6\n"
         "fast host=192.0.2.2 system_id=1\n", encoding="utf-8")
     calls = []

@@ -1,3 +1,4 @@
+from inventory_fixtures import DEFAULTS
 import json
 
 from nodetools_runtime import alive
@@ -6,7 +7,7 @@ from nodetools_runtime.cli import main
 
 def test_nodealive_cli_keeps_independent_checks(monkeypatch, tmp_path, capsys):
     inventory = tmp_path / "inventory.ini"
-    inventory.write_text("[compute]\nHGX390 host=192.0.2.10 ssh_host=host-a\n")
+    inventory.write_text(DEFAULTS + "[compute]\nHGX390 host=192.0.2.10 ssh_host=host-a\n")
     monkeypatch.setattr(alive, "ping", lambda address, seconds: "ok" if address == "host-a" else "no_reply")
     monkeypatch.setattr(alive, "ssh", lambda address, port, seconds: "refused")
     monkeypatch.setattr(alive, "slurm_states", lambda timeout: ("ok", {"hgx390": "DOWN+NOT_RESPONDING"}))
@@ -25,7 +26,7 @@ def test_sensor_json_separates_no_readings_and_bmc_timeout(monkeypatch, tmp_path
     from nodetools_runtime.runtime import Runner
 
     inventory = tmp_path / "inventory.ini"
-    inventory.write_text("[compute]\nHGX390 host=192.0.2.10\nHGX391 host=192.0.2.11\n")
+    inventory.write_text(DEFAULTS + "[compute]\nHGX390 host=192.0.2.10\nHGX391 host=192.0.2.11\n")
     def stream(self, hosts):
         yield {"name": hosts[0].name, "cap": "temp", "readings": [{"value": "NA", "health": "OK"}]}
         yield {"name": hosts[1].name, "cap": "temp", "error": "TransportTimeout: Redfish timed out"}

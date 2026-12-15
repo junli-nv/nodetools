@@ -5,76 +5,21 @@ import pytest
 from nodetools_runtime import cli, console, runtime
 from nodetools_runtime.arguments import parse_args
 from nodetools_runtime.inventory import Inventory
-from nodetools_runtime.inventory_credentials import with_credentials
 from nodetools_runtime.transport.ipmi import Ipmi
 from nodetools_runtime.transport.redfish import Redfish
 
 
-def inventory(extra="", inline="", group=""):
+def inventory(extra):
     return Inventory.from_text(
-        "[compute]\nHGX001 host=192.0.2.1 " + inline + "\n"
-        "HGX002 host=192.0.2.2\n"
-        "[compute:vars]\nbmc_username=rf-user\nbmc_password=rf-pass\n"
-        + extra + group
-    )
+        "[compute]\nHGX001 host=192.0.2.1\n[compute:vars]\noem=smc\nplatform=hgx\n"
+        "bmc_username=rf-user\nbmc_password=rf-pass\n" + extra)
 
 
-@pytest.mark.parametrize("extra,expected", [
-    ("", ("rf-user", "rf-pass")),
-    ("ipmi_bmc_username=ipmi-user\n", ("ipmi-user", "rf-pass")),
-    ("ipmi_bmc_password=ipmi-pass\n", ("rf-user", "ipmi-pass")),
-    ("ipmi_bmc_username=ipmi-user\nipmi_bmc_password=ipmi-pass\n",
-     ("ipmi-user", "ipmi-pass")),
-    ("ipmi_bmc_username=\nipmi_bmc_password=\n", ("", "")),
-])
-def test_protocol_credentials_and_missing_field_fallback(extra, expected):
-    host = inventory(extra).get("HGX001")
-    options = SimpleNamespace(user=None, password=None)
-    assert runtime._resolve_creds(host, options) == ("rf-user", "rf-pass")
-    assert runtime._resolve_creds(host, options, "ipmi") == expected
-
-
-@pytest.mark.parametrize("group_key,host_key", [
-    ("bmc_user", "bmc_username"), ("bmc_username", "bmc_user"),
-])
-def test_username_aliases_preserve_layer_precedence(group_key, host_key):
-    host = Inventory.from_text(
-        "[all:vars]\nbmc_username=global\n[compute]\n"
-        f"HGX001 host=192.0.2.1 {host_key}=inline\n"
-        f"[compute:vars]\n{group_key}=group\n"
-    ).get("HGX001")
-    assert runtime._resolve_creds(host, SimpleNamespace(user=None, password=None))[0] == "inline"
-
-
-@pytest.mark.parametrize("role,prefix", [
-    ("nvswitch", "nvswitch"), ("powershelf", "powershelf"),
-])
-def test_role_credentials_are_not_replaced_by_compute_ipmi(role, prefix):
-    host = Inventory.from_text(
-        f"[{role}]\ndevice host=192.0.2.3\n[{role}:vars]\n"
-        f"{prefix}_bmc_user=role-user\n{prefix}_bmc_password=role-pass\n"
-        "ipmi_bmc_username=compute-ipmi\nipmi_bmc_password=compute-pass\n"
-    ).get("device")
-    options = SimpleNamespace(user=None, password=None)
-    for protocol in ("redfish", "ipmi"):
-        assert runtime._resolve_creds(host, options, protocol) == ("role-user", "role-pass")
-
-
-@pytest.mark.parametrize("reference", [False, True])
-def test_import_preserves_both_protocols(tmp_path, reference):
-    path = tmp_path / "passwd.sh"
-    path.write_text(
-        "export bmc_username=rf-user\nexport bmc_password=rf-pass\n"
-        + ("export ipmi_bmc_username=${bmc_username}\nexport ipmi_bmc_password=${bmc_password}\n"
-           if reference else
-           "export ipmi_bmc_username=ipmi-user\nexport ipmi_bmc_password=ipmi-pass\n")
-    )
-    host = Inventory.from_text(with_credentials(
-        "[compute]\nHGX001 host=192.0.2.1\n", path)).get("HGX001")
-    options = SimpleNamespace(user=None, password=None)
-    assert runtime._resolve_creds(host, options) == ("rf-user", "rf-pass")
-    assert runtime._resolve_creds(host, options, "ipmi") == (
-        ("rf-user", "rf-pass") if reference else ("ipmi-user", "ipmi-pass"))
+@pytest.mark.parametrize("extra", ["", "ipmi_bmc_username=u\n", "ipmi_bmc_password=p\n"])
+def test_partial_credentials_rejected(extra):
+    from nodetools_runtime.inventory import InventoryError
+    with pytest.raises(InventoryError, match="missing"):
+        inventory(extra)
 
 
 @pytest.mark.parametrize("overrides,rf,ipmi", [
@@ -119,7 +64,7 @@ def test_cli_uses_independent_ipmi_credentials(command, action, backend, filenam
     path.write_text(
         "[compute]\nHGX001 host=192.0.2.1\n"
         "HGX002 host=192.0.2.2 ipmi_bmc_username=host-user ipmi_bmc_password=host-pass\n"
-        "[SMC]\nHGX[001-002]\n[SMC:vars]\noem=smc\n"
+        "[SMC]\nHGX[001-002]\n[SMC:vars]\noem=smc\nplatform=hgx\n"
         "bmc_username=rf-user\nbmc_password=rf-pass\n"
         "ipmi_bmc_username=ipmi-user\nipmi_bmc_password=ipmi-pass\n")
     requests = {}
@@ -138,13 +83,3 @@ def test_cli_uses_independent_ipmi_credentials(command, action, backend, filenam
     }
     output = capsys.readouterr().out
     assert "HGX001:" in output and "HGX002:" in output
-
-
-def test_ipmi_only_import_does_not_populate_redfish_credentials(tmp_path):
-    path = tmp_path / "passwd.sh"
-    path.write_text("ipmi_bmc_username=ipmi-only\nipmi_bmc_password=ipmi-secret\n")
-    host = Inventory.from_text(with_credentials(
-        "[compute]\nHGX001 host=192.0.2.1\n", path)).get("HGX001")
-    options = SimpleNamespace(user=None, password=None)
-    assert runtime._resolve_creds(host, options) == (None, None)
-    assert runtime._resolve_creds(host, options, "ipmi") == ("ipmi-only", "ipmi-secret")

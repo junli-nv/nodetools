@@ -375,7 +375,7 @@ def build_parser():
                 "Common inventory, authentication, and timeout options are in README.md."),
     )
     parser.formatter_class = argparse.RawDescriptionHelpFormatter
-    add_examples(parser, "nodetools inventory import hosts.list passwd.sh",
+    add_examples(parser, "nodetools inventory import hosts.list passwd.sh --oem dell --platform hgx",
                  "nodetools nodepower HGX001", "nodetools nodepsu 'HGX[390-394]'",
                  "nodetools completion install")
     _add_common_flags(parser)
@@ -414,13 +414,16 @@ def build_parser():
         description="Create or merge hosts.list and passwd.sh into an inventory. Preserve existing host settings and conflicting addresses.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
+    from .inventory import PLATFORMS
+    merge.add_argument("--oem", required=True, type=str.lower, help="system vendor for this batch")
+    merge.add_argument("--platform", required=True, type=str.lower, choices=PLATFORMS)
     merge.add_argument("source", metavar="HOSTS_LIST", help="legacy host list")
     merge.add_argument("passwd_file", metavar="PASSWD_FILE", help="credential assignments; never executed")
     merge.add_argument("output", nargs="?", default=DEFAULT_INVENTORY,
                        metavar="INVENTORY", help="output (default: inventory.ini)")
     add_examples(merge,
-                 "nodetools inventory import hosts.list passwd.sh",
-                 "nodetools inventory import /path/to/hosts.list /path/to/passwd.sh lab.ini")
+                 "nodetools inventory import hosts.list passwd.sh --oem dell --platform hgx",
+                 "nodetools inventory import /path/to/hosts.list /path/to/passwd.sh lab.ini --oem smc --platform gb300")
     platforms = inv_sub.add_parser("platforms", help="list inventory platforms, generations and model validation",
         description="Show registered adapters and separately identified hardware-verified capabilities. No BMC access is needed.")
     platforms.add_argument("--platform", choices=("generic", "hgx", "nvl"), help="filter platform")
@@ -453,7 +456,7 @@ def build_parser():
                  "--expect-path '/redfish/v1/Systems/system/BootOptions?$expand=.'",
                  "nodetools redfish replay hgx390.json.gz nodepsu --expect-rows 8 "
                  "--expect-path /redfish/v1/Chassis/1/Power")
-    add_examples(inv, "nodetools inventory platforms", "nodetools inventory import hosts.list passwd.sh", "nodetools inventory show")
+    add_examples(inv, "nodetools inventory platforms", "nodetools inventory import hosts.list passwd.sh --oem dell --platform hgx", "nodetools inventory show")
     add_examples(show, "nodetools inventory show", "nodetools inventory show lab.ini")
 
     lst = sub.add_parser("nodelist", aliases=["list"], help="list hosts",

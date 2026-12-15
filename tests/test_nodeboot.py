@@ -1,3 +1,4 @@
+from inventory_fixtures import DEFAULTS
 from types import SimpleNamespace
 
 import pytest
@@ -101,7 +102,7 @@ def test_cli_defaults_to_ipmi_without_redfish_probe(command, action, tmp_path, m
     from nodetools_runtime.transport.redfish import Redfish
 
     path = tmp_path / "inventory.ini"
-    path.write_text("[compute]\nnode1 host=192.0.2.1\n")
+    path.write_text(DEFAULTS + "[compute]\nnode1 host=192.0.2.1\n")
     requests = []
 
     def ipmi_run(self, argv):
@@ -155,7 +156,7 @@ def test_explicit_redfish_power_status_identifies_unique_host(aux_power, tmp_pat
     from nodetools_runtime.transport.redfish import Redfish
 
     inventory = tmp_path / "inventory.ini"
-    inventory.write_text("[compute]\nnode1 host=192.0.2.1\n")
+    inventory.write_text(DEFAULTS + "[compute]\nnode1 host=192.0.2.1\n")
     calls = []
     host_path = "/redfish/v1/Systems/1"
     auxiliary = "/redfish/v1/Systems/NV"
@@ -193,7 +194,7 @@ def test_redfish_power_batch_preserves_results_across_layouts_and_timeout(tmp_pa
 
     inventory = tmp_path / "inventory.ini"
     inventory.write_text(
-        "[compute]\n"
+        DEFAULTS + "[compute]\n"
         "node1 host=192.0.2.1\n"
         "node2 host=192.0.2.2\n"
         "node3 host=192.0.2.3 system_id=Tray1\n"
@@ -243,7 +244,7 @@ def test_cli_supermicro_b300_bios_checks_once_uefi_flags(flags, tmp_path, monkey
     from nodetools_runtime.transport.redfish import Redfish
 
     path = tmp_path / "inventory.ini"
-    path.write_text("[compute]\nnode1 host=192.0.2.1 platform=hgx oem=smc generation=b300\n")
+    path.write_text(DEFAULTS + "[compute]\nnode1 host=192.0.2.1 platform=hgx oem=smc system_model=SYS-822GS-NB3RT\n")
     requests = []
 
     def ipmi_run(self, argv):

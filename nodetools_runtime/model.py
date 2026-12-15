@@ -143,7 +143,7 @@ def generation_for(device):
     generations = {prefix.lower() + number for prefix, number in _GENERATION.findall(str(source))}
     if len(generations) == 1:
         return generations.pop()
-    product = str(hardware_identity(device).get("model") or "").strip().upper()
+    product = str(hardware_identity(device).get("model") or device.vars.get("system_model") or "").strip().upper()
     return _MODEL_GENERATIONS.get((odm_for(device), product), "unknown")
 
 

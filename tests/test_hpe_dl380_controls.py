@@ -1,3 +1,4 @@
+from inventory_fixtures import DEFAULTS
 import copy
 import json
 from pathlib import Path
@@ -61,8 +62,8 @@ def control(monkeypatch, tmp_path):
     monkeypatch.setattr(runtime.scan, "load", lambda *a, **k: None)
     inv = tmp_path/"inventory.ini"
     config = snapshot["device"]
-    inv.write_text("[compute]\nfixture host=192.0.2.1\n[compute:vars]\n" +
-                   "\n".join(k+"="+str(v) for k,v in config.items())+"\n")
+    inv.write_text(DEFAULTS + "[compute]\nfixture host=192.0.2.1\n[compute:vars]\n" +
+                   "\n".join(k+"="+str(v) for k,v in config.items() if k != "generation")+"\n")
     def run(command, *args):
         budget = ["--node-timeout","210"] if command=="nodefan" and "--node-timeout" not in args else []
         return cli.main([command,"fixture",*args,"-i",str(inv),*budget])
@@ -389,8 +390,8 @@ def test_media_cli_partial_failure_does_not_suppress_ready_node(control, monkeyp
     monkeypatch.setattr(runtime,"Redfish",lambda address,*a,**k: good if address=="192.0.2.1" else bad)
     snapshot=redfish_snapshot.load(ARCHIVE)
     inv=tmp_path/"bulk.ini"
-    inv.write_text("[compute]\nfixture1 host=192.0.2.1\nfixture2 host=192.0.2.2\n[compute:vars]\n"+
-                   "\n".join(k+"="+str(v) for k,v in snapshot["device"].items())+"\n")
+    inv.write_text(DEFAULTS + "[compute]\nfixture1 host=192.0.2.1\nfixture2 host=192.0.2.2\n[compute:vars]\n"+
+                   "\n".join(k+"="+str(v) for k,v in snapshot["device"].items() if k != "generation")+"\n")
     assert cli.main(["nodevm","fixture[1-2]","mount",IMAGE,"-i",str(inv),"--jobs","2"])==1
     text=capsys.readouterr().out
     assert "fixture1:" in text and "fixture2: ERROR" in text

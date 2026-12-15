@@ -1,3 +1,4 @@
+from inventory_fixtures import DEFAULTS
 import time
 import types
 
@@ -126,7 +127,7 @@ def test_ctrl_c_exits_sensor_query_without_waiting_or_traceback(tmp_path):
     import sys
 
     inventory = tmp_path / "inventory.ini"
-    inventory.write_text("[compute]\ncp-01 127.0.0.1\n")
+    inventory.write_text(DEFAULTS + "[compute]\ncp-01 127.0.0.1\n")
     script = """
 import concurrent.futures
 import sys
@@ -260,7 +261,7 @@ def test_redfish_timeout_defaults_and_inventory_precedence(tmp_path):
 
     path = tmp_path / "inventory.ini"
     hosts = (
-        "[compute]\n"
+        DEFAULTS + "[compute]\n"
         "global ansible_host=192.0.2.10\n"
         "grouped ansible_host=192.0.2.11\n"
         "single ansible_host=192.0.2.12 redfish_timeout=17 redfish_connect_timeout=5\n"

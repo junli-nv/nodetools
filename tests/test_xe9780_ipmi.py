@@ -1,3 +1,4 @@
+from inventory_fixtures import DEFAULTS
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -21,7 +22,7 @@ KEY = "IPMILan.1.Enable"
 @pytest.fixture
 def sample(monkeypatch):
     data = json.loads((Path(__file__).parent / "fixtures/xe9780-ipmi.json").read_text())
-    host = Inventory.from_text("[compute]\nx host=192.0.2.1 manager_id=iDRAC.Embedded.1\n").get("x")
+    host = Inventory.from_text(DEFAULTS + "[compute]\nx host=192.0.2.1 manager_id=iDRAC.Embedded.1\n").get("x")
     d = model.Device(host)
     d.redfish = Mock()
     d.redfish.get.side_effect = data.get
@@ -131,7 +132,7 @@ def test_invalid(args):
 
 def test_batch(tmp_path, monkeypatch, capsys):
     p = tmp_path / "hosts.ini"
-    p.write_text("[compute]\nx1 host=192.0.2.1\nx2 host=192.0.2.2\n")
+    p.write_text(DEFAULTS + "[compute]\nx1 host=192.0.2.1\nx2 host=192.0.2.2\n")
     args = ["x[1-2]", "-x", "ipmi", "-i", str(p)]
     monkeypatch.setattr(management_cli.firmware_cli, "build_device", Mock(side_effect=AssertionError))
     assert management_cli.main(args + ["--set", "enable"], "nodebmc") == 1

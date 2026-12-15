@@ -1,3 +1,4 @@
+from inventory_fixtures import DEFAULTS
 import json
 from types import SimpleNamespace as NS
 import pytest
@@ -79,8 +80,8 @@ def test_invalid_never_executes(change):
 def test_mixed_cli_uses_same_agent_and_compute_only_sol(tmp_path, monkeypatch, capsys, apply):
     from nodetools_runtime import bmc_user_cli as tool, cli
     inventory = tmp_path / "inventory.ini"
-    inventory.write_text("[compute]\ncp host=192.0.2.1 system_id=System_0\n"
-                         "[nvswitch]\nsw host=192.0.2.2 system_id=System_0\n")
+    inventory.write_text(DEFAULTS + "[compute]\ncp host=192.0.2.1 system_id=System_0\n"
+                         "[nvswitch:vars]\nplatform=gb300\noem=smc\nrole=nvswitch\n[nvswitch]\nsw host=192.0.2.2 system_id=System_0\n")
     requests, verifications = [], []
     password = "New'Account;$Pass"
     monkeypatch.setenv("TEST_ACCOUNT_PASSWORD", password)

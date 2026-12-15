@@ -107,13 +107,6 @@ ROLE_PREFIXES = {
     "ps": "powershelf",
 }
 
-# Role inferred from a hostname when it is not listed in inventory.
-NAME_ROLE_PATTERNS = (
-    ("-gpu-cp-", "compute"),
-    ("-gpu-nvl-", "nvswitch"),
-    ("-gpu-pwr-", "powershelf"),
-)
-
 # Chassis ids tried by the generic Redfish ladder, in priority order.
 DEFAULT_CHASSIS = (
     "Chassis_0",

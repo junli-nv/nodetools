@@ -1,3 +1,4 @@
+from nodetools_runtime.inventory_import import plan_import
 import os
 from pathlib import Path
 import subprocess
@@ -5,7 +6,7 @@ import sys
 
 import pytest
 
-from nodetools_runtime.inventory import Inventory, generate_from_hostslist
+from nodetools_runtime.inventory import Inventory, CREDENTIALS
 
 SCRIPT = Path(__file__).resolve().parents[1] / "gen_hosts.sh"
 
@@ -53,7 +54,7 @@ def test_export_is_compatible_with_generic_inventory(exporter):
     target.write_text("old")
     result = run()
     assert result.returncode == 0, result.stderr
-    inv = Inventory.from_text(generate_from_hostslist(target))
+    inv = Inventory.from_text(plan_import("", target, oem="smc", platform="gb300", credentials=dict.fromkeys(CREDENTIALS, "fixture"))[0])
     assert inv.get("cp01").role == "compute"
     assert inv.get("nvlsw-01").role == "nvswitch"
     assert inv.get("nvlsw-01").address == "2001:db8::2"
@@ -89,4 +90,4 @@ def test_export_debug_reports_each_query_without_changing_data(exporter):
     assert "query type=PhysicalNode interface=bmc" in result.stderr
     assert "validated devices=3" in result.stderr
     assert "wrote" in result.stdout
-    assert len(Inventory.from_text(generate_from_hostslist(target)).hosts) == 3
+    assert len(Inventory.from_text(plan_import("", target, oem="smc", platform="gb300", credentials=dict.fromkeys(CREDENTIALS, "fixture"))[0]).hosts) == 3

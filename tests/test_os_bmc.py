@@ -1,3 +1,4 @@
+from inventory_fixtures import DEFAULTS
 import json
 from types import SimpleNamespace as NS
 import pytest
@@ -95,7 +96,7 @@ def test_modify_missing_user_never_creates():
 ])
 def test_short_cli_and_debug(tmp_path, monkeypatch, capsys, verb, extra):
     inv = tmp_path / "inventory.ini"
-    inv.write_text("[nvswitch]\nsw host=192.0.2.1\n")
+    inv.write_text(DEFAULTS + "[nvswitch:vars]\nplatform=gb300\noem=smc\nrole=nvswitch\n[nvswitch]\nsw host=192.0.2.1\n")
     fake = Ipmi()
     def ssh(host, options, command, deadline, **kwargs):
         for secret in extra[1:]:
@@ -191,7 +192,7 @@ def test_hpe_delete_revokes_access_before_redfish_cleanup():
 
 def test_no_sol_is_explicitly_preserved(tmp_path, monkeypatch, capsys):
     inv = tmp_path / "inventory.ini"
-    inv.write_text("[compute]\ncp host=192.0.2.1\n")
+    inv.write_text(DEFAULTS + "[compute]\ncp host=192.0.2.1\n")
     fake = Ipmi()
     def ssh(host, options, command, deadline, **kwargs):
         data = json.loads(kwargs["input_text"])
@@ -206,8 +207,8 @@ def test_no_sol_is_explicitly_preserved(tmp_path, monkeypatch, capsys):
 
 def test_hpe_default_cli_does_not_configure_sol(tmp_path, monkeypatch, capsys):
     inv = tmp_path / "inventory.ini"
-    inv.write_text("[compute]\ncp host=192.0.2.1\n[compute:vars]\n"
-                   "platform=generic\noem=hpe\ngeneration=gen10plus\n"
+    inv.write_text(DEFAULTS + "[compute]\ncp host=192.0.2.1\n[compute:vars]\n"
+                   "platform=generic\noem=hpe\n"
                    "system_model=ProLiant DL325 Gen10 Plus\n")
     fake = Ipmi()
     def ssh(host, options, command, deadline, **kwargs):

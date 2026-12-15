@@ -8,8 +8,12 @@ and carries its BMC address plus optional per-host variables::
     vdc1-pro2-t10-gpu-cp-02 host=10.10.0.2
 
     [compute:vars]
-    bmc_user=root
-    bmc_password=0penBmc
+    bmc_username=root
+    bmc_password=CHANGE_ME
+    ipmi_bmc_username=root
+    ipmi_bmc_password=CHANGE_ME
+    oem=dell
+    platform=hgx
 
     [nodehealth:defaults]
     jobs=18
@@ -24,8 +28,7 @@ import re
 
 from . import hostlist
 from .config import (
-    DEFAULT_REDFISH_CONNECT_TIMEOUT, DEFAULT_REDFISH_TIMEOUT, DEFAULTS_SECTION,
-    NAME_ROLE_PATTERNS, ROLE_GROUPS,
+    DEFAULTS_SECTION, ROLE_GROUPS,
 )
 from .errors import InventoryError
 
@@ -57,12 +60,46 @@ def _as_bool(value, default=False):
     return str(value).strip().lower() in ("1", "true", "yes", "on")
 
 
-def _credential_vars(values):
-    """Normalize aliases within each precedence layer, before merging it."""
-    result = dict(values)
-    if "bmc_user" not in result and "bmc_username" in result:
-        result["bmc_user"] = result["bmc_username"]
-    return result
+PLATFORMS = ("generic", "hgx", "gb200", "gb300")
+CREDENTIALS = ("bmc_username", "bmc_password", "ipmi_bmc_username", "ipmi_bmc_password")
+
+
+def check_key(key):
+    replacements = {"bmc_user": "bmc_username", "generation": "platform",
+                    "product_vendor": "oem"}
+    if key in replacements:
+        raise InventoryError(f"removed inventory field {key}, use {replacements[key]}")
+
+
+def validate_target(oem, platform):
+    from .model import SIGNATURES
+    from .oem.catalog import COMPONENT_SUPPLIERS
+    if platform not in PLATFORMS:
+        raise InventoryError("platform must be generic, hgx, gb200 or gb300")
+    if oem in COMPONENT_SUPPLIERS or not any(oem == name for name, _ in SIGNATURES):
+        raise InventoryError("oem must name a supported system vendor")
+
+
+def validate_host(host):
+    if set(host.groups).intersection(("switch", "ibswitch", "spxswitch")) and not host.get("role"):
+        if any(group in ROLE_GROUPS for group in host.groups):
+            raise InventoryError(f"{host.name}: conflicting switch and BMC roles")
+        return
+    missing = [k for k in ("oem", "platform", *CREDENTIALS) if not host.get(k)]
+    if missing:
+        raise InventoryError(f"{host.name}: missing " + ", ".join(missing))
+    for k in ("oem", "platform"):
+        host.vars[k] = host.vars[k].lower()
+    platform = host.get("platform")
+    validate_target(host.get("oem"), platform)
+    if platform in ("generic", "hgx"):
+        host.vars.setdefault("role", "compute")
+        if host.role != "compute":
+            raise InventoryError(f"{host.name}: {platform} requires compute")
+    elif not host.get("role"):
+        raise InventoryError(f"{host.name}: NVL requires role=compute, nvswitch or powershelf")
+    if any(g in ROLE_GROUPS and g != host.role for g in host.groups):
+        raise InventoryError(f"{host.name}: role conflicts with group")
 
 
 class Host:
@@ -82,10 +119,7 @@ class Host:
         for group in self.groups:
             if group in ROLE_GROUPS:
                 return ROLE_GROUPS[group]
-        for pattern, role in NAME_ROLE_PATTERNS:
-            if pattern in self.name:
-                return role
-        return "unknown"
+        return "switch" if "switch" in self.groups else "unknown"
 
     def get(self, key, default=None):
         return self.vars.get(key, default)
@@ -130,11 +164,12 @@ class Inventory:
                     inv.groups.setdefault(section, [])
                 continue
             if section is None:
-                raise InventoryError("host line outside a section: {!r}".format(raw))
+                raise InventoryError("host line outside a section")
             if section_vars:
                 key, value = _parse_kv(stripped)
                 if key is None:
                     continue
+                check_key(key)
                 if section == "" or section == "all":
                     inv.all_vars[key] = value
                 elif section == DEFAULTS_SECTION:
@@ -161,17 +196,18 @@ class Inventory:
                     raise InventoryError(f"[{group}] range {name!r} references undefined host {member}")
                 inv._add_host_line(group, member, inline_vars)
         for host in inv.hosts.values():
-            host.vars.update(_credential_vars(inv.all_vars))
+            host.vars.update(inv.all_vars)
             for group in host.groups:
-                host.vars.update(_credential_vars(inv.group_vars.get(group, {})))
-            host.vars.update(_credential_vars(inline_vars[host.name]))
+                host.vars.update(inv.group_vars.get(group, {}))
+            host.vars.update(inline_vars[host.name])
             for field in RESOURCE_ID_KEYS:
                 value = host.get(field)
                 if value and (value in (".", "..") or any(char in value for char in "/\\?#%")):
                     raise InventoryError("invalid {} for {}".format(field, host.name))
-            # Validate explicit roles during parsing, before any BMC operation.
-            if host.get("role"):
-                _ = host.role
+            validate_host(host)
+        for name, host in inv.hosts.items():
+            if host.role in ROLE_GROUPS and host.role not in host.groups:
+                inv.groups.setdefault(host.role, []).append(name)
         return inv
 
     def _add_host_line(self, group, raw, inline_vars):
@@ -185,6 +221,7 @@ class Inventory:
                 if address is None:
                     address = token
                 continue
+            check_key(key)
             if key in _ADDRESS_KEYS:
                 address = value
             else:
@@ -196,6 +233,8 @@ class Inventory:
             host = self.hosts[name]
             if group not in host.groups:
                 host.groups.append(group)
+            if address and host.address and address != host.address:
+                raise InventoryError(f"{name}: conflicting BMC addresses")
             if address and not host.address:
                 host.address = address
         else:
@@ -217,91 +256,3 @@ class Inventory:
 
     def default_bool(self, key, fallback=False):
         return _as_bool(self.defaults.get(key), fallback)
-
-
-def hostslist_entries(path, strict=False):
-    """Read legacy device labels, host names, and BMC addresses."""
-    if not os.path.exists(path):
-        raise InventoryError("hosts.list not found: {}".format(path))
-    with open(path, "r", encoding="utf-8-sig") as handle:
-        for number, raw in enumerate(handle, 1):
-            line = _strip_comment(raw).strip()
-            if not line:
-                continue
-            parts = line.split()
-            if len(parts) < 3:
-                if strict:
-                    raise InventoryError(f"{path}:{number}: expected device type, hostname, and BMC address")
-                continue
-            device_type, hostname, bmc_ip = parts[:3]
-            label = device_type.casefold()
-            if label in ("physicalnode", "smc", "avr", "dell") or label.startswith(("smc-", "avr-")):
-                group = "compute"
-            elif label == "powershelf":
-                group = "powershelf"
-            elif label in ("switch", "nvswitch", "nvlswitch"):
-                group = "nvswitch"
-            else:
-                group = "switch"
-            legacy_group = None
-            if group == "compute" and label != "physicalnode":
-                if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", device_type):
-                    raise InventoryError(f"{path}:{number}: invalid device label")
-                legacy_group = device_type.upper()
-            yield group, legacy_group, hostname, bmc_ip
-
-
-def generate_from_hostslist(path):
-    """Build initial inventory text from a hosts.list."""
-    buckets = {}
-    aliases = {}
-    for group, legacy_group, hostname, bmc_ip in hostslist_entries(path):
-        buckets.setdefault(group, []).append((hostname, bmc_ip))
-        if legacy_group:
-            aliases.setdefault(legacy_group, {})[hostname] = None
-
-    lines = [
-        "# nodetools inventory (generated from hosts.list)",
-        "# Edit credentials below to match your environment.",
-        "",
-    ]
-    group_order = ("compute", "nvswitch", "powershelf", "switch")
-    for group in group_order:
-        entries = buckets.get(group) or []
-        if not entries:
-            continue
-        lines.append("[{}]".format(group))
-        for hostname, bmc_ip in entries:
-            lines.append("{} host={}".format(hostname, bmc_ip))
-        lines.append("")
-
-    for group, names in aliases.items():
-        lines.extend([f"[{group}]", hostlist.compact(names), ""])
-
-    lines += [
-        "[all:vars]",
-        "bmc_user=root",
-        "bmc_password=0penBmc",
-        "",
-        "[compute:vars]",
-        "bmc_user=root",
-        "bmc_password=0penBmc",
-        "",
-        "[nvswitch:vars]",
-        "nvswitch_bmc_user=root",
-        "nvswitch_bmc_password=p@ssw0rd@NVSW",
-        "",
-        "[powershelf:vars]",
-        "powershelf_bmc_user=root",
-        "powershelf_bmc_password=0penBmc",
-        "",
-        "[{}]".format(DEFAULTS_SECTION),
-        "jobs=18",
-        "timeout=10",
-        "node_timeout=30",
-        f"redfish_timeout={DEFAULT_REDFISH_TIMEOUT}",
-        f"redfish_connect_timeout={DEFAULT_REDFISH_CONNECT_TIMEOUT:g}",
-        "summary=false",
-        "",
-    ]
-    return "\n".join(lines)

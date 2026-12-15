@@ -1,3 +1,4 @@
+from inventory_fixtures import DEFAULTS
 import pytest
 
 from nodetools_runtime import model, oem
@@ -1191,7 +1192,7 @@ def test_inventory_views_from_cli(monkeypatch, tmp_path, capsys):
     from nodetools_runtime import cli, runtime
 
     path = tmp_path / "inventory.ini"
-    path.write_text("[compute]\ncp-01 host=192.0.2.1 system_id=Tray\n")
+    path.write_text(DEFAULTS + "[compute]\ncp-01 host=192.0.2.1 system_id=Tray\n")
     system = "/redfish/v1/Systems/Tray"
     rf = FakeRedfish({
         system: {"SerialNumber": "TRAY-123"},

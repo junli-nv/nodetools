@@ -6,23 +6,8 @@ import shlex
 import tempfile
 
 from .errors import InventoryError
-from .inventory import Inventory
+from .inventory import CREDENTIALS
 
-FIELDS = (
-    ("compute", "bmc_user", ("bmc_user", "bmc_username")),
-    ("compute", "bmc_password", ("bmc_password",)),
-    ("compute", "ipmi_bmc_username", ("ipmi_bmc_username",)),
-    ("compute", "ipmi_bmc_password", ("ipmi_bmc_password",)),
-    ("nvswitch", "nvswitch_bmc_user", ("nvswitch_bmc_user",)),
-    ("nvswitch", "nvswitch_bmc_password", ("nvswitch_bmc_password", "nvswitch_bmc_pass")),
-    ("nvswitch", "nvswitch_os_user", ("nvswitch_os_user",)),
-    ("nvswitch", "nvswitch_os_password", ("nvswitch_os_password", "nvswitch_os_pass")),
-    ("powershelf", "powershelf_bmc_user", ("powershelf_bmc_user",)),
-    ("powershelf", "powershelf_bmc_password", ("powershelf_bmc_password", "powershelf_bmc_pass")),
-)
-LEGACY_SWITCH_FIELDS = (
-    "ibswitch_os_user", "ibswitch_os_pass", "spx_switch_os_user", "spx_switch_os_pass",
-)
 
 def read_credentials(path):
     try:
@@ -51,43 +36,16 @@ def read_credentials(path):
             if name not in assignments:
                 raise InventoryError("unknown credential reference at line {}".format(number))
             value = assignments[name]
+        if key not in CREDENTIALS or key in assignments:
+            raise InventoryError(f"unexpected or duplicate credential at line {number}")
+        if not value or value != value.strip() or "#" in value:
+            raise InventoryError(f"invalid or unrepresentable credential at line {number}")
         assignments[key] = value
-    groups = {}
-    for group, key, aliases in FIELDS:
-        for alias in aliases:
-            if alias in assignments:
-                groups.setdefault(group, {})[key] = assignments[alias]
-                break
-    for key in LEGACY_SWITCH_FIELDS:
-        if key in assignments:
-            groups.setdefault("all", {})[key] = assignments[key]
-    if not groups:
-        raise InventoryError("credentials file contains no supported assignments")
-    return groups
+    missing = [k for k in CREDENTIALS if k not in assignments]
+    if missing:
+        raise InventoryError("missing credentials: " + ", ".join(missing))
+    return assignments
 
-def with_credentials(text, path):
-    groups = read_credentials(path)
-    lines = text.splitlines()
-    for group, values in groups.items():
-        header = "[{}:vars]".format(group)
-        if header not in lines:
-            lines.extend(["", header])
-        start = lines.index(header) + 1
-        end = next((i for i in range(start, len(lines)) if lines[i].startswith("[")), len(lines))
-        pending = dict(values)
-        for i in range(start, end):
-            key = lines[i].partition("=")[0].strip()
-            if key in pending:
-                lines[i] = key + "=" + pending.pop(key)
-        lines[end:end] = [key + "=" + value for key, value in pending.items()]
-    candidate = "\n".join(lines) + "\n"
-    parsed = Inventory.from_text(candidate)
-    for group, values in groups.items():
-        actual = parsed.all_vars if group == "all" else parsed.group_vars.get(group, {})
-        for key, value in values.items():
-            if actual.get(key) != value:
-                raise InventoryError("credential {} cannot be represented by the inventory format".format(key))
-    return candidate
 
 def write_private(path, text):
     target = Path(path)

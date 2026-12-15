@@ -105,7 +105,7 @@ def job(device, action, options):
         return netboot.label(device, ["No pending changes; no job created"])
     if staged(device) != before:
         raise TransportError("pending settings changed concurrently")
-    client = Racadm(device.address, device.cred("bmc_user"), device.cred("bmc_password"), timeout=36)
+    client = Racadm(device.address, device.cred("bmc_username"), device.cred("bmc_password"), timeout=36)
     out = client.run("jobqueue", "create", "BIOS.Setup.1-1", "-s", "TIME_NOW")
     ids = set(re.findall(r"\bJID_\d+\b", out))
     if len(ids) != 1:

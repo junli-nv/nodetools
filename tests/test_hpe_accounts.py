@@ -42,7 +42,7 @@ def test_delete_requires_unique_identity_and_confirmed_absence(monkeypatch, mode
                 raise requests.ConnectionError("private diagnostic")
             return SimpleNamespace(status_code=200)
     monkeypatch.setattr(hpe_accounts, "Redfish", RF)
-    host = Host("host", "bmc.test", {"bmc_user": "admin", "bmc_password": "secret"})
+    host = Host("host", "bmc.test", {"bmc_username": "admin", "bmc_password": "secret"})
     if mode in ("still_exists", "duplicate", "external"):
         with pytest.raises(ValueError):
             hpe_accounts.delete(host, "test-user", 100)
@@ -55,6 +55,6 @@ def test_authenticated_account_is_protected_before_connect(monkeypatch):
     def forbidden(*args, **kwargs):
         pytest.fail("must not open a transport")
     monkeypatch.setattr(hpe_accounts, "Redfish", forbidden)
-    host = Host("host", "bmc.test", {"bmc_user": "admin"})
+    host = Host("host", "bmc.test", {"bmc_username": "admin"})
     with pytest.raises(ValueError):
         hpe_accounts.delete(host, "admin", 100)

@@ -313,50 +313,19 @@ eventlog 的 BMC/HMC 带 `[BMC]`/`[HMC]` 前缀），`report.render` 检测到�
 
 ### inventory 语法与优先级
 
-```
-[compute]
-example-node01 host=192.0.2.10
-[compute:vars]
-bmc_user=root
-bmc_password=CHANGE_ME
-[all:vars]
-timeout=5
-[nodehealth:defaults]
-jobs=18
-timeout=10
-node_timeout=30
-```
+每台 BMC 设备都要指定整机厂商 `oem` 和 `platform`。平台可选 `generic`、`hgx`、`gb200`、`gb300`。Generic 和 HGX 默认 compute。NVL 须指定 `role=compute`、`role=nvswitch` 或 `role=powershelf`。组名和主机名自定。单机设置优先于组设置，组设置优先于 `[all:vars]`。
 
-- **注释**：整行 `# ...` / `; ...` 与行内 `# ...` 均忽略（`#` 之后即注释）。
-- 地址键：`host=` / `bmc_ip=` / `ansible_host=` / `ip=`，或第 2 个裸 token。
-- 变量优先级：`[all:vars]` < 组 `:vars` < 行内 `key=value`。
-- 角色来自分组（`compute/nvswitch/powershelf`），缺失时按名字模式兜底。
-- 角色凭据字段：compute `bmc_*`、nvswitch `nvswitch_bmc_*`、
-  powershelf `powershelf_bmc_*`（缺失回退 `bmc_*`）。
-- `[nodehealth:defaults]` 提供 jobs/timeout/node_timeout/summary 默认值，
-  未显式传参时生效。
-- `node_timeout` 是**每台机器的总墙钟预算**（秒，默认 30）：用尽后 Redfish/IPMI
-  不再发起新请求，正在进行的请求也被夹到剩余时间，避免慢 BMC 拖死整批；
-  仅能力命令生效，`scan` 不设（本身就是长任务），且**没有对应 CLI flag**。
-- `hosts.list` 生成器按 `DeviceType` 归组：`PhysicalNode→compute`、
-  `PowerShelf→powershelf`、`Switch` 名含 `-gpu-nvl-` → `nvswitch`，否则 `switch`。
-
-计算节点的 Redfish 与 IPMI 凭据可独立配置：
+即使两套凭据相同也要显式填写四项。旧文件将 `bmc_user` 改为 `bmc_username`，去掉 `generation` 和 `product_vendor`，将 `platform=nvl` 改为实际机型，整机厂商填入 `oem`。请先生成独立文件，校验后再切换。
 
 ```ini
-[compute:vars]
-bmc_username=redfish-user
-bmc_password=CHANGE_ME_REDFISH
-ipmi_bmc_username=ipmi-user
-ipmi_bmc_password=CHANGE_ME_IPMI
+[all:vars]
+bmc_username=root
+bmc_password=CHANGE_ME
+ipmi_bmc_username=root
+ipmi_bmc_password=CHANGE_ME
 ```
 
-`bmc_user` 是 `bmc_username` 的兼容名称；同一层同时配置时 `bmc_user` 优先。
-IPMI 仅对未配置的字段回退到 BMC 值，显式空值保留。`--user` 和
-`--password` 分别覆盖两种协议的对应字段。NVSwitch、Power Shelf 与 OS
-凭据继续按角色独立处理。导入 `passwd.sh` 会保留独立的 IPMI 字段。
-库存文件按 INI 内容解析；使用 `inventory.txt` 时传入 `-i inventory.txt`，
-默认文件名仍为 `inventory.ini`。
+[Inventory](../README.md#inventory)
 
 ### hostlist 展开与合并
 
@@ -438,7 +407,7 @@ reachable=$(./nodeping --long vdc1-pro2-t10-gpu-cp-[01-18] \
 | Wistron NVL | 沿用现有 Wistron 适配器。 |
 
 Aivres `KRS8000` / `KRS8000V3` 为 GB200，`KRS8500V3` 为 GB300。Aivres 和
-KAYTUS 保留独立 OEM 标识。必要时用 `platform=`、`oem=`、`generation=`、`system_id=`
+KAYTUS 保留独立 OEM 标识。必要时用 `platform=`、`oem=`、`system_id=`
 指定设备。新路径待实机验收，写能力按第 7 节单独验证。
 
 ### Wistron GB300 NVL 实机接口
@@ -463,7 +432,7 @@ OEM、型号及接口选择实现。同一 OEM 的不同代际或机型如有接
 
 ### Power Shelf PMC 接入
 
-在现行配置格式中，`product_vendor` 表示整机 NVL 产品归属，`oem` 表示 PMC 实报组件供应商。完整适配、端点、布局和控制在 `oem/vendors/<vendor>/nvl/<model>/powershelf.py` 内独立维护；只共用传输、认证、预算、分页等基础机制，不在 `protocols` 新增共用完整适配器。
+组件归属在整机机型模块登记。Wistron GB300 使用 Delta。未确认的组合使用只读发现。
 
 在本机型模块登记已实现的组件身份，经真实 Runner 验证产品角色选路。显式未知组件身份须在 I/O 前拒绝。已有仅按组件选路的入口属于历史用法，不证明整机归属；保留其请求契约，不增加兼容层。
 
@@ -527,8 +496,8 @@ NVSwitch、power shelf 的 Redfish、IPMI 和 OS 接口按同一原则选路。
 对确实随设备变化的资源，仅发现本次命令需要的子集合。提交前记录请求数，
 并测试直读失败时的回退及输出是否完整。
 
-Lenovo GB300 的 `nodefan` 是已落地的只读示例。inventory 指定 `platform=nvl`、
-`oem=lenovo`、`generation=gb300` 时，适配器通过 `inventory_fixed_caps` 声明
+Lenovo GB300 的 `nodefan` 是已落地的只读示例。inventory 指定 `platform=gb300`、
+`oem=lenovo`、`role=compute` 时，适配器通过 `inventory_fixed_caps` 声明
 `fan` 可以跳过启动探测，一次 GET 读取 `/redfish/v1/Chassis/<chassis_id>/Thermal`。
 默认机箱为 `Chassis_0`，同一次响应提供 8 路 PWM 和 16 路 RPM。
 
@@ -559,7 +528,7 @@ GitHub Actions 的 `direct-read-contract` 作业运行完整测试。
 - Lite-On `PF-1333-7RB` 和 `PF-1333-9RB`，PMC `CM-14MP-1RB` / `r1.3.9`：
   两种型号分别保留证据，复用同一布局。风扇 1 GET / 6 路、PSU 默认 1 GET / 6 路、
   PSU `--details` 8 GET / 6 路、温度 1 GET / 21 路。
-  配置必须包含 `platform=nvl`、`oem=liteon`、`generation=gb300`；
+  LiteOn GB300 的组件标识仅用于内部样本回放。现场清单填写整机厂商。
   示例同时列出两种 Lite-On 和 Delta。仅身份已核对的现场设备补齐这些字段。
 
 SMC 新增的可选扩展点为 `psu_read_sensors`：已有 `psu_sensor_chassis` 读取整组传感器，
@@ -1005,7 +974,7 @@ gzip -n -- "$file"
 ### 命令必须保持精简
 
 - 日常流程使用少量位置参数和有用的默认值。标准形式为 `命令 节点 [动作]`；默认动作是只读查询，不要求重复输入 `status`。
-- 文件转换直接接收输入和可选输出。库存统一使用 `nodetools inventory import HOSTS_LIST PASSWD_FILE [INVENTORY]`，默认创建或合并 `inventory.ini`；禁止重新引入导入专用的 `-i`、`--apply`、`--from` 等重复参数，不要求先 touch 文件。
+- 文件转换直接接收输入和可选输出。库存统一使用 `nodetools inventory import HOSTS_LIST PASSWD_FILE [INVENTORY] --oem OEM --platform PLATFORM`，默认创建或合并 `inventory.ini`；禁止重新引入导入专用的 `-i`、`--apply`、`--from` 等重复参数，不要求先 touch 文件。
 - `inventory show [INVENTORY]` 直接查看文件。只保留一个导入入口 import，不新增或恢复重复的 init。
 - 普通帮助突出节点、动作和常用选项。重试、日志、配置文件和估算系数等技术参数放入 `--help-full`，避免把内部实现变成操作步骤。
 - 新增选项前，先确认是否可用默认值、已有参数或位置参数表达；不得为一次常规操作增加无实际意义的确认参数。设备写操作继续保留实际需要的目标和安全校验。

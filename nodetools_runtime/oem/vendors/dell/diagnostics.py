@@ -33,7 +33,7 @@ def read(device, action):
     if getattr(opts, "node_timeout_default", False):
         budget = max(180, budget)
     end = (getattr(device, "deadline_start", None) or time.monotonic()) + budget
-    client = Racadm(device.address, device.cred("bmc_user"), device.cred("bmc_password"))
+    client = Racadm(device.address, device.cred("bmc_username"), device.cred("bmc_password"))
 
     def run(*args):
         client.timeout = end - time.monotonic()

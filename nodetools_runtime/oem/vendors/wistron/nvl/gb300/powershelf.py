@@ -236,3 +236,5 @@ def resolve(component_oem):
             f"{product_vendor} GB300 powershelf: no local implementation for "
             f"{component_oem!r}; use the component's actual identity")
     return adapter
+
+certified_supplier = "delta"

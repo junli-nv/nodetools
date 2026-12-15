@@ -1,3 +1,4 @@
+from inventory_fixtures import DEFAULTS
 import types
 
 import pytest
@@ -182,7 +183,7 @@ def test_close_with_console_flag_does_not_attach(tmp_path, monkeypatch):
     from nodetools_runtime import cli
 
     inventory = tmp_path / "inventory.ini"
-    inventory.write_text("[compute]\ncp-01 host=192.0.2.9\n")
+    inventory.write_text(DEFAULTS + "[compute]\ncp-01 host=192.0.2.9\n")
     calls = []
     monkeypatch.setattr(console, "close_all", lambda hosts, options: calls.extend(hosts) or 0)
     monkeypatch.setattr(console, "attach", lambda *args, **kwargs: pytest.fail("close must not attach"))
@@ -209,7 +210,7 @@ def test_console_exit_and_output_only_log(backend, ssh_status, expected_attempts
     fake.chmod(0o700)
     monkeypatch.setenv("PATH", str(tmp_path) + os.pathsep + os.environ["PATH"])
     inventory = tmp_path / "inventory.ini"
-    inventory.write_text("[compute]\ncp-01 host=192.0.2.9 sol_ssh_user=operator bmc_user=root bmc_password=test\n")
+    inventory.write_text(DEFAULTS + "[compute]\ncp-01 host=192.0.2.9 sol_ssh_user=operator bmc_username=root bmc_password=test\n")
     log = tmp_path / "console.jsonl"
     launcher = Path(__file__).resolve().parents[1] / "nodeconsole"
     master, slave = pty.openpty()
@@ -256,7 +257,7 @@ def test_xe9780_ssh_console(monkeypatch):
     import os
     from unittest.mock import Mock
 
-    host = Host("x", "192.0.2.9", {"bmc_user": "root", "bmc_password": "fixture-secret"}, ["compute"])
+    host = Host("x", "192.0.2.9", {"bmc_username": "root", "bmc_password": "fixture-secret"}, ["compute"])
     opts = types.SimpleNamespace(user=None, timeout=10, debug=False)
     monkeypatch.setattr(console, "build_device", Mock(side_effect=AssertionError("unexpected discovery")))
     plain = console.ssh_argv(host, opts)

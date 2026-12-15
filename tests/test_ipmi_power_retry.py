@@ -1,3 +1,4 @@
+from inventory_fixtures import DEFAULTS
 import subprocess
 from types import SimpleNamespace
 
@@ -100,7 +101,7 @@ def test_cli_bulk_retry_keeps_every_node(backend, json_output, tmp_path, monkeyp
     from nodetools_runtime.transport.redfish import Redfish
 
     inventory = tmp_path / "inventory.ini"
-    inventory.write_text("[compute]\n" + "".join(
+    inventory.write_text(DEFAULTS + "[compute]\n" + "".join(
         f"HGX{n} host=192.0.2.{n - 389}\n" for n in range(390, 444)))
     calls = {}
     closed = []

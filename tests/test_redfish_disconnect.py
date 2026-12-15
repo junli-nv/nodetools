@@ -1,3 +1,4 @@
+from inventory_fixtures import DEFAULTS
 from http.client import RemoteDisconnected
 from types import SimpleNamespace
 
@@ -106,7 +107,7 @@ def test_nodepower_cli_disconnect_recovery(tmp_path, monkeypatch, capsys, bulk):
     from nodetools_runtime import cli
 
     inventory = tmp_path / "inventory.ini"
-    inventory.write_text("[compute]\nrecover host=192.0.2.1\n"
+    inventory.write_text(DEFAULTS + "[compute]\nrecover host=192.0.2.1\n"
                          "broken host=192.0.2.2\n")
     calls = {}
     def get(session, url, **kwargs):

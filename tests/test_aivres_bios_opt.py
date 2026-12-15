@@ -1,4 +1,5 @@
 """Per-setting BIOS planning; saved responses do not certify live writes."""
+from inventory_fixtures import DEFAULTS
 import copy
 from pathlib import Path
 from types import SimpleNamespace
@@ -211,8 +212,8 @@ def test_selected_system_paths_and_manual_set(cpu):
 def test_actual_cli_mixed_profile_batch(tmp_path, monkeypatch, capsys, dry_run):
     from nodetools_runtime import runtime
     inv = tmp_path / "inventory.ini"
-    inv.write_text("[compute]\nHGX390 host=192.0.2.1\nHGX391 host=192.0.2.2\nHGX392 host=192.0.2.3\n[compute:vars]\n"
-                   "platform=hgx\noem=aivres\ngeneration=b300\n")
+    inv.write_text(DEFAULTS + "[compute]\nHGX390 host=192.0.2.1\nHGX391 host=192.0.2.2\nHGX392 host=192.0.2.3\n[compute:vars]\n"
+                   "platform=hgx\noem=aivres\n")
     transports = {}
 
     def build(host, options, **kwargs):
@@ -337,8 +338,8 @@ def test_saved_kaytus_layout_through_full_cli_without_live_transport(tmp_path, m
     monkeypatch.setattr(runtime, "Ipmi", lambda *args, **kwargs: SimpleNamespace(
         set_deadline=lambda deadline: None, close=lambda: None, run=forbidden))
     inventory = tmp_path / "inventory.ini"
-    inventory.write_text("[compute]\nnode host=192.0.2.1\n[compute:vars]\n"
-                         "platform=hgx\noem=kaytus\ngeneration=b300\n"
+    inventory.write_text(DEFAULTS + "[compute]\nnode host=192.0.2.1\n[compute:vars]\n"
+                         "platform=hgx\noem=kaytus\n"
                          "system_model=KR9288-X3-A0-F0-01\n")
     assert cli.main(["nodebios", "node", "opt", "--dry-run", "-i", str(inventory)]) == 0
     output = capsys.readouterr()

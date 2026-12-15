@@ -14,14 +14,6 @@ from .errors import CapUnsupported, NodetoolsError
 from .transport.ipmi import Ipmi
 from .transport.redfish import Redfish
 
-_CRED_KEYS = {
-    "compute": ("bmc_user", "bmc_password"),
-    "nvswitch": ("nvswitch_bmc_user", "nvswitch_bmc_password"),
-    "powershelf": ("powershelf_bmc_user", "powershelf_bmc_password"),
-    "unknown": ("bmc_user", "bmc_password"),
-}
-
-
 # Capabilities whose fast path never consults the cached scan template. The
 # inlet check reads one chassis directly, so skipping the template skips the
 # identity read (a few extra BMC round-trips per node).
@@ -40,15 +32,9 @@ _INFO_READ_ACTIONS = {
 
 
 def _resolve_creds(host, options, protocol="redfish"):
-    role = host.role
-    user_key, pass_key = _CRED_KEYS.get(role, _CRED_KEYS["unknown"])
-    user = host.vars.get(user_key) or host.vars.get("bmc_user") or host.vars.get("bmc_username")
-    password = host.vars.get(pass_key) or host.vars.get("bmc_password")
-    # Legacy compute IPMI credentials are independent of Redfish credentials.
-    # Only absent fields inherit BMC values; an explicit empty value is retained.
-    if protocol == "ipmi" and role in ("compute", "unknown"):
-        user = host.vars.get("ipmi_bmc_username", user)
-        password = host.vars.get("ipmi_bmc_password", password)
+    prefix = "ipmi_bmc" if protocol == "ipmi" else "bmc"
+    user = host.get(prefix + "_username")
+    password = host.get(prefix + "_password")
     user = options.user or user
     if options.password is not None:
         password = options.password
@@ -153,7 +139,7 @@ class Runner:
         if self.capability in _PROFILELESS_CAPS:
             return False
         if (self.options.action or getattr(self.options, "no_cache", False)
-                or not all(host.vars.get(field) for field in ("platform", "oem", "generation"))):
+                or not host.get("platform") or not host.get("oem")):
             return True
         if self.capability == "temp" and host.get("temp_chassis_id"):
             return False
@@ -394,7 +380,7 @@ class InfoRunner:
         if (getattr(self.options, "no_cache", False)
                 or getattr(self.options, "bios_updates", None)
                 or self.options.action not in _INFO_READ_ACTIONS.get(self.subject, ())
-                or not all(host.vars.get(key) for key in ("platform", "oem", "generation"))):
+                or not host.get("platform") or not host.get("oem")):
             return True
         device = model.Device(host)
         if host.role != "compute":

@@ -178,7 +178,7 @@ class Compal(Oem):
         url = "https://{}/api".format(device.address)
         session = requests.Session()
         session.verify = False
-        user = device.cred("bmc_user") or ""
+        user = device.cred("bmc_username") or ""
         password = device.cred("bmc_password") or ""
         debug_connection(getattr(options, "debug", False), "compal:" + device.name,
                          "HTTPS login", device.address, user, password)

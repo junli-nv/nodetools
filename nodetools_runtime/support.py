@@ -46,23 +46,30 @@ def show(args):
     if args.json:
         print(json.dumps(rows, indent=2))
     elif args.examples:
+        from .inventory import CREDENTIALS
+        from .oem.catalog import COMPONENT_SUPPLIERS
+        print("[all:vars]")
+        for field in CREDENTIALS:
+            print(field + "=CHANGE_ME")
         seen = set()
-        for row in sorted(rows, key=lambda r: r["status"] != "hardware_verified"):
-            key = (row["platform"], row["oem"], row["role"], row["generation"], row["model"])
+        for row in rows:
+            vendor, platform, role = row["oem"], row["platform"], row["role"]
+            if vendor in COMPONENT_SUPPLIERS:
+                continue
+            if platform == "nvl":
+                platform = row["generation"]
+                if platform not in ("gb200", "gb300"):
+                    continue
+            key = (vendor, platform, role, row["model"])
             if key in seen:
                 continue
             seen.add(key)
-            print("# " + row["status"] + "; model=" + row["model"] +
-                  "; firmware=" + (row["firmware"] or "not certified"))
-            label = "example{:02d}".format(len(seen))
-            print("[" + row["role"] + "]\n" + label + " host=192.0.2.10")
-            print("[" + label + "_config]\n" + label)
-            print("[" + label + "_config:vars]")
-            for field in ("platform", "oem", "generation"):
-                print(field + "=" + row[field])
+            label = f"example{len(seen):02d}"
+            print(f"\n# {row['model']} ({row['status']})")
+            print(f"[{label}]\n{label}-01 host=192.0.2.{len(seen)}")
+            print(f"[{label}:vars]\noem={vendor}\nplatform={platform}\nrole={role}")
             if row["model"] != "*":
                 print("system_model=" + row["model"])
-            print()
     else:
         print("PLATFORM OEM ROLE GENERATION MODEL | FIRMWARE | STATUS | VERIFIED CAPABILITIES")
         for row in rows:

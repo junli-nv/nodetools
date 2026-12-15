@@ -118,7 +118,7 @@ class Dell(Oem):
     # -- boot-family overrides ------------------------------------------
     def _racadm(self, device, *args):
         racadm = Racadm(
-            device.address, device.cred("bmc_user"), device.cred("bmc_password")
+            device.address, device.cred("bmc_username"), device.cred("bmc_password")
         )
         if getattr(getattr(device, "options", None), "debug", False):
             racadm.debug_label = device.name

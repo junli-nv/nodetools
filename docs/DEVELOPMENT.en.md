@@ -353,57 +353,19 @@ Follow standard v1.5 LAYER-01, DATA-01 and INVENTORY-01. Keep vendor implementat
 
 ### inventory syntax and precedence
 
-```
-[compute]
-example-node01 host=192.0.2.10
-[compute:vars]
-bmc_user=root
-bmc_password=CHANGE_ME
-[all:vars]
-timeout=5
-[nodehealth:defaults]
-jobs=18
-timeout=10
-node_timeout=30
-```
+Set `oem` to the system vendor. Set `platform` to `generic`, `hgx`, `gb200` or `gb300`. Generic and HGX default to compute. NVL requires `role=compute`, `role=nvswitch` or `role=powershelf`. Names are arbitrary. Host settings override group settings, which override `[all:vars]`.
 
-- **Comments**: whole-line `# ...` / `; ...` and inline `# ...` are ignored
-  (everything after `#` is a comment).
-- Address keys: `host=` / `bmc_ip=` / `ansible_host=` / `ip=`, or the second
-  bare token.
-- Variable precedence: `[all:vars]` < group `:vars` < inline `key=value`.
-- Role comes from the group (`compute/nvswitch/powershelf`), with a name-pattern
-  fallback.
-- Role credential fields: compute `bmc_*`, nvswitch `nvswitch_bmc_*`,
-  powershelf `powershelf_bmc_*` (falling back to `bmc_*`).
-- `[nodehealth:defaults]` provides jobs/timeout/node_timeout/summary defaults,
-  active when not passed explicitly.
-- `node_timeout` is the **whole-node wall-clock budget** (seconds, default 30):
-  once spent, Redfish/IPMI makes no new request and in-flight requests are
-  clamped to the remainder, so a slow BMC cannot stall the batch. It applies to
-  capability commands only; `scan` leaves it unset (it is a long task by
-  design), and there is **no CLI flag**.
-- The `hosts.list` generator groups by `DeviceType`: `PhysicalNode→compute`,
-  `PowerShelf→powershelf`, `Switch` whose name contains `-gpu-nvl-` → `nvswitch`,
-  otherwise `switch`.
-
-Compute Redfish and IPMI credentials can be configured independently:
+Provide all four credentials even when identical. Rename `bmc_user` to `bmc_username`. Remove `generation` and `product_vendor`. Replace `platform=nvl` with the actual model and put the system vendor in `oem`. Validate a separate file before switching.
 
 ```ini
-[compute:vars]
-bmc_username=redfish-user
-bmc_password=CHANGE_ME_REDFISH
-ipmi_bmc_username=ipmi-user
-ipmi_bmc_password=CHANGE_ME_IPMI
+[all:vars]
+bmc_username=root
+bmc_password=CHANGE_ME
+ipmi_bmc_username=root
+ipmi_bmc_password=CHANGE_ME
 ```
 
-`bmc_user` remains an alias for `bmc_username`; when both occur in the same
-precedence layer, `bmc_user` wins. Only absent IPMI fields inherit BMC values;
-explicit empty values are retained. `--user` and `--password` override the
-corresponding field for both protocols. NVSwitch, power-shelf and OS credentials
-remain role-specific. Importing `passwd.sh` preserves independent IPMI fields.
-Inventory files use INI content regardless of extension; pass `-i inventory.txt`
-for that filename. The default filename remains `inventory.ini`.
+[Inventory](../README.en.md#inventory)
 
 ### hostlist expand and compact
 
@@ -491,7 +453,7 @@ and the [RMS compatibility list](https://docs.nvidia.com/rms/documentation/refer
 | Wistron NVL | Existing Wistron adapter. |
 
 Aivres `KRS8000` / `KRS8000V3` are GB200 and `KRS8500V3` is GB300. Aivres and
-KAYTUS keep separate OEM identities. Use `platform=`, `oem=`, `generation=`,
+KAYTUS keep separate OEM identities. Use `platform=`, `oem=`,
 and `system_id=` where needed. Hardware validation is pending for the new
 paths. Verify writes separately per section 7.
 
@@ -520,7 +482,7 @@ Follow section 7 for read-only hardware validation after implementation.
 
 ### Adding a power-shelf PMC
 
-In the current inventory format, use `product_vendor` for the NVL product owner and the PMC-reported `oem` for the component supplier. Implement the complete adapter, paths, layouts and controls locally under `oem/vendors/<vendor>/nvl/<model>/powershelf.py`. Each vendor owns its own implementation; share only transport/authentication/budget/pagination primitives. Do not add shared full-adapter implementations under `protocols`.
+Register the component supplier in the system model module. Wistron GB300 uses Delta. Unconfirmed combinations use read-only discovery.
 
 Register supported component identities in that model module and exercise product-role routing through the real Runner. Unknown explicit component identities must fail before I/O. Existing component-only routes are historical entrypoints, not proof of product ownership. Preserve their request contracts without adding compatibility layers.
 
@@ -597,8 +559,8 @@ Implement direct access for verified fixed endpoints and document the matching
 resources vary by device, discover only the collections the command needs.
 Record request counts and test fallback and output completeness before merging.
 
-Lenovo GB300 `nodefan` is an implemented read-only example. With `platform=nvl`,
-`oem=lenovo`, and `generation=gb300` in inventory, the adapter uses
+Lenovo GB300 `nodefan` is an implemented read-only example. With `platform=gb300`,
+`oem=lenovo`, and `role=compute` in inventory, the adapter uses
 `inventory_fixed_caps` to skip startup discovery for `fan` and sends one GET
 to `/redfish/v1/Chassis/<chassis_id>/Thermal`. The default is `Chassis_0`.
 One response supplies all eight PWM and sixteen RPM readings.
@@ -632,7 +594,7 @@ Validated in this review:
   These are not rack AC PSU modules. Separately verified fan/temp/inlet/monitor reads use 1/9/1/2 GETs and return 24/50/1/5 rows. Writes remain unverified.
 - Lite-On PF-1333-7RB and PF-1333-9RB, PMC CM-14MP-1RB / `r1.3.9`:
   retain separate hardware evidence while reusing the verified layout.
-  With `platform=nvl`, `oem=liteon`, `generation=gb300`, fan and default PSU
+  For the internal LiteOn GB300 component replay, fan and default PSU
   reads each use one GET for six rows; PSU `--details` uses eight GETs.
   Temperature uses one GET for 21 rows. Merge detailed identity and legacy
   `Power` watts by serial rather than reading value.
@@ -1161,7 +1123,7 @@ Use report.sensor_text for default sensor text, detail rows and CSV. Round decim
 ### Keep commands concise
 
 - Daily operations must use a few positional arguments and useful defaults. Use `COMMAND NODE(S) [ACTION]`; the default is a read-only query, without requiring an explicit `status`.
-- File conversion takes inputs and an optional output directly. Use only `nodetools inventory import HOSTS_LIST PASSWD_FILE [INVENTORY]`, creating or merging `inventory.ini` by default. Do not restore inventory import `-i`, `--apply`, `--from`, a preliminary touch step, or a duplicate init command.
+- File conversion takes inputs and an optional output directly. Use only `nodetools inventory import HOSTS_LIST PASSWD_FILE [INVENTORY] --oem OEM --platform PLATFORM`, creating or merging `inventory.ini` by default. Do not restore inventory import `-i`, `--apply`, `--from`, a preliminary touch step, or a duplicate init command.
 - View a file with `inventory show [INVENTORY]`.
 - Normal help emphasizes nodes, actions and common options. Put retry, logging, profile and estimation settings in `--help-full`.
 - Before adding a flag, consider defaults, existing options and positional arguments. Do not add an artificial confirmation step to routine file generation. Keep necessary device-write validation.

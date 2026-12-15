@@ -472,9 +472,17 @@ def test_mixed_nvl_shelf_inventory_selects_direct_reads():
     from nodetools_runtime.inventory import Inventory
     inv = Inventory.from_file(str(ROOT / "tests/fixtures/mixed_powershelves.ini"))
     hosts = [host for host in inv.hosts.values() if host.role == "powershelf"]
-    assert {host.vars["oem"] for host in hosts} == {"liteon", "delta"}
-    assert {"liteon-7rb", "liteon-9rb"} <= {host.name for host in hosts}
+    assert {h.get("oem") for h in hosts} == {"wistron", "smc", "lenovo"}
     for host in hosts:
+        for command, cap in (("psfan", "fan"), ("pspsu", "psu")):
+            options = cli.Options(parse_args([command, host.name]))
+            assert runtime.Runner(cap, options)._needs_profile(host) == (host.get("oem") != "wistron")
+
+
+def test_liteon_component_direct_reads():
+    for name in ("liteon-7rb", "liteon-9rb"):
+        host = Host(name, "192.0.2.54", dict(platform="nvl", generation="gb300",
+                    oem="liteon", role="powershelf", manager_id="bmc", chassis_id="powershelf"))
         for command, cap in (("psfan", "fan"), ("pspsu", "psu")):
             options = cli.Options(parse_args([command, host.name]))
             assert not runtime.Runner(cap, options)._needs_profile(host)

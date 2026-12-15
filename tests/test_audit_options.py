@@ -1,3 +1,4 @@
+from inventory_fixtures import DEFAULTS
 import json
 import os
 from types import SimpleNamespace
@@ -78,7 +79,7 @@ def test_management_construction_failure_is_an_audit_result(monkeypatch):
 @pytest.mark.parametrize("explicit", [False, True])
 def test_batch_audit_defaults_debug_and_jsonl(monkeypatch, tmp_path, capsys, explicit):
     inventory = tmp_path / "inventory.ini"
-    inventory.write_text("[nodehealth:defaults:vars]\njobs=7\ntimeout=12\nnode_timeout=45\nredfish_timeout=9\n[powershelf]\nshelf01 host=192.0.2.3\n")
+    inventory.write_text(DEFAULTS + "[nodehealth:defaults:vars]\njobs=7\ntimeout=12\nnode_timeout=45\nredfish_timeout=9\n[powershelf:vars]\nplatform=gb300\noem=smc\nrole=powershelf\n[powershelf]\nshelf01 host=192.0.2.3\n")
     target = tmp_path / "audit.jsonl"
     def fake_run(hosts, cap, opts, expected, emit):
         assert len(hosts) == 1 and cap == "psu" and expected == 6
@@ -105,7 +106,7 @@ def test_batch_audit_defaults_debug_and_jsonl(monkeypatch, tmp_path, capsys, exp
 
 def test_read_audit_cli_separates_overrides_and_keeps_json(monkeypatch, tmp_path, capsys):
     inventory = tmp_path / "inventory.ini"
-    inventory.write_text("[nvswitch]\nnvlsw-01 host=192.0.2.1\n")
+    inventory.write_text(DEFAULTS + "[nvswitch:vars]\nplatform=gb300\noem=smc\nrole=nvswitch\n[nvswitch]\nnvlsw-01 host=192.0.2.1\n")
     monkeypatch.setenv("BMC_TEST_SECRET", "bmc-fixture")
     monkeypatch.setenv("OS_TEST_SECRET", "os-fixture")
     def fake_case(host, spec, user, password, **kwargs):

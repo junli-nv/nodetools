@@ -93,7 +93,7 @@ def one(host, args, password, os_password):
     cleanup = getattr(adapter, "delete_bmc_user", None)
     payload["defer_name_clear"] = payload["operation"] == "delete" and cleanup is not None
     if payload["defer_name_clear"]:
-        admin = host.get("bmc_user") or host.get("bmc_username")
+        admin = host.get("bmc_username")
         if not admin or args.name == admin:
             raise ValueError("Account deletion needs a separate BMC administrator account")
     path = verify_path(host, args.verify_path)

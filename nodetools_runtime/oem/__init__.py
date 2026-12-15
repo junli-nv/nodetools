@@ -177,6 +177,12 @@ def for_device(device, capability=None, *, configured_read=False):
         return verified
     platform = model.platform_for(device)
     odm = model.odm_for(device)
+    if device.role in ("nvswitch", "powershelf") and device.vars.get("platform") in ("gb200", "gb300"):
+        from .catalog import ROLE_NAMES
+        roles = VENDORS.get(odm, {}).get("nvl", {}).get(device.vars["platform"], {})
+        entry = roles.get(ROLE_NAMES.get(device.role, device.role))
+        supplier = getattr(entry, "certified_supplier", None)
+        return entry.resolve(supplier) if supplier else _DISCOVERED_INFRA
     product_vendor = device.vars.get("product_vendor")
     if product_vendor and platform == "nvl" and device.role in ("nvswitch", "powershelf"):
         return for_product_component(

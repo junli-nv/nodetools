@@ -5,7 +5,7 @@ from nodetools_runtime.caps.tray_monitor import BASE, GPU, GPU_PATH
 def layout(variables):
     model = str(variables.get("system_model") or "").strip().upper()
     plan = {"SYS-822GS-NB3RT": "smc300", "SYS-822GS-NBRT": "smc200"}.get(model)
-    if not plan and variables.get("platform") == "nvl" and variables.get("generation") == "gb300":
+    if not plan and (variables.get("platform") == "gb300" or (variables.get("platform") == "nvl" and variables.get("generation") == "gb300")):
         if variables.get("oem") == "smc":
             plan = "nvl"
     chassis = "Chassis_0" if plan == "nvl" else "1"

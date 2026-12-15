@@ -10,51 +10,81 @@ import tempfile
 
 from . import hostlist
 from .errors import InventoryError
-from .inventory import Inventory, _strip_comment, hostslist_entries
+from .inventory import Inventory, _strip_comment, validate_target
 
 _NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*")
 _ADDRESS = re.compile(r"[A-Za-z0-9_.:%\[\]-]+")
 
 
-def plan_import(text, source):
+def plan_import(text, source, *, oem, platform, credentials):
+    validate_target(oem, platform)
     inventory = Inventory.from_text(text)
     existing = defaultdict(list)
     for host in inventory.hosts.values():
         existing[host.name.casefold()].append(host)
 
-    records = {}
-    for group, legacy_group, name, address in hostslist_entries(source, strict=True):
-        if not _NAME.fullmatch(name) or not _ADDRESS.fullmatch(address):
-            raise InventoryError(f"invalid hostname or BMC address in {source}")
-        key = name.casefold()
-        prior = records.get(key)
-        if prior and (prior[0], prior[1], prior[3].casefold()) != (group, legacy_group, address.casefold()):
-            raise InventoryError(f"conflicting hosts.list entries for {name}")
-        records.setdefault(key, (group, legacy_group, name, address))
-
+    roles = {"physicalnode": "compute", "switch": "nvswitch", "nvswitch": "nvswitch",
+             "nvlswitch": "nvswitch", "powershelf": "powershelf"}
     additions = defaultdict(list)
+    settings = {}
+    records = {}
     conflicts = []
     registered = 0
-    for key, (group, legacy_group, name, address) in records.items():
+    for number, raw in enumerate(Path(source).read_text(encoding="utf-8-sig").splitlines(), 1):
+        fields = _strip_comment(raw).split()
+        if not fields:
+            continue
+        if len(fields) != 3:
+            raise InventoryError(f"hosts.list line {number}: expected exactly three columns")
+        label, name, address = fields
+        if not _NAME.fullmatch(name) or not _ADDRESS.fullmatch(address):
+            raise InventoryError(f"hosts.list line {number}: invalid hostname or BMC address")
+        role = roles.get(label.lower())
+        pod = None
+        if not role:
+            vendor, sep, suffix = label.lower().partition("-")
+            vendor = {"avr": "aivres", "giga": "gigabyte"}.get(vendor, vendor)
+            if vendor != oem or not _NAME.fullmatch(label) or (sep and not suffix):
+                raise InventoryError(f"hosts.list line {number}: unknown label or OEM conflict")
+            if sep:
+                pod = label.upper()
+            role = "compute"
+        nvl = platform.startswith("gb")
+        if role != "compute" and not nvl:
+            raise InventoryError(f"hosts.list line {number}: {role} requires gb200 or gb300")
+        group = f"{oem}_nvl_{role}" if nvl else f"{oem}_{platform}"
+        if nvl and inventory.group_vars.get(group, {}).get("platform", platform) != platform:
+            group = f"{oem}_{platform}_{role}"
+        key = name.casefold()
+        record = (role, pod, address.casefold())
+        if key in records:
+            if records[key] != record:
+                raise InventoryError(f"conflicting hosts.list entries for {name}")
+            continue
+        records[key] = record
         matches = existing[key]
         if len(matches) > 1:
-            conflicts.append(f"{name}: ambiguous existing hostname")
-        elif not matches:
-            additions[group].append((name, address))
-            if legacy_group:
-                additions[legacy_group].append((name, None))
-        elif (matches[0].address or "").casefold() != address.casefold():
-            conflicts.append(f"{name}: BMC address differs")
-        else:
-            registered += 1
+            raise InventoryError(f"{name}: ambiguous existing hostname")
+        if matches:
             host = matches[0]
-            # Legacy Switch records are NVSwitches regardless of hostname.
-            # Repair inventories generated before this classification fix.
-            if group == "nvswitch" and host.role == "unknown" and not host.get("role"):
-                additions[group].append((host.name, None))
-            if legacy_group and legacy_group not in host.groups:
-                additions[legacy_group].append((host.name, None))
-
+            if (host.get("oem"), host.get("platform"), host.role) != (oem, platform, role):
+                raise InventoryError(f"{name}: conflicting OEM, platform or role")
+            if (host.address or "").casefold() != address.casefold():
+                conflicts.append(f"{name}: BMC address differs")
+                continue
+            if any(host.get(k) != value for k, value in credentials.items()):
+                conflicts.append(f"{name}: credentials differ")
+            registered += 1
+            name = host.name
+        else:
+            additions[group].append((name, address))
+            settings[group] = dict(oem=oem, platform=platform, **credentials)
+            if nvl:
+                settings[group]["role"] = role
+        if pod and (not matches or pod not in matches[0].groups):
+            additions[pod].append((name, None))
+    if not records:
+        raise InventoryError("empty hosts.list")
     if not additions:
         return text, additions, registered, conflicts
 
@@ -90,34 +120,31 @@ def plan_import(text, source):
     for at, _, block in reversed(sorted(inserts, key=lambda insertion: insertion[:2])):
         lines.insert(at, block)
     candidate = "".join(lines)
+    for group, values in settings.items():
+        if group not in inventory.groups and group not in inventory.group_vars:
+            candidate += newline + f"[{group}:vars]" + newline
+            candidate += "".join(f"{k}={v}{newline}" for k, v in values.items())
     parsed = Inventory.from_text(candidate)
     for group, hosts in additions.items():
         for name, address in hosts:
             node = parsed.get(name)
-            if node is None or group not in node.groups or (address is not None and node.address != address):
-                raise InventoryError(f"could not place {name} in [{group}]")
             before = inventory.get(name)
-            role_repair = (
-                group == "nvswitch" and before is not None
-                and before.role == "unknown" and not before.get("role")
-            )
-            if role_repair and node.role != "nvswitch":
-                raise InventoryError(f"could not restore NVSwitch role for {name}")
-            if address is None and before is not None and node.vars != before.vars and not role_repair:
-                raise InventoryError(f"[{group}:vars] would change existing settings for {name}")
+            if before and node.vars != before.vars:
+                raise InventoryError(f"[{group}:vars] would change settings for {name}")
+            if address and (node.address != address or node.role != records[name.casefold()][0]
+                            or any(node.get(k) != v for k, v in settings[group].items())):
+                raise InventoryError(f"{name}: conflicting settings in [{group}]")
     return candidate, additions, registered, conflicts
 
 
-def import_hostslist(source, target, apply=False, passwd_file=None):
-    """Create or merge hosts and optional credentials with one atomic write."""
-    from .inventory_credentials import with_credentials
+def import_hostslist(source, target, *, oem, platform, passwd_file, apply=False):
+    """Validate the full batch before replacing the private inventory."""
+    from .inventory_credentials import read_credentials
+    credentials = read_credentials(passwd_file)
 
     def prepare(original):
-        text, additions, registered, conflicts = plan_import(
-            original.decode() if original is not None else "", source)
-        if passwd_file is not None:
-            text = with_credentials(text, passwd_file)
-        return text, additions, registered, conflicts
+        return plan_import(original.decode() if original is not None else "", source,
+                           oem=oem, platform=platform, credentials=credentials)
 
     try:
         path = Path(target).resolve()
@@ -136,9 +163,9 @@ def import_hostslist(source, target, apply=False, passwd_file=None):
                     metadata = os.fstat(handle.fileno())
             text, additions, registered, conflicts = prepare(original)
             candidate = text.encode()
-            if candidate != original or passwd_file is not None:
+            if candidate != original or (metadata and stat.S_IMODE(metadata.st_mode) != 0o600):
                 _replace_inventory(path, candidate, original, metadata,
-                                   private=passwd_file is not None)
+                                   private=True)
         finally:
             os.close(directory)
         return additions, registered, conflicts

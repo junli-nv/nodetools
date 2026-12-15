@@ -48,7 +48,7 @@ cp inventory.example.ini inventory.ini
 
 ```sh
 # 0) 生成 inventory（一次性）。hosts.list 每行是 `DeviceType Hostname BMC_IP`
-./nodetools inventory import hosts.list passwd.sh
+./nodetools inventory import hosts.list passwd.sh --oem smc --platform gb300
 
 # 1) 先看有什么、哪些 BMC 可达（无需先 scan）
 ./nodelist                      # 按角色聚合的节点列表
@@ -65,72 +65,31 @@ cp inventory.example.ini inventory.ini
 ./nodetools nodefan cp01 check  # 读取风扇健康状态
 ```
 
-用 `inventory import hosts.list passwd.sh` 创建或合并 `inventory.ini`，一次导入节点和凭据。
+用 `inventory import hosts.list passwd.sh --oem smc --platform gb300` 创建或合并 `inventory.ini`，一次导入节点和凭据。
 无需预先创建目标文件。地址冲突和已有节点设置保留；凭据按协议独立导入，文件权限为 0600。
 
 ```sh
-./nodetools inventory import hosts.list passwd.sh
+./nodetools inventory import hosts.list passwd.sh --oem smc --platform gb300
 ```
 
 ### 清单来源与凭据
 
-正常使用无需 BCM。可以直接编辑平台示例生成 `inventory.ini`，也可以手写
-`hosts.list`（文件名可自选，通过 `--from` 指定）：
+按整机厂商和平台分批导入。每行三列，依次为标签、主机名和 BMC 地址。厂商标签须与 `--oem` 一致。导入器只读取四项赋值，不执行脚本。保留已有地址和手工设置，导入后请检查冲突提示。
 
 ```text
 PhysicalNode cp01 192.0.2.11
-NVSwitch nvlsw-01 192.0.2.41
-PowerShelf shelf-01 192.0.2.51
-IBSwitch ib-leaf01 192.0.2.61
-EthernetSwitch eth-leaf01 192.0.2.62
+Switch sw01 192.0.2.41
+PowerShelf ps01 192.0.2.51
 ```
-
-需要独立凭据文件时，用通用模板或手工编写 `passwd.sh`：
 
 ```bash
 ./gen_passwd.sh -o passwd.sh
-# 编辑 passwd.sh，填写实际凭据。
-./nodetools inventory import hosts.list passwd.sh inventory.generated.ini
+# Replace placeholders in passwd.sh before importing.
+./nodetools inventory import hosts.list passwd.sh inventory.generated.ini --oem smc --platform gb300
+./nodetools inventory show inventory.generated.ini
 ```
 
-`gen_passwd.sh` 生成可编辑模板，不查询 BCM，不覆盖已有凭据文件。
-模板保留原有 `cmsh` 查询路径，供使用 BCM 的环境查阅；也可从自己的记录填写。
-`--passwd-file` 读取普通赋值和简单变量引用，不 source 或执行文件。
-旧字段 `bmc_username`、`nvswitch_bmc_pass`、`nvswitch_os_pass`、
-`powershelf_bmc_pass` 会转换为当前库存字段。IB/SPX 旧变量保留为兼容信息；
-当前交换机 SSH 工具使用 OpenSSH 配置/密钥或 `SSHPASS`。
-凭据模板及含导入凭据的输出权限为 0600。
-
-计算节点的 Redfish 与 IPMI 凭据可独立配置：
-
-```ini
-[compute:vars]
-bmc_username=redfish-user
-bmc_password=CHANGE_ME_REDFISH
-ipmi_bmc_username=ipmi-user
-ipmi_bmc_password=CHANGE_ME_IPMI
-```
-
-`bmc_user` 是 `bmc_username` 的兼容名称；同一层同时配置时 `bmc_user` 优先。
-IPMI 仅对未配置的字段回退到 BMC 值，显式空值保留。`--user` 和
-`--password` 分别覆盖两种协议的对应字段。NVSwitch、Power Shelf 与 OS
-凭据继续按角色独立处理。导入 `passwd.sh` 会保留独立的 IPMI 字段。
-库存文件按 INI 内容解析；使用 `inventory.txt` 时传入 `-i inventory.txt`，
-默认文件名仍为 `inventory.ini`。
-
-
-使用 BCM 时，可选运行独立导出适配器：
-
-```bash
-# 在配置好 cmsh 的 BCM 管理节点执行；其余工作流不需要 cmsh。
-./gen_hosts.sh -o hosts.bcm.list
-./nodetools inventory import hosts.bcm.list passwd.sh inventory.generated.ini
-```
-
-`gen_hosts.sh` 只读查询 BCM，导出 PhysicalNode、NVSwitch 和 PowerShelf，
-校验地址后原子写入清单；查询失败、数据缺失或空结果不会覆盖旧文件。
-IB/Ethernet 条目可在清单中补充。生成后的 inventory 可独立使用，
-后续维护不需要连接 BCM。已有库存继续使用 `inventory import` 合并节点和凭据。
+BCM → hosts.list (`cmsh`) → `./gen_hosts.sh -o hosts.bcm.list`
 
 ### 分组和帮助
 
@@ -139,7 +98,7 @@ IB/Ethernet 条目可在清单中补充。生成后的 inventory 可独立使用
 纯分组可用 HGX[531-602] 这样的范围引用库存中已定义的节点。
 
 ```bash
-./nodetools inventory import /path/to/hosts.list /path/to/passwd.sh
+./nodetools inventory import /path/to/hosts.list /path/to/passwd.sh --oem smc --platform gb300
 ./nodelist --by-group
 ./nodelist --by-group --group SMC-L1POD2
 ./nodepsu --group AVR-L5POD4
@@ -273,7 +232,7 @@ nodeconsole   <noderange> [open|close]        # SOL 串口控制台
 nodelist [selector] [--long | --by-group]
 nodeping [selector] [--long] [--ping-timeout S]
 nodetools scan <host> [<host> ...] [--timeout S] [--clear]
-nodetools inventory import HOSTS_LIST PASSWD_FILE [INVENTORY]
+nodetools inventory import HOSTS_LIST PASSWD_FILE [INVENTORY] --oem OEM --platform PLATFORM
 nodetools inventory show [INVENTORY]
 ```
 
@@ -404,46 +363,19 @@ reachable=$(./nodeping --long cp[01-18] \
 
 ## Inventory
 
-从 `host.list` 新建或导入时，`Switch`、`NVSwitch`、`NVLSwitch` 均归入 `[nvswitch]`，
-不依赖主机名包含 `-gpu-nvl-`。IB/SPX 交换机使用 `IBSwitch`/`SPXSwitch` 标签，归入 `[switch]`。
-重新导入可为旧 `[switch]` 中角色未知的 NVSwitch 补上角色分组；默认只预览，
-导入时直接写入目标文件。显式角色和地址冲突保留原配置。
+每台 BMC 设备都要指定整机厂商 `oem` 和 `platform`。平台可选 `generic`、`hgx`、`gb200`、`gb300`。Generic 和 HGX 默认 compute。NVL 须指定 `role=compute`、`role=nvswitch` 或 `role=powershelf`。组名和主机名自定。单机设置优先于组设置，组设置优先于 `[all:vars]`。
 
-`-x` 对计算托盘、NVSwitch 和电源架使用相同的 Redfish 调试输出。例如：
+即使两套凭据相同也要显式填写四项。旧文件将 `bmc_user` 改为 `bmc_username`，去掉 `generation` 和 `product_vendor`，将 `platform=nvl` 改为实际机型，整机厂商填入 `oem`。请先生成独立文件，校验后再切换。
 
-```text
-[redfish:nvlsw-01] curl -k -s --user root:CHANGE_ME --globoff -L -H 'Accept: application/json' https://192.0.2.41/redfish/v1/Systems
-[redfish:nvlsw-01] GET '/redfish/v1/Systems' HTTP 403
+```ini
+[all:vars]
+bmc_username=root
+bmc_password=CHANGE_ME
+ipmi_bmc_username=root
+ipmi_bmc_password=CHANGE_ME
 ```
 
-复制从 `curl` 开始的整行即可复现，也可在结尾加 `| jq`。密码和查询参数中的特殊字符会进行 shell 转义。
-
-
-Ansible 风格 INI，见 `inventory.example.ini`。每台主机用 `host=` 带 BMC 地址。
-凭据按角色划分，优先级 `[all:vars] < group:vars < 行内 key=value`：
-
-| 角色 | 凭据变量 |
-| --- | --- |
-| compute Redfish | `bmc_username` (`bmc_user`) / `bmc_password` |
-| compute IPMI | `ipmi_bmc_username` / `ipmi_bmc_password` |
-| nvswitch | `nvswitch_bmc_user` / `nvswitch_bmc_password` |
-| powershelf | `powershelf_bmc_user` / `powershelf_bmc_password` |
-
-同一厂商可以有不同平台。`platform=hgx` 表示 B200/B300，`platform=nvl`
-表示 GB200/GB300，`oem=dell` 指定厂商。HGX 示例保留 SMC/AVR 和 POD 分组，
-NVL 示例为 Wistron 三类设备。自定义硬件组可用 `role=compute` 声明角色。角色也可以设为 `nvswitch`
-或 `powershelf`。原有的三个同名角色组仍可自动识别角色。机器在多个组时，
-后出现的组成员关系优先，行内设置优先于所有组。
-
-不指定 `platform` 或 `oem` 时，由 BMC 自动识别。用
-`./nodetools inventory show -i inventory.ini` 查看配置值，`auto` 表示交给自动识别。
-用 `./nodevm --group dell_nvl` 查询 Dell NVL 虚拟介质。Dell NVL 的
-挂载和推出需要已验证的机型适配，目前提供 Redfish 只读查询。
-
-`generation=gb200` / `gb300`（HGX 可填 `b200` / `b300`）用于覆盖 BMC
-型号识别，型号不明确时可省略。NVSwitch 和电源架按设备本身设置 OEM，
-例如 `oem=nvidia` 和 `oem=liteon`。共享 BMC 时，可用 `system_id` 定位
-电源控制系统，`manager_id` 定位日志管理器，`chassis_id` 限定机箱和传感器查询。
+`system_id` 定位电源控制系统，`manager_id` 定位日志管理器，`chassis_id` 限定机箱和传感器查询。
 固件库存仍按 BMC 列出。未适配的机型尝试 Redfish 只读发现，写操作需要已验证的适配器。
 
 `[nodehealth:defaults]` 设置运行默认值：`jobs`、`timeout`（单请求）、
@@ -466,7 +398,7 @@ Redfish 读响应设 `redfish_timeout`（秒），建连设 `redfish_connect_tim
 从 `DeviceType Hostname BMC_IP` 的 hosts.list 生成初始文件：
 
 ```sh
-./nodetools inventory import hosts.list passwd.sh
+./nodetools inventory import hosts.list passwd.sh --oem smc --platform gb300
 ```
 
 `inventory.ini` 含真实地址/凭据，已被 git 忽略。
@@ -657,7 +589,7 @@ vs 实时 11s，`psu` 8s vs 22s，`temp` 7s vs 17s）。没有映射时回退到
 
 硬件识别分为三项：平台、OEM 和角色。HGX 对应 B200/B300，NVL 对应 GB200/GB300。两类平台都独立识别 OEM；NVL 的计算托盘、NVSwitch 和电源架仍按库存角色选择命令。`scan` 输出这三项。
 
-库存可在主机行或组变量中设置 `platform=hgx` / `platform=nvl` 和 `oem=aivres` / `oem=compal` 等覆盖。省略时从 BMC 身份识别，平台还可根据主机名判断。OEM 适配器也在未扫描时选择。`--no-cache` 跳过扫描映射，仍读取 BMC 身份。
+库存中应明确指定整机厂商和平台，具体写法见 [Inventory](#inventory)。
 
 ## 开发
 
@@ -687,7 +619,7 @@ source ~/.local/share/nodetools/completion.bash
 库存节点与分组、文件路径；补全过程不访问设备。
 
 ```bash
-./nodetools inventory import hosts.list passwd.sh
+./nodetools inventory import hosts.list passwd.sh --oem smc --platform gb300
 ./nodetools inventory show
 ./nodepower HGX001
 ./nodefan HGX001
@@ -697,7 +629,7 @@ source ~/.local/share/nodetools/completion.bash
 ```
 
 凭据文件也可以叫 `password.sh`，文件名不限。需要其他输出文件时添加第三个
-位置参数，例如 `inventory import hosts.list password.sh lab.ini`。
+位置参数，例如 `inventory import hosts.list password.sh lab.ini --oem smc --platform gb300`。
 导入会同时写入主机和独立的 Redfish/IPMI 凭据，缺少目标文件时直接创建。
 
 ## Supported inventory platforms

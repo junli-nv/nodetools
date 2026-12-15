@@ -1,13 +1,18 @@
+from inventory_fixtures import NVL
 import textwrap
 
 from nodetools_runtime import cli
 
 SAMPLE = textwrap.dedent(
     """
+    [compute:vars]
+    role=compute
     [compute]
     vdc1-t10-gpu-cp-01 host=10.0.0.1
     vdc1-t10-gpu-cp-02 host=10.0.0.2
 
+    [powershelf:vars]
+    role=powershelf
     [powershelf]
     vdc1-t10-gpu-pwr-01 host=10.0.2.1
     """
@@ -16,7 +21,7 @@ SAMPLE = textwrap.dedent(
 
 def _inv(tmp_path):
     path = tmp_path / "inv.ini"
-    path.write_text(SAMPLE)
+    path.write_text(NVL + SAMPLE)
     return str(path)
 
 

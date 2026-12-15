@@ -1,3 +1,4 @@
+from inventory_fixtures import DEFAULTS
 import shlex
 import subprocess
 
@@ -25,7 +26,7 @@ def test_nodes_groups_and_no_credentials_or_device_requests(tmp_path, monkeypatc
     import requests
     monkeypatch.chdir(tmp_path)
     (tmp_path / "inventory.ini").write_text(
-        "[compute]\nHGX001 host=192.0.2.1\nHGX002 host=192.0.2.2\n"
+        DEFAULTS + "[compute]\nHGX001 host=192.0.2.1\nHGX002 host=192.0.2.2\n"
         "[compute:vars]\nbmc_password=NeverShowThisSecret\n")
     def forbidden(*args, **kwargs):
         raise AssertionError("completion must not query a device")
