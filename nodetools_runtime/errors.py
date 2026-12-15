@@ -34,3 +34,7 @@ class AuthError(TransportError):
 
 class CapUnsupported(NodetoolsError):
     """Raised when a capability has no usable backend for a device."""
+
+
+class WriteRedirect(TransportError):
+    """A redirected write must never be replayed."""

@@ -12,7 +12,7 @@ import urllib3
 
 from ..config import DEFAULT_REDFISH_CONNECT_TIMEOUT, DEFAULT_REDFISH_TIMEOUT
 from ..diagnostics import debug
-from ..errors import AuthError, TransportError
+from ..errors import AuthError, TransportError, WriteRedirect
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -271,20 +271,15 @@ class Redfish:
         url = self.url(path)
         self._debug_request("POST", url, body)
         try:
-            resp = self._session.post(url, json=body, timeout=self._timeout(timeout))
+            resp = self._session.post(url, json=body, allow_redirects=False, timeout=self._timeout(timeout))
         except requests.RequestException as exc:
             self.transport_errors += 1
             self._debug("POST", path, type(exc).__name__)
             raise TransportError(str(exc)) from exc
-        self._debug("POST", path, "HTTP {}".format(resp.status_code))
-        if resp.status_code in (401, 403):
-            raise AuthError("POST {} returned {}".format(path, resp.status_code))
-        try:
-            return resp.status_code, resp.json()
-        except ValueError:
-            return resp.status_code, resp.text
+        return self._write_result("POST", path, resp)
 
     def patch(self, path, body, timeout=None, etag_source=None):
+        self.patch_location = None
         if self._expired():
             self._debug("PATCH", path, "deadline exceeded")
             raise TransportError("deadline exceeded before PATCH {}".format(path))
@@ -295,16 +290,22 @@ class Redfish:
             kwargs = {"headers": {"If-Match": etag}} if etag else {}
             self._debug_request("PATCH", url, body, kwargs.get("headers"))
             resp = self._session.patch(
-                url, json=body, timeout=self._timeout(timeout), **kwargs
+                url, json=body, allow_redirects=False, timeout=self._timeout(timeout), **kwargs
             )
         except requests.RequestException as exc:
             self.transport_errors += 1
             self._debug("PATCH", path, type(exc).__name__)
             raise TransportError(str(exc)) from exc
-        self.patch_location = getattr(resp, "headers", {}).get("Location")
-        self._debug("PATCH", path, "HTTP {}".format(resp.status_code))
+        if 200 <= resp.status_code < 300:
+            self.patch_location = getattr(resp, "headers", {}).get("Location")
+        return self._write_result("PATCH", path, resp)
+
+    def _write_result(self, method, path, resp):
+        self._debug(method, path, "HTTP {}".format(resp.status_code))
+        if 300 <= resp.status_code < 400:
+            raise WriteRedirect(f"{method} HTTP {resp.status_code} redirect refused; verify state before retrying")
         if resp.status_code in (401, 403):
-            raise AuthError("PATCH {} returned {}".format(path, resp.status_code))
+            raise AuthError(f"{method} {path} returned {resp.status_code}")
         try:
             return resp.status_code, resp.json()
         except ValueError:

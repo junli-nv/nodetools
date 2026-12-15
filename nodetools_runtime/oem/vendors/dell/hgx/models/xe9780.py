@@ -123,7 +123,7 @@ class XE9780(Dell):
 
     def _reseat(self, device):
         """Request iDRAC10 Virtual AC Cycle on an already powered-off host."""
-        from nodetools_runtime.errors import AuthError, CapUnsupported, TransportError
+        from nodetools_runtime.errors import AuthError, CapUnsupported, TransportError, WriteRedirect
         from nodetools_runtime.subjects import common
 
         chassis = BASE.rstrip("/")
@@ -155,7 +155,7 @@ class XE9780(Dell):
                             raise CapUnsupported("Dell ExtendedReset does not allow " + value)
         try:
             status, body = common.post(device, target, request)
-        except AuthError:
+        except (AuthError, WriteRedirect):
             raise
         except TransportError as exc:
             raise TransportError("Virtual AC Cycle outcome unknown, check iDRAC before retrying") from exc
@@ -389,7 +389,7 @@ class XE9780(Dell):
             return list(pool.map(read, [(i, *f) for i in range(8) for f in fields]))
 
     def fan_control(self, device, action):
-        from nodetools_runtime.errors import CapUnsupported, TransportError
+        from nodetools_runtime.errors import CapUnsupported, TransportError, WriteRedirect
         from nodetools_runtime.subjects import common
         import time
         manager = "/redfish/v1/Managers/iDRAC.Embedded.1"
@@ -425,6 +425,8 @@ class XE9780(Dell):
                 fresh = read()
                 if any(fresh.get(k) != before[k] for k in (key, profile)):
                     raise TransportError("thermal settings changed concurrently")
+        except WriteRedirect:
+            raise
         except TransportError as exc:
             after = read()
             if after.get(key) != target or after.get(profile) != before[profile]:

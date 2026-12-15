@@ -137,10 +137,7 @@ class Oem:
         raise CapUnsupported("event log unavailable for " + self.name)
 
     def _clear_one(self, device, path):
-        try:
-            status, body = common.post(device, path, {})
-        except Exception:  # noqa: BLE001 - best-effort clear
-            return ""
+        body = common.require_write_success(path, common.post(device, path, {}))
         return common.jq_out(body)
 
     def _sel_clear(self, device):

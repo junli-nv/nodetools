@@ -117,9 +117,11 @@ nodebios 默认显示 SysProfileSettings（保留原 23 项）、ProcSettings（
 
 参考 [Dell Virtual AC Cycle](https://www.dell.com/support/kbdoc/en-ap/000175625/how-do-i-reset-and-drain-power-of-my-dell-poweredge-server) 和 [iDRAC10 1.30.xx 用户指南第 65 页](https://manuals.plus/m/83947af4ab483f0e34e9cf2c7d6dbb67c801ee50b2bfb7f6735a771113298f12_optim.pdf#page=65)。
 
-## 2026-12-16 离线复核待修项
+## 2026-12-16 离线复核与修复
 
 按 [TEST-01](BMC-ADAPTATION-STANDARD.md#TEST-01) 复核提交 `120f4d6`。以下为模拟 HTTP 响应的结果，未执行实机操作。
 
 - `nodeeventlog clear` 在 401、403、404、500 下仍返回退出码 0，其中 401、403 没有错误输出。修复后须逐项验证非零退出和节点错误。
 - Redfish POST、PATCH 遇到 307、308 会再次发送写请求，302 会转成 GET。`reseat` 的模拟 POST 只验证了调用次数，尚不能证明传输层只发送一次。修复后须在发送边界复核。
+
+修复后用 tests/test_redfish_write_redirects.py 离线复测。POST 和 PATCH 收到 301、302、303、307、308 时均只发送一次并报错。首次写入可能已生效，重试前须核对设备状态。GET 跳转和 PATCH 202 任务地址保留。日志清理收到 307、401、403、404、500 时报告节点及状态码并非零退出，204 正常退出。本轮未操作实机。
