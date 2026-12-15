@@ -144,3 +144,121 @@ def test_firmware_incomplete():
     device.redfish.get.return_value = {"Members": [], "Members@odata.count": 2}
     with pytest.raises(TransportError, match="incomplete"):
         dell.XE9780().firmware_members(device, "/redfish/v1/UpdateService/FirmwareInventory")
+
+
+@pytest.mark.parametrize("layout", ["host", "hgx"])
+def test_policy_replay(monkeypatch, layout):
+    from nodetools_runtime.oem.vendors.dell import power_policy as p
+    record = next(r for r in CASES if r["layout"] == layout and r["capability"] == "psu")
+    runner, host, transport = replay(record, monkeypatch)
+    runner.options.psu_mode = True
+    result = runner._one(host)
+    assert not result["error"]
+    assert [r["value"] for r in result["readings"]] == ["A/B Grid Redundant", "OK", "Enabled"]
+    assert transport.requests == [(p.ATTR, 200), (p.POWER, 200)]
+
+
+@pytest.fixture
+def policy_device():
+    import gzip
+    record = next(r for r in CASES if r["layout"] == "hgx")
+    with gzip.open(DIR / record["fixture"]) as f:
+        data = {k: v["body"] for k, v in json.load(f)["resources"].items()}
+    d = SimpleNamespace(vars={}, name="node", redfish=Mock())
+    data[dell.power_policy.REGISTRY] = json.loads((Path(__file__).parent / "fixtures/xe9780-psu-registry.json").read_text())
+    d.redfish.get.side_effect = data.get
+
+    def write(path, body):
+        data[path]["Attributes"].update(body["Attributes"])
+        return 200, {}
+    d.redfish.patch.side_effect = write
+    return d
+
+
+@pytest.mark.parametrize("action", ["max", "nm", "failover"])
+def test_policy_actions(policy_device, action):
+    from nodetools_runtime.oem.vendors.dell import power_policy as p
+    d = policy_device
+    assert "preview" in p.control(d, action, False)
+    d.redfish.patch.assert_not_called()
+    p.control(d, action, True)
+    if action == "failover":
+        d.redfish.patch.assert_not_called()
+    else:
+        d.redfish.patch.assert_called_once_with(p.ATTR, {"Attributes": {p.KEY: p.MODES[action]}})
+    assert p.policy(d) == p.MODES[action]
+
+
+def test_policy_missing_member(policy_device):
+    from nodetools_runtime.oem.vendors.dell import power_policy as p
+    policy_device.redfish.get(p.POWER)["PowerSupplyRedundancy"][0]["RedundancyGroup"].pop()
+    with pytest.raises(TransportError):
+        p.read(policy_device)
+
+
+def test_dell_preset(policy_device):
+    from nodetools_runtime.oem.vendors.dell import bios
+    d = policy_device
+    assert "preview" in bios.apply(d, dry_run=True)[-1]
+    d.redfish.patch.assert_not_called()
+    bios.apply(d, base=True)
+    bios.apply(d)
+    d.redfish.patch.assert_called_once_with(bios.BIOS + "/Settings", {"Attributes": {"SubNumaCluster": "Disabled"}})
+
+
+def test_bf3_status_does_not_stage(policy_device, monkeypatch):
+    from nodetools_runtime.oem.vendors.dell import diagnostics
+    from nodetools_runtime.subjects import bios
+    d = policy_device
+    d.odm = dell.XE9780()
+    d.options = SimpleNamespace(action="bf3-status")
+    d.address = "192.0.2.1"
+    d.cred = Mock(return_value="example")
+    client = Mock()
+    monkeypatch.setattr(diagnostics, "Racadm", lambda *a: client)
+    group = "NIC.BlueFieldInternalCpuConfiguration"
+    client.run.side_effect = [f"{group}.1 [Key=NIC.Slot.6-1-1#BlueFieldInternalCpuConfiguration]",
+                              "InternalCpuOffloadEngine=Disabled"]
+    assert runtime.is_info_read("bios", d.options)
+    assert not runtime.is_info_read("bios", SimpleNamespace(action="bf3"))
+    assert "configured=NIC" in bios.collect(d, "bf3-status", d.options)[0]
+    assert [c.args for c in client.run.call_args_list] == [
+        ("get", group), ("get", group + ".1.InternalCpuOffloadEngine")]
+    d.redfish.patch.assert_not_called()
+
+
+def test_monitor_policy_extra_requests(monkeypatch):
+    from nodetools_runtime.oem.vendors.dell import power_policy as p
+    record = next(r for r in CASES if r["capability"] == "monitor")
+    runner, host, t = replay(record, monkeypatch)
+    runner.options.psu_mode = True
+    result = runner._one(host)
+    assert not result["error"]
+    assert [path for path, status in t.requests] == record["direct_requests"] + [p.ATTR, p.POWER]
+    assert [row["value"] for row in result["readings"][-3:]] == ["A/B Grid Redundant", "OK", "Enabled"]
+
+
+def test_policy_guard(policy_device):
+    from nodetools_runtime.oem.vendors.dell import power_policy as p
+    from nodetools_runtime.errors import CapUnsupported
+    d = policy_device
+    d.vars["manager_id"] = "HGX_BMC_0"
+    with pytest.raises(CapUnsupported):
+        p.control(d, "max", True)
+    d.vars.clear()
+    d.redfish.get(p.REGISTRY)["RegistryEntries"]["Attributes"][0]["Readonly"] = True
+    with pytest.raises(CapUnsupported):
+        p.control(d, "max", True)
+    d.redfish.patch.assert_not_called()
+
+
+def test_sensor_trace(policy_device):
+    d = policy_device
+    path = dell.BASE + "Sensors/"
+    item = {"@odata.id": path + "sensor", "Id": "sensor", "Reading": 0, "ReadingUnits": "W"}
+    d.redfish.get.side_effect = None
+    d.redfish.get.return_value = {"Members": [item], "Members@odata.count": 1}
+    assert dell.XE9780.diagnostic_read(d, "trace") == ["sensor 0 W NA"]
+    d.redfish.get.return_value["Members@odata.count"] = 2
+    with pytest.raises(TransportError):
+        dell.XE9780.diagnostic_read(d, "trace")

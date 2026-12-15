@@ -1207,3 +1207,5 @@ HPE DL380/iLO 6 v1.80 实测：开关 PATCH 返回 InterfaceDisabledResetRequire
 ## Dell PowerEdge XE9780
 
 双系统发现优先选择主机和 iDRAC，保留显式指定的资源。固定路径和耗时操作预算由机型适配器提供，站点或命令行显式超时优先。风扇写入遇到 412 时重新读取偏移和散热配置，发现并发变更则停止。用 `tests/test_xe9780_reads.py` 检查两种布局、请求数量和延迟生效。
+
+bf3-status 是独立只读动作，保留 bf3 预设原语义。PSU 策略由适配器按需读取，默认监控请求数不变。两种布局在 tests/test_xe9780_reads.py 回放。

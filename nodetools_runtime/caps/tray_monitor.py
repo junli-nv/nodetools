@@ -112,6 +112,16 @@ def collect(device, plan):
     for (kind, key, unit), reading, source in zip(FIELDS, values, paths):
         readings.append(dict(kind=kind, id=key, name=key, value=reading, unit=unit,
                              source=source, estimated=False, available=reading is not None))
+    if getattr(getattr(device, "options", None), "psu_mode", False):
+        from .. import oem
+        reader = getattr(oem.for_device(device), "psu_policy", None)
+        if reader:
+            try:
+                readings.extend(reader(device))
+            except AuthError:
+                raise
+            except NodetoolsError as exc:
+                return readings, str(exc)
     if getattr(getattr(device, "options", None), "gpu_details", False):
         from .. import oem
         reader = getattr(oem.for_device(device), "gpu_details", None)

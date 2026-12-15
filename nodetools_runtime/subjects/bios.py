@@ -12,6 +12,13 @@ def collect(device, action, options):
     dry_run = getattr(options, "bios_dry_run", False)
     if dry_run and action != "opt":
         raise NodetoolsError("--dry-run requires nodebios NODE opt")
+    if action == "bf3-status":
+        if updates:
+            raise NodetoolsError("bf3-status is read-only")
+        reader = getattr(device.odm, "bluefield_status", None)
+        if not reader:
+            raise CapUnsupported("BlueField status unavailable for this model")
+        return reader(device)
     if action == "opt":
         if updates:
             raise NodetoolsError("BIOS opt cannot be combined with --set")

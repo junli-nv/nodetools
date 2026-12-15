@@ -416,16 +416,28 @@ def _cmd_sensor(args):
     role, capability = SENSOR_COMMANDS[command]
     action = _sensor_action_word(args)
     json_output = args.format == "json"
-    if json_output and action not in _READ_WORDS:
+    policy = command == "nodepsu" and action in ("mode", "rs", "max", "failover", "nm")
+    change = policy and action not in ("mode", "rs")
+    apply_policy = getattr(args, "apply", False)
+    if command == "nodepsu":
+        if args.action and args.action_opt:
+            raise NodetoolsError("specify only one PSU action")
+        if (apply_policy or args.dry_run) and (not change or (apply_policy and args.dry_run)):
+            raise NodetoolsError("choose --apply or --dry-run with max, nm or failover")
+        if policy and (args.details or args.summary or args.errors_only):
+            raise NodetoolsError("PSU policy requires normal or JSON output")
+    if json_output and action not in _READ_WORDS and not (policy and not change):
         raise NodetoolsError("--json is available for read-only sensor queries")
-    if action not in _READ_WORDS:
+    if action not in _READ_WORDS and not policy:
         if capability != "fan" or role == "nvswitch":
             raise NodetoolsError("{} is read-only; use status or check".format(command))
         if action not in fan_profiles.ACTIONS:
             raise NodetoolsError("invalid fan action {!r}".format(action))
     inv = Inventory.from_file(_inventory_path(args.inventory))
     options = Options(args)
-    options.action = None if action in _READ_WORDS else action
+    options.psu_mode = policy and not change
+    options.apply_policy = apply_policy
+    options.action = None if action in _READ_WORDS or options.psu_mode else action
     options.fan_dry_run = getattr(args, "dry_run", False)
     profile_path = getattr(args, "fan_profiles", None)
     if (options.fan_dry_run or profile_path) and options.action is None:
@@ -451,6 +463,8 @@ def _cmd_sensor(args):
         return 1
 
     exit_code = 0
+    if change and (len(hosts) != 1 or not args.noderange):
+        raise NodetoolsError("select one host for PSU policy control")
     runner = Runner(capability, options)
     previous_handler = None
     if options.action is None or options.fan_dry_run:
@@ -467,6 +481,11 @@ def _cmd_sensor(args):
                 ):
                     _write_json(_record(command, result["name"], role, status,
                                         readings=readings, error=result.get("error")))
+            elif result.get("policy_plan"):
+                print("{}: {}".format(result["name"], result["policy_plan"]), flush=True)
+            elif policy and not result.get("error"):
+                print(result["name"] + ": " + ", ".join(
+                    "{}={}".format(row["id"], row["value"]) for row in result["readings"]), flush=True)
             elif result.get("fan_plan"):
                 for line in result["fan_plan"]:
                     print("{}: {}".format(result["name"], line), flush=True)
@@ -505,17 +524,34 @@ def _cmd_monitor(args):
     if not hosts:
         raise NodetoolsError("no compute hosts selected")
 
+    if args.diagnostic:
+        if not args.noderange or args.psu_mode or args.gpu_details or args.count != 1:
+            raise NodetoolsError("diagnostics require explicit hosts and a single standalone sample")
+        options.diagnostic = args.diagnostic
+        failed = False
+        for result in Runner("monitor", options).stream(hosts):
+            if args.format == "json":
+                print(json.dumps(result, ensure_ascii=False))
+            elif result.get("error"):
+                print(result["name"] + ": " + result["error"], file=sys.stderr)
+            else:
+                for line in result["diagnostics"]:
+                    print(result["name"] + ": " + line)
+            failed |= bool(result.get("error"))
+        return int(failed)
+
     options.psu_voltage = args.psu_voltage
     options.psu_power_factor = args.psu_power_factor
     for host in hosts:
         estimate_settings(host.vars, options)
 
     options.monitor_csv = args.format != "json"
+    options.psu_mode = args.psu_mode
     options.gpu_details = args.gpu_details
     if options.gpu_details and options.monitor_csv:
         raise NodetoolsError("--gpu-details requires --json")
     runner = Runner("monitor", options)
-    table = TrayCSV(sys.stdout) if options.monitor_csv else None
+    table = TrayCSV(sys.stdout, options.psu_mode) if options.monitor_csv else None
     exit_code = 0
     previous_handler = signal.signal(signal.SIGINT, _interrupt_sensor_query)
     try:

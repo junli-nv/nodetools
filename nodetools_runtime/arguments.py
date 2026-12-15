@@ -97,6 +97,7 @@ _COMMAND_HELP = {
     "macs": "Read compute tray MAC addresses from the BMC.",
     "bios": """Read or change BIOS settings.
   status   Read active settings (default).
+  bf3-status  Read BlueField NIC/DPU mode configuration (Dell, read-only).
   pending  Read staged settings, where supported.
   base     Write the nodetools OEM preset with SNC and CPU virtualization
            disabled. Supermicro SYS-822GS-NB3RT verifies pending values
@@ -535,6 +536,11 @@ def build_parser():
         elif subject == "temp":
             examples.append(f"{name} {hosts} --summary")
         if name == "nodepsu":
+            sensor.allow_abbrev = False
+            sensor.add_argument("--apply", action="store_true",
+                                help="apply PSU policy to one host (max disables redundancy)")
+            sensor.add_argument("--dry-run", action="store_true", help="preview PSU policy without writes")
+            examples.extend(["nodepsu node01 mode", "nodepsu node01 failover --dry-run"])
             examples.append("nodepsu HGX390 --json --timeout 20 --node-timeout 60")
         add_examples(sensor, *examples)
         if subject == "fan":
@@ -579,7 +585,7 @@ def build_parser():
         if subject == "inventory":
             examples = [f"{name} {hosts}", f"{name} {hosts} --details"]
         elif subject == "bios":
-            examples = [f"{name} {hosts} status", "nodebios HGX390 pending", "nodebios HGX504 base",
+            examples = [f"{name} {hosts} status", "nodebios HGX390 pending", "nodebios node01 bf3-status", "nodebios HGX504 base",
                         "nodebios HGX002 opt --dry-run", "nodebios HGX002 opt",
                         "nodebios HGX390 opt --dry-run", "nodebios HGX390 opt",
                         "nodebios 'HGX[002-003]' opt --dry-run"]
@@ -600,7 +606,9 @@ def build_parser():
                          description="Read inlet, node and GPU watts, and fan RPM range on supported trays.\n"
                                      "Each completed node is printed immediately. The default is one CSV sample.")
     mon.add_argument("noderange", nargs="?", metavar="HOSTS", help="hostlist expression (defaults to every compute host)")
+    mon.add_argument("diagnostic", nargs="?", choices=("trace", "history", "average"), help="read OEM sensors, inlet history or five-minute averages")
     _add_read_opts(mon)
+    mon.add_argument("--psu-mode", action="store_true", help="include PSU mode, health and state")
     mon.add_argument("--gpu-details", action="store_true",
                      help="include per-GPU temperature, HBM temperature and watts in JSON")
     mon.add_argument("--count", type=int, default=1, help="number of samples (default 1)")

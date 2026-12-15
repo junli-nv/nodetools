@@ -9,6 +9,7 @@ from nodetools_runtime.subjects import power
 from nodetools_runtime.subjects import vm
 from nodetools_runtime.oem.vendors.dell.racadm import Racadm
 from nodetools_runtime.oem.base import Oem
+from . import diagnostics
 
 _SEL = "/redfish/v1/Managers/iDRAC.Embedded.1/LogServices/Sel"
 _SQUEEZE = re.compile(r"\s+")
@@ -36,6 +37,8 @@ _NET_PXE = (
 
 
 class Dell(Oem):
+    diagnostic_read = staticmethod(diagnostics.read)
+
     name = "dell"
     family = "hgx"
     fan_chassis = ("System.Embedded.1",)
@@ -131,6 +134,9 @@ class Dell(Oem):
             device, _IFACE, ("Id", "MACAddress", "UefiDevicePath")
         )
         return sorted(self._label(device, row) for row in rows)
+
+    def bluefield_status(self, device):
+        return [self._label(device, line) for line in self.diagnostic_read(device, "bf3")]
 
     def bios(self, device, action):
         out = self._racadm(device, "get", "bios.SysProfileSettings")

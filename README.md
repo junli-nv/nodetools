@@ -737,3 +737,5 @@ Dell PowerEdge XE9780 单机可用 `./nodebmc HOST ipmi --set enable` 或
 `nodemon node01 --gpu-details --json` 可在 iDRAC 提供 HGX 传感器时读取每张卡的 GPU 温度、HBM 温度和功耗。默认汇总保持原 CSV 格式，缺少 GPU 功耗时显示 `NA`。
 
 `nodefan node01 max` 和 `nodefan node01 auto` 只调整 FanSpeedOffset，保留 ThermalProfile。成功表示配置已回读确认，转速可能仍在变化。可用 `nodefan node01` 核对实际转速。风扇控制默认单节点预算为 180 秒，可用 `--node-timeout` 覆盖。
+
+旧清单的 dell 标签归入 compute，保留 DELL 分组。管理端执行 `scripts/ins-racadm.sh --check` 检查依赖。用 `nodebios node01 bf3-status` 查看网卡配置，用 `nodepsu node01 mode` 和 `nodemon node01 --psu-mode` 查看电源冗余。`nodepsu node01 max` 预览关闭冗余，切勿与风扇 max 混用。详见[旧脚本对照](docs/DELL-XE9780.md)。

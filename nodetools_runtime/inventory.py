@@ -223,7 +223,7 @@ def hostslist_entries(path, strict=False):
     """Read legacy device labels, host names, and BMC addresses."""
     if not os.path.exists(path):
         raise InventoryError("hosts.list not found: {}".format(path))
-    with open(path, "r", encoding="utf-8") as handle:
+    with open(path, "r", encoding="utf-8-sig") as handle:
         for number, raw in enumerate(handle, 1):
             line = _strip_comment(raw).strip()
             if not line:
@@ -235,7 +235,7 @@ def hostslist_entries(path, strict=False):
                 continue
             device_type, hostname, bmc_ip = parts[:3]
             label = device_type.casefold()
-            if label in ("physicalnode", "smc", "avr") or label.startswith(("smc-", "avr-")):
+            if label in ("physicalnode", "smc", "avr", "dell") or label.startswith(("smc-", "avr-")):
                 group = "compute"
             elif label == "powershelf":
                 group = "powershelf"

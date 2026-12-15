@@ -21,7 +21,7 @@
         "/redfish/v1/Managers/iDRAC.Embedded.1/VirtualMedia?$expand=.": 404,
         "/redfish/v1/Systems/HGX_Baseboard_0/Processors": 404
       },
-      "resource_count": 57,
+      "resource_count": 58,
       "offline_reads": {
         "rows": {
           "nodefan": 20,
@@ -186,6 +186,10 @@
             "rows": 38
           }
         }
+      },
+      "policy_supplement": {
+        "captured_at": "2026-12-15T04:54:21.152506+00:00",
+        "scope": "Selected BIOS and PSU fields only. No write certification."
       }
     },
     {
@@ -201,7 +205,7 @@
       "failed_gets": {
         "/redfish/v1/Managers/iDRAC.Embedded.1/VirtualMedia?$expand=.": 404
       },
-      "resource_count": 246,
+      "resource_count": 247,
       "offline_reads": {
         "rows": {
           "nodefan": 20,
@@ -380,6 +384,10 @@
             "rows": 88
           }
         }
+      },
+      "policy_supplement": {
+        "captured_at": "2026-12-15T04:54:24.613866+00:00",
+        "scope": "Selected BIOS and PSU fields only. No write certification."
       }
     }
   ]

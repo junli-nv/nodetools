@@ -13,7 +13,7 @@ class Racadm:
         self.debug_label = None
         self.user = user
         self.password = password
-        self.tool = tool or shutil.which("racadm")
+        self.tool = tool or shutil.which("racadm") or shutil.which("/opt/dell/srvadmin/sbin/racadm")
         self.timeout = timeout
 
     def available(self):
@@ -24,7 +24,7 @@ class Racadm:
         action = args[0] if args else ""
         debug_connection(self.debug_label, label, action, self.address, self.user, self.password)
         if not self.tool:
-            raise TransportError("racadm not found")
+            raise TransportError("racadm not found. Run scripts/ins-racadm.sh --check on the management host")
         argv = [
             self.tool,
             "-r",

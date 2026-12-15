@@ -1,5 +1,6 @@
 """PowerEdge XE9780 Redfish reads. HGX resources are optional."""
 from .hgx import Dell
+from . import bios as preset, diagnostics, power_policy
 
 SYSTEM = "/redfish/v1/Systems/System.Embedded.1"
 BASE = "/redfish/v1/Chassis/System.Embedded.1/"
@@ -53,6 +54,33 @@ MACS = SYSTEM + "/EthernetInterfaces?$expand=*($levels=1)"
 
 class XE9780(Dell):
     @staticmethod
+    def diagnostic_read(device, action):
+        if action != "trace":
+            return diagnostics.read(device, action)
+        from nodetools_runtime.errors import TransportError
+        path = BASE + "Sensors"
+        data = device.redfish.get(path + "?$expand=*($levels=1)") or {}
+        items = data.get("Members") or []
+        if (not items or len(items) != data.get("Members@odata.count")
+                or data.get("Members@odata.nextLink") or len({i.get("Id") for i in items}) != len(items)):
+            raise TransportError("incomplete Dell sensor collection")
+        lines = []
+        for item in items:
+            key = item.get("Id")
+            if not key or item.get("@odata.id") != path + "/" + key:
+                raise TransportError("unexpected Dell sensor identity")
+            value = item.get("Reading")
+            health = (item.get("Status") or {}).get("Health") or "NA"
+            lines.append("{} {} {} {}".format(key, value if value is not None else "NA",
+                                              item.get("ReadingUnits") or "", health))
+        return lines
+
+    bios_base_preset = True
+    bios_opt = staticmethod(preset.apply)
+    psu_policy = staticmethod(power_policy.read)
+    psu_control = staticmethod(power_policy.control)
+
+    @staticmethod
     def monitor_plan(variables):
         return summary if matches(variables) else None
 
@@ -88,6 +116,8 @@ class XE9780(Dell):
     read_manager_id = "iDRAC.Embedded.1"
 
     def bios(self, device, action):
+        if action == "base":
+            return preset.apply(device, base=True)
         if action == "pending":
             from nodetools_runtime.subjects import common
             from nodetools_runtime.errors import TransportError

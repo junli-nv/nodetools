@@ -28,7 +28,7 @@ _CRED_KEYS = {
 _PROFILELESS_CAPS = ("inlet",)
 
 _INFO_READ_ACTIONS = {
-    "bios": (None, "pending"),
+    "bios": (None, "pending", "bf3-status"),
     "bootorder": (None,),
     "eventlog": (None, "bmc", "hmc"),
     "inventory": (None,),
@@ -221,6 +221,12 @@ class Runner:
                     raise NodetoolsError("nvswitch_sensor_backend must be nvos or bmc")
             if not host.address:
                 return self._result(host, error="no BMC address (missing from inventory)")
+            if self.capability == "monitor" and getattr(self.options, "diagnostic", None):
+                device = self._device(host)
+                read = getattr(oem.for_device(device), "diagnostic_read", None)
+                if not read:
+                    raise CapUnsupported("monitor diagnostics unavailable for this model")
+                return dict(self._result(host, device=device), diagnostics=read(device, self.options.diagnostic))
             if self.capability == "monitor" and not self.options.action:
                 from .caps import tray_monitor
                 plan = tray_monitor.layout(host.vars)
@@ -231,6 +237,14 @@ class Runner:
                     readings, error = tray_monitor.collect(device, plan)
                     return self._result(host, readings=readings, error=error, device=device)
             device = self._device(host)
+            if self.capability == "psu" and (self.options.action or getattr(self.options, "psu_mode", False)):
+                module = oem.for_device(device, self.capability)
+                if host.role != "compute" or not hasattr(module, "psu_policy"):
+                    raise CapUnsupported("PSU policy unavailable for this model")
+                if self.options.action:
+                    plan = module.psu_control(device, self.options.action, self.options.apply_policy)
+                    return dict(self._result(host), policy_plan=plan)
+                return self._result(host, readings=module.psu_policy(device), device=device)
             if self.options.action:
                 module = oem.for_device(device, self.capability)
                 _operation_budget(device, module, self.capability, self.options)

@@ -1,0 +1,28 @@
+{
+  "@odata.id": "/redfish/v1/Registries/ManagerAttributeRegistry/ManagerAttributeRegistry.v1_0_0.json",
+  "Id": "OEMAttributeRegistry",
+  "RegistryEntries": {
+    "Attributes": [
+      {
+        "AttributeName": "ServerPwr.1.PSRedPolicy",
+        "Hidden": false,
+        "Readonly": false,
+        "Type": "Enumeration",
+        "Value": [
+          {
+            "ValueDisplayName": "Not Redundant",
+            "ValueName": "0"
+          },
+          {
+            "ValueDisplayName": "PSU Redundant",
+            "ValueName": "1"
+          },
+          {
+            "ValueDisplayName": "A/B Grid Redundant",
+            "ValueName": "2"
+          }
+        ]
+      }
+    ]
+  }
+}

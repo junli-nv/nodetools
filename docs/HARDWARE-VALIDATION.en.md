@@ -200,8 +200,10 @@ Of 1,960 devices, 1,645 reported identity and firmware. Nine racks with 315 devi
 
 ## Dell PowerEdge XE9780
 
-iDRAC 1.30.60.52, BIOS 1.9.16. Sanitized host-only and HGX captures contain 57 and 246 resources respectively. Validate firmware against each collection (36 and 85 entries). The sample has four Ethernet MACs and eight separate InfiniBand ports. HGX returned 24 readings across eight GPUs.
+iDRAC 1.30.60.52, BIOS 1.9.16. Sanitized host-only and HGX captures contain 58 and 247 resources respectively. Validate firmware against each collection (36 and 85 entries). The sample has four Ethernet MACs and eight separate InfiniBand ports. HGX returned 24 readings across eight GPUs.
 
 Ten-node nodemon fell from 15.43 s to 5.78–6.22 s with GPU power on nine nodes. BIOS reads with known identity took 1.74–1.92 s. Ten-node audits returned 200 fans in 4.69 s and 120 PSUs in 4.45 s.
 
 On two systems all 20 fans reached 100% PWM after 21.8 and 66 s respectively. PWM dropped about 34 and 54.5 s after restoring Off. Both retained their thermal profiles without reboot. These observations are sample timings. See certified-reads.json for certification scope.
+
+[PSU / BIOS / BlueField coverage](DELL-XE9780.md)

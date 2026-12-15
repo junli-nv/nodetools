@@ -802,3 +802,5 @@ fails, read back the setting before retrying. A failed default single-host
 Use `nodemon node01 --gpu-details --json` for per-card GPU temperature, HBM temperature and power when iDRAC exposes HGX sensors. The default CSV reports `NA` for missing GPU power.
 
 `nodefan node01 max` and `nodefan node01 auto` change only FanSpeedOffset and preserve ThermalProfile. Success confirms configuration readback. Check actual RPM with `nodefan node01` while fans settle. The default per-node control budget is 180 seconds. Override it with `--node-timeout`.
+
+Legacy dell entries join compute and retain a DELL group. Run `scripts/ins-racadm.sh --check` on the management host. Use `nodebios node01 bf3-status` for NIC configuration, `nodepsu node01 mode` for PSU policy and `nodemon node01 --psu-mode` for optional monitoring columns. `nodepsu node01 max` previews disabling redundancy. Only `--apply` writes to one target. See the [Dell migration table](docs/DELL-XE9780.md).
