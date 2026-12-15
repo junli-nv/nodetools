@@ -5,7 +5,7 @@ import pytest
 
 from nodetools_runtime import cli
 from nodetools_runtime.inventory import Inventory
-from nodetools_runtime.inventory_credentials import read_credentials
+from nodetools_runtime.inventory_import import read_credentials
 
 ROOT = Path(__file__).resolve().parents[1]
 

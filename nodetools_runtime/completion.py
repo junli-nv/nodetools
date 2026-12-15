@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import shlex
 import sys
+import tempfile
 
 from .errors import NodetoolsError
 
@@ -133,14 +134,26 @@ def bash_script():
     )
 
 
+def _write_private(path, text):
+    target = Path(path)
+    fd, temporary = tempfile.mkstemp(prefix="."+target.name+".", dir=target.parent)
+    try:
+        with os.fdopen(fd, "w") as handle:
+            handle.write(text)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary, target)
+    finally:
+        Path(temporary).unlink(missing_ok=True)
+
+
 def run(action):
     if action == "bash":
         print(bash_script(), end="")
         return 0
-    from .inventory_credentials import write_private
     target = Path.home() / ".local/share/nodetools/completion.bash"
     target.parent.mkdir(parents=True, exist_ok=True)
-    write_private(target, bash_script())
+    _write_private(target, bash_script())
     profile = Path.home() / ".profile"
     marker = "# nodetools Bash completion"
     text = profile.read_text() if profile.exists() else ""

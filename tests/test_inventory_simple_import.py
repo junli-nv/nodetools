@@ -107,7 +107,7 @@ def test_bad_batch_is_atomic(tmp_path, row):
 
 def test_mixed_generations_and_pod_restoration(tmp_path):
     from nodetools_runtime.inventory_import import plan_import
-    from nodetools_runtime.inventory_credentials import read_credentials
+    from nodetools_runtime.inventory_import import read_credentials
     hosts, passwd = sources(tmp_path)
     opts = dict(oem="smc", credentials=read_credentials(passwd))
     hosts.write_text("PhysicalNode a 192.0.2.1\nSwitch b 192.0.2.2\n")

@@ -2,7 +2,6 @@ from inventory_fixtures import NVL
 import textwrap
 
 from nodetools_runtime.inventory import Inventory
-from nodetools_runtime.selection import select
 
 SAMPLE = textwrap.dedent(
     """
@@ -32,12 +31,12 @@ def _names(hosts):
 
 def test_all():
     inv = Inventory.from_text(NVL + SAMPLE)
-    assert len(select(inv, all_=True)) == 5
+    assert len(inv.select(all_=True)) == 5
 
 
 def test_group():
     inv = Inventory.from_text(NVL + SAMPLE)
-    assert _names(select(inv, groups=["compute"])) == [
+    assert _names(inv.select(groups=["compute"])) == [
         "vdc1-t10-gpu-cp-01",
         "vdc1-t10-gpu-cp-02",
         "vdc1-t10-gpu-cp-03",
@@ -46,7 +45,7 @@ def test_group():
 
 def test_pattern_expansion():
     inv = Inventory.from_text(NVL + SAMPLE)
-    assert _names(select(inv, selectors=["vdc1-t10-gpu-cp-[01-02]"])) == [
+    assert _names(inv.select(selectors=["vdc1-t10-gpu-cp-[01-02]"])) == [
         "vdc1-t10-gpu-cp-01",
         "vdc1-t10-gpu-cp-02",
     ]
@@ -54,12 +53,12 @@ def test_pattern_expansion():
 
 def test_only_named_hosts():
     inv = Inventory.from_text(NVL + SAMPLE)
-    got = _names(select(inv, selectors=["vdc1-t10-gpu-cp-01"]))
+    got = _names(inv.select(selectors=["vdc1-t10-gpu-cp-01"]))
     assert got == ["vdc1-t10-gpu-cp-01"]
 
 
 def test_unknown_host_kept_without_address():
     inv = Inventory.from_text(NVL + SAMPLE)
-    hosts = select(inv, selectors=["unknown-node"])
+    hosts = inv.select(selectors=["unknown-node"])
     assert hosts[0].name == "unknown-node"
     assert hosts[0].address is None

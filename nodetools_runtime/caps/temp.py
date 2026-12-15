@@ -2,7 +2,6 @@
 
 from ..config import DEFAULT_CHASSIS
 from ..errors import TransportError
-from ..ladder import first
 from . import common, fixed
 
 _TEMP_HINTS = ("temp", "inlet", "exhaust", "therm", "t_core")
@@ -163,4 +162,4 @@ def collect(device):
     ]
     if not ipmi_first:
         steps.append(("ipmi", lambda: _from_ipmi(device)))
-    return first(steps, default=[])
+    return common.first(steps, default=[])

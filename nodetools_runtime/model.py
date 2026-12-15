@@ -2,8 +2,6 @@
 
 import re
 
-from .config import ROLE_GROUPS
-
 # Marker substrings -> ODM. More specific vendors first so that generic
 # "nvidia" strings on a GB200 tray do not shadow an ODM reading.
 SIGNATURES = (
@@ -208,10 +206,3 @@ def odm_for(device):
     cached = identity.get("odm")
     # The old gb200 bucket also included unidentified NVIDIA devices.
     return cached if cached and cached != "gb200" else "unknown"
-
-
-def role_for_groups(groups):
-    for group in groups:
-        if group in ROLE_GROUPS:
-            return ROLE_GROUPS[group]
-    return None

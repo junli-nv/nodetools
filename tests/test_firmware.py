@@ -95,7 +95,7 @@ def test_batch_update_requires_explicit_jobs_and_unique_endpoint(monkeypatch):
     ]
     inv = SimpleNamespace(default=lambda key, default: default, default_bool=lambda key, default: default)
     monkeypatch.setattr(firmware_cli.Inventory, "from_file", lambda path: inv)
-    monkeypatch.setattr(firmware_cli.selection, "select", lambda *args, **kwargs: hosts)
+    inv.select = lambda **kwargs: hosts
     monkeypatch.setattr(firmware_cli, "build_device",
                         lambda host, *args, **kwargs: SimpleNamespace(close=lambda: None))
     updates = Barrier(2)

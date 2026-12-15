@@ -80,7 +80,7 @@
 | nodebios.avr | pending | nodebios pending | 待验证 | PATCH, curl, ipmitool, jq |
 | nodebios.avr | 查询 | nodebios · subjects/bios.py → AivresRedfish.bios | 待验证 | PATCH, curl, ipmitool, jq |
 | nodebios.avr | base | nodebios · subjects/bios.py → AivresRedfish.bios | 差异 | PATCH, curl, ipmitool, jq |
-| nodebootorder.avr | 查询 | nodebootorder · subjects/bootorder.py → AivresRedfish.bootorder · test_aivres_bootorder_sorts_by_number | 有测试 | curl, jq |
+| nodebootorder.avr | 查询 | nodebootorder · subjects/__init__.py → AivresRedfish.bootorder · test_aivres_bootorder_sorts_by_number | 有测试 | curl, jq |
 | nodeeventlog.avr | sys | nodeeventlog bmc → SEL | 差异 | POST, curl, ipmitool, jq |
 | nodeeventlog.avr | alarm | LogServices/Alarms | 缺口 | POST, curl, ipmitool, jq |
 | nodeeventlog.avr | idl | nodeeventlog hmc → IDL | 差异 | POST, curl, ipmitool, jq |
@@ -92,7 +92,7 @@
 | nodefan.avr | max | nodefan · caps/fan.py → AivresRedfish.fan_control | 待验证 | PATCH, curl, ipmitool, jq |
 | nodefru.avr | 查询 | nodefru · subjects/management.py | 待验证 | curl, jq |
 | nodeinventory.avr | 查询 | nodeinventory · subjects/inventory.py → AivresRedfish.firmware_inventory | 待验证 | curl, jq |
-| nodemacs.avr | 查询 | nodemacs · subjects/macs.py → AivresRedfish.macs | 待验证 | curl, jq |
+| nodemacs.avr | 查询 | nodemacs · subjects/__init__.py → AivresRedfish.macs | 待验证 | curl, jq |
 | nodemon.avr | 查询 | nodemon · caps/monitor.py | 待验证 | curl, jq |
 | nodepower.avr | 查询 | nodepower · subjects/power.py · test_aivres_power_status_is_normalized | 有测试 | POST, curl, ipmitool, jq |
 | nodepower.avr | on | nodepower · subjects/power.py | 待验证 | POST, curl, ipmitool, jq |
@@ -116,7 +116,7 @@
 | 旧文件 | 动作 | 新版入口及定位 | 状态 | 旧依赖标记 |
 | --- | --- | --- | --- | --- |
 | nodebios.ami | 查询 | nodebios · subjects/bios.py → Ami.bios | 待验证 | curl, jq |
-| nodebootorder.ami | 查询 | nodebootorder · subjects/bootorder.py → Oem.bootorder · test_bootorder_ami_comma_unquoted | 有测试 | curl, jq |
+| nodebootorder.ami | 查询 | nodebootorder · subjects/__init__.py → Oem.bootorder · test_bootorder_ami_comma_unquoted | 有测试 | curl, jq |
 | nodeeventlog.ami | 查询 | nodeeventlog · subjects/eventlog.py → Ami.eventlog | 待验证 | POST, curl, ipmitool, jq |
 | nodeeventlog.ami | clear | nodeeventlog · subjects/eventlog.py → Ami.eventlog | 待验证 | POST, curl, ipmitool, jq |
 | nodefan.ami | 查询 | nodefan · caps/fan.py | 待验证 | ipmitool |
@@ -124,7 +124,7 @@
 | nodefan.ami | max | nodefan · caps/fan.py → Oem.fan_control | 待验证 | ipmitool |
 | nodefru.ami | 查询 | nodefru · subjects/management.py | 待验证 | curl, jq |
 | nodeinventory.ami | 查询 | nodeinventory · subjects/inventory.py → Ami.firmware_inventory | 待验证 | curl, jq |
-| nodemacs.ami | 查询 | nodemacs · subjects/macs.py → Ami.macs | 待验证 | curl, jq |
+| nodemacs.ami | 查询 | nodemacs · subjects/__init__.py → Ami.macs | 待验证 | curl, jq |
 | nodemon.ami | 查询 | nodemon · caps/monitor.py | 待验证 | curl, ipmitool, jq |
 | nodepsu.ami | 查询 | nodepsu · caps/psu.py | 待验证 | curl, jq |
 
@@ -133,7 +133,7 @@
 | 旧文件 | 动作 | 新版入口及定位 | 状态 | 旧依赖标记 |
 | --- | --- | --- | --- | --- |
 | nodebios.byd | 查询 | nodebios · subjects/bios.py → Byd.bios | 待验证 | curl, jq |
-| nodebootorder.byd | 查询 | nodebootorder · subjects/bootorder.py → Oem.bootorder | 待验证 | curl, jq |
+| nodebootorder.byd | 查询 | nodebootorder · subjects/__init__.py → Oem.bootorder | 待验证 | curl, jq |
 | nodeeventlog.byd | 查询 | nodeeventlog · subjects/eventlog.py → Byd.eventlog | 待验证 | ipmitool |
 | nodeeventlog.byd | clear | nodeeventlog · subjects/eventlog.py → Byd.eventlog | 待验证 | ipmitool |
 | nodefan.byd | 查询 | nodefan · caps/fan.py | 待验证 | ipmitool |
@@ -141,7 +141,7 @@
 | nodefan.byd | max | nodefan · caps/fan.py → Oem.fan_control | 待验证 | ipmitool |
 | nodefru.byd | 查询 | nodefru · subjects/management.py | 待验证 | curl, jq |
 | nodeinventory.byd | 查询 | nodeinventory · subjects/inventory.py → Oem.firmware_inventory | 待验证 | curl, jq |
-| nodemacs.byd | 查询 | nodemacs · subjects/macs.py → Byd.macs | 待验证 | curl, jq |
+| nodemacs.byd | 查询 | nodemacs · subjects/__init__.py → Byd.macs | 待验证 | curl, jq |
 | nodemon.byd | 查询 | nodemon · caps/monitor.py | 待验证 | ipmitool |
 
 ## oem/compal
@@ -152,7 +152,7 @@
 | nodebf3.md | 查询 | Compal BF3 操作说明 | 参考 | — |
 | nodebios.cpl | 查询 | nodebios · subjects/bios.py → Compal.bios · test_compal_bios_status_filters_and_sorts | 有测试 | PATCH, curl, jq |
 | nodebios.cpl | base | nodebios · subjects/bios.py → Compal.bios | 差异 | PATCH, curl, jq |
-| nodebootorder.cpl | 查询 | nodebootorder · subjects/bootorder.py → Oem.bootorder | 待验证 | curl, jq |
+| nodebootorder.cpl | 查询 | nodebootorder · subjects/__init__.py → Oem.bootorder | 待验证 | curl, jq |
 | nodeeventlog.cpl | 查询 | nodeeventlog · subjects/eventlog.py → Compal.eventlog | 待验证 | POST, curl, ipmitool, jq |
 | nodeeventlog.cpl | clear | nodeeventlog · subjects/eventlog.py → Compal.eventlog | 待验证 | POST, curl, ipmitool, jq |
 | nodefan.cpl | check | nodefan check | 待验证 | curl, ipmitool, jq |
@@ -161,7 +161,7 @@
 | nodefan.cpl | max | nodefan · caps/fan.py → Oem.fan_control | 待验证 | curl, ipmitool, jq |
 | nodefru.cpl | 查询 | nodefru · subjects/management.py | 待验证 | curl, jq |
 | nodeinventory.cpl | 查询 | nodeinventory · subjects/inventory.py → Compal.firmware_inventory | 待验证 | curl, jq |
-| nodemacs.cpl | 查询 | nodemacs · subjects/macs.py → Compal.macs | 待验证 | curl, jq |
+| nodemacs.cpl | 查询 | nodemacs · subjects/__init__.py → Compal.macs | 待验证 | curl, jq |
 | nodemon.cpl | 查询 | nodemon · caps/monitor.py | 待验证 | curl, jq |
 | nodenetboot.cpl | 网络引导 | nodenetboot · subjects/netboot.py → Oem.netboot | 差异 | PATCH, POST, curl, jq |
 | nodepsu.cpl | 查询 | nodepsu · caps/psu.py | 待验证 | curl, jq |
@@ -186,7 +186,7 @@
 | nodebf3.dell | nic | 模式写入与任务 | 缺口 | racadm |
 | nodebf3.dell | 查询 | nodebios bf3-status · dell/xe9780.py | 差异 | racadm |
 | nodebios.dell | 查询 | nodebios · subjects/bios.py → Dell.bios | 待验证 | racadm |
-| nodebootorder.dell | 查询 | nodebootorder · subjects/bootorder.py → Oem.bootorder · test_bootorder_dell_two_fields | 有测试 | curl, jq |
+| nodebootorder.dell | 查询 | nodebootorder · subjects/__init__.py → Oem.bootorder · test_bootorder_dell_two_fields | 有测试 | curl, jq |
 | nodeeventlog.dell | 查询 | nodeeventlog · subjects/eventlog.py → Dell.eventlog | 待验证 | POST, curl, jq |
 | nodeeventlog.dell | clear | nodeeventlog · subjects/eventlog.py → Dell.eventlog · test_eventlog_dell_posts_clear | 有测试 | POST, curl, jq |
 | nodefan.dell | check | nodefan check | 待验证 | curl, ipmitool, jq, racadm |
@@ -196,7 +196,7 @@
 | nodefru.dell | 查询 | nodefru · subjects/management.py | 待验证 | curl, jq |
 | nodeinventory.dell | 查询 | nodeinventory · subjects/inventory.py → Oem.firmware_inventory | 待验证 | racadm |
 | nodeipmi.dell | IPMI配置 | nodebmc ipmi · subjects/management.py | 差异 | racadm |
-| nodemacs.dell | 查询 | nodemacs · subjects/macs.py → Dell.macs | 待验证 | curl, jq |
+| nodemacs.dell | 查询 | nodemacs · subjects/__init__.py → Dell.macs | 待验证 | curl, jq |
 | nodemon.dell | 查询 | nodemon · caps/monitor.py | 待验证 | curl, jq, racadm |
 | nodenetboot.dell | mac | nodenetboot · subjects/netboot.py → Dell.netboot | 差异 | curl, jq, racadm |
 | nodenetboot.dell | net | nodenetboot · subjects/netboot.py → Dell.netboot | 差异 | curl, jq, racadm |
@@ -244,7 +244,7 @@
 | func-dgx.sh | get_serial_number | nodefru | 待验证 | 见函数体 |
 | func-dgx.sh | get_task_status | nodetask | 待验证 | 见函数体 |
 | nodebios.dgx | 查询 | nodebios · subjects/bios.py → DgxRedfish.bios | 待验证 | curl, jq |
-| nodebootorder.dgx | 查询 | nodebootorder · subjects/bootorder.py → Oem.bootorder | 待验证 | curl, jq |
+| nodebootorder.dgx | 查询 | nodebootorder · subjects/__init__.py → Oem.bootorder | 待验证 | curl, jq |
 | nodeeventlog.dgx | 查询 | nodeeventlog · subjects/eventlog.py → DgxRedfish.eventlog | 待验证 | POST, curl, jq |
 | nodeeventlog.dgx | clear | nodeeventlog · subjects/eventlog.py → DgxRedfish.eventlog | 待验证 | POST, curl, jq |
 | nodefan.dgx | 查询 | nodefan · caps/fan.py | 待验证 | ipmitool |
@@ -253,7 +253,7 @@
 | nodefirmware.dgx | 升级 | DGX nvfwupd，版本读取见 nodefw show | 缺口 | nvfwupd |
 | nodefru.dgx | 查询 | nodefru · subjects/management.py | 待验证 | curl, jq |
 | nodeinventory.dgx | 查询 | nodeinventory · subjects/inventory.py → DgxRedfish.firmware_inventory | 待验证 | curl, jq |
-| nodemacs.dgx | 查询 | nodemacs · subjects/macs.py → DgxRedfish.macs | 待验证 | curl, jq |
+| nodemacs.dgx | 查询 | nodemacs · subjects/__init__.py → DgxRedfish.macs | 待验证 | curl, jq |
 | nodemon.dgx | 查询 | nodemon · caps/monitor.py | 待验证 | curl, jq |
 | nodepsu.dgx | 查询 | nodepsu · caps/psu.py | 待验证 | curl, jq |
 
@@ -292,7 +292,7 @@
 | nodeAC | AUX 电源操作 | nodepower reseat · oem/vendors/nvidia/nvl/common.py | 差异 | ipmitool |
 | nodebf3 | BF3配置 | nodebios bf3 → NvidiaNvl.bios_bf3 | 差异 | — |
 | nodebios | 查询 | nodebios · subjects/bios.py → Oem.bios | 待验证 | — |
-| nodebootorder | 查询 | nodebootorder · subjects/bootorder.py → Oem.bootorder | 待验证 | — |
+| nodebootorder | 查询 | nodebootorder · subjects/__init__.py → Oem.bootorder | 待验证 | — |
 | nodeeventlog | bmc | nodeeventlog bmc | 待验证 | — |
 | nodeeventlog | hmc | nodeeventlog hmc | 待验证 | — |
 | nodeeventlog | 查询 | nodeeventlog · subjects/eventlog.py → Oem.eventlog | 待验证 | — |
@@ -304,7 +304,7 @@
 | nodefru | 查询 | nodefru · subjects/management.py | 待验证 | — |
 | nodegpusn | 查询 | nodeinventory --gpu · subjects/inventory.py | 差异 | — |
 | nodeinventory | 查询 | nodeinventory · subjects/inventory.py → Oem.firmware_inventory | 待验证 | — |
-| nodemacs | 查询 | nodemacs · subjects/macs.py → Oem.macs | 待验证 | — |
+| nodemacs | 查询 | nodemacs · subjects/__init__.py → Oem.macs | 待验证 | — |
 | nodemon | 查询 | nodemon · caps/monitor.py | 待验证 | curl, jq |
 | nodemon.v2 | 查询 | nodemon · caps/monitor.py | 差异 | curl, jq |
 | nodemon_nvlink | 查询 | NVLink 专用监控 | 缺口 | curl, jq |
@@ -346,7 +346,7 @@
 | 旧文件 | 动作 | 新版入口及定位 | 状态 | 旧依赖标记 |
 | --- | --- | --- | --- | --- |
 | nodebios.giga | 查询 | nodebios · subjects/bios.py → Gigabyte.bios | 待验证 | curl, jq |
-| nodebootorder.giga | 查询 | nodebootorder · subjects/bootorder.py → Oem.bootorder | 待验证 | curl, jq |
+| nodebootorder.giga | 查询 | nodebootorder · subjects/__init__.py → Oem.bootorder | 待验证 | curl, jq |
 | nodeeventlog.giga | 查询 | nodeeventlog · subjects/eventlog.py → Gigabyte.eventlog | 待验证 | POST, curl, ipmitool, jq |
 | nodeeventlog.giga | clear | nodeeventlog · subjects/eventlog.py → Gigabyte.eventlog | 待验证 | POST, curl, ipmitool, jq |
 | nodefan.giga | check | nodefan check | 待验证 | curl, ipmitool, jq |
@@ -355,7 +355,7 @@
 | nodefan.giga | max | nodefan · caps/fan.py → Oem.fan_control | 待验证 | curl, ipmitool, jq |
 | nodefru.giga | 查询 | nodefru · subjects/management.py | 待验证 | curl, jq |
 | nodeinventory.giga | 查询 | nodeinventory · subjects/inventory.py → Gigabyte.firmware_inventory | 待验证 | curl, jq |
-| nodemacs.giga | 查询 | nodemacs · subjects/macs.py → Gigabyte.macs | 待验证 | curl, jq |
+| nodemacs.giga | 查询 | nodemacs · subjects/__init__.py → Gigabyte.macs | 待验证 | curl, jq |
 | nodemon.giga | 查询 | nodemon · caps/monitor.py | 待验证 | curl, ipmitool, jq |
 | nodepsu.giga | 查询 | nodepsu · caps/psu.py | 待验证 | curl, jq |
 
@@ -368,7 +368,7 @@
 | nodebf3.lenovo | BF3配置 | OneCLI 专用设置 | 缺口 | PATCH, curl, jq, onecli |
 | nodebios.lenovo | 查询 | nodebios · subjects/bios.py → Lenovo.bios | 待验证 | PATCH, curl, jq, onecli |
 | nodebios.lenovo | base | nodebios · subjects/bios.py → Lenovo.bios | 差异 | PATCH, curl, jq, onecli |
-| nodebootorder.lenovo | 查询 | nodebootorder · subjects/bootorder.py → Oem.bootorder | 待验证 | curl, jq |
+| nodebootorder.lenovo | 查询 | nodebootorder · subjects/__init__.py → Oem.bootorder | 待验证 | curl, jq |
 | nodeeventlog.lenovo | 查询 | nodeeventlog · subjects/eventlog.py → Lenovo.eventlog | 待验证 | POST, curl, jq |
 | nodeeventlog.lenovo | clear | nodeeventlog · subjects/eventlog.py → Lenovo.eventlog | 待验证 | POST, curl, jq |
 | nodefan.lenovo | 查询 | nodefan · caps/fan.py | 待验证 | PATCH, curl, jq |
@@ -377,7 +377,7 @@
 | nodefru.lenovo | 查询 | nodefru · subjects/management.py | 待验证 | curl, jq |
 | nodeinventory.lenovo | 查询 | nodeinventory · subjects/inventory.py → Lenovo.firmware_inventory | 待验证 | curl, jq |
 | nodeipmi.lenovo | IPMI配置 | nodebmc ipmi · 无 OneCLI 流程 | 差异 | ipmitool, onecli |
-| nodemacs.lenovo | 查询 | nodemacs · subjects/macs.py → Lenovo.macs | 待验证 | curl, jq |
+| nodemacs.lenovo | 查询 | nodemacs · subjects/__init__.py → Lenovo.macs | 待验证 | curl, jq |
 | nodemon.lenovo | 查询 | nodemon · caps/monitor.py | 待验证 | curl, jq |
 | nodenetboot.lenovo | 网络引导 | nodenetboot · subjects/netboot.py → Lenovo.netboot | 差异 | PATCH, curl, jq |
 | nodepower.lenovo | 查询 | nodepower · subjects/power.py | 待验证 | POST, curl, jq, onecli |
@@ -393,7 +393,7 @@
 | --- | --- | --- | --- | --- |
 | nodebios.nw | 查询 | nodebios · subjects/bios.py → Netweb.bios | 待验证 | PATCH, curl, jq |
 | nodebios.nw | base | nodebios · subjects/bios.py → Netweb.bios | 差异 | PATCH, curl, jq |
-| nodebootorder.nw | 查询 | nodebootorder · subjects/bootorder.py → Oem.bootorder · test_netweb_bootorder_system_0 | 有测试 | curl, jq |
+| nodebootorder.nw | 查询 | nodebootorder · subjects/__init__.py → Oem.bootorder · test_netweb_bootorder_system_0 | 有测试 | curl, jq |
 | nodeeventlog.nw | 查询 | nodeeventlog · subjects/eventlog.py → Netweb.eventlog · test_netweb_eventlog_sensor_number | 有测试 | POST, curl, jq |
 | nodeeventlog.nw | clear | nodeeventlog · subjects/eventlog.py → Netweb.eventlog | 待验证 | POST, curl, jq |
 | nodefan.nw | 查询 | nodefan · caps/fan.py | 待验证 | ipmitool |
@@ -403,7 +403,7 @@
 | nodefan.nw | opt | nodefan · caps/fan.py → Oem.fan_control | 待验证 | ipmitool |
 | nodefru.nw | 查询 | nodefru · subjects/management.py | 待验证 | curl, jq |
 | nodeinventory.nw | 查询 | nodeinventory · subjects/inventory.py → Netweb.firmware_inventory | 待验证 | curl, jq |
-| nodemacs.nw | 查询 | nodemacs · subjects/macs.py → Netweb.macs | 待验证 | curl, jq |
+| nodemacs.nw | 查询 | nodemacs · subjects/__init__.py → Netweb.macs | 待验证 | curl, jq |
 | nodemon.nw | 查询 | nodemon · caps/monitor.py | 待验证 | curl, jq |
 | nodenetboot.nw | 网络引导 | nodenetboot · subjects/netboot.py → Oem.netboot | 差异 | PATCH, POST, curl, jq |
 | nodepsu.nw | 查询 | nodepsu · caps/psu.py | 待验证 | curl, jq |
@@ -428,7 +428,7 @@
 | nodebios.smc | 查询 | nodebios · subjects/bios.py → SmcRedfish.bios | 待验证 | PATCH, curl, ipmitool, jq |
 | nodebios.smc | base | nodebios · subjects/bios.py → SmcRedfish.bios | 差异 | PATCH, curl, ipmitool, jq |
 | nodebios.smc | opt | nodebios opt → SmcRedfish.bios_opt | 差异 | PATCH, curl, ipmitool, jq |
-| nodebootorder.smc | 查询 | nodebootorder · subjects/bootorder.py → Oem.bootorder | 待验证 | curl, jq |
+| nodebootorder.smc | 查询 | nodebootorder · subjects/__init__.py → Oem.bootorder | 待验证 | curl, jq |
 | nodeeventlog.smc | 查询 | nodeeventlog · subjects/eventlog.py → SmcRedfish.eventlog | 待验证 | POST, curl, jq |
 | nodeeventlog.smc | clear | nodeeventlog · subjects/eventlog.py → SmcRedfish.eventlog | 待验证 | POST, curl, jq |
 | nodefan.smc | check | nodefan check | 待验证 | PATCH, curl, ipmitool, jq |
@@ -437,7 +437,7 @@
 | nodefan.smc | max | nodefan · caps/fan.py → SmcRedfish.fan_control | 待验证 | PATCH, curl, ipmitool, jq |
 | nodefru.smc | 查询 | nodefru · subjects/management.py | 待验证 | curl, jq |
 | nodeinventory.smc | 查询 | nodeinventory · subjects/inventory.py → Oem.firmware_inventory | 待验证 | curl, jq |
-| nodemacs.smc | 查询 | nodemacs · subjects/macs.py → SmcRedfish.macs | 待验证 | curl, jq |
+| nodemacs.smc | 查询 | nodemacs · subjects/__init__.py → SmcRedfish.macs | 待验证 | curl, jq |
 | nodemon.smc | 查询 | nodemon · caps/monitor.py | 待验证 | curl, jq |
 | nodenetboot.smc | 引导 | nodenetboot · subjects/netboot.py → SmcRedfish.netboot | 差异 | PATCH, POST, curl, jq |
 | nodenetboot.smc | apply | nodenetboot · subjects/netboot.py → SmcRedfish.netboot | 差异 | PATCH, POST, curl, jq |

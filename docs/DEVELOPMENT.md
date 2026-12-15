@@ -79,7 +79,7 @@ nodetools (入口)
   └─ nodetools_runtime.cli
        ├─ arguments.py   解析参数
        ├─ inventory.py   解析/生成 inventory
-       ├─ selection.py   选择器 → 主机列表
+       ├─ Inventory.select   选择器 → 主机列表
        ├─ reach.py       BMC ICMP 可达性检查（list/ping 命令用）
        ├─ scan.py        Redfish 端点扫描 + 缓存（唯一的缓存写入者）
        ├─ console.py      nodeconsole：IPMI SOL（legacy 端口 + pty 交互会话）
@@ -116,11 +116,10 @@ argv
 | `errors.py` | 异常层级 | `CapUnsupported` 表示"该 ODM 不支持此动作" |
 | `hostlist.py` | 主机名范围展开 | 见第 5 节，带单测 |
 | `inventory.py` | inventory 解析 + `hosts.list` 生成器 | 语法见第 5 节 |
-| `selection.py` | 选择器解析（组/名字/模式） | 只选你点名的机器，不做关联 |
+| `Inventory.select` | 选择器解析（组/名字/模式） | 只选你点名的机器，不做关联 |
 | `reach.py` | BMC 的 ICMP 可达性检查 | `list`/`ping` 命令用；不涉及凭据 |
 | `scan.py` | 探测各集合端点，记录每个 chassis 的能力图 + 设备身份/ODM | **唯一的缓存写入者**；其余命令经 `rung_chassis`/`odm_for` 读 |
 | `model.py` | `Device`、`platform_for`、`odm_for` | 根据 BMC 身份和库存覆盖分类 |
-| `ladder.py` | "按顺序试，返回第一个非空" | 收集器的核心控制流 |
 | `transport/redfish.py` | Redfish `get/get_raw/post/patch` | `verify=False`，连接超时 3s |
 | `transport/ipmi.py` | ipmitool 封装，`sdr` / `raw` | 双模式传密码，见第 5 节 |
 | `oem/vendors/dell/hgx/racadm.py` | Dell racadm | 不可用时 `available()` 返回 False |
@@ -137,7 +136,7 @@ argv
 
 ## 4. 收集阶梯（回退顺序）
 
-每个能力都是"依次尝试，返回第一个有数据的后端"，用 `ladder.first` 实现。
+每个能力都是"依次尝试，返回第一个有数据的后端"，用 `caps.common.first` 实现。
 回退必须限定在本能力范围，校验资源身份和完整结果，不能仅凭非空响应接受数据。
 
 - **fan**：`ThermalSubsystem/Fans`（逐成员取 `.SpeedPercent.SpeedRPM|Reading`）
@@ -269,6 +268,7 @@ eventlog 的 BMC/HMC 带 `[BMC]`/`[HMC]` 前缀），`report.render` 检测到�
 - 公共层负责命令、选择、并发、超时、输出、凭据和协议原语。厂商负责端点、字段解释、控制流程及限制。允许局部重复，只有稳定且实际共用的行为才上移。
 - HGX 在厂商目录下按功能组织。具体型号按需覆盖或禁用单项功能，显式禁用后不得回退。GPU 代际变化本身无需复制整套实现。Dell RACADM 的依赖检查、安装说明和调用归入 dell/hgx/，NVL 不依赖它。
 - NVL 按整机厂商、机型、角色组织，如 smc/nvl/gb300/powershelf.py。GB200 和 GB300 分别维护 Compute Tray、NVSwitch 和 PowerShelf。组件供应商在机型内处理，禁止仅凭代际猜测。
+- 公共层只承载跨厂商稳定的行为。提取前要确认各实现的语义、失败处理和变更原因一致。无法确认时保留在各自的厂商和机型目录。不同 OEM 或同一 OEM 不同机型的 PowerShelf 可以重复实现，确保修改一款机型不会影响其他机型。
 - Generic 与 HGX 按厂商和平台直接选择实现，默认 compute。同组可以有多种型号。通用操作不预查服务器、CPU 或 GPU 身份，不新增身份缓存或批量发现命令。用空缓存的请求序列验证没有多余探测。
 - BIOS 优先复用本次读取的属性，核对语义、可写性、允许值及依赖，跳过已符合项。仅在操作需要时补查必要信息。保留专用预设和危险操作的身份与适用范围检查。
 - 一份 `inventory.example.ini` 同时展示 Generic、HGX 和 NVL 多厂商分组。NVL 使用 `platform=nvl gpu=gb200` 或 `platform=nvl gpu=gb300` 加 `role`。分组名无需包含代际。验证完整示例与单厂商裁剪后的分派。
@@ -670,7 +670,7 @@ Stale AtoS 字段及 EPB 编码未确认，分别提示并保留原值。只有�
 
 1. 在 `config.CAPS` 加入对象名（`arguments.SUBJECTS` 由它派生）。
 2. 新建 `caps/<subject>.py`，实现 `collect(device) -> list[reading]`，
-   用 `ladder.first([...])` 串起多个回退步骤；复用 `caps/common.py` 的工具。
+   用 `caps.common.first([...])` 串起多个回退步骤；复用 `caps/common.py` 的工具。
 3. 在 `caps/__init__.py` 的 `COLLECTORS` 注册。
 4. 如需控制动作，在 `runtime.Runner._control` 里加分派。
 5. `arguments.SENSOR_COMMANDS` 会为每个前缀自动生成 `<prefix><subject>` 命令。

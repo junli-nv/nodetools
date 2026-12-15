@@ -8,7 +8,6 @@ import zipfile
 from pathlib import Path
 
 from .help_language import LocalizedArgumentParser
-from . import selection
 from .arguments import add_examples, add_timeout_options
 from .errors import CapUnsupported, NodetoolsError
 from .inventory import Inventory
@@ -141,7 +140,7 @@ def run_selected(args, prog, runner, single, write=False):
         inv = Inventory.from_file(_inventory_path(args.inventory))
         options = Options(args)
         _apply_defaults(options, inv, args)
-        hosts = selection.select(inv, selectors=[args.nodes])
+        hosts = inv.select(selectors=[args.nodes])
         if single and (
             len(hosts) != 1 or hosts[0].name.casefold() != args.nodes.casefold()
         ):

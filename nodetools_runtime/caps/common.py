@@ -11,6 +11,8 @@ import concurrent.futures
 import math
 import re
 
+from ..errors import NodetoolsError
+
 _NUM = re.compile(r"^[+-]?\d+(\.\d+)?")
 
 # Chassis a single node is fanned out over in parallel (ladder stays ordered).
@@ -276,3 +278,23 @@ def enumerate_sensors(redfish, chassis):
     return enumerate_collection(
         redfish, "/redfish/v1/Chassis/{}/Sensors".format(chassis), expand_only=True
     )
+
+
+def first(steps, default=None):
+    """Run ``(name, callable)`` steps until one returns a non-empty value.
+
+    A step returning an empty value or raising a transport error is skipped so
+    later, more permissive steps can still succeed.
+    """
+    for _name, func in steps:
+        try:
+            result = func()
+        except NodetoolsError as exc:
+            if getattr(exc, "abort_node", False):
+                raise
+            result = None
+        except Exception:  # pragma: no cover - defensive
+            result = None
+        if result:
+            return result
+    return default

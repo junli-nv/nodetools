@@ -5,15 +5,54 @@ import fcntl
 import os
 from pathlib import Path
 import re
+import shlex
 import stat
 import tempfile
 
 from . import hostlist
 from .errors import InventoryError
-from .inventory import Inventory, _strip_comment, validate_target
+from .inventory import CREDENTIALS, Inventory, _strip_comment, validate_target
 
 _NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*")
 _ADDRESS = re.compile(r"[A-Za-z0-9_.:%\[\]-]+")
+
+
+def read_credentials(path):
+    try:
+        lines = Path(path).read_text().splitlines()
+    except (OSError, UnicodeError) as exc:
+        raise InventoryError("could not read credentials file {}".format(path)) from exc
+    assignments = {}
+    for number, raw in enumerate(lines, 1):
+        try:
+            tokens = shlex.split(raw, comments=True)
+        except ValueError:
+            raise InventoryError("invalid credential quoting at line {}".format(number)) from None
+        if not tokens:
+            continue
+        if tokens[0] == "export":
+            tokens = tokens[1:]
+        if len(tokens) != 1 or "=" not in tokens[0]:
+            raise InventoryError("expected a credential assignment at line {}".format(number))
+        key, value = tokens[0].split("=", 1)
+        if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", key):
+            raise InventoryError("invalid credential name at line {}".format(number))
+        rhs = raw.partition("=")[2].strip()
+        reference = re.fullmatch(r"\$(?:\{([A-Za-z_]\w*)\}|([A-Za-z_]\w*))", rhs)
+        if reference:
+            name = reference.group(1) or reference.group(2)
+            if name not in assignments:
+                raise InventoryError("unknown credential reference at line {}".format(number))
+            value = assignments[name]
+        if key not in CREDENTIALS or key in assignments:
+            raise InventoryError(f"unexpected or duplicate credential at line {number}")
+        if not value or value != value.strip() or "#" in value:
+            raise InventoryError(f"invalid or unrepresentable credential at line {number}")
+        assignments[key] = value
+    missing = [k for k in CREDENTIALS if k not in assignments]
+    if missing:
+        raise InventoryError("missing credentials: " + ", ".join(missing))
+    return assignments
 
 
 def plan_import(text, source, *, oem, platform, credentials, gpu=""):
@@ -152,7 +191,6 @@ def plan_import(text, source, *, oem, platform, credentials, gpu=""):
 
 def import_hostslist(source, target, *, oem, platform, passwd_file, gpu="", apply=False):
     """Validate the full batch before replacing the private inventory."""
-    from .inventory_credentials import read_credentials
     credentials = read_credentials(passwd_file)
 
     def prepare(original):
@@ -177,8 +215,7 @@ def import_hostslist(source, target, *, oem, platform, passwd_file, gpu="", appl
             text, additions, registered, conflicts = prepare(original)
             candidate = text.encode()
             if candidate != original or (metadata and stat.S_IMODE(metadata.st_mode) != 0o600):
-                _replace_inventory(path, candidate, original, metadata,
-                                   private=True)
+                _replace_inventory(path, candidate, original, metadata)
         finally:
             os.close(directory)
         return additions, registered, conflicts
@@ -186,7 +223,7 @@ def import_hostslist(source, target, *, oem, platform, passwd_file, gpu="", appl
         raise InventoryError(f"could not import into {target}: {exc}") from exc
 
 
-def _replace_inventory(path, candidate, original, metadata, private=False):
+def _replace_inventory(path, candidate, original, metadata):
     fd, temp = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
     try:
         with os.fdopen(fd, "wb") as handle:
@@ -194,8 +231,7 @@ def _replace_inventory(path, candidate, original, metadata, private=False):
                 current = os.fstat(handle.fileno())
                 if (current.st_uid, current.st_gid) != (metadata.st_uid, metadata.st_gid):
                     os.fchown(handle.fileno(), metadata.st_uid, metadata.st_gid)
-                mode = 0o600 if private else stat.S_IMODE(metadata.st_mode)
-                os.fchmod(handle.fileno(), mode)
+                os.fchmod(handle.fileno(), 0o600)
             handle.write(candidate)
             handle.flush()
             os.fsync(handle.fileno())

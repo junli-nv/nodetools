@@ -9,7 +9,7 @@ import sys
 import time
 from datetime import datetime, timezone
 
-from . import alive, bak, fan_profiles, hostlist, reach, selection
+from . import alive, bak, fan_profiles, hostlist, reach
 from .arguments import (
     INFO_COMMANDS,
     NODE_PROGRAMS,
@@ -33,8 +33,7 @@ from . import console
 from .diagnostics import debug
 from .errors import NodetoolsError
 from .inventory import Inventory
-from .monitor_report import TrayCSV
-from .report import emit_timeout, format_inlet_temperature, render
+from .report import TrayCSV, emit_timeout, format_inlet_temperature, render
 from .subjects import netboot
 from .subjects.vm import image_source
 from .runtime import InfoRunner, Runner, Scanner, is_info_read
@@ -164,7 +163,7 @@ def _select(args, inv, default_all=False):
     all_ = getattr(args, "all", False)
     if default_all and not (selectors or groups):
         all_ = True
-    hosts = selection.select(inv, selectors=selectors, groups=groups, all_=all_)
+    hosts = inv.select(selectors=selectors, groups=groups, all_=all_)
     debug(getattr(args, "debug", False), "selection", "selected {} host(s)".format(len(hosts)))
     return hosts
 
@@ -183,7 +182,7 @@ def _role_hosts(args, inv, role):
         kept = [host for host in inv.hosts.values() if host.role == role]
         debug(getattr(args, "debug", False), "selection", "{}: {} host(s)".format(role, len(kept)))
         return kept
-    hosts = selection.select(inv, selectors=selectors, groups=groups, all_=all_)
+    hosts = inv.select(selectors=selectors, groups=groups, all_=all_)
     kept = [host for host in hosts if host.role == role]
     if len(kept) != len(hosts):
         print(

@@ -247,6 +247,21 @@ class Inventory:
             self.groups[group].append(name)
 
     # -- queries ---------------------------------------------------------
+    def select(self, selectors=(), groups=(), all_=False):
+        """Resolve groups, names and ranges once, preserving first occurrence."""
+        names = list(self.order) if all_ else []
+        for group in groups:
+            names.extend(self.members(group))
+        for selector in selectors:
+            for token in hostlist.split_top(selector):
+                if token in self.groups:
+                    names.extend(self.members(token))
+                elif token in self.hosts:
+                    names.append(token)
+                elif token:
+                    names.extend(hostlist.expand(token))
+        return [self.get(name) or Host(name) for name in dict.fromkeys(names)]
+
     def members(self, group):
         return list(self.groups.get(group, []))
 

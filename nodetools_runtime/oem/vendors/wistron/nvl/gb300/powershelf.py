@@ -11,108 +11,25 @@ from nodetools_runtime.subjects import inventory
 from nodetools_runtime.oem.fixed_reads import FixedManagementReads
 from nodetools_runtime.oem.redfish import RedfishDiscovery
 
-DELTA_GB300_TEMP = {'temp': [{'path': '/redfish/v1/Chassis/PowerShelf_0/ThermalSubsystem/ThermalMetrics',
-           'kind': 'TemperatureReadingsCelsius',
-           'readings': {'bmc_temp': {'unit': 'Cel',
-                                     'source': '/redfish/v1/Chassis/PowerShelf_0/Sensors/bmc_temp',
-                                     'nullable': False},
-                        'hotswap_temp': {'unit': 'Cel',
-                                         'source': '/redfish/v1/Chassis/PowerShelf_0/Sensors/hotswap_temp',
-                                         'nullable': False},
-                        'ps1_temp_clip_minus': {'unit': 'Cel',
-                                                'source': '/redfish/v1/Chassis/PowerShelf_0/Sensors/ps1_temp_clip_minus',
-                                                'nullable': False},
-                        'ps1_temp_clip_plus': {'unit': 'Cel',
-                                               'source': '/redfish/v1/Chassis/PowerShelf_0/Sensors/ps1_temp_clip_plus',
-                                               'nullable': False},
-                        'ps1_temp_hotspot': {'unit': 'Cel',
-                                             'source': '/redfish/v1/Chassis/PowerShelf_0/Sensors/ps1_temp_hotspot',
-                                             'nullable': False},
-                        'ps1_temp_input': {'unit': 'Cel',
-                                           'source': '/redfish/v1/Chassis/PowerShelf_0/Sensors/ps1_temp_input',
-                                           'nullable': False},
-                        'ps1_temp_output': {'unit': 'Cel',
-                                            'source': '/redfish/v1/Chassis/PowerShelf_0/Sensors/ps1_temp_output',
-                                            'nullable': False},
-                        'rtc_temp': {'unit': 'Cel',
-                                     'source': '/redfish/v1/Chassis/PowerShelf_0/Sensors/rtc_temp',
-                                     'nullable': False},
-                        'ps2_temp_clip_minus': {'unit': 'Cel',
-                                                'source': '/redfish/v1/Chassis/PowerShelf_0/Sensors/ps2_temp_clip_minus',
-                                                'nullable': False},
-                        'ps2_temp_clip_plus': {'unit': 'Cel',
-                                               'source': '/redfish/v1/Chassis/PowerShelf_0/Sensors/ps2_temp_clip_plus',
-                                               'nullable': False},
-                        'ps2_temp_hotspot': {'unit': 'Cel',
-                                             'source': '/redfish/v1/Chassis/PowerShelf_0/Sensors/ps2_temp_hotspot',
-                                             'nullable': False},
-                        'ps2_temp_input': {'unit': 'Cel',
-                                           'source': '/redfish/v1/Chassis/PowerShelf_0/Sensors/ps2_temp_input',
-                                           'nullable': False},
-                        'ps3_temp_clip_minus': {'unit': 'Cel',
-                                                'source': '/redfish/v1/Chassis/PowerShelf_0/Sensors/ps3_temp_clip_minus',
-                                                'nullable': False},
-                        'ps3_temp_clip_plus': {'unit': 'Cel',
-                                               'source': '/redfish/v1/Chassis/PowerShelf_0/Sensors/ps3_temp_clip_plus',
-                                               'nullable': False},
-                        'ps3_temp_hotspot': {'unit': 'Cel',
-                                             'source': '/redfish/v1/Chassis/PowerShelf_0/Sensors/ps3_temp_hotspot',
-                                             'nullable': False},
-                        'ps3_temp_input': {'unit': 'Cel',
-                                           'source': '/redfish/v1/Chassis/PowerShelf_0/Sensors/ps3_temp_input',
-                                           'nullable': False},
-                        'ps4_temp_clip_minus': {'unit': 'Cel',
-                                                'source': '/redfish/v1/Chassis/PowerShelf_0/Sensors/ps4_temp_clip_minus',
-                                                'nullable': False},
-                        'ps4_temp_clip_plus': {'unit': 'Cel',
-                                               'source': '/redfish/v1/Chassis/PowerShelf_0/Sensors/ps4_temp_clip_plus',
-                                               'nullable': False},
-                        'ps3_temp_output': {'unit': 'Cel',
-                                            'source': '/redfish/v1/Chassis/PowerShelf_0/Sensors/ps3_temp_output',
-                                            'nullable': False},
-                        'ps4_temp_hotspot': {'unit': 'Cel',
-                                             'source': '/redfish/v1/Chassis/PowerShelf_0/Sensors/ps4_temp_hotspot',
-                                             'nullable': False},
-                        'ps4_temp_input': {'unit': 'Cel',
-                                           'source': '/redfish/v1/Chassis/PowerShelf_0/Sensors/ps4_temp_input',
-                                           'nullable': False},
-                        'ps4_temp_output': {'unit': 'Cel',
-                                            'source': '/redfish/v1/Chassis/PowerShelf_0/Sensors/ps4_temp_output',
-                                            'nullable': False},
-                        'ps6_temp_clip_minus': {'unit': 'Cel',
-                                                'source': '/redfish/v1/Chassis/PowerShelf_0/Sensors/ps6_temp_clip_minus',
-                                                'nullable': False},
-                        'ps6_temp_clip_plus': {'unit': 'Cel',
-                                               'source': '/redfish/v1/Chassis/PowerShelf_0/Sensors/ps6_temp_clip_plus',
-                                               'nullable': False},
-                        'ps6_temp_hotspot': {'unit': 'Cel',
-                                             'source': '/redfish/v1/Chassis/PowerShelf_0/Sensors/ps6_temp_hotspot',
-                                             'nullable': False},
-                        'ps6_temp_input': {'unit': 'Cel',
-                                           'source': '/redfish/v1/Chassis/PowerShelf_0/Sensors/ps6_temp_input',
-                                           'nullable': False},
-                        'ps6_temp_output': {'unit': 'Cel',
-                                            'source': '/redfish/v1/Chassis/PowerShelf_0/Sensors/ps6_temp_output',
-                                            'nullable': False},
-                        'ps2_temp_output': {'unit': 'Cel',
-                                            'source': '/redfish/v1/Chassis/PowerShelf_0/Sensors/ps2_temp_output',
-                                            'nullable': False},
-                        'ps5_temp_clip_minus': {'unit': 'Cel',
-                                                'source': '/redfish/v1/Chassis/PowerShelf_0/Sensors/ps5_temp_clip_minus',
-                                                'nullable': False},
-                        'ps5_temp_clip_plus': {'unit': 'Cel',
-                                               'source': '/redfish/v1/Chassis/PowerShelf_0/Sensors/ps5_temp_clip_plus',
-                                               'nullable': False},
-                        'ps5_temp_hotspot': {'unit': 'Cel',
-                                             'source': '/redfish/v1/Chassis/PowerShelf_0/Sensors/ps5_temp_hotspot',
-                                             'nullable': False},
-                        'ps5_temp_input': {'unit': 'Cel',
-                                           'source': '/redfish/v1/Chassis/PowerShelf_0/Sensors/ps5_temp_input',
-                                           'nullable': False},
-                        'ps5_temp_output': {'unit': 'Cel',
-                                            'source': '/redfish/v1/Chassis/PowerShelf_0/Sensors/ps5_temp_output',
-                                            'nullable': False}}}]}
-
+# Keep the firmware's sensor order local to this product.
+_DELTA_SENSORS = """
+bmc_temp hotswap_temp ps1_temp_clip_minus ps1_temp_clip_plus ps1_temp_hotspot
+ps1_temp_input ps1_temp_output rtc_temp ps2_temp_clip_minus ps2_temp_clip_plus
+ps2_temp_hotspot ps2_temp_input ps3_temp_clip_minus ps3_temp_clip_plus
+ps3_temp_hotspot ps3_temp_input ps4_temp_clip_minus ps4_temp_clip_plus ps3_temp_output
+ps4_temp_hotspot ps4_temp_input ps4_temp_output ps6_temp_clip_minus ps6_temp_clip_plus
+ps6_temp_hotspot ps6_temp_input ps6_temp_output ps2_temp_output ps5_temp_clip_minus
+ps5_temp_clip_plus ps5_temp_hotspot ps5_temp_input ps5_temp_output
+""".split()
+_DELTA_CHASSIS = "/redfish/v1/Chassis/PowerShelf_0"
+DELTA_GB300_TEMP = {"temp": [{
+    "path": _DELTA_CHASSIS + "/ThermalSubsystem/ThermalMetrics",
+    "kind": "TemperatureReadingsCelsius",
+    "readings": {
+        name: {"unit": "Cel", "source": _DELTA_CHASSIS + "/Sensors/" + name, "nullable": False}
+        for name in _DELTA_SENSORS
+    },
+}]}
 
 _PSU_NAME_HINTS = ("psu", "hsc", "pwr", "power supply")
 

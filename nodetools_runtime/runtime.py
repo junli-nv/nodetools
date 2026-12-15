@@ -124,7 +124,20 @@ def _operation_budget(device, adapter, subject, options):
         device.redfish.set_deadline(start + seconds)
 
 
-class Runner:
+class _BatchRunner:
+    def stream(self, hosts):
+        """Yield results as each node finishes (completion order, no sorting)."""
+        jobs = max(1, self.options.jobs)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
+            futures = [pool.submit(self._one, host) for host in hosts]
+            for future in concurrent.futures.as_completed(futures):
+                yield future.result()
+
+    def run(self, hosts):
+        return list(self.stream(hosts))
+
+
+class Runner(_BatchRunner):
     def __init__(self, capability, options, device_factory=None):
         self.device_factory = device_factory
         self.capability = capability
@@ -344,24 +357,13 @@ class Runner:
             if device:
                 device.close()
 
-    def stream(self, hosts):
-        """Yield results as each node finishes (completion order, no sorting)."""
-        jobs = max(1, self.options.jobs)
-        with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
-            futures = [pool.submit(self._one, host) for host in hosts]
-            for future in concurrent.futures.as_completed(futures):
-                yield future.result()
-
-    def run(self, hosts):
-        return list(self.stream(hosts))
-
 
 def is_info_read(subject, options):
     return (options.action in _INFO_READ_ACTIONS.get(subject, ())
             and not getattr(options, "bios_updates", None))
 
 
-class InfoRunner:
+class InfoRunner(_BatchRunner):
     """Run an info subject (power/eventlog/inventory) and return verbatim lines."""
 
     def __init__(self, subject, options, device_factory=None):
@@ -458,19 +460,8 @@ class InfoRunner:
             if device:
                 device.close()
 
-    def stream(self, hosts):
-        """Yield results as each node finishes (completion order, no sorting)."""
-        jobs = max(1, self.options.jobs)
-        with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
-            futures = [pool.submit(self._one, host) for host in hosts]
-            for future in concurrent.futures.as_completed(futures):
-                yield future.result()
 
-    def run(self, hosts):
-        return list(self.stream(hosts))
-
-
-class Scanner:
+class Scanner(_BatchRunner):
     """Probe a BMC's Redfish map and cache it per machine type (``scan`` cmd)."""
 
     def __init__(self, options):
@@ -546,14 +537,3 @@ class Scanner:
         finally:
             if device:
                 device.close()
-
-    def stream(self, hosts):
-        """Yield results as each node finishes (completion order, no sorting)."""
-        jobs = max(1, self.options.jobs)
-        with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
-            futures = [pool.submit(self._one, host) for host in hosts]
-            for future in concurrent.futures.as_completed(futures):
-                yield future.result()
-
-    def run(self, hosts):
-        return list(self.stream(hosts))

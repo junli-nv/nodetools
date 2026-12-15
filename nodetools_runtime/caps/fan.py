@@ -1,7 +1,6 @@
 """Fan capability: RPM/percent readings with ODM-aware fallbacks."""
 
 from ..config import DEFAULT_CHASSIS
-from ..ladder import first
 from . import common, fixed
 
 
@@ -182,7 +181,7 @@ def collect(device):
         if scoped_fallback:
             steps.append(("oem_scoped_fans", lambda: _from_known_subsystem(
                 device, chassis, count, expand_only=False)))
-            return first(steps, default=[])
+            return common.first(steps, default=[])
     preferred = getattr(odm, "fan_read_chassis", ())
     if preferred:
         selected = device.vars.get("chassis_id")
@@ -197,4 +196,4 @@ def collect(device):
     ]
     if not ipmi_first:
         steps.append(("ipmi", lambda: _from_ipmi(device)))
-    return first(steps, default=[])
+    return common.first(steps, default=[])

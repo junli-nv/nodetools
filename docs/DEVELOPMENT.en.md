@@ -96,7 +96,7 @@ nodetools (launcher)
   └─ nodetools_runtime.cli
        ├─ arguments.py   parse args
        ├─ inventory.py   parse/generate inventory
-       ├─ selection.py   selectors → host list
+       ├─ Inventory.select   selectors → host list
        ├─ reach.py       BMC ICMP reachability (list/ping)
        ├─ scan.py        Redfish endpoint scan + cache (the only cache writer)
        ├─ console.py      nodeconsole: IPMI SOL (legacy port + pty session)
@@ -133,11 +133,10 @@ argv
 | `errors.py` | exception hierarchy | `CapUnsupported` means "ODM does not support this action" |
 | `hostlist.py` | hostname range expansion | see §5, unit-tested |
 | `inventory.py` | inventory parsing + `hosts.list` generator | syntax in §5 |
-| `selection.py` | selector parsing (group/name/pattern) | selects only what you name |
+| `Inventory.select` | selector parsing (group/name/pattern) | selects only what you name |
 | `reach.py` | BMC ICMP reachability | used by `list`/`ping`; no credentials |
 | `scan.py` | probe collection endpoints, record per-chassis capability map + device identity/ODM | **the only cache writer**; others read via `rung_chassis`/`odm_for` |
 | `model.py` | `Device`, `classify`, `odm_for` (reads the scan profile's ODM) | `unknown` when uncached; commands never probe |
-| `ladder.py` | "try in order, return the first non-empty" | core control flow of collectors |
 | `transport/redfish.py` | Redfish `get/get_raw/post/patch` | `verify=False`, 3s connect timeout |
 | `transport/ipmi.py` | ipmitool wrapper, `sdr` / `raw` | two password modes, see §5 |
 | `oem/vendors/dell/hgx/racadm.py` | Dell racadm | `available()` returns False when missing |
@@ -155,7 +154,7 @@ argv
 ## 4. Collection ladders (fallback order)
 
 Each capability "tries in turn and returns the first backend that has data",
-implemented with `ladder.first`. Fallback must preserve capability scope and validate resource identity and complete results.
+implemented with `caps.common.first`. Fallback must preserve capability scope and validate resource identity and complete results.
 
 - **fan**: `ThermalSubsystem/Fans` (per member `.SpeedPercent.SpeedRPM|Reading`)
   → `Thermal.Fans[].Reading` → `Sensors` (name contains `fan`) → IPMI
@@ -297,6 +296,7 @@ The [refactoring plan](REFACTOR-PLAN.md) tracks migration. Apply these principle
 - Share CLI handling, selection, concurrency, deadlines, output, credentials and protocol primitives. Keep endpoints, field interpretation, controls and restrictions in adapters. Allow local duplication. Extract stable behavior only where multiple implementations use it.
 - Organize HGX by vendor and function. Override or disable individual operations by model. Never fall back after an explicit denial. A GPU generation change alone does not require a new stack. Keep Dell RACADM installation notes, dependency checks and calls under dell/hgx/ and independent of NVL.
 - Organize NVL by system vendor, model and role, for example smc/nvl/gb300/powershelf.py. Maintain Compute Tray, NVSwitch and PowerShelf independently for GB200 and GB300. Resolve component suppliers inside the model. Never infer suppliers from generation alone.
+- Share behavior only when its semantics, failure handling and reasons for change are stable across vendors. When in doubt, keep it with the vendor and model. PowerShelf implementations may repeat across vendors or models so each can change independently.
 - Route Generic and HGX by vendor and platform with compute as the default role. Allow mixed models per group. Common operations need no server, CPU or GPU identity probe. Add no identity cache or bulk discovery command. Test the request sequence with an empty cache.
 - Reuse BIOS attributes read by the operation. Check semantics, writability, allowed values and dependencies. Skip matching values. Fetch additional data only when required. Preserve identity and applicability checks for specialized presets and hazardous operations.
 - Keep multi-vendor Generic, HGX and NVL groups active together in one `inventory.example.ini`. Use `platform=nvl gpu=gb200` or `platform=nvl gpu=gb300` with `role` for NVL. Group names need no generation. Test routing for the full example and single-vendor subsets.
@@ -762,7 +762,7 @@ See [the per-setting sources and scope](hardware/aivres/hgx/kr9288-x3/bios-profi
 
 1. Add the subject name to `config.CAPS` (`arguments.SUBJECTS` derives from it).
 2. Create `caps/<subject>.py` implementing `collect(device) -> list[reading]`,
-   chaining fallback steps with `ladder.first([...])`; reuse `caps/common.py`.
+   chaining fallback steps with `caps.common.first([...])`; reuse `caps/common.py`.
 3. Register it in `caps/__init__.py`'s `COLLECTORS`.
 4. For control actions, add a dispatch in `runtime.Runner._control`.
 5. `arguments.SENSOR_COMMANDS` auto-generates `<prefix><subject>` per prefix.

@@ -101,7 +101,7 @@ def test_parallel_queries_print_fast_node_first(monkeypatch, capsys):
     hosts = [SimpleNamespace(name=name) for name in ("slow", "fast")]
     inv = SimpleNamespace(default=lambda name, default: default, default_bool=lambda name, default: default)
     monkeypatch.setattr(firmware_cli.Inventory, "from_file", lambda path: inv)
-    monkeypatch.setattr(firmware_cli.selection, "select", lambda *args, **kwargs: hosts)
+    inv.select = lambda **kwargs: hosts
     monkeypatch.setattr(firmware_cli, "build_device", lambda host, *args, **kwargs:
                         SimpleNamespace(name=host.name, close=lambda: None))
     fast_printed = Event()

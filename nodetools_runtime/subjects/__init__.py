@@ -5,16 +5,29 @@ output lines (already prefixed with the node name), so the report layer just
 prints them.
 """
 
-from . import bios, boot, bootorder, eventlog, inventory, macs, netboot, power, vm
+from ..errors import CapUnsupported
+from . import bios, boot, eventlog, inventory, netboot, power, vm
+
+
+def bootorder(device, action, options):
+    return device.odm.bootorder(device, action)
+
+
+def macs(device, action, options):
+    lines = device.odm.macs(device, action)
+    if not lines:
+        raise CapUnsupported("BMC did not expose compute tray MAC addresses")
+    return lines
+
 
 HANDLERS = {
     "power": power.collect,
     "eventlog": eventlog.collect,
     "inventory": inventory.collect,
     "boot": boot.collect,
-    "bootorder": bootorder.collect,
+    "bootorder": bootorder,
     "netboot": netboot.collect,
-    "macs": macs.collect,
+    "macs": macs,
     "bios": bios.collect,
     "vm": vm.collect,
 }

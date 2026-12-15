@@ -9,7 +9,6 @@ chassis IDs are discovered from the BMC. Readings use the vendor's Redfish shape
 import math
 
 from ..config import DEFAULT_CHASSIS
-from ..ladder import first
 from . import common
 
 _PSU_NAME_HINTS = ("psu", "hsc", "pwr", "power supply")
@@ -344,7 +343,7 @@ def collect(device):
     adapter = getattr(device, "odm", None)
     if (legacy_slots and getattr(adapter, "psu_scoped_fallback", False)
             and device.vars.get("chassis_id") in (None, legacy_slots[0])):
-        return first(steps, default=[])
+        return common.first(steps, default=[])
     direct = getattr(adapter, "psu_read_sensors", ())
     expected = getattr(adapter, "psu_sensor_chassis", None)
     details = getattr(getattr(device, "options", None), "details", False)
@@ -355,7 +354,7 @@ def collect(device):
             if not selected or all(chassis == selected for chassis, _, _ in direct):
                 steps.append(("oem_sensor_collection", lambda: _from_direct_sensors(
                     device, direct, use_collection=True)))
-                return first(steps, default=[])
+                return common.first(steps, default=[])
     if expected:
         selected = device.vars.get("chassis_id")
         if selected:
@@ -382,4 +381,4 @@ def collect(device):
         ("sensors", lambda: _from_sensors(device)),
         ("ipmi", lambda: _from_ipmi(device)),
     ]
-    return first(steps, default=[])
+    return common.first(steps, default=[])

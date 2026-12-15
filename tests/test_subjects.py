@@ -338,7 +338,7 @@ def test_bootorder_base_quoted_and_expanded():
             "Boot": {"BootOrder": ["Boot0002", "Boot0001"]}
         },
     }
-    lines = bootorder.collect(_device(redfish=FakeRedfish(data)), None, None)
+    lines = bootorder(_device(redfish=FakeRedfish(data)), None, None)
     assert lines == [
         'cp-01: "Boot0002"\t"UEFI Shell"\t"VenHw(abcd)"',
         'cp-01: "Boot0001"\t"UEFI PXE"\t"PciRoot(0x16)/MAC(A088C2123456,0x1)"',
@@ -357,7 +357,7 @@ def test_bootorder_ami_comma_unquoted():
         },
     }
     device = _device(redfish=FakeRedfish(data), odm=Ami())
-    assert bootorder.collect(device, None, None) == ["cp-01: Boot0001,PXE,p"]
+    assert bootorder(device, None, None) == ["cp-01: Boot0001,PXE,p"]
 
 
 def test_bootorder_dell_two_fields():
@@ -373,7 +373,7 @@ def test_bootorder_dell_two_fields():
         },
     }
     device = _device(redfish=FakeRedfish(data), odm=Dell())
-    assert bootorder.collect(device, None, None) == ["cp-01: Boot0001,NIC PXE"]
+    assert bootorder(device, None, None) == ["cp-01: Boot0001,NIC PXE"]
 
 
 def test_lenovo_nvl_bootorder_resolves_names_and_preserves_unknown_references():
@@ -399,7 +399,7 @@ def test_lenovo_nvl_bootorder_resolves_names_and_preserves_unknown_references():
         },
     })
     device = _device(redfish=rf, odm=LenovoNvl())
-    assert bootorder.collect(device, None, None) == [
+    assert bootorder(device, None, None) == [
         "cp-01: Boot0002  UEFI PXE IPv4  PciRoot(0x0)/MAC(A088C2123456,0x1)/IPv4()",
         "cp-01: Boot000A",
         "cp-01: Boot0001  UEFI Shell",
@@ -435,7 +435,7 @@ def test_lenovo_nvl_macs_reports_vendor_model_and_link_from_linked_hardware():
         card: {"PartNumber": "900-9D3B6-00CN-PA0  "},
     })
     device = _device(redfish=rf, odm=LenovoNvl())
-    rows = macs.collect(device, None, None)
+    rows = macs(device, None, None)
     assert rows == [
         f"cp-01: EthernetInterface0,{address}  vendor=NVIDIA  model=NVIDIA BlueField-3  "
         "link=LinkDown  speed=100 Gbps  port=0  part=900-9D3B6-00CN-PA0",
@@ -444,7 +444,7 @@ def test_lenovo_nvl_macs_reports_vendor_model_and_link_from_linked_hardware():
     ]
 
     rf.data[function]["Ethernet"]["PermanentMACAddress"] = "02:00:00:00:00:09"
-    assert macs.collect(device, None, None)[0] == (
+    assert macs(device, None, None)[0] == (
         f"cp-01: EthernetInterface0,{address}  vendor=N/A  model=N/A  "
         "link=LinkUp  speed=N/A  port=N/A"
     )
@@ -464,7 +464,7 @@ def test_macs_base_uses_boot_options_for_compute_only():
         bmc: {"Members": [{"@odata.id": bmc + "/eth0"}]},
         bmc + "/eth0": {"Id": "eth0", "MACAddress": "AA:BB:CC:DD:EE:FF"},
     }
-    lines = macs.collect(_device(odm=oem.get("gb200"), redfish=FakeRedfish(data)), None, None)
+    lines = macs(_device(odm=oem.get("gb200"), redfish=FakeRedfish(data)), None, None)
     assert lines == [
         "cp-01:OS Boot0001 A0:88:C2:12:34:56 PciRoot(0x16)/Pci(1|0)",
     ]
@@ -629,7 +629,7 @@ def test_aivres_bootorder_sorts_by_number():
         }
     }
     device = _device(redfish=FakeRedfish(data), odm=Aivres())
-    assert bootorder.collect(device, None, None) == [
+    assert bootorder(device, None, None) == [
         "cp-01: 1,A,p1",
         "cp-01: 2,B,p2",
     ]
@@ -705,7 +705,7 @@ def test_compal_macs_reads_system_only():
         bmc_eth + "/b0": {"Id": "b0", "MACAddress": "11:22:33:44:55:66"},
     }
     device = _device(redfish=FakeRedfish(data), odm=Compal())
-    assert macs.collect(device, None, None) == [
+    assert macs(device, None, None) == [
         "cp-01: eth0\tAA:BB:CC:DD:EE:FF\tPciRoot",
     ]
 
@@ -724,7 +724,7 @@ def test_netweb_bootorder_system_0():
         },
     }
     device = _device(redfish=FakeRedfish(data), odm=Netweb())
-    assert bootorder.collect(device, None, None) == ["cp-01: Boot0001,PXE,p"]
+    assert bootorder(device, None, None) == ["cp-01: Boot0001,PXE,p"]
 
 
 def test_netweb_eventlog_sensor_number():
@@ -1152,11 +1152,11 @@ def test_dgx_blackwell_bootorder_uses_active_order_before_settings(product):
     device = _device(redfish=rf)
     device.identity = {"manufacturer": "NVIDIA", "model": product}
     device.odm = oem.for_device(device)
-    assert bootorder.collect(device, None, None) == [
+    assert bootorder(device, None, None) == [
         "cp-01: 000F,PXE IPv4,network", "cp-01: 0004,Local disk,disk",
     ]
     rf.data[active]["Boot"]["BootOrder"] = ["Boot0004", "Boot000F"]
-    assert bootorder.collect(device, None, None)[0] == "cp-01: 0004,Local disk,disk"
+    assert bootorder(device, None, None)[0] == "cp-01: 0004,Local disk,disk"
     assert not rf.posts and not rf.patches
 
 
@@ -1183,8 +1183,8 @@ def test_generic_nvl_reads_boot_bios_and_macs():
     device.odm = oem.for_device(device)
     assert bios.collect(device, None, None) == ['cp-01: Mode="Default"']
     assert bios.collect(device, "pending", None) == ['cp-01: Mode="Custom"']
-    assert bootorder.collect(device, None, None) == ["cp-01: Boot0002", "cp-01: Boot0001"]
-    assert macs.collect(device, None, None) == ["cp-01: eth0,00:11:22:33:44:55"]
+    assert bootorder(device, None, None) == ["cp-01: Boot0002", "cp-01: Boot0001"]
+    assert macs(device, None, None) == ["cp-01: eth0,00:11:22:33:44:55"]
     assert not rf.posts and not rf.patches
 
 
@@ -1323,7 +1323,7 @@ def test_kr9288_host_mac_from_network_device_function():
         functions: {"Members": [{"@odata.id": function}]},
         function: {"Id": "eth0", "Ethernet": {"PermanentMACAddress": "00:11:22:33:44:55"}},
     })
-    rows = macs.collect(_device(redfish=rf, odm=KaytusKr9288()), None, None)
+    rows = macs(_device(redfish=rf, odm=KaytusKr9288()), None, None)
     assert len(rows) == 1 and "00:11:22:33:44:55" in rows[0]
 
 

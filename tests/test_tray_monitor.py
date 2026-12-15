@@ -53,7 +53,7 @@ class TrayMonitor(unittest.TestCase):
 
     def test_csv_rounding(self):
         import io
-        from nodetools_runtime.monitor_report import TrayCSV
+        from nodetools_runtime.report import TrayCSV
         stream = io.StringIO()
         values = [26.5, 1778.711656, None, 0, 33897]
         rows = [dict(kind=f[0], value=v) for f, v in zip(mon.FIELDS, values)]
