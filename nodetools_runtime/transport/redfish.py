@@ -89,7 +89,8 @@ class Redfish:
     def _debug_request(self, method, url, body=None, headers=None, follow_redirects=False):
         if not self.debug_label:
             return
-        parsed = urlsplit(url)
+        from .redact import safe_value
+        parsed = urlsplit(safe_value(url))
         auth = self._session.auth
         if not auth and parsed.username is not None:
             auth = (unquote(parsed.username), unquote(parsed.password or ""))
@@ -99,20 +100,19 @@ class Redfish:
             argv.append("-k")
         argv.append("-s")
         if auth:
-            user, password = auth
-            argv.extend(["--user", "{}:{}".format(user, password or "")])
+            argv.extend(["--user", auth[0].split(":", 1)[0]])
         argv.append("--globoff")
         if follow_redirects:
             argv.append("-L")
         if method != "GET":
             argv.extend(["-X", method])
-        request_headers = {"Accept": "application/json", **(headers or {})}
+        request_headers = {"Accept": "application/json", **safe_value(headers or {})}
         if body is not None:
             request_headers["Content-Type"] = "application/json"
         for key, value in request_headers.items():
             argv.extend(["-H", "{}: {}".format(key, value)])
         if body is not None:
-            argv.extend(["--data-raw", json.dumps(body, allow_nan=False)])
+            argv.extend(["--data-raw", json.dumps(safe_value(body), allow_nan=False)])
         argv.append(url)
         debug(True, "redfish:" + self.debug_label, shlex.join(argv))
 
@@ -127,7 +127,11 @@ class Redfish:
             if isinstance(item, dict):
                 message = {k: item[k] for k in ("MessageId", "Message", "Resolution", "code", "message") if k in item}
                 if message:
-                    self._debug("error", path, json.dumps(message, ensure_ascii=False))
+                    text = json.dumps(message, ensure_ascii=False)
+                    password = (self._session.auth or (None, None))[1]
+                    if password:
+                        text = text.replace(json.dumps(password, ensure_ascii=False)[1:-1], "[redacted]")
+                    self._debug("error", path, text)
 
     def trace_source(self, label, path, field):
         self._debug("source {!r} <-".format(label), path, "field=" + field)
@@ -153,6 +157,8 @@ class Redfish:
         if self._deadline is None:
             return None
         return self._deadline - time.monotonic()
+
+    remaining_seconds = _remaining
 
     def _expired(self):
         remaining = self._remaining()
@@ -295,6 +301,7 @@ class Redfish:
             self.transport_errors += 1
             self._debug("PATCH", path, type(exc).__name__)
             raise TransportError(str(exc)) from exc
+        self.patch_location = getattr(resp, "headers", {}).get("Location")
         self._debug("PATCH", path, "HTTP {}".format(resp.status_code))
         if resp.status_code in (401, 403):
             raise AuthError("PATCH {} returned {}".format(path, resp.status_code))

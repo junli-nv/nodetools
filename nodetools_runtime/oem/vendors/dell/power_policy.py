@@ -68,7 +68,11 @@ def control(device, action, apply):
     if apply and before != target:
         if policy(device) != before:
             raise TransportError("PSU policy changed concurrently")
-        common.require_write_success(ATTR, device.redfish.patch(ATTR, {"Attributes": {KEY: target}}))
-        if policy(device) != target:
-            raise TransportError("PSU policy not confirmed, check nodepsu mode before retrying")
+        def confirmed():
+            current = policy(device)
+            if current not in (before, target):
+                raise TransportError("PSU policy changed concurrently")
+            return current == target
+
+        common.patch_and_confirm(device, ATTR, {KEY: target}, confirmed, inspect_command="nodepsu NODE mode")
     return "{}: {} -> {}".format("confirmed" if apply else "preview", before, target)

@@ -383,6 +383,8 @@ With `-x`, IPMI requests print the exact shell command to stderr.
 
 ### Console (nodeconsole)
 
+Compute acceptance (CAP-CONSOLE) requires a real host serial prompt or output and verified cleanup after Ctrl-] on at least one authorized backend. A BMC shell alone is insufficient. Use `nodeconsole HOST open --console --no-log --no-reconnect` on an available port. This mode skips pre-deactivation. Legacy IPMI open can disconnect another session. IPMI and SSH logs omit local input but may contain remote echoes.
+
 `nodeconsole HGX390` uses IPMI SOL by default. Use `nodeconsole HGX390 --ssh` for a BMC with SSH serial access. SSH connects to the BMC address on port 22 by default. Inventory may set `sol_ssh_host`, `sol_ssh_port`, `sol_ssh_user` and the vendor's `sol_ssh_command`. OpenSSH handles authentication. A normal SSH exit ends the session. With `--console`, the SSH log records output only.
 
 On the tested Supermicro HGX609, run `nodeconsole HGX609 --ssh --console`. At the ATEN SMASH-CLP `->` prompt, enter `start /system1/sol1` to open SOL. Press `Ctrl-]` to detach.
@@ -430,7 +432,7 @@ reachable=$(./nodeping --long cp[01-18] \
 | `--reconnect-attempts` / `--reconnect-delay` | tries/interval (default 3 / 5s) |
 | `--no-cache` | skip the scan-map cache |
 | `--help-full` | Show full help for the current command, including common options hidden in concise help. |
-| `-x`, `--debug` | Available on every command. Show the backend, endpoint, username, plaintext password, and request status on stderr. Every role gets a copyable curl command for each Redfish request, including the full URL, credentials, JSON and ETag headers for writes. Failed reads also show BMC error details. Firmware inventory shows source fields. |
+| `-x`, `--debug` | Backend, endpoint, username and status on stderr. Redfish and IPMI traces omit passwords. Supply credentials separately for replay. Review logs before sharing. |
 
 ## Inventory
 
@@ -719,7 +721,7 @@ Each vendor NVL model owns its full powershelf adaptation independently.
 Source uses `nodetools_runtime/oem/vendors/<vendor>/generic|hgx|nvl`; NVL model
 directories contain `compute_tray`, `nvswitch_tray` and `powershelf`.
 `docs/hardware/<vendor>/<family>/<model>/` colocates BIOS and Redfish evidence.
-Follow the [v1.4 adaptation standard](docs/BMC-ADAPTATION-STANDARD.en.md).
+Follow the [v1.5 adaptation standard](docs/BMC-ADAPTATION-STANDARD.en.md).
 
 
 See [`docs/DEVELOPMENT.en.md`](docs/DEVELOPMENT.en.md) (or the Chinese

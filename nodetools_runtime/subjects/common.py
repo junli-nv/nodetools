@@ -253,3 +253,52 @@ def reset_system(device, system, data, preferred):
         raise CapUnsupported("Redfish did not advertise reset type {}".format("/".join(preferred)))
     require_write_success(target, post(device, target, {"ResetType": chosen}))
     return chosen
+
+
+def patch_and_confirm(device, path, changes, confirmed, *, inspect_command):
+    """Submit once. Poll an advertised task and fresh state within the node budget."""
+    import re
+    import time
+    from ..errors import AuthError
+
+    rf = device.redfish
+    task = None
+    hint = f"check {inspect_command} before retrying"
+    try:
+        reply = patch(device, path, {"Attributes": changes})
+    except AuthError:
+        raise
+    except TransportError as exc:
+        if getattr(exc, "abort_node", False):
+            raise
+        hint = "PATCH response lost, " + hint
+    else:
+        require_write_success(path, reply)
+        status, body = reply
+        if status == 202:
+            task = (body.get("@odata.id") if isinstance(body, dict) else None) or getattr(rf, "patch_location", None)
+            if not isinstance(task, str) or not re.fullmatch(
+                    r"/redfish/v1/(?:TaskService/(?:Tasks|TaskMonitors)|JobService/Jobs|Managers/[\w.-]+/Jobs)/[\w.-]+", task
+            ) or task.rsplit("/", 1)[1] in (".", ".."):
+                raise TransportError("accepted without a verified task URI, " + hint)
+
+    for attempt in range(25):
+        if task:
+            code, data = rf.get_raw(task, follow_redirects=False)
+            if code not in (200, 202, 204) or (isinstance(data, dict) and "error" in data):
+                raise TransportError("cannot confirm asynchronous task, " + hint)
+            data = data if isinstance(data, dict) else {}
+            state = data.get("TaskState") or data.get("JobState")
+            if state in ("Exception", "Killed", "Cancelled", "Canceled", "Failed", "Interrupted", "CompletedWithErrors") or data.get("TaskStatus") == "Critical":
+                raise TransportError("asynchronous task failed, " + hint)
+            if state == "Completed" or ("/TaskMonitors/" in task and code in (200, 204) and not state):
+                task = None
+        if not task and confirmed():
+            return
+        if attempt == 24:
+            break
+        seconds = getattr(rf, "remaining_seconds", lambda: None)()
+        if isinstance(seconds, (float, int)) and seconds <= 5:
+            break
+        time.sleep(5)
+    raise TransportError(("task still pending, " if task else "configuration not confirmed, ") + hint)

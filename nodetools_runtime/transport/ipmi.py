@@ -23,9 +23,11 @@ _FALLBACK_TOOL = "/cm/local/apps/ipmitool/1.8.19/ipmitool"
 def debug_ipmi_command(label, argv, *, password_env=None):
     if not label:
         return
-    command = shlex.join(argv)
-    if password_env is not None:
-        command = "IPMI_PASSWORD=" + shlex.quote(password_env) + " " + command
+    safe = list(argv)
+    if "-P" in safe:
+        index = safe.index("-P")
+        safe[index:index + 2] = ["-E"]
+    command = shlex.join(safe)
     debug(True, "ipmi:" + label, command)
 
 

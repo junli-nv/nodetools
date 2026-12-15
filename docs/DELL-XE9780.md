@@ -15,7 +15,7 @@
 | nodeipmi.dell | `nodebmc NODE ipmi` | 之前在一台启用并验证，保留原权限，不强制 PrivLimit 4 |
 | nodemacs.dell | `nodemacs` | 回放 4 个以太网地址 |
 | nodemon.dell | `nodemon`、`--psu-mode`、`trace`、`history`、`average` | 保留 GPU_W。trace 实测每台 127 条。history 返回温度统计，不自动导出 CSV。average 依赖 OME-PMP，现场样本未发现报告 |
-| nodenetboot.dell | `nodenetboot` | 只读列表有回放。旧固定槽位设置与电源动作未验收，勿以 net 动作试探 |
+| nodenetboot.dell | `nodenetboot` | 只读列表有回放。已删除旧固定槽位 net 分支及关联电源动作 |
 | nodepsu.dell | `nodepsu`、`--details`、`mode`、`rs` | rs 为 mode 别名。max 关闭冗余，nm 为 PSU 冗余，failover 为 A/B 电网冗余。三者默认预览，单节点加 `--apply` 才写入，写入仅模拟 |
 | nodetemp.dell | `nodetemp`、`nodeinlet` | 进出风和 CPU 温度有回放 |
 | nodeuser.dell | `nodeos NODE bmc listuser` | 账号管理走 OS 入口。没有自动把固定槽位 9 提升为管理员 |
@@ -45,3 +45,7 @@ system_model=PowerEdge XE9780
 ```
 
 组中还需列出实际节点。两台样本的 nodemacs 对比中，GET 从 6 次降至 1 次，耗时分别由 7.57 秒降至 2.92 秒、1.21 秒降至 0.36 秒，四行输出完全一致。现场 inventory.ini 未调整。
+
+## 串口验收
+
+`nodeconsole` 属于必验项 CAP-CONSOLE。实测 IPMI SOL 建连成功，18 秒内未识别到主机提示，Ctrl-] 本地退出码为 0。主机输出与远端会话释放仍待确认。整机认证待完成。仅有 SSH 登录、SOL 配置或模拟测试均不足以通过。

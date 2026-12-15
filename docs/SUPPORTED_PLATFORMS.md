@@ -133,6 +133,8 @@ status, Redfish and IPMI power status, fan, PSU, CPU and air temperature reads
 on one system. The Dell enable operation was exercised via Redfish separately.
 CLI changes and disable use offline tests.
 
+Mandatory CAP-CONSOLE remains pending. IPMI SOL connected. No host prompt was identified within 18 seconds. Ctrl-] exited locally with code 0. Host output and remote session release still require verification.
+
 One standard capture includes the host and HGX resources. Direct-read certification
 covers fans, PSUs, temperature, inlet, Ethernet MACs and monitoring.
 See `certified-reads.json` for the exact scope. Tests simulate missing GPU power.

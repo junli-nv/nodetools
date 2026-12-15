@@ -200,6 +200,8 @@ Of 1,960 devices, 1,645 reported identity and firmware. Nine racks with 315 devi
 
 ## Dell PowerEdge XE9780
 
+2026-12-15 · XE9780 · 9/9 · nodefan 180 RPM readings (3.699 s), nodepsu 108 PSU readings (3.901 s). CAP-CONSOLE IPMI SOL connected. No host prompt was identified within 18 seconds. Ctrl-] exited locally with code 0. Host output and remote session release still require verification.
+
 iDRAC 1.30.60.52, BIOS 1.9.16. The standard capture contains 248 resource records, including a collection of 127 host sensors. All 22 read replays matched live row counts, including 85 firmware entries. The sample has four Ethernet MACs and eight separate InfiniBand ports. HGX returned 24 readings across eight GPUs.
 
 Ten-node nodemon fell from 15.43 s to 5.78–6.22 s with GPU power on nine nodes. BIOS reads with known identity took 1.74–1.92 s. Ten-node audits returned 200 fans in 4.69 s and 120 PSUs in 4.45 s.

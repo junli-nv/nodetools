@@ -208,6 +208,8 @@ eventlog 的 BMC/HMC 带 `[BMC]`/`[HMC]` 前缀），`report.render` 检测到�
 
 ## 4d. 控制台（nodeconsole）
 
+计算节点必验 CAP-CONSOLE。至少用一种获准的后端看到真实主机串口提示或输出，按 Ctrl-] 退出并确认会话已释放。仅登录 BMC 不算通过。在空闲端口使用 `nodeconsole HOST open --console --no-log --no-reconnect`，该模式不预先断开会话。旧版 IPMI open 可能断开他人连接。IPMI 和 SSH 日志不直接记录键盘输入，远端回显仍可能包含敏感信息。
+
 `nodeconsole --ssh` 用 OpenSSH 连接 BMC 上的串口入口，并沿用单节点和 pty 会话规则。
 
 `nodeconsole` 不在 `SENSOR_COMMANDS`/`INFO_COMMANDS` 里，而是 `arguments` 里的独立
@@ -247,7 +249,7 @@ eventlog 的 BMC/HMC 带 `[BMC]`/`[HMC]` 前缀），`report.render` 检测到�
 
 ### BMC 机型适配规范
 
-规范正文以 [BMC 机型接入与适配标准 v1.4](BMC-ADAPTATION-STANDARD.md) 为准，覆盖新增机型、已有实现整理、公共优化及固件复核。每次按条目使用 [检查表](NEW-MODEL-CHECKLIST.md) 和 [空白模板](templates/new-model-onboarding.md)。实现、自动回归、只读/控制实机及物理批量分别验收；默认核查只读，电源默认仅查状态。厂商实现细节保留在本指南和代码中，不重复维护另一套门槛。
+规范正文以 [BMC 机型接入与适配标准 v1.5](BMC-ADAPTATION-STANDARD.md) 为准，覆盖新增机型、已有实现整理、公共优化及固件复核。每次按条目使用 [检查表](NEW-MODEL-CHECKLIST.md) 和 [空白模板](templates/new-model-onboarding.md)。实现、自动回归、只读/控制实机及物理批量分别验收；默认核查只读，电源默认仅查状态。厂商实现细节保留在本指南和代码中，不重复维护另一套门槛。
 
 后续新增、整改与重构必须遵循厂商优先组织及[整改计划](BMC-ADAPTATION-PLAN.md)：NVL 按 GB200/GB300 展开三个角色，迁移前后核对覆盖、兼容和全部已有样本回归。
 
@@ -274,7 +276,7 @@ eventlog 的 BMC/HMC 带 `[BMC]`/`[HMC]` 前缀），`report.render` 检测到�
 
 ### 公共框架与厂商适配
 
-按标准 v1.4 的 LAYER-01、DATA-01、INVENTORY-01 执行：共用层不放厂商实现，powershelf 按机型独立；资料统一到 docs/hardware/，库存示例只有 inventory.example.ini。
+按标准 v1.5 的 LAYER-01、DATA-01、INVENTORY-01 执行：共用层不放厂商实现，powershelf 按机型独立；资料统一到 docs/hardware/，库存示例只有 inventory.example.ini。
 
 
 - **公共层定义兼容性契约。** 命令派发、适配器基类、共享传输和数据模型构成框架。
@@ -901,11 +903,12 @@ NVSwitch 和 Power Shelf 选至少一台代表设备，各跑一遍适用的只�
 | --- | --- | ---: | ---: |
 | Supermicro SYS-822GS-NB3RT | 01.07.04.00、01.12.02.03、01.12.05.00 | 6 / 1 | 2 |
 | Aivres/KAYTUS KR9288-X3-A0-F0-01 | 2.03.ee、2.03.ef | 12 / 30 | 1 |
+| Dell PowerEdge XE9780 | 1.30.60.52 | 4 / 1 | 4 |
 
 Supermicro 使用系统 EthernetInterfaces，Aivres/KAYTUS 使用机箱 NetworkAdapters 的端口及设备功能。
-每个固件组合的 GET 顺序、读数和脱敏 fixture 见 `certified-reads.json`。这两款 B300 可以用
+每个固件组合的 GET 顺序、读数和脱敏 fixture 见 `certified-reads.json`。这三款 B300 可以用
 inventory 中经 BMC 核对的 `system_model` 启用机型直读，参见 `inventory.example.ini`。
-其余机型的计算托盘 Redfish MAC 仍待验收。
+Dell 标准配置核对槽位 1 和 6 的四个端口。布局变化时交叉核对物理端口，拒绝无效或重复 MAC。SEL 必须读完所有分页。BIOS 和 PSU 写入仅提交一次，检查异步任务并回读目标值。
 
 BCM 实际库存覆盖 254 台已识别节点。批量风扇与 PSU 各有 253 台通过完整性检查。
 HGX169 的 6 个风扇读数都标为 Absent，HGX613 的 BMC 只报告 5 个 PSU；单独复测结果一致。
@@ -1180,6 +1183,10 @@ HPE DL380/iLO 6 v1.80 实测：开关 PATCH 返回 InterfaceDisabledResetRequire
 - 入库只保留有复用价值的脱敏资料、范围清单、校验和及可执行回放；来源、原始响应和敏感内容保留于受限记录。归档与相应代码、文档、测试一起提交推送，不把本应本次解决的漏采反复留给用户。
 
 ## nodemon 五项批量巡检与 SMC 实机验证
+
+XE9780 默认四次 GET，输出八列 CSV。`--psu-mode` 增加两次 GET，追加 PSU_MODE、PSU_HEALTH 和 PSU_STATE。
+
+`System.Embedded.1/Sensors/InletTemp`, `System.Embedded.1/Sensors/SystemBoardPwrConsumption`, `HGX_Chassis_0/Sensors/HGX_Chassis_0_TotalGPU_Power_0`, `System.Embedded.1/ThermalSubsystem/Fans?$expand=*($levels=1)`
 
 所有厂商统一使用八列 CSV。修改采集或输出后，必须通过 tests/test_published_redfish_archives.py 对每份 compute 快照运行 nodemon CLI，核对表头、五项整数或 NA、退出码和错误输出。不得按 layout 或已有认证过滤。Wistron GB300 固件 01.05.26.0305 使用四次 GET，依次读取进风、整机、GPU 总功耗和展开的 16 路风扇。JSON 和严格回放保留 HSC 分路数据。
 

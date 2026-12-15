@@ -214,7 +214,7 @@ def test_redfish_debug_shows_connection_status_and_path(monkeypatch, capsys):
         captured = capsys.readouterr()
         assert captured.out == ""
         assert captured.err.splitlines() == [
-            "[redfish:shelf-01] curl -k -s --user private-user:private-password --globoff -L -H 'Accept: application/json' 'https://example.test/redfish/v1/Systems?secret=private-query'",
+            "[redfish:shelf-01] curl -k -s --user private-user --globoff -L -H 'Accept: application/json' 'https://example.test/redfish/v1/Systems?secret=[redacted]'",
             "[redfish:shelf-01] GET '/redfish/v1/Systems' HTTP 200",
             "[redfish:shelf-01] source 'FW_PMC' <- '/redfish/v1/Systems' field=Version",
         ]
@@ -222,7 +222,7 @@ def test_redfish_debug_shows_connection_status_and_path(monkeypatch, capsys):
         client.close()
 
 
-def test_command_backend_debug_shows_credentials(monkeypatch, capsys):
+def test_command_backend_debug_hides_passwords(monkeypatch, capsys):
     from types import SimpleNamespace
 
     from nodetools_runtime import console
@@ -245,10 +245,11 @@ def test_command_backend_debug_shows_credentials(monkeypatch, capsys):
     assert output.out == ""
     assert "[ipmi:tray-01] ipmitool chassis exit=0" in output.err
     assert "[racadm:tray-01] get exit=0" in output.err
-    credentials = f"address={target!r} user={auth[0]!r} password={auth[1]!r}"
-    assert "[ipmi:tray-01] ipmitool -I lanplus -H bmc.example.test -U private-user -P private-password -N 2 -R 1 chassis status" in output.err
+    credentials = f"address={target!r} user={auth[0]!r}"
+    assert auth[1] not in output.err
+    assert "[ipmi:tray-01] ipmitool -I lanplus -H bmc.example.test -U private-user -E -N 2 -R 1 chassis status" in output.err
     assert f"[racadm:tray-01] get {credentials}" in output.err
-    assert "[ipmi:tray-01] ipmitool -I lanplus -H bmc.example.test -U private-user -P private-password -C 17 -N 5 -R 5 sol activate usesolkeepalive" in output.err
+    assert "[ipmi:tray-01] ipmitool -I lanplus -H bmc.example.test -U private-user -E -C 17 -N 5 -R 5 sol activate usesolkeepalive" in output.err
     assert "payload" not in output.err
 
 
@@ -308,12 +309,13 @@ def test_ipmi_debug_command_matches_actual_power_argv(use_env, password, monkeyp
     assert client.power("status").strip() == "Chassis Power is on"
     line = capsys.readouterr().err.splitlines()[0]
     args = shlex.split(line.removeprefix("[ipmi:tray-01] "))
+    assert "-E" in args and "-P" not in args and "IPMI_PASSWORD=" not in line
     if use_env:
-        assert args.pop(0) == "IPMI_PASSWORD=" + password
-        assert "-E" in args
+        assert args == launched[0]
     else:
-        assert args[args.index("-P") + 1] == password
-    assert args == launched[0]
+        pos = launched[0].index("-P")
+        assert launched[0][pos + 1] == password
+        assert args == launched[0][:pos] + ["-E"] + launched[0][pos + 2:]
     assert args[-2:] == ["power", "status"]
 
 

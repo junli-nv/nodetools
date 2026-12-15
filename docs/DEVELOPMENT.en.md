@@ -238,6 +238,8 @@ Redfish transport supports request headers; preserve ETag and required precondit
 
 ## 4d. Console (nodeconsole)
 
+Compute acceptance (CAP-CONSOLE) requires a real host serial prompt or output and verified cleanup after Ctrl-] on at least one authorized backend. A BMC shell alone is insufficient. Use `nodeconsole HOST open --console --no-log --no-reconnect` on an available port. This mode skips pre-deactivation. Legacy IPMI open can disconnect another session. IPMI and SSH logs omit local input but may contain remote echoes.
+
 `nodeconsole --ssh` opens the BMC serial endpoint with OpenSSH using the same single-node and PTY session rules.
 
 `nodeconsole` is not part of `SENSOR_COMMANDS`/`INFO_COMMANDS`; it is a dedicated
@@ -284,7 +286,7 @@ before the info-command check). `console.py` depends only on `transport` and
 
 ### BMC model adaptation standard
 
-Normative requirements live in the [BMC adaptation standard v1.4](BMC-ADAPTATION-STANDARD.en.md) for new models, existing cleanup, shared optimizations and firmware review. Use the [checklist](NEW-MODEL-CHECKLIST.en.md) and [blank template](templates/new-model-onboarding.en.md) by clause. Separate implementation, automated, read/control hardware and physical bulk acceptance. Default inspection is read-only; power defaults to state queries only. Keep implementation details here and in code rather than duplicating gates.
+Normative requirements live in the [BMC adaptation standard v1.5](BMC-ADAPTATION-STANDARD.en.md) for new models, existing cleanup, shared optimizations and firmware review. Use the [checklist](NEW-MODEL-CHECKLIST.en.md) and [blank template](templates/new-model-onboarding.en.md) by clause. Separate implementation, automated, read/control hardware and physical bulk acceptance. Default inspection is read-only; power defaults to state queries only. Keep implementation details here and in code rather than duplicating gates.
 
 Future additions, remediation and refactoring must follow vendor-first organization and the [migration plan](BMC-ADAPTATION-PLAN.en.md): NVL GB200/GB300 each account for all three roles, with compatibility, coverage and existing-sample replay gates.
 
@@ -309,7 +311,7 @@ Follow [ARCH-01](BMC-ADAPTATION-STANDARD.en.md#ARCH-01), [LAYER-01](BMC-ADAPTATI
 
 ### Shared framework and vendor adapters
 
-Follow standard v1.4 LAYER-01, DATA-01 and INVENTORY-01. Keep vendor implementation out of common layers; powershelf is model-local. Use docs/hardware/ and the single inventory.example.ini.
+Follow standard v1.5 LAYER-01, DATA-01 and INVENTORY-01. Keep vendor implementation out of common layers; powershelf is model-local. Use docs/hardware/ and the single inventory.example.ini.
 
 
 - **The shared layer defines the compatibility contract.** Command dispatch,
@@ -1032,13 +1034,13 @@ Only BMC access is required, so run this check before OS deployment.
 | --- | --- | ---: | ---: |
 | Supermicro SYS-822GS-NB3RT | 01.07.04.00, 01.12.02.03, 01.12.05.00 | 6 / 1 | 2 |
 | Aivres/KAYTUS KR9288-X3-A0-F0-01 | 2.03.ee, 2.03.ef | 12 / 30 | 1 |
+| Dell PowerEdge XE9780 | 1.30.60.52 | 4 / 1 | 4 |
 
 Supermicro reads system EthernetInterfaces. Aivres/KAYTUS reads ports and
 device functions from chassis NetworkAdapters. See `certified-reads.json` for
 per-firmware request sequences, row counts and sanitized fixtures. Set the
-BMC-verified `system_model` in inventory for direct reads on these two
-models. See `inventory.example.ini`. Compute tray MAC collection via
-Redfish on other models is pending hardware validation.
+BMC-verified `system_model` in inventory for direct reads on these three
+models. See `inventory.example.ini`. Dell checks four ports in slots 1 and 6. Cross-check physical ports on layout changes and reject invalid or duplicate MACs. Follow all SEL pages. Submit BIOS and PSU changes once, check asynchronous tasks and read back the target values.
 
 The BCM inventory contains 254 confirmed nodes. Fan and PSU completeness
 checks each passed on 253 nodes. HGX169 reported Absent for all six fan
@@ -1373,6 +1375,10 @@ Collect evidence to support the requested development, diagnosis and reproducibl
 - Publish only reusable sanitized evidence, scope manifests, checksums and executable replays. Keep provenance, raw responses and sensitive material restricted. Commit/push evidence with its code, documentation and tests rather than repeatedly leaving avoidable recollection to the user.
 
 ## Five-metric nodemon reads
+
+XE9780 uses four GETs under `/redfish/v1/Chassis/` for eight CSV columns. `--psu-mode` adds two GETs for PSU_MODE, PSU_HEALTH and PSU_STATE.
+
+`System.Embedded.1/Sensors/InletTemp`, `System.Embedded.1/Sensors/SystemBoardPwrConsumption`, `HGX_Chassis_0/Sensors/HGX_Chassis_0_TotalGPU_Power_0`, `System.Embedded.1/ThermalSubsystem/Fans?$expand=*($levels=1)`
 
 All vendors use eight CSV columns. After collector or output changes, run the nodemon CLI on every compute snapshot via tests/test_published_redfish_archives.py. Check the header, five rounded values or NA, exit status and stderr. Never filter by layout or existing certifications. Wistron GB300 firmware 01.05.26.0305 uses four GETs for inlet, node power, total GPU power and 16 expanded fans in order. JSON and strict replay retain individual HSC readings.
 

@@ -16,24 +16,6 @@ _SQUEEZE = re.compile(r"\s+")
 
 _SYSTEM = "/redfish/v1/Systems/System.Embedded.1"
 _IFACE = _SYSTEM + "/EthernetInterfaces/"
-_NET_PXE = (
-    ("set", "BIOS.NetworkSettings.NumberOfPxeDevices", "4"),
-    ("set", "BIOS.NetworkSettings.PxeDev1EnDis", "Enabled"),
-    ("set", "BIOS.NetworkSettings.PxeDev2EnDis", "Enabled"),
-    ("set", "BIOS.NetworkSettings.PxeDev3EnDis", "Disabled"),
-    ("set", "BIOS.NetworkSettings.PxeDev4EnDis", "Disabled"),
-    ("set", "BIOS.PxeDev1Settings.PxeDev1Interface", "NIC.Slot.6-1-1"),
-    ("set", "BIOS.PxeDev2Settings.PxeDev2Interface", "NIC.Slot.6-2-1"),
-    ("set", "BIOS.NetworkSettings.HttpDev1EnDis", "Disabled"),
-    ("set", "BIOS.NetworkSettings.HttpDev2EnDis", "Disabled"),
-    ("set", "BIOS.NetworkSettings.HttpDev3EnDis", "Disabled"),
-    ("set", "BIOS.NetworkSettings.HttpDev4EnDis", "Disabled"),
-    ("jobqueue", "create", "BIOS.Setup.1-1", "-r", "pwrcycle", "-s", "TIME_NOW", "-e", "TIME_NA"),
-    ("set", "iDRAC.ServerBoot.FirstBootDevice", "PXE"),
-    ("set", "iDRAC.ServerBoot.BootOnce", "Disabled"),
-    ("serveraction", "powerup"),
-    ("jobqueue", "view"),
-)
 
 
 class Dell(Oem):
@@ -111,13 +93,14 @@ class Dell(Oem):
             text = self._clear_one(device, _SEL + "/Actions/LogService.ClearLog")
             return ["{}: {}".format(device.name, text)] if text else []
         lines = []
-        for entry in common.entries(device, _SEL + "/Entries"):
+        for entry in common.entries(device, _SEL + "/Entries", require_members=True):
             row = "{} {} {}".format(
-                entry.get("Created", ""),
-                entry.get("Severity", ""),
-                entry.get("Message", ""),
+                entry.get("Created") or "NA",
+                entry.get("Severity") or "NA",
+                entry.get("Message") or "NA",
             )
-            lines.append(_SQUEEZE.sub(" ", row).strip())
+            ident = entry.get("MessageId") or entry.get("Id")
+            lines.append(_SQUEEZE.sub(" ", row).strip() + (f" [SEL {ident}]" if ident else ""))
         return ["{}: {}".format(device.name, line) for line in lines]
 
     # -- boot-family overrides ------------------------------------------
@@ -145,21 +128,6 @@ class Dell(Oem):
         ]
 
     def netboot(self, device, action):
-        if action == "mac":
-            rows = self._iface_rows(
-                device, _IFACE, ("Id", "MACAddress", "UefiDevicePath")
-            )
-            return [self._label(device, row) for row in rows]
-        if action == "net":
-            lines = []
-            for command in _NET_PXE:
-                out = self._racadm(device, *command)
-                lines.extend(
-                    self._label(device, line)
-                    for line in out.splitlines()
-                    if line.strip()
-                )
-            return lines
         lines = []
         for index in range(1, 5):
             endis = self._racadm_field(

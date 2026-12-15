@@ -261,3 +261,67 @@ def test_sensor_trace(policy_device):
     data["Members"].pop()
     with pytest.raises(TransportError):
         dell.XE9780.diagnostic_read(d, "trace")
+
+
+@pytest.mark.parametrize("bad", ["00:00:00:00:00:00", "FF:FF:FF:FF:FF:FF", "missing"])
+def test_incomplete_ethernet(monkeypatch, bad):
+    runner, host, t = replay(next(r for r in CASES if r["capability"] == "macs"), monkeypatch)
+    data = t.records[dell.MACS]["body"]
+    if bad == "missing":
+        data["Members"].pop()
+        data["Members@odata.count"] -= 1
+    else:
+        data["Members"][0]["MACAddress"] = bad
+    result = runner._one(host)
+    assert result["error"] and not result["lines"]
+    if bad == "missing":
+        assert "physical Ethernet ports" in result["error"]
+
+
+def test_dell_sel_paging():
+    from nodetools_runtime.oem.vendors.dell.hgx import Dell, _SEL
+    path = _SEL + "/Entries"
+    pages = {path: {"Members": [{"Id": "1", "Message": "first"}],
+                    "Members@odata.count": 2, "Members@odata.nextLink": path + "?$skip=1"},
+             path + "?$skip=1": {"Members": [{"Id": "2", "Message": "second"}]}}
+    d = SimpleNamespace(name="node", redfish=Mock())
+    d.redfish.get.side_effect = pages.get
+    assert Dell().eventlog(d, None) == ["node: NA NA first [SEL 1]", "node: NA NA second [SEL 2]"]
+    pages[path]["Members@odata.count"] = 3
+    with pytest.raises(TransportError, match="incomplete"):
+        Dell().eventlog(d, None)
+
+
+@pytest.mark.parametrize("outcome", ["lost", "slow", "failed", "conflict", "budget", "unsafe"])
+def test_write_confirmation(monkeypatch, outcome):
+    from nodetools_runtime.subjects.common import patch_and_confirm
+    rf, check = Mock(), Mock(side_effect=[False, True])
+    d = SimpleNamespace(redfish=rf)
+    waits = []
+    monkeypatch.setattr("time.sleep", waits.append)
+    rf.remaining_seconds.return_value = 2 if outcome == "budget" else 180
+    rf.patch_location = "/redfish/v1/TaskService/Tasks/123"
+    rf.patch.return_value = 202, {}
+    rf.get_raw.side_effect = [(200, {"TaskState": "Running"}),
+                              (200, {"TaskState": "Completed"})]
+    if outcome == "lost":
+        rf.patch.side_effect = TransportError("connection lost")
+    elif outcome == "failed":
+        rf.get_raw.side_effect = [(200, {"TaskState": "Exception"})]
+    elif outcome == "conflict":
+        rf.patch.return_value = 412, {}
+    elif outcome == "unsafe":
+        rf.patch_location = "https://example.invalid/tasks/1"
+
+    def submit():
+        patch_and_confirm(d, "/settings", {"flag": True}, check, inspect_command="status")
+
+    if outcome in ("slow", "lost"):
+        submit()
+        assert check.call_count == 2
+        assert waits == [5] * (2 if outcome == "slow" else 1)
+    else:
+        with pytest.raises(TransportError):
+            submit()
+        assert not waits and not check.called
+    assert rf.patch.call_count == 1

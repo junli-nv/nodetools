@@ -516,6 +516,12 @@ def build_parser():
   status   Read fan sensors (default).
   check    Show per-fan health.
   auto/max Request automatic or maximum speed, where supported."""
+        if name == "nodepsu":
+            description += """
+  mode/rs  Show configured PSU policy and redundancy status.
+  max      Preview disabling redundancy on Dell XE9780.
+  nm       Preview PSU redundancy.
+  failover  Preview A/B grid redundancy. Use --apply on one node to write."""
         sensor = sub.add_parser(name, help="{} {}".format(role, subject), description=description)
         _add_sensor_opts(sensor)
         _add_output_options(sensor)

@@ -352,6 +352,8 @@ Wistron GB300 的 `nodebios pending` 读取 BIOS 公布的 `SettingsObject`。`n
 
 ### 控制台（nodeconsole）
 
+计算节点必验 CAP-CONSOLE。至少用一种获准的后端看到真实主机串口提示或输出，按 Ctrl-] 退出并确认会话已释放。仅登录 BMC 不算通过。在空闲端口使用 `nodeconsole HOST open --console --no-log --no-reconnect`，该模式不预先断开会话。旧版 IPMI open 可能断开他人连接。IPMI 和 SSH 日志不直接记录键盘输入，远端回显仍可能包含敏感信息。
+
 `nodeconsole HGX390` 默认走 IPMI SOL。BMC 提供 SSH 串口时，用 `nodeconsole HGX390 --ssh`。SSH 默认连 BMC 地址的 22 端口。可在 inventory 里设置 `sol_ssh_host`、`sol_ssh_port`、`sol_ssh_user` 和设备要求的 `sol_ssh_command`。没有入口命令时，直接进入设备提供的 SSH 会话。SSH 认证由 OpenSSH 处理。SSH 会话正常退出时直接断开。配合 `--console` 时，日志只记录输出。
 
 以 Supermicro HGX609 为例，运行 `nodeconsole HGX609 --ssh --console`，在 ATEN SMASH-CLP 的 `->` 提示符输入 `start /system1/sol1` 打开串口。按 `Ctrl-]` 断开。
@@ -396,7 +398,7 @@ reachable=$(./nodeping --long cp[01-18] \
 | `--reconnect-attempts` / `--reconnect-delay` | 重连次数/间隔（默认 3 / 5s） |
 | `--no-cache` | 跳过扫描映射缓存 |
 | `--help-full` | 显示当前命令的完整帮助，包括简洁版隐藏的通用参数。 |
-| `-x`, `--debug` | 所有命令都支持。跟踪信息写入 stderr，包括所用后端、连接目标、实际使用的用户名和明文密码，以及请求状态。所有角色的 Redfish 请求都输出可复制的 curl，包含完整 URL、认证及 POST/PATCH 的 JSON 和 ETag；失败时显示 BMC 错误详情。固件库存还显示取值字段。 |
+| `-x`, `--debug` | 在 stderr 显示后端、目标、用户名和请求状态。Redfish 和 IPMI 调试命令省略密码，复现时单独提供凭据。分享前检查日志。 |
 
 ## Inventory
 
@@ -654,7 +656,7 @@ vs 实时 11s，`psu` 8s vs 22s，`temp` 7s vs 17s）。没有映射时回退到
 源码使用 `nodetools_runtime/oem/vendors/<vendor>/generic|hgx|nvl`；
 NVL 按 `gb200/gb300` 等型号组织 `compute_tray`、`nvswitch_tray`、`powershelf`。
 资料见 `docs/hardware/<vendor>/<family>/<model>/`，同机型 BIOS 与 Redfish 样本放在一起。
-后续开发遵循 [适配标准 v1.4](docs/BMC-ADAPTATION-STANDARD.md)。
+后续开发遵循 [适配标准 v1.5](docs/BMC-ADAPTATION-STANDARD.md)。
 
 
 架构、模块职责、采集阶梯设计，以及新增对象/ODM/传输的分步指南，见

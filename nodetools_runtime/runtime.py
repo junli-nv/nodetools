@@ -242,6 +242,7 @@ class Runner:
                 if host.role != "compute" or not hasattr(module, "psu_policy"):
                     raise CapUnsupported("PSU policy unavailable for this model")
                 if self.options.action:
+                    _operation_budget(device, module, "psu", self.options)
                     plan = module.psu_control(device, self.options.action, self.options.apply_policy)
                     return dict(self._result(host), policy_plan=plan)
                 return self._result(host, readings=module.psu_policy(device), device=device)

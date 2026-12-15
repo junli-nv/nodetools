@@ -162,7 +162,9 @@ class XE9780(Dell):
                     and all(isinstance(r, dict) and r.get("Id") and r.get("UefiDevicePath")
                             and r.get("@odata.id") == base + "/" + r["Id"]
                             and re.fullmatch(r"(?:[0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}",
-                                             r.get("MACAddress") or "") for r in rows)
+                                             r.get("MACAddress") or "")
+                            and r["MACAddress"] != "00:00:00:00:00:00"
+                            and not int(r["MACAddress"][:2], 16) & 1 for r in rows)
                     and len({r["Id"] for r in rows}) == count
                     and len({r["MACAddress"].lower() for r in rows}) == count)
 
@@ -178,6 +180,29 @@ class XE9780(Dell):
             rows = [common.resource(device, p, required=True) for p in ids]
             if not valid(rows, listing.get("Members@odata.count")):
                 raise TransportError("incomplete or duplicate EthernetInterfaces")
+        # The certified two-card layout needs no extra requests.
+        actual = {r["Id"] for r in rows}
+        expected = {f"NIC.Slot.{slot}-{port}-1" for slot in (1, 6) for port in (1, 2)}
+        if actual != expected:
+            if path != SYSTEM or device.vars.get("chassis_id", "System.Embedded.1") != "System.Embedded.1":
+                raise TransportError("cannot verify physical ports for selected resources")
+            def expanded(uri):
+                page = common.resource(device, uri + "?$expand=.", required=True)
+                items = page.get("Members")
+                if (not isinstance(items, list) or len(items) != page.get("Members@odata.count")
+                        or page.get("Members@odata.nextLink")):
+                    raise TransportError("incomplete physical NIC inventory")
+                return items
+            physical = []
+            for adapter in expanded(BASE + "NetworkAdapters"):
+                uri = (adapter.get("Ports") or {}).get("@odata.id")
+                if not uri or uri != BASE + "NetworkAdapters/" + str(adapter.get("Id")) + "/Ports":
+                    raise TransportError("invalid physical port collection")
+                for port in expanded(uri):
+                    if port.get("LinkNetworkTechnology") == "Ethernet":
+                        physical.append(str(port.get("Id")) + "-1")
+            if len(physical) != len(rows) or set(physical) != actual:
+                raise TransportError("EthernetInterfaces do not match physical Ethernet ports")
         return sorted(self._label(device, "\t".join(r[k] for k in
                       ("Id", "MACAddress", "UefiDevicePath"))) for r in rows)
 
@@ -264,6 +289,8 @@ class XE9780(Dell):
 
     @staticmethod
     def operation_budget(subject, options):
+        if subject in ("bios", "psu") and options.action in ("base", "opt", "max", "nm", "failover"):
+            return 180
         if subject == "inventory":
             return 120
         if subject == "fan" and options.action in ("max", "auto"):

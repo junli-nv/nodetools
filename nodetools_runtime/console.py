@@ -182,7 +182,7 @@ def _write_all(fd, data):
         data = data[count:]
 
 
-def _relay(fd, log, *, record_input=True):
+def _relay(fd, log):
     """Raw terminal relay. Returns ``"detached"`` or ``"disconnected"``."""
     input_fd, output_fd = sys.stdin.fileno(), sys.stdout.fileno()
     saved = termios.tcgetattr(input_fd)
@@ -213,8 +213,6 @@ def _relay(fd, log, *, record_input=True):
                     return "detached"
                 before, separator, _ = data.partition(b"\x1d")
                 if before:
-                    if log and record_input:
-                        log.record("IN", before)
                     _write_all(fd, before)
                 if separator:
                     if log:
@@ -300,18 +298,8 @@ def attach(host, options, *, ssh=False):
                 os.makedirs(options.log_dir, exist_ok=True)
             log = _Log(path, host.address)
             log.record("EVENT", "console started")
-            mode = "output only" if ssh else "input, including passwords, is recorded"
-            print(f"SOL log: {path} ({mode}).", file=sys.stderr)
+            print(f"SOL log: {path} (output only).", file=sys.stderr)
         attempts = options.reconnect_attempts if options.reconnect else 1
-        if device is not None:
-            try:
-                dargv, denv = _deactivate_argv(device, cipher=DEFAULT_CIPHER)
-                subprocess.run(
-                    dargv, env=denv, stdin=subprocess.DEVNULL,
-                    capture_output=True, text=True, errors="replace", timeout=options.timeout,
-                )
-            except (OSError, subprocess.SubprocessError):
-                pass
         for attempt in range(1, attempts + 1):
             if attempt > 1:
                 print(
@@ -335,7 +323,7 @@ def attach(host, options, *, ssh=False):
                     print(f"nodeconsole: cannot start {argv[0]}: {exc.strerror}", file=sys.stderr, flush=True)
                     os._exit(127)
             try:
-                outcome = _relay(fd, log, record_input=not ssh)
+                outcome = _relay(fd, log)
             finally:
                 try:
                     status = _reap(pid, fd)

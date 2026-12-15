@@ -1,6 +1,6 @@
 # BMC model onboarding and adaptation standard
 
-Version: 1.4. Effective: 2026-12-13.
+Version: 1.5. Effective: 2026-12-15.
 [Canonical Chinese standard](BMC-ADAPTATION-STANDARD.md).
 Maintain normative requirements in the canonical standard; this translation must
 have the same version, clause IDs and meaning. Implementation guidance:
@@ -78,6 +78,7 @@ Declare transport and firmware branch rules and preserve CLI compatibility.
 | Fan | Required | Complete readings, units, health, readable control settings | Authorized max/auto/readback/restoration |
 | PSU | Required where physically applicable | All real modules: presence/health/supply/redundancy and available readings | Fault scenarios independently when available |
 | Power | Required | Power-state query only | Actual on/off needs applicable authorization and a window |
+| nodeconsole | Required for compute | Check advertised IPMI SOL and BMC SSH serial prerequisites | Authorized serial entry, host output, detach and cleanup |
 | BIOS | Expected baseline | Current/pending/registry, supported attributes, truly read-only preview | Authorized setting/staging/activation/restoration |
 | Eventlog | Expected baseline | Complete logs, sources, pages and empty logs | Clear is a separate control capability |
 | Bootorder | Prioritized enhancement | Available persistent/pending order and one-time override | Implement modification where possible; authorized readback/activation/restoration |
@@ -93,7 +94,7 @@ A read-only conclusion is allowed without control hardware testing, but must not
 claim control or whole-model certification.
 
 Also catalog existing temperature/inlet/power/monitoring, Inventory/FRU, firmware
-reads/upgrades, one-time/network boot, clear-log, BMC accounts, tasks, console/SOL
+reads/upgrades, one-time/network boot, clear-log, BMC accounts, tasks
 and OS operations. This standard does not silently promote these ungraded
 capabilities to new hard gates; they must still be accounted for.
 
@@ -160,6 +161,19 @@ Formal SPEC CPU references need URL, result ID, date, workload, configuration
 differences and policy overrides. No universal-optimality or GPU-certification
 claim without target-workload evidence. After authorized activation verify OS
 NUMA/virtualization; staging is not activation.
+
+<a id="CAP-CONSOLE"></a>
+
+### CAP-CONSOLE: Compute serial console
+
+Every compute model must implement nodeconsole. Require at least one authorized
+end-to-end serial session per representative model and firmware. Record each
+backend separately. Verify the target, authenticate, enter the serial channel,
+observe host output, detach locally and verify cleanup. A protocol flag, SSH
+login or BMC prompt alone cannot pass. Record unavailable prerequisites and
+untested backends. Leave model acceptance open without a successful session.
+Protect existing sessions and credentials. Do not log keystrokes. Configuration
+changes, forced disconnection and resets require separate authorization.
 
 <a id="CAP-LOG"></a>
 
@@ -379,6 +393,7 @@ links together, removing obsolete paths and contradictory instructions.
 
 ## Changelog
 
+- 1.5: Require compute serial console acceptance under CAP-CONSOLE.
 - 1.4: Independent powershelf implementations, vendor-free common interfaces, unified hardware evidence and one inventory example.
 
 - 1.3: Restore product-owned GB300 component roles and freeze previously validated SMC/Wistron/Lenovo scope; archive-first migration without repeating unavailable hardware tests.

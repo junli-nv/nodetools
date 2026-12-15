@@ -216,7 +216,7 @@ Track incomplete workflow consolidation explicitly in the developer guides.
 ## BMC model adaptation standard
 
 Before adding models, auditing vendors, changing shared device behavior or reviewing
-firmware compatibility, follow docs/BMC-ADAPTATION-STANDARD.md (canonical v1.4)
+firmware compatibility, follow docs/BMC-ADAPTATION-STANDARD.md (canonical v1.5)
 and docs/BMC-ADAPTATION-STANDARD.en.md. Use the clause-linked
 docs/NEW-MODEL-CHECKLIST.md and its English counterpart. The standard is the
 normative source; this file retains project-specific execution/certification rules.
@@ -240,8 +240,8 @@ Reuse archived samples first and retain existing role coverage. The agreed stand
 
 ## Architecture, evidence and documentation maintenance
 
-Use the normative [standard v1.4](docs/BMC-ADAPTATION-STANDARD.md), especially
-ARCH-01, LAYER-01, DATA-01 and INVENTORY-01. The [developer guide](docs/DEVELOPMENT.md)
+Use the normative [standard v1.5](docs/BMC-ADAPTATION-STANDARD.md), especially
+CAP-CONSOLE, ARCH-01, LAYER-01, DATA-01 and INVENTORY-01. The [developer guide](docs/DEVELOPMENT.md)
 explains extension methods; the [checklist](docs/NEW-MODEL-CHECKLIST.md) maps work.
 Do not duplicate standard clauses here. Preserve project execution requirements above.
 

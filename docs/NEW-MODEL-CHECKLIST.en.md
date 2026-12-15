@@ -1,6 +1,6 @@
 # New model onboarding and existing-model review checklist
 
-Normative source: [BMC adaptation standard v1.4](BMC-ADAPTATION-STANDARD.en.md);
+Normative source: [BMC adaptation standard v1.5](BMC-ADAPTATION-STANDARD.en.md);
 [Chinese checklist](NEW-MODEL-CHECKLIST.md).
 Applies to new models, existing implementation cleanup and firmware review.
 The standard defines gates; this checklist maps execution to its clauses.
@@ -35,6 +35,7 @@ do not automatically create a hardware report.
 | [CAP-PSU](BMC-ADAPTATION-STANDARD.en.md#CAP-PSU) | Pair with fan checks; identify physical PSU versus HSC proxies; unknown is not healthy. |
 | [CAP-POWER](BMC-ADAPTATION-STANDARD.en.md#CAP-POWER) | Default is state query only; separate on/off implementation, automated tests and hardware evidence. |
 | [CAP-BIOS](BMC-ADAPTATION-STANDARD.en.md#CAP-BIOS) | Read current/pending/registry and read-only preview; authorize settings/activation; retain SPEC CPU provenance. |
+| [CAP-CONSOLE](BMC-ADAPTATION-STANDARD.en.md#CAP-CONSOLE) | Required for compute. Record backend, authenticated serial entry, observed host output, local detach and cleanup. A BMC prompt alone is insufficient. |
 | [CAP-LOG](BMC-ADAPTATION-STANDARD.en.md#CAP-LOG) | Query sources, complete pages, time/severity and valid empty logs; clear separately. |
 | [CAP-BOOT](BMC-ADAPTATION-STANDARD.en.md#CAP-BOOT) | Inspect persistent/pending/one-time boot; separately authorize modification, reboot activation and restoration. |
 | [CAP-VM](BMC-ADAPTATION-STANDARD.en.md#CAP-VM) | Inspect service/slots; authorized mounting checks active readiness and occupancy, with per-protocol verification/cleanup. |

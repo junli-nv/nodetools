@@ -32,7 +32,8 @@ def test_curl_reproduces_request(label, method, monkeypatch, capsys):
         command = lines[0].split("] ", 1)[1]
         argv = shlex.split(command)
         assert argv[:3] == ["curl", "-k", "-s"]
-        assert argv[argv.index("--user") + 1] == "root:" + password
+        assert argv[argv.index("--user") + 1] == "root"
+        assert "unsafe)" not in captured.err.split("--globoff")[0]
         assert argv[-1] == client.url(path)
         assert "--globoff" in argv
         replay = subprocess.run(
@@ -77,3 +78,16 @@ def test_password_change_required(nested, monkeypatch, capsys):
         assert "Change this account password" in output
     finally:
         client.close()
+
+
+def test_redacted_debug_copy(capsys):
+    client = Redfish("example.test", "operator", "hidden-login")
+    client.debug_label = "node"
+    body = {"Attributes": {"Users.1.Password": "hidden-value"},
+            "Image": "https://guest:hidden-url@example.test/iso?token=hidden-token"}
+    client._debug_request("POST", client.url("/redfish/v1"), body,
+                          {"Authorization": "Bearer hidden-header", "X-Auth-Token": "hidden-auth"})
+    output = capsys.readouterr().err
+    assert "hidden-" not in output and "[redacted]" in output
+    assert body["Attributes"]["Users.1.Password"] == "hidden-value"
+    client.close()

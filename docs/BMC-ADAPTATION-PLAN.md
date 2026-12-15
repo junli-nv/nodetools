@@ -1,6 +1,6 @@
 # BMC 适配整改与组织迁移计划
 
-依据：[适配标准 v1.4](BMC-ADAPTATION-STANDARD.md)；
+依据：[适配标准 v1.5](BMC-ADAPTATION-STANDARD.md)；
 [English](BMC-ADAPTATION-PLAN.en.md)。本文件记录工作顺序和退出条件，
 不代替逐机型证据，也不宣称缺少实测的能力通过。
 
@@ -64,11 +64,13 @@ vendors/<vendor>/
 优先使用已有样本，通过检查表执行。结构迁移完成不代表所有机型基础能力已完成；
 已有失败和缺证据项继续跟踪，不伪造实机或规模验收。
 
-## 当前 v1.4 落实范围
+## 当前 v1.5 落实范围
 
 - SMC/Wistron/Lenovo GB300 的完整 powershelf 适配和布局各自放在机型目录；删除共用协议适配与跨厂商 powershelf 适配器对象。
 - caps/subjects/transport 不导入厂商实现。HPE 账号、Dell racadm、NVIDIA NVOS 回到厂商目录；SMC/Aivres 启动计划及固件分页实现明确的通用接口。
 - BIOS 与 Redfish 资料统一到 docs/hardware，保留源身份、已确认产品归属、原始响应、校验和、回放契约及证据缺口。
 - 只维护 inventory.example.ini，包含厂商/机型分组、NVL 三角色、独立 BMC/NVOS 凭据、查询示例及未追回组件身份的明确占位。
-- 同步更新中英文 README、开发指南、标准 v1.4、检查表、模板，检查本地链接、示例解析/选路、原始文件哈希、全部回放及安装包导入。
+- 同步更新中英文 README、开发指南、标准 v1.5、检查表、模板，检查本地链接、示例解析/选路、原始文件哈希、全部回放及安装包导入。
 - node*=计算节点、nvsw*=NVL NVSwitch、ps*=NVL powershelf 不变；三家 GB300 既有验证不丢失，本次不新增实机认证，也不要求重做已不可用的环境。
+
+按 CAP-CONSOLE 单列计算节点 nodeconsole 验收，记录受阻后端及缺失的交互证据。

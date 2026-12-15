@@ -1,7 +1,7 @@
 """XE9780 BIOS 1.9.16. Reference settings only, no lifecycle job or power action."""
 from nodetools_runtime.errors import CapUnsupported, TransportError
 from nodetools_runtime.oem.bios_checks import child_path, processor_vendor
-from nodetools_runtime.subjects.bios import stage_flat_base
+from nodetools_runtime.subjects.common import patch_and_confirm
 from .power_policy import SYSTEM, resource
 
 BASE_INTEL = {"SubNumaCluster": "Disabled", "ProcVirtualization": "Disabled"}
@@ -36,7 +36,7 @@ def apply(device, dry_run=False, base=False):
         if staged.get(key, current.get(key)) != "Disabled":
             raise CapUnsupported("verify NUMA topology before staging: " + key)
     entries = (registry.get("RegistryEntries") or {}).get("Attributes", [])
-    changes, lines = {}, []
+    changes, targets, lines = {}, {}, []
     for key, target in (BASE_INTEL if base else OPT_INTEL).items():
         rows = [row for row in entries if row.get("AttributeName") == key]
         field = rows[0] if len(rows) == 1 else {}
@@ -54,6 +54,8 @@ def apply(device, dry_run=False, base=False):
                 changes[key] = target
         if reason and key in BASE_INTEL:
             raise CapUnsupported(key + ": " + reason)
+        if not reason:
+            targets[key] = target
         lines.append(f"{key} current={current.get(key)} pending={staged.get(key)} target={target} "
                      + ("skipped " + reason if reason else "change" if key in changes else "matched"))
     if not base:
@@ -63,7 +65,16 @@ def apply(device, dry_run=False, base=False):
     elif changes:
         if resource(device, path).get("Attributes") != staged:
             raise TransportError("pending BIOS settings changed concurrently")
-        stage_flat_base(device, path, changes)
+        def confirmed():
+            values = resource(device, path).get("Attributes")
+            if not isinstance(values, dict):
+                raise TransportError("invalid pending BIOS readback")
+            if any(k in values and values[k] not in (current[k], target) for k, target in targets.items()):
+                raise TransportError("pending BIOS settings changed concurrently")
+            active_values = resource(device, BIOS).get("Attributes") or {}
+            return all(values.get(k, active_values.get(k)) == v for k, v in targets.items())
+
+        patch_and_confirm(device, path, changes, confirmed, inspect_command="nodebios NODE pending")
         lines.append("staged and read back, activation not verified")
     else:
         lines.append("no changes required")

@@ -41,5 +41,6 @@ def test_document_links_and_standard_versions_are_current():
             assert (path.parent/target).resolve().exists(),(path,target)
     cn=(ROOT/"docs/BMC-ADAPTATION-STANDARD.md").read_text()
     en=(ROOT/"docs/BMC-ADAPTATION-STANDARD.en.md").read_text()
-    assert "版本：1.4。" in cn and "Version: 1.4." in en
+    assert "版本：1.5。" in cn and "Version: 1.5." in en
+    assert '<a id="CAP-CONSOLE">' in cn
     assert re.findall(r'<a id="([^"]+)">',cn)==re.findall(r'<a id="([^"]+)">',en)

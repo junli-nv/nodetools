@@ -191,7 +191,8 @@ def test_close_with_console_flag_does_not_attach(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize("ssh_status, expected_attempts", [(0, 1), (255, 2)])
-def test_ssh_console_exit_and_output_only_log(ssh_status, expected_attempts, tmp_path, monkeypatch):
+@pytest.mark.parametrize("backend", ["ssh", "ipmitool"])
+def test_console_exit_and_output_only_log(backend, ssh_status, expected_attempts, tmp_path, monkeypatch):
     import errno
     import os
     import pty
@@ -201,18 +202,19 @@ def test_ssh_console_exit_and_output_only_log(ssh_status, expected_attempts, tmp
     import time
     from pathlib import Path
 
-    fake = tmp_path / "ssh"
-    fake.write_text("#!/bin/bash\nstty -echo\nprintf 'fixture login\\n'\n"
+    detach = backend == "ipmitool" and ssh_status == 0
+    fake = tmp_path / backend
+    fake.write_text("#!/bin/bash\n[[ $* != *deactivate* ]] || touch $0.deactivated\nstty -echo\nprintf 'fixture login\\n'\n"
                     f"IFS= read -r input || exit 1\nprintf 'console closed\\n'\nexit {ssh_status}\n")
     fake.chmod(0o700)
     monkeypatch.setenv("PATH", str(tmp_path) + os.pathsep + os.environ["PATH"])
     inventory = tmp_path / "inventory.ini"
-    inventory.write_text("[compute]\ncp-01 host=192.0.2.9 sol_ssh_user=operator\n")
+    inventory.write_text("[compute]\ncp-01 host=192.0.2.9 sol_ssh_user=operator bmc_user=root bmc_password=test\n")
     log = tmp_path / "console.jsonl"
     launcher = Path(__file__).resolve().parents[1] / "nodeconsole"
     master, slave = pty.openpty()
     try:
-        with subprocess.Popen([sys.executable, str(launcher), "cp-01", "--ssh", "--console",
+        with subprocess.Popen([sys.executable, str(launcher), "cp-01", *(["--ssh"] if backend == "ssh" else []), "--console",
                                "--reconnect-attempts", "2", "--reconnect-delay", "0",
                                "--log-file", str(log), "-i", str(inventory)],
                               stdin=slave, stdout=slave, stderr=slave) as proc:
@@ -232,12 +234,13 @@ def test_ssh_console_exit_and_output_only_log(ssh_status, expected_attempts, tmp
                             raise
                         break
                     if output.count(b"fixture login") > sent:
-                        os.write(master, b"fixture-secret\n")
+                        os.write(master, b"fixture-secret\x1d" if detach else b"fixture-secret\n")
                         sent += 1
                 assert proc.wait(timeout=1) == int(ssh_status != 0), output
                 assert output.count(b"fixture login") == expected_attempts
                 assert (b"reconnect attempts exhausted" in output) == (ssh_status != 0)
-                assert b"console closed" in output
+                if not detach:
+                    assert b"console closed" in output
             finally:
                 if proc.poll() is None:
                     proc.kill()
@@ -246,3 +249,4 @@ def test_ssh_console_exit_and_output_only_log(ssh_status, expected_attempts, tmp
         if slave is not None:
             os.close(slave)
     assert "fixture-secret" not in log.read_text()
+    assert not fake.with_suffix(".deactivated").exists()
