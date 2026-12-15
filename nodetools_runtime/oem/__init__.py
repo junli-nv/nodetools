@@ -11,7 +11,7 @@ from nodetools_runtime.oem.vendors.byd.hgx import Byd
 from nodetools_runtime.oem.vendors.cisco.hgx import CiscoHgx
 from nodetools_runtime.oem.vendors.compal.hgx import Compal
 from nodetools_runtime.oem.vendors.dell.hgx import Dell
-from nodetools_runtime.oem.vendors.dell.xe9780 import XE9780
+from nodetools_runtime.oem.vendors.dell import xe9780
 from nodetools_runtime.oem.vendors.dell.nvl.common import DellNvl
 from nodetools_runtime.oem.vendors.wistron.nvl.gb300.powershelf import DeltaPowerShelf
 from nodetools_runtime.oem.vendors.wistron.nvl.gb300.powershelf import DeltaPowerShelfGb300
@@ -101,7 +101,7 @@ _POWER_SHELF_PSU_FALLBACKS = dict.fromkeys(
 _GENERIC = Oem()
 _KAYTUS_KR9288 = KaytusKr9288()
 _HGX_READ_MODELS = {
-    ("dell", "POWEREDGE XE9780"): XE9780(),
+    ("dell", "POWEREDGE XE9780"): xe9780.XE9780(),
     ("smc", "SYS-822GS-NB3RT"): SmcB300(),
     ("kaytus", "KR9288-X3-A0-F0-01"): _KAYTUS_KR9288,
     ("aivres", "KR9288-X3-A0-F0-01"): _KAYTUS_KR9288,
@@ -117,6 +117,15 @@ VENDORS = build_vendor_catalog(
 
 from .product_roles import register_product_roles, for_product_component
 register_product_roles(VENDORS)
+
+
+def direct_identity(vendor, redfish):
+    if vendor == "Dell":
+        return xe9780.direct_identity(redfish)
+
+
+def compute_host(systems):
+    return xe9780.host_pair(systems)
 
 
 def hgx_read_adapter(device):

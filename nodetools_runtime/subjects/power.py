@@ -35,7 +35,8 @@ def host_status(name, state):
 def _redfish_power_source(device, system_id):
     if system_id:
         return common.resource(device, common.system_path(device, system_id), required=True)
-    systems = [data for _, data in firmware.collection(device, common.SYSTEMS, required=True)]
+    members = dict(firmware.collection(device, common.SYSTEMS, required=True))
+    systems = list(members.values())
     if len(systems) == 1:
         return systems[0]
     reporting = [
@@ -43,6 +44,10 @@ def _redfish_power_source(device, system_id):
         if str(data.get("PowerState") or "").strip().lower() in _STATES
         and str(data.get("SystemType") or "").strip().lower() in ("", "physical")
     ]
+    if len(reporting) == 2:
+        from ..oem import compute_host
+        if host := compute_host(members):
+            return host
     if len(reporting) != 1:
         raise CapUnsupported("cannot identify one Redfish host with a power state; configure system_id")
     return reporting[0]

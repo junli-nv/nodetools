@@ -131,6 +131,7 @@ def test_fan_offset_preserves_profile(monkeypatch, concurrent):
 def test_dual_system_identity(monkeypatch):
     runner, host, t = replay(CASES[0], monkeypatch)
     identity = scan.read_identity(t)
+    assert len(t.requests) == 3
     assert identity["model"] == "PowerEdge XE9780"
     assert identity["bmc_fw"] == "1.30.60.52"
     assert not t.missing
@@ -325,3 +326,15 @@ def test_write_confirmation(monkeypatch, outcome):
             submit()
         assert not waits and not check.called
     assert rf.patch.call_count == 1
+
+
+def test_dual_host_status(monkeypatch):
+    from nodetools_runtime.subjects import power, firmware
+    from nodetools_runtime.errors import CapUnsupported
+    rows = {"/redfish/v1/Systems/HGX_Baseboard_0": {"PowerState": "On"},
+            "/redfish/v1/Systems/System.Embedded.1": {"Model": "PowerEdge XE9780", "PowerState": "Off"}}
+    monkeypatch.setattr(firmware, "collection", lambda *a, **kw: rows.items())
+    assert power._redfish_power_source(None, None)["PowerState"] == "Off"
+    rows["/redfish/v1/Systems/other"] = {"PowerState": "On"}
+    with pytest.raises(CapUnsupported):
+        power._redfish_power_source(None, None)

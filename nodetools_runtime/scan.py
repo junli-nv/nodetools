@@ -105,6 +105,10 @@ def read_identity(redfish, selectors=None):
         identity["vendor"] = root.get("Vendor") or (root.get("Oem") or {}).get(
             "Vendor"
         )
+    if not any(selectors.get(k) for k in RESOURCE_ID_KEYS):
+        from .oem import direct_identity
+        if fields := direct_identity(identity["vendor"], redfish):
+            return {**identity, **fields}
     # The manager reports the BMC's own firmware/model; the system reports the
     # real server model and BIOS. Seed from the manager, then let the system
     # override manufacturer/model and supply the BIOS revision.

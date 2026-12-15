@@ -15,7 +15,7 @@
 | nodeipmi.dell | `nodebmc NODE ipmi` | 之前在一台启用并验证，保留原权限，不强制 PrivLimit 4 |
 | nodemacs.dell | `nodemacs` | 回放 4 个以太网地址 |
 | nodemon.dell | `nodemon`、`--psu-mode`、`trace`、`history`、`average` | 保留 GPU_W。trace 实测每台 127 条。history 返回温度统计，不自动导出 CSV。average 依赖 OME-PMP，现场样本未发现报告 |
-| nodenetboot.dell | `nodenetboot` | 只读列表有回放。已删除旧固定槽位 net 分支及关联电源动作 |
+| nodenetboot.dell | `nodenetboot` | 旧 mac 动作的 Id、MACAddress 和 UefiDevicePath 由 nodemacs 提供。只读列表有回放。已删除旧固定槽位 net 分支及关联电源动作 |
 | nodepsu.dell | `nodepsu`、`--details`、`mode`、`rs` | rs 为 mode 别名。max 关闭冗余，nm 为 PSU 冗余，failover 为 A/B 电网冗余。三者默认预览，单节点加 `--apply` 才写入，写入仅模拟 |
 | nodetemp.dell | `nodetemp`、`nodeinlet` | 进出风和 CPU 温度有回放 |
 | nodeuser.dell | `nodeos NODE bmc listuser` | 账号管理走 OS 入口。没有自动把固定槽位 9 提升为管理员 |
@@ -48,4 +48,10 @@ system_model=PowerEdge XE9780
 
 ## 串口验收
 
-`nodeconsole` 属于必验项 CAP-CONSOLE。实测 IPMI SOL 建连成功，18 秒内未识别到主机提示，Ctrl-] 本地退出码为 0。主机输出与远端会话释放仍待确认。整机认证待完成。仅有 SSH 登录、SOL 配置或模拟测试均不足以通过。
+`nodeconsole` 属于必验项 CAP-CONSOLE。实测 IPMI SOL 建连成功，单次回车后 15 秒未见登录提示。Ctrl-] 退出码 0，SOL 占用位图 0000 → 0100 → 0000，已确认释放。主机串口输出仍待验证。整机认证待完成。仅有 SSH 登录、SOL 配置或模拟测试均不足以通过。
+
+## 现场复核
+
+BIOS SerialComm=Off、SerialPortAddress=Com1、FailSafeBaud=115200。核对 Linux /proc/tty/driver/serial、/proc/consoles 和 serial-getty 的实际映射。仅凭 COM 名称不能确认 SOL 路由。
+
+未配置机型时，XE9780 识别由 5 次 GET 降至 3 次，显式资源选择优先。实测 nodemacs、nodefan、nodetemp、nodeeventlog 各 4 次，nodemon 7 次，带 PSU 策略 9 次。固件展开 85 项耗时 35.5 秒，保留并发分项读取。双系统只读查询区分主机和 HGX，写入仍使用原校验。

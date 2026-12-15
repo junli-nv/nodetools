@@ -10,6 +10,23 @@ FANS = BASE + "ThermalSubsystem/Fans?$expand=*($levels=1)"
 GPU = "/redfish/v1/Chassis/HGX_Chassis_0/Sensors/HGX_Chassis_0_TotalGPU_Power_0"
 
 
+def direct_identity(redfish):
+    host = redfish.get("/redfish/v1/Systems/System.Embedded.1") or {}
+    if not (host.get("Model") == "PowerEdge XE9780" and host.get("Manufacturer") and host.get("BiosVersion")):
+        return None
+    mgr = redfish.get("/redfish/v1/Managers/iDRAC.Embedded.1") or {}
+    if mgr.get("FirmwareVersion"):
+        return dict(bmc_fw=mgr["FirmwareVersion"], manufacturer=host["Manufacturer"],
+                    model=host["Model"], bios=host["BiosVersion"])
+
+
+def host_pair(systems):
+    if set(systems) == {"/redfish/v1/Systems/HGX_Baseboard_0", "/redfish/v1/Systems/System.Embedded.1"}:
+        host = systems["/redfish/v1/Systems/System.Embedded.1"]
+        if host.get("Model") == "PowerEdge XE9780":
+            return host
+
+
 def matches(v):
     return (str(v.get("system_model", "")).strip().upper() == "POWEREDGE XE9780"
             and all(not v.get(k) or v[k] == "System.Embedded.1"

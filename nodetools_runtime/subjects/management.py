@@ -11,7 +11,7 @@ def managed_by(system):
             and path.startswith(prefix) and "/" not in path[len(prefix):]}
 
 
-def manager(device):
+def manager(device, *, ipmi_read=False):
     managers = list(firmware.collection(device, "/redfish/v1/Managers"))
     if len(managers) == 1:
         return managers[0]
@@ -39,12 +39,20 @@ def manager(device):
             linked = [(path, data) for path, data in controllers if path in paths]
             if len(linked) == 1:
                 return linked[0]
+    if ipmi_read and not selected and len(controllers) == 2 and device.role == "compute":
+        from ..oem import compute_host
+        host = compute_host(dict(firmware.collection(device, common.SYSTEMS)))
+        if host:
+            paths = managed_by(host)
+            for path, data in controllers:
+                if paths == {path}:
+                    return path, data
     if managers:
         raise CapUnsupported("could not identify a unique host BMC")
     return None, {}
 
 
-def ipmi_state(device):
+def ipmi_state(device, *, read_only=False):
     selected = device.vars.get("manager_id")
     if selected:
         prefix = "/redfish/v1/Managers/"
@@ -52,7 +60,7 @@ def ipmi_state(device):
         if not path or path.rsplit("/", 1)[0] + "/" != prefix:
             raise CapUnsupported("invalid manager_id")
     else:
-        path, _ = manager(device)
+        path, _ = manager(device, ipmi_read=read_only)
     if not path:
         raise CapUnsupported("no Redfish manager")
     data = common.resource(device, path + "/NetworkProtocol", required=True)
@@ -65,7 +73,7 @@ def ipmi_state(device):
 
 def ipmi_lan(device, value):
     from .. import oem
-    path, current = ipmi_state(device)
+    path, current = ipmi_state(device, read_only=value is None)
     if value is None:
         return ["IPMI over LAN " + ("Enabled" if current else "Disabled")]
     if value not in ("enable", "disable") or device.role != "compute":
