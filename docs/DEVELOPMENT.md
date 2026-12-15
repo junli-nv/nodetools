@@ -234,7 +234,7 @@ eventlog 的 BMC/HMC 带 `[BMC]`/`[HMC]` 前缀），`report.render` 检测到�
 
 ### BMC 机型适配规范
 
-规范正文以 [BMC 机型接入与适配标准 v1.5](BMC-ADAPTATION-STANDARD.md) 为准，覆盖新增机型、已有实现整理、公共优化及固件复核。每次按条目使用 [检查表](NEW-MODEL-CHECKLIST.md) 和 [空白模板](templates/new-model-onboarding.md)。实现、自动回归、只读/控制实机及物理批量分别验收；默认核查只读，电源默认仅查状态。厂商实现细节保留在本指南和代码中，不重复维护另一套门槛。
+规范正文以 [BMC 机型接入与适配标准 v1.6](BMC-ADAPTATION-STANDARD.md) 为准，覆盖新增机型、已有实现整理、公共优化及固件复核。每次按条目使用 [检查表](NEW-MODEL-CHECKLIST.md) 和 [空白模板](templates/new-model-onboarding.md)。实现、自动回归、只读/控制实机及物理批量分别验收；默认核查只读，电源默认仅查状态。厂商实现细节保留在本指南和代码中，不重复维护另一套门槛。
 
 后续新增、整改与重构必须遵循厂商优先组织及[整改计划](BMC-ADAPTATION-PLAN.md)：NVL 按 GB200/GB300 展开三个角色，迁移前后核对覆盖、兼容和全部已有样本回归。
 
@@ -280,7 +280,7 @@ eventlog 的 BMC/HMC 带 `[BMC]`/`[HMC]` 前缀），`report.render` 检测到�
 
 #### 当前实现
 
-按标准 v1.5 的 LAYER-01、DATA-01、INVENTORY-01 执行：共用层不放厂商实现，powershelf 按机型独立；资料统一到 docs/hardware/，库存示例只有 inventory.example.ini。
+按标准 v1.6 的 LAYER-01、DATA-01、INVENTORY-01 执行：共用层不放厂商实现，powershelf 按机型独立；资料统一到 docs/hardware/，库存示例只有 inventory.example.ini。
 
 
 - **公共层定义兼容性契约。** 命令派发、适配器基类、共享传输和数据模型构成框架。

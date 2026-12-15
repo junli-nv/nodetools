@@ -264,7 +264,7 @@ before the info-command check). `console.py` depends only on `transport` and
 
 ### BMC model adaptation standard
 
-Normative requirements live in the [BMC adaptation standard v1.5](BMC-ADAPTATION-STANDARD.en.md) for new models, existing cleanup, shared optimizations and firmware review. Use the [checklist](NEW-MODEL-CHECKLIST.en.md) and [blank template](templates/new-model-onboarding.en.md) by clause. Separate implementation, automated, read/control hardware and physical bulk acceptance. Default inspection is read-only; power defaults to state queries only. Keep implementation details here and in code rather than duplicating gates.
+Normative requirements live in the [BMC adaptation standard v1.6](BMC-ADAPTATION-STANDARD.en.md) for new models, existing cleanup, shared optimizations and firmware review. Use the [checklist](NEW-MODEL-CHECKLIST.en.md) and [blank template](templates/new-model-onboarding.en.md) by clause. Separate implementation, automated, read/control hardware and physical bulk acceptance. Default inspection is read-only; power defaults to state queries only. Keep implementation details here and in code rather than duplicating gates.
 
 Future additions, remediation and refactoring must follow vendor-first organization and the [migration plan](BMC-ADAPTATION-PLAN.en.md): NVL GB200/GB300 each account for all three roles, with compatibility, coverage and existing-sample replay gates.
 
@@ -308,7 +308,7 @@ The [refactoring plan](REFACTOR-PLAN.md) tracks migration. Apply these principle
 
 #### Existing implementation
 
-Follow standard v1.5 LAYER-01, DATA-01 and INVENTORY-01. Keep vendor implementation out of common layers; powershelf is model-local. Use docs/hardware/ and the single inventory.example.ini.
+Follow standard v1.6 LAYER-01, DATA-01 and INVENTORY-01. Keep vendor implementation out of common layers; powershelf is model-local. Use docs/hardware/ and the single inventory.example.ini.
 
 
 - **The shared layer defines the compatibility contract.** Command dispatch,

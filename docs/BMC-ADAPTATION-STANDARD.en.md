@@ -1,6 +1,6 @@
 # BMC model onboarding and adaptation standard
 
-Version: 1.5. Effective: 2026-12-15.
+Version: 1.6. Effective: 2026-12-16.
 [Canonical Chinese standard](BMC-ADAPTATION-STANDARD.md).
 Maintain normative requirements in the canonical standard; this translation must
 have the same version, clause IDs and meaning. Implementation guidance:
@@ -258,6 +258,18 @@ cache. After lost responses inspect tasks/state before considering another write
 Bounded retries, waits and fallback share the node deadline. Stop uncertain
 operations and report recovery options.
 
+<a id="TEST-01"></a>
+
+### TEST-01 Proactive pre-delivery regression checks
+
+When adding, changing or reviewing a capability, check affected commands and shared paths. Record expected and observed results for successful and failing cases for each applicable action. Include a reproducer in the automated tests when fixing a confirmed defect.
+
+1. **Write boundary.** Keep the real CLI, vendor handler and HTTP client in offline tests. Simulate responses at the network send boundary. Assert each method, target, payload and request count. Failed preflight and read-only previews must produce zero writes. For writes including POST and PATCH, fail on 301, 302, 303, 307 and 308. Never follow automatically, report success after a redirected GET or resend to another target. Submit one-shot operations such as `reseat` only once. For allowed conflict retries, check fresh reads, preconditions and retry limits.
+2. **Output and exit status.** Cover success, 401/403, 404, 5xx, error bodies on 2xx, timeouts and disconnects. For example, a denied, failed or indeterminate SEL clear must identify the node and cause and exit nonzero. Preserve successful results in mixed batches and reflect any failure in the process status. Never suppress exceptions or infer success from empty output.
+3. **Acceptance and activation.** A 202 only confirms acceptance. Submission-only commands may succeed on acceptance if they explicitly state that completion is unverified. Commands promising activation must verify final task and target state. Exercise lost responses, failed tasks, stale cache and readback mismatches under WRITE-03.
+4. **Configuration and coverage.** Run the real parser and offline routing checks on the root example, generated examples and copyable documentation snippets. Supply only necessary placeholder hosts and credentials. Verify vendor, family, omitted and custom GPU labels, roles and selected implementations. Separate missing implementations, offline checks, live reads, live controls and batch evidence by action, backend and firmware. Test counts cannot certify a model.
+5. **Cleanup review.** Check affected paths for unused parameters, retired entry points, duplicate dispatch and stale documentation. Follow LAYER-01 to preserve independently maintained vendor and model behavior. Record gaps and reasons. Never mark known failures as passing. Support defect reports with a reproducer or specific code evidence. Mark insufficient evidence as unverified, not as a confirmed defect. Offline checks do not authorize live writes.
+
 <a id="TRANSPORT-01"></a>
 
 ### TRANSPORT-01: Backends, credentials and failure classification
@@ -388,7 +400,7 @@ migration and run every original strict replay without erasing partial captures 
 ### INVENTORY-01: One inventory example and stable roles
 
 Maintain only inventory.example.ini at the repository root, grouped by vendor
-and representative model. Include platform, generation, model identity, addresses,
+and representative model. Include `oem`, `platform`, optional `gpu`, NVL `role`, addresses,
 resource selection and independent BMC/NVOS credentials, documentation addresses,
 credential placeholders and minimal read examples. Unknown component identities
 remain explicit placeholders, never guessed. node* manages compute, nvsw* only
@@ -399,6 +411,7 @@ links together, removing obsolete paths and contradictory instructions.
 
 ## Changelog
 
+- 1.6 Added TEST-01 for write failures, CLI status, examples and coverage review.
 - 1.5: Require compute serial console acceptance under CAP-CONSOLE.
 - 1.4: Independent powershelf implementations, vendor-free common interfaces, unified hardware evidence and one inventory example.
 

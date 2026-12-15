@@ -41,6 +41,23 @@ def test_document_links_and_standard_versions_are_current():
             assert (path.parent/target).resolve().exists(),(path,target)
     cn=(ROOT/"docs/BMC-ADAPTATION-STANDARD.md").read_text()
     en=(ROOT/"docs/BMC-ADAPTATION-STANDARD.en.md").read_text()
-    assert "版本：1.5。" in cn and "Version: 1.5." in en
+    assert "版本：1.6。" in cn and "Version: 1.6." in en
     assert '<a id="CAP-CONSOLE">' in cn
+    assert '<a id="TEST-01">' in cn
+    for suffix in (".md", ".en.md"):
+        for name in ("NEW-MODEL-CHECKLIST", "templates/new-model-onboarding"):
+            text = (ROOT / "docs" / (name + suffix)).read_text()
+            assert "v1.6" in text and "BMC-ADAPTATION-STANDARD" + suffix + "#TEST-01" in text
     assert re.findall(r'<a id="([^"]+)">',cn)==re.findall(r'<a id="([^"]+)">',en)
+
+
+def test_xe9780_documented_inventory_routes_to_dell():
+    from nodetools_runtime import model, oem
+    from nodetools_runtime.inventory import CREDENTIALS, Inventory
+    from nodetools_runtime.oem.vendors.dell.hgx.models.xe9780 import XE9780
+
+    doc = (ROOT / "docs/DELL-XE9780.md").read_text()
+    snippet, = re.findall(r"```ini\n(\[xe9780:vars\].*?)```", doc, re.S)
+    defaults = "".join(f"{key}=fixture\n" for key in CREDENTIALS)
+    inv = Inventory.from_text("[all:vars]\n" + defaults + "[xe9780]\nfixture host=192.0.2.1\n" + snippet)
+    assert isinstance(oem.for_device(model.Device(inv.get("fixture"))), XE9780)

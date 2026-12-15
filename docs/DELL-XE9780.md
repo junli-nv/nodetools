@@ -47,9 +47,8 @@ nm 回读 OK/Enabled。max 策略为 Not Redundant，运行状态由 Enabled 变
 [xe9780:vars]
 platform=hgx
 oem=dell
-generation=b300
+gpu=b300
 role=compute
-system_model=PowerEdge XE9780
 ```
 
 组中还需列出实际节点。两台样本的 nodemacs 对比中，GET 从 6 次降至 1 次，耗时分别由 7.57 秒降至 2.92 秒、1.21 秒降至 0.36 秒，四行输出完全一致。现场 inventory.ini 未调整。
@@ -117,3 +116,10 @@ nodebios 默认显示 SysProfileSettings（保留原 23 项）、ProcSettings（
 固件公开动作时校验目标及允许值。归档缺少动作描述时使用 Dell 文档指定的固定端点。HTTP 成功只表示请求已受理。iDRAC 断连时结果未知，恢复后先检查电源状态与生命周期日志，不自动重发。离线用例模拟关机状态和 POST 响应，实机验收待做。
 
 参考 [Dell Virtual AC Cycle](https://www.dell.com/support/kbdoc/en-ap/000175625/how-do-i-reset-and-drain-power-of-my-dell-poweredge-server) 和 [iDRAC10 1.30.xx 用户指南第 65 页](https://manuals.plus/m/83947af4ab483f0e34e9cf2c7d6dbb67c801ee50b2bfb7f6735a771113298f12_optim.pdf#page=65)。
+
+## 2026-12-16 离线复核待修项
+
+按 [TEST-01](BMC-ADAPTATION-STANDARD.md#TEST-01) 复核提交 `120f4d6`。以下为模拟 HTTP 响应的结果，未执行实机操作。
+
+- `nodeeventlog clear` 在 401、403、404、500 下仍返回退出码 0，其中 401、403 没有错误输出。修复后须逐项验证非零退出和节点错误。
+- Redfish POST、PATCH 遇到 307、308 会再次发送写请求，302 会转成 GET。`reseat` 的模拟 POST 只验证了调用次数，尚不能证明传输层只发送一次。修复后须在发送边界复核。

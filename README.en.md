@@ -659,7 +659,7 @@ Each vendor NVL model owns its full powershelf adaptation independently.
 Source uses `nodetools_runtime/oem/vendors/<vendor>/generic|hgx|nvl`; NVL model
 directories contain `compute_tray`, `nvswitch_tray` and `powershelf`.
 `docs/hardware/<vendor>/<family>/<model>/` colocates BIOS and Redfish evidence.
-Follow the [v1.5 adaptation standard](docs/BMC-ADAPTATION-STANDARD.en.md).
+Follow the [v1.6 adaptation standard](docs/BMC-ADAPTATION-STANDARD.en.md).
 
 
 See [`docs/DEVELOPMENT.en.md`](docs/DEVELOPMENT.en.md) (or the Chinese

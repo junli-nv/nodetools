@@ -1,6 +1,6 @@
 # 新机型接入与已有机型复核检查表
 
-规范来源：[BMC 机型接入与适配标准 v1.5](BMC-ADAPTATION-STANDARD.md)；
+规范来源：[BMC 机型接入与适配标准 v1.6](BMC-ADAPTATION-STANDARD.md)；
 [English checklist](NEW-MODEL-CHECKLIST.en.md)。
 适用于新型号、已有实现整理和固件复核。规范正文定义门槛，本表负责执行对应。
 按任务需要使用[空白模板](templates/new-model-onboarding.md)，不自动创建实机报告。
@@ -36,6 +36,7 @@
 | [READ-01](BMC-ADAPTATION-STANDARD.md#READ-01) | 生产 Runner/CLI 核对精确路径/数量、动态配置、单位、零值/缺项/分页与回退。 |
 | [WRITE-01](BMC-ADAPTATION-STANDARD.md#WRITE-01) | 界定只读范围和已有授权；无权操作保持未实测，不重复请求已有授权。 |
 | [WRITE-02](BMC-ADAPTATION-STANDARD.md#WRITE-02) | 自动回归前置检查、幂等、冲突、部分成功及恢复；实机操作依授权执行。 |
+| [TEST-01](BMC-ADAPTATION-STANDARD.md#TEST-01) | 从 CLI 到 HTTP 客户端核对实际写请求，检查失败路径、退出码、示例、覆盖缺口和代码冗余。 |
 | [WRITE-03](BMC-ADAPTATION-STANDARD.md#WRITE-03) | 覆盖异步/旧缓存/丢响应/暂存与生效；不盲目重写，不越过总预算。 |
 | [TRANSPORT-01](BMC-ADAPTATION-STANDARD.md#TRANSPORT-01) | 分别记录后端和凭据路由，分类权限/许可证/配置/故障并核对连接关闭与脱敏。 |
 | [BULK-01](BMC-ADAPTATION-STANDARD.md#BULK-01) | 按要求选择器/并发检查成对 fan/PSU、故障隔离、队列预算、增量保存及实际规模。 |

@@ -1,6 +1,6 @@
 # New model onboarding and existing-model review checklist
 
-Normative source: [BMC adaptation standard v1.5](BMC-ADAPTATION-STANDARD.en.md);
+Normative source: [BMC adaptation standard v1.6](BMC-ADAPTATION-STANDARD.en.md);
 [Chinese checklist](NEW-MODEL-CHECKLIST.md).
 Applies to new models, existing implementation cleanup and firmware review.
 The standard defines gates; this checklist maps execution to its clauses.
@@ -42,6 +42,7 @@ do not automatically create a hardware report.
 | [READ-01](BMC-ADAPTATION-STANDARD.en.md#READ-01) | Use production Runner/CLI for exact paths/counts, configuration, units, zero/missing values, pages and fallback. |
 | [WRITE-01](BMC-ADAPTATION-STANDARD.en.md#WRITE-01) | Record read-only scope and existing authorization; unauthorized controls remain untested; no repeated approval. |
 | [WRITE-02](BMC-ADAPTATION-STANDARD.en.md#WRITE-02) | Regress prerequisites, idempotence, conflicts, partial success and restoration; hardware execution needs applicable authorization. |
+| [TEST-01](BMC-ADAPTATION-STANDARD.en.md#TEST-01) | Trace actual writes through the CLI and HTTP client. Check failures, exit codes, examples, coverage gaps and redundant code. |
 | [WRITE-03](BMC-ADAPTATION-STANDARD.en.md#WRITE-03) | Cover tasks/stale cache/lost responses/staging versus activation; no blind rewrite or deadline bypass. |
 | [TRANSPORT-01](BMC-ADAPTATION-STANDARD.en.md#TRANSPORT-01) | Separate backends/credential routing; classify permission/license/configuration/faults; check closure/redaction. |
 | [BULK-01](BMC-ADAPTATION-STANDARD.en.md#BULK-01) | Check requested selectors/concurrency, paired fan/PSU, isolation, queued budgets, incremental evidence and real scale. |

@@ -601,7 +601,7 @@ vs 实时 11s，`psu` 8s vs 22s，`temp` 7s vs 17s）。没有映射时回退到
 源码使用 `nodetools_runtime/oem/vendors/<vendor>/generic|hgx|nvl`；
 NVL 按 `gb200/gb300` 等型号组织 `compute_tray`、`nvswitch_tray`、`powershelf`。
 资料见 `docs/hardware/<vendor>/<family>/<model>/`，同机型 BIOS 与 Redfish 样本放在一起。
-后续开发遵循 [适配标准 v1.5](docs/BMC-ADAPTATION-STANDARD.md)。
+后续开发遵循 [适配标准 v1.6](docs/BMC-ADAPTATION-STANDARD.md)。
 
 
 架构、模块职责、采集阶梯设计，以及新增对象/ODM/传输的分步指南，见

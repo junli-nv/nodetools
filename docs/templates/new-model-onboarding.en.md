@@ -1,6 +1,6 @@
 # New model onboarding template
 
-Standard: [BMC adaptation v1.5](../BMC-ADAPTATION-STANDARD.en.md). Default inspection is read-only; power defaults to state only. Controls run under applicable authorization/windows.
+Standard: [BMC adaptation v1.6](../BMC-ADAPTATION-STANDARD.en.md). Default inspection is read-only; power defaults to state only. Controls run under applicable authorization/windows.
 
 Copy before filling in; this file contains no device results.
 See the [requirements](../NEW-MODEL-CHECKLIST.en.md) and
@@ -63,6 +63,11 @@ Automated success does not replace hardware acceptance.
 Record implementation, automated and hardware results independently. Power-state success does not certify on/off.
 
 ## 3. Per-capability record (copy for each row)
+
+[TEST-01](../BMC-ADAPTATION-STANDARD.en.md#TEST-01)
+- Injected response or fault, actual methods, targets and write count per logical action
+- Expected and observed per-node output, process exit code, task state and independent readback
+- Example parsing and routing, missing evidence, redundant code removed or retained and why
 
 - Capability/action/backend/protocol and applicable firmware/layout:
 - Prerequisites and exact write/reboot authorization:
