@@ -280,6 +280,7 @@ output verbatim:
 
 * **power** — `nodepower` defaults to IPMI. Use `--backend redfish` to select Redfish. `reseat` uses the vendor adapter. Scoped or shared BMCs require Redfish for ordinary writes.
   Dell XE9780 `nodepower <node> reseat` requests a Virtual AC Cycle only when the host is off and leaves it off. iDRAC may disconnect. Verify the outcome before retrying.
+  Lenovo HGX uses OneCLI for an AC cycle. Run nodetools_runtime/oem/vendors/lenovo/hgx/ins-onecli.sh --check on the management host. Use --install [ARCHIVE] for the official Linux x86_64 5.5.0 tarball under /opt/lenovo/onecli. PATH takes precedence. BMC credentials are visible to users with access to process arguments. Verify power state before retrying. Offline tests only.
 
   IPMI status reads retry transient communication failures at most twice within the existing request timeout and node deadline. Authentication/privilege errors and power writes are not retried. Explicit IPMI does not switch protocols. Compare with `./nodepower 'HGX[390-443]' status --backend redfish`; legacy `nodepower.avr` status also uses Redfish.
   `nvswpower`/`pspower` are NVIDIA-only
@@ -743,5 +744,5 @@ Use `nodemon node01 --gpu-details --json` for per-card GPU temperature, HBM temp
 
 `nodefan node01 max` and `nodefan node01 auto` change only FanSpeedOffset and preserve ThermalProfile. Success confirms configuration readback. Check actual RPM with `nodefan node01` while fans settle. The default per-node control budget is 180 seconds. Override it with `--node-timeout`.
 
-Legacy dell entries join compute and retain a DELL group. Run `scripts/ins-racadm.sh --check` on the management host. Use `nodebios node01 bf3-status` for NIC configuration, `nodepsu node01 policy` to read the policy and `nodepsu node01 policy --help` to list modes for that node. `nodemon node01 --psu-policy` adds policy and status columns.
+Legacy dell entries join compute and retain a DELL group. Run `nodetools_runtime/oem/vendors/dell/hgx/ins-racadm.sh --check` on the management host. Use `nodebios node01 bf3-status` for NIC configuration, `nodepsu node01 policy` to read the policy and `nodepsu node01 policy --help` to list modes for that node. `nodemon node01 --psu-policy` adds policy and status columns.
 A mode writes immediately to one node. `nodepsu node01 policy nm` enables PSU redundancy. `nodepsu node01 policy max --dry-run` previews the change. Removing `--dry-run` disables redundancy. See the [Dell migration table](docs/DELL-XE9780.md).

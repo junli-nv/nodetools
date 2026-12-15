@@ -1211,3 +1211,7 @@ bf3-status 是独立只读动作，保留 bf3 预设原语义。PSU 策略由适
 公共 CLI 只校验参数并沿用两阶段 Plan 执行器。OEM 注册表负责分派发现策略、监控读取器和快照补采路径。KAYTUS 与 Supermicro 各自解析布局和传感器。多家共用的 AMI 介质就绪和启用逻辑由 AMI 模块维护。改变选路后运行 test_tray_monitor、test_direct_read_contract 和 test_published_redfish_archives。
 
 XE9780 使用 Deferred 和 ETag 暂存顺序，即使 HTTP 200 也必须核对完整回读。只有独立 apply 动作通过 BIOS.Setup.1-1 创建任务，不发重启。遇到活动任务、未确认的顺序差异或预设以外的属性值时停止。创建任务和重启生效分别取证。
+
+## OEM tools
+
+厂商工具的安装脚本、依赖检查和调用代码放在使用它的平台目录。RACADM 归 Dell HGX，OneCLI 归 Lenovo HGX。NVL 不继承 HGX 控制能力。离线测试须覆盖缺少依赖、只调用一次、失败和超时。

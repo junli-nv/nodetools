@@ -12,7 +12,7 @@
 | Dell nodenetboot.dell 47–51 行含 jobqueue 和 powerup | nodenetboot prefer 暂存顺序，nodebios apply 建任务，jobs 查看 | 不隐式开机。分别验证 Current、Settings、作业及启动后的 BootCurrent |
 | Aivres nodebios.avr 53 行、SMC nodebios.smc 44、67 行调用 ipmitool power cycle | BIOS 写入与重启分开验收 | 禁止恢复隐式重启 |
 | Compal 39 行及 Netweb 52 行的 nodenetboot 含 ForceRestart | subjects/netboot.py 分开处理 pxe 与 prefer | 一次性引导、持久排序、重启分别核验，不补隐式重启 |
-| Lenovo nodepower.lenovo 的 reseat 依赖 OneCLI | lenovo/hgx.py 直接拒绝。另有 nodeipmi.lenovo、nodebf3.lenovo 的专用流程 | 不能以 cycle 代替，禁用时验证零写入 |
+| Lenovo nodepower.lenovo 的 reseat 依赖 OneCLI | lenovo/hgx/onecli.py 调用 ospower acpower。另有 nodeipmi.lenovo、nodebf3.lenovo 的专用流程 | 不能以 cycle 代替，禁用时验证零写入 |
 | GB200 nodeAC、nodereseat 和 DGX power_ac_cycle | NVIDIA NVL 校验 AuxPowerCycle，DGX 用 AuxPowerCycleForce。旧 Raw AC 与重新开机未通用化 | 禁止在公共层恢复先关机、失败猜测 Raw 或跨机型重试 |
 | DGX nodefirmware.dgx 21、34、37 行使用 nvfwupd | nodefw show/status 可查，SMC 的 update 不能覆盖 DGX | 旧第 44 行仅提示 power cycle。DGX 升级路径缺失。独立核验包、目标、版本回读和重启窗口 |
 | Aivres、Dell、SMC 的 nodeuser 与 SMC add_user.sh | nodeos HOSTS bmc 依赖 OS 访问，旧带外管理在 OS 不可达时无法直接替代 | 分开验收列举、添加、修改、删除和权限保留 |
@@ -182,7 +182,7 @@
 
 | 旧文件 | 动作 | 新版入口及定位 | 状态 | 旧依赖标记 |
 | --- | --- | --- | --- | --- |
-| ins-racadm.sh | 工具 | scripts/ins-racadm.sh · ../scripts/ins-racadm.sh | 差异 | racadm |
+| ins-racadm.sh | 工具 | dell/hgx/ins-racadm.sh | 差异 | racadm |
 | nodebf3.dell | nic | 模式写入与任务 | 缺口 | racadm |
 | nodebf3.dell | 查询 | nodebios bf3-status · dell/xe9780.py | 差异 | racadm |
 | nodebios.dell | 查询 | nodebios · subjects/bios.py → Dell.bios | 待验证 | racadm |
@@ -382,7 +382,7 @@
 | nodenetboot.lenovo | 网络引导 | nodenetboot · subjects/netboot.py → Lenovo.netboot | 差异 | PATCH, curl, jq |
 | nodepower.lenovo | 查询 | nodepower · subjects/power.py | 待验证 | POST, curl, jq, onecli |
 | nodepower.lenovo | cycle | nodepower · subjects/power.py · test_power_lenovo_cycle_reads_state | 有测试 | POST, curl, jq, onecli |
-| nodepower.lenovo | reseat | lenovo/hgx.py · power | 拒绝 | POST, curl, jq, onecli |
+| nodepower.lenovo | reseat | lenovo/hgx/onecli.py · power | 离线通过，实机待验证 | POST, curl, jq, onecli |
 | nodepsu.lenovo | 查询 | nodepsu · caps/psu.py | 待验证 | curl, jq |
 | nodetasks.lenovo | 查询 | nodetask · subjects/management.py | 差异 | curl, jq |
 | spec.md | 工具 | Lenovo 规格 | 参考 | — |

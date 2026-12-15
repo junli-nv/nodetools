@@ -4,7 +4,7 @@
 
 | 旧脚本 | 入口 | 本轮核对结果与边界 |
 |---|---|---|
-| ins-racadm.sh | `scripts/ins-racadm.sh --check` | 管理端 11.4.0.0 预检通过。Ubuntu 24.04 amd64 可用 `--install [ARCHIVE]`，新装未实测 |
+| ins-racadm.sh | `nodetools_runtime/oem/vendors/dell/hgx/ins-racadm.sh --check` | 管理端 11.4.0.0 预检通过。Ubuntu 24.04 amd64 可用 `--install [ARCHIVE]`，新装未实测 |
 | nodebf3.dell | `nodebios NODE bf3-status` | 实测两个端口配置为 NIC。旧脚本的模式写入、建任务和开机未执行。其他平台的 `bf3` 可能写 BIOS |
 | nodebios.dell | `nodebios`、`pending`、`base --dry-run`、`opt --dry-run` | 查询和预览实测。base 只关 SNC 和 CPU 虚拟化，opt 增加 PerfOptimized。base 已实机暂存 SNC 并验证激活和 OS 拓扑，opt 仅预览 |
 | nodebootorder.dell | `nodebootorder` | 实机和标准样本均为 3 个启动项 |

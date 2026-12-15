@@ -265,6 +265,7 @@ NVSwitch 的 `nvswpsu` 和 `nvswtemp` 通过 SSH 从 NVOS 读取。在 inventory
 
 * **power** — `nodepower` 默认使用 IPMI。加 `--backend redfish` 使用 Redfish。`reseat` 使用厂商专用实现。为节点指定 `system_id` 或多个节点共用 BMC 时，普通电源写操作需用 Redfish。
   Dell XE9780 的 `nodepower <节点> reseat` 仅在主机已关机时请求 Virtual AC Cycle，结束后保持关机。iDRAC 可能暂时离线，受理后请核查实际状态，避免重复提交。
+  Lenovo HGX 的 reseat 用 OneCLI 执行交流断电循环。管理端运行 nodetools_runtime/oem/vendors/lenovo/hgx/ins-onecli.sh --check，使用 --install [ARCHIVE] 在线或从本地安装官方 Linux x86_64 5.5.0 包到 /opt/lenovo/onecli。优先使用 PATH 中的 onecli。有权读取进程参数的用户可看到 BMC 凭据。重试前先核对电源状态。仅完成离线测试。
 
   IPMI 状态查询遇到瞬时通信故障时最多尝试 3 次，遵守原单次超时和剩余节点预算。认证或权限错误、电源写操作不重试。显式 IPMI 不自动切换协议。可用 `./nodepower 'HGX[390-443]' status --backend redfish` 对比；旧 `nodepower.avr` 状态查询也使用 Redfish。
   `nvswpower`/`pspower` 是 NVIDIA 专有基础设施，默认固定走 Redfish 复位
@@ -685,5 +686,5 @@ Dell PowerEdge XE9780 单机可用 `./nodebmc HOST ipmi --set enable` 或
 
 `nodefan node01 max` 和 `nodefan node01 auto` 只调整 FanSpeedOffset，保留 ThermalProfile。成功表示配置已回读确认，转速可能仍在变化。可用 `nodefan node01` 核对实际转速。风扇控制默认单节点预算为 180 秒，可用 `--node-timeout` 覆盖。
 
-旧清单的 dell 标签归入 compute，保留 DELL 分组。管理端执行 `scripts/ins-racadm.sh --check` 检查依赖。用 `nodebios node01 bf3-status` 查看网卡配置，用 `nodepsu node01 policy` 查询策略，用 `nodepsu node01 policy --help` 查看该节点可用的模式。`nodemon node01 --psu-policy` 追加策略和运行状态。
+旧清单的 dell 标签归入 compute，保留 DELL 分组。管理端执行 `nodetools_runtime/oem/vendors/dell/hgx/ins-racadm.sh --check` 检查依赖。用 `nodebios node01 bf3-status` 查看网卡配置，用 `nodepsu node01 policy` 查询策略，用 `nodepsu node01 policy --help` 查看该节点可用的模式。`nodemon node01 --psu-policy` 追加策略和运行状态。
 指定模式立即写入单台节点。例如 `nodepsu node01 policy nm` 开启模块冗余。`nodepsu node01 policy max --dry-run` 仅预览，去掉 `--dry-run` 会关闭冗余。详见[旧脚本对照](docs/DELL-XE9780.md)。

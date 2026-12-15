@@ -1374,3 +1374,7 @@ Keep bf3-status read-only and separate from the bf3 preset. Optional PSU policy 
 Keep CLI argument validation and the two-pass Plan executor generic. The OEM registry dispatches discovery policy, monitor readers and snapshot paths. KAYTUS and Supermicro own layout and sensor parsing. Shared AMI media readiness and enable operations live in the AMI driver. Verify offline paths with test_tray_monitor, test_direct_read_contract and test_published_redfish_archives after routing changes.
 
 XE9780 uses Deferred plus an ETag for boot priority. Reject mismatched readback even after HTTP 200. Only the separate apply operation schedules BIOS.Setup.1-1 without reset. Reject active jobs, unconfirmed order differences and changes outside the preset values. Job creation and activation are separate evidence.
+
+## OEM tools
+
+Keep vendor installers, dependency checks and wrappers beside the consuming platform adapter. Dell HGX owns RACADM and Lenovo HGX owns OneCLI. NVL must not inherit HGX controls. Test missing tools, single invocation, failure and timeout without touching hardware.

@@ -2,7 +2,6 @@
 
 import json
 
-from nodetools_runtime.errors import CapUnsupported
 from nodetools_runtime.subjects import bios
 from nodetools_runtime.subjects import common
 from nodetools_runtime.subjects import power
@@ -58,7 +57,8 @@ class Lenovo(AmiVirtualMedia, Oem):
 
     def power(self, device, action):
         if action == "reseat":
-            raise CapUnsupported("lenovo reseat requires onecli (not available)")
+            from .onecli import reseat
+            return reseat(device)
         if action == "cycle":
             data = common.resource(device, _SYSTEM, required=True)
             reset = "ForceRestart" if data.get("PowerState") == "On" else "On"
