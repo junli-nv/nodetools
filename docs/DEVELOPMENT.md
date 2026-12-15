@@ -1212,3 +1212,5 @@ bf3-status 是独立只读动作，保留 bf3 预设原语义。PSU 策略由适
 公共 CLI 只校验参数并沿用两阶段 Plan 执行器。OEM 注册表负责分派发现策略、监控读取器和快照补采路径。KAYTUS 与 Supermicro 各自解析布局和传感器。多家共用的 AMI 介质就绪和启用逻辑由 AMI 模块维护。改变选路后运行 test_tray_monitor、test_direct_read_contract 和 test_published_redfish_archives。
 
 XE9780 使用 Deferred 和 ETag 暂存顺序，即使 HTTP 200 也必须核对完整回读。只有独立 apply 动作通过 BIOS.Setup.1-1 创建任务，不发重启。遇到活动任务、未确认的顺序差异或预设以外的属性值时停止。创建任务和重启生效分别取证。
+
+Aivres/KAYTUS KR9288 2.03.ee/ef 的 nodevm 只读状态在 VMMService 不可用时，按已验证的固定 VirtualMedia 集合返回槽位，保留服务不可用提示和 NA 插入状态。仅接受匹配 Id 的已知缺斜杠 URI 别名；不能据此绕过挂载准备。SMC 详细清单默认预算及本次范围见 HARDWARE-VALIDATION.md 的 2026-12-16 记录。快照允许显式 /redfish/v1/Registries/ 与 /registries/ 及本地 Location.Uri，不增加默认全树探测。

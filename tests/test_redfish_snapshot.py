@@ -196,3 +196,31 @@ def test_mac_redaction_keeps_invalid_placeholders_invalid():
     assert [mac(x) for x in actual[:2]] == [None, None]
     assert mac(actual[2]) == mac(actual[3])
     assert mac(actual[2]) != mac(values[2])
+
+
+def test_explicit_bios_registry_paths_and_local_location_are_captured():
+    descriptor = ROOT + "/Registries/BiosAttributeRegistry"
+    payload = "/registries/BiosAttributeRegistry.1.0.0.json"
+    calls = []
+    class BMC:
+        def set_deadline(self, deadline):
+            pass
+        def close(self):
+            pass
+        def get_raw(self, path, **kwargs):
+            calls.append(path)
+            if path == ROOT:
+                return 200, {}
+            if path == descriptor:
+                return 200, {"Location": [{"Language": "en", "Uri": payload}]}
+            if path == payload:
+                return 200, {"RegistryEntries": {"Attributes": [
+                    {"AttributeName": "SNC", "Type": "Enumeration"}]}}
+            return 404, {}
+    data = snapshots.capture("bmc.example", BMC, {}, (), workers=2,
+                             seconds=5, limit=40, extra_paths=[descriptor])
+    assert data["resources"][payload]["status"] == 200
+    assert descriptor in calls and payload in calls
+    for path in ("/registries/../etc/passwd", "/registries/%2e%2e/secrets",
+                 "https://other.example/registries/file.json"):
+        assert snapshots.resource_path(path) is None

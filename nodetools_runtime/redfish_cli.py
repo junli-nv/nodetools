@@ -110,8 +110,9 @@ def replay(args):
     if strict:
         if expected_rows is None or expected_rows < 1 or not expected_paths:
             raise NodetoolsError("strict replay requires positive --expect-rows and at least one --expect-path")
-        if not all(metadata.get(field) for field in ("platform", "oem", "generation")):
-            raise NodetoolsError("strict replay needs snapshot platform, oem and generation")
+        if (not all(metadata.get(field) for field in ("platform", "oem"))
+                or not (metadata.get("gpu") or metadata.get("generation"))):
+            raise NodetoolsError("strict replay needs snapshot platform, oem and gpu")
         expected_paths = [redfish_snapshot.resource_path(path) for path in expected_paths]
         if None in expected_paths:
             raise NodetoolsError("--expect-path must be a local Redfish resource")

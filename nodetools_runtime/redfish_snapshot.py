@@ -49,10 +49,15 @@ def resource_path(value, origin=None):
         return None
     path = parsed.path.rstrip("/")
     parts = unquote(path).split("/")
+    if parts[:2] == ["", "registries"]:
+        if (len(parts) < 3 or any(part in ("", ".", "..") or "\\" in part for part in parts[2:])
+                or any(part.casefold() in _BLOCKED for part in parts[2:])):
+            return None
+        return path + ("?" + parsed.query if parsed.query else "")
     if (parts[:3] != ["", "redfish", "v1"]
             or any(part in ("", ".", "..") or "\\" in part for part in parts[3:])
             or any(part.casefold() in _BLOCKED for part in parts[3:])
-            or (len(parts) > 3 and parts[3].casefold() not in {root.casefold() for root in ROOTS})):
+            or (len(parts) > 3 and parts[3].casefold() not in {root.casefold() for root in (*ROOTS, "Registries")})):
         return None
     return path + ("?" + parsed.query if parsed.query else "")
 
@@ -60,7 +65,9 @@ def resource_path(value, origin=None):
 def _links(value):
     if isinstance(value, dict):
         for key, child in value.items():
-            if key == "@odata.id" or key.endswith("@odata.nextLink"):
+            if (key == "@odata.id" or key.endswith("@odata.nextLink")
+                    or key == "Uri" and isinstance(child, str)
+                    and child.startswith(("/registries/", "/redfish/v1/Registries/"))):
                 yield child
             elif key != "Actions":
                 yield from _links(child)

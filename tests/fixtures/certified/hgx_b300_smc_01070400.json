@@ -515,423 +515,894 @@
         "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/0",
         "MemberId": "0",
         "Name": "CPU1 Temp",
+        "SensorNumber": 1,
         "Status": {
           "State": "Enabled",
           "Health": "OK"
         },
-        "ReadingCelsius": 44,
-        "PhysicalContext": "CPU"
+        "ReadingCelsius": 51,
+        "UpperThresholdCritical": 105,
+        "UpperThresholdFatal": null,
+        "LowerThresholdCritical": 5,
+        "LowerThresholdFatal": null,
+        "MinReadingRangeTemp": null,
+        "MaxReadingRangeTemp": null,
+        "PhysicalContext": "CPU",
+        "RelatedItem": [
+          {
+            "@odata.id": "/redfish/v1/Systems/1/Processors/1"
+          }
+        ]
       },
       {
         "@odata.type": "#Thermal.v1_7_3.Temperature",
         "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/1",
         "MemberId": "1",
         "Name": "CPU2 Temp",
+        "SensorNumber": 2,
         "Status": {
           "State": "Enabled",
           "Health": "OK"
         },
-        "ReadingCelsius": 42,
-        "PhysicalContext": "CPU"
+        "ReadingCelsius": 50,
+        "UpperThresholdCritical": 105,
+        "UpperThresholdFatal": null,
+        "LowerThresholdCritical": 5,
+        "LowerThresholdFatal": null,
+        "MinReadingRangeTemp": null,
+        "MaxReadingRangeTemp": null,
+        "PhysicalContext": "CPU",
+        "RelatedItem": [
+          {
+            "@odata.id": "/redfish/v1/Systems/1/Processors/2"
+          }
+        ]
       },
       {
         "@odata.type": "#Thermal.v1_7_3.Temperature",
         "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/2",
         "MemberId": "2",
         "Name": "System Temp",
+        "SensorNumber": 11,
         "Status": {
           "State": "Enabled",
           "Health": "OK"
         },
-        "ReadingCelsius": 25,
-        "PhysicalContext": "SystemBoard"
+        "ReadingCelsius": 23,
+        "UpperThresholdCritical": 85,
+        "UpperThresholdFatal": null,
+        "LowerThresholdCritical": 5,
+        "LowerThresholdFatal": null,
+        "MinReadingRangeTemp": null,
+        "MaxReadingRangeTemp": null,
+        "PhysicalContext": "SystemBoard",
+        "RelatedItem": [
+          {
+            "@odata.id": "/redfish/v1/Chassis/1"
+          },
+          {
+            "@odata.id": "/redfish/v1/Systems/1"
+          }
+        ]
       },
       {
         "@odata.type": "#Thermal.v1_7_3.Temperature",
         "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/3",
         "MemberId": "3",
         "Name": "Peripheral Temp",
+        "SensorNumber": 12,
         "Status": {
           "State": "Enabled",
           "Health": "OK"
         },
-        "ReadingCelsius": 29,
-        "PhysicalContext": "SystemBoard"
+        "ReadingCelsius": 27,
+        "UpperThresholdCritical": 85,
+        "UpperThresholdFatal": null,
+        "LowerThresholdCritical": 5,
+        "LowerThresholdFatal": null,
+        "MinReadingRangeTemp": null,
+        "MaxReadingRangeTemp": null,
+        "PhysicalContext": "SystemBoard",
+        "RelatedItem": [
+          {
+            "@odata.id": "/redfish/v1/Chassis/1"
+          },
+          {
+            "@odata.id": "/redfish/v1/Systems/1"
+          }
+        ]
       },
       {
         "@odata.type": "#Thermal.v1_7_3.Temperature",
         "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/4",
         "MemberId": "4",
         "Name": "Inlet Temp",
+        "SensorNumber": 9,
         "Status": {
           "State": "Enabled",
           "Health": "OK"
         },
-        "ReadingCelsius": 28,
-        "PhysicalContext": "SystemBoard"
+        "ReadingCelsius": 23,
+        "UpperThresholdCritical": 42,
+        "UpperThresholdFatal": null,
+        "LowerThresholdCritical": 5,
+        "LowerThresholdFatal": null,
+        "MinReadingRangeTemp": null,
+        "MaxReadingRangeTemp": null,
+        "PhysicalContext": "SystemBoard",
+        "RelatedItem": [
+          {
+            "@odata.id": "/redfish/v1/Chassis/1"
+          },
+          {
+            "@odata.id": "/redfish/v1/Systems/1"
+          }
+        ]
       },
       {
         "@odata.type": "#Thermal.v1_7_3.Temperature",
         "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/5",
         "MemberId": "5",
         "Name": "CPU1_VRMIN Temp",
+        "SensorNumber": 16,
         "Status": {
           "State": "Enabled",
           "Health": "OK"
         },
-        "ReadingCelsius": 41,
-        "PhysicalContext": "CPU"
+        "ReadingCelsius": 43,
+        "UpperThresholdCritical": 100,
+        "UpperThresholdFatal": null,
+        "LowerThresholdCritical": 5,
+        "LowerThresholdFatal": null,
+        "MinReadingRangeTemp": null,
+        "MaxReadingRangeTemp": null,
+        "PhysicalContext": "CPU",
+        "RelatedItem": [
+          {
+            "@odata.id": "/redfish/v1/Systems/1/Processors/1"
+          }
+        ]
       },
       {
         "@odata.type": "#Thermal.v1_7_3.Temperature",
         "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/6",
         "MemberId": "6",
         "Name": "CPU1_VRMON Temp",
+        "SensorNumber": 22,
         "Status": {
           "State": "Enabled",
           "Health": "OK"
         },
-        "ReadingCelsius": 39,
-        "PhysicalContext": "CPU"
+        "ReadingCelsius": 38,
+        "UpperThresholdCritical": 100,
+        "UpperThresholdFatal": null,
+        "LowerThresholdCritical": 5,
+        "LowerThresholdFatal": null,
+        "MinReadingRangeTemp": null,
+        "MaxReadingRangeTemp": null,
+        "PhysicalContext": "CPU",
+        "RelatedItem": [
+          {
+            "@odata.id": "/redfish/v1/Systems/1/Processors/1"
+          }
+        ]
       },
       {
         "@odata.type": "#Thermal.v1_7_3.Temperature",
         "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/7",
         "MemberId": "7",
         "Name": "CPU1_VRMHV0 Temp",
+        "SensorNumber": 17,
         "Status": {
           "State": "Enabled",
           "Health": "OK"
         },
         "ReadingCelsius": 34,
-        "PhysicalContext": "CPU"
+        "UpperThresholdCritical": 100,
+        "UpperThresholdFatal": null,
+        "LowerThresholdCritical": 5,
+        "LowerThresholdFatal": null,
+        "MinReadingRangeTemp": null,
+        "MaxReadingRangeTemp": null,
+        "PhysicalContext": "CPU",
+        "RelatedItem": [
+          {
+            "@odata.id": "/redfish/v1/Systems/1/Processors/1"
+          }
+        ]
       },
       {
         "@odata.type": "#Thermal.v1_7_3.Temperature",
         "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/8",
         "MemberId": "8",
         "Name": "CPU2_VRMIN Temp",
+        "SensorNumber": 18,
         "Status": {
           "State": "Enabled",
           "Health": "OK"
         },
-        "ReadingCelsius": 42,
-        "PhysicalContext": "CPU"
+        "ReadingCelsius": 43,
+        "UpperThresholdCritical": 100,
+        "UpperThresholdFatal": null,
+        "LowerThresholdCritical": 5,
+        "LowerThresholdFatal": null,
+        "MinReadingRangeTemp": null,
+        "MaxReadingRangeTemp": null,
+        "PhysicalContext": "CPU",
+        "RelatedItem": [
+          {
+            "@odata.id": "/redfish/v1/Systems/1/Processors/2"
+          }
+        ]
       },
       {
         "@odata.type": "#Thermal.v1_7_3.Temperature",
         "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/9",
         "MemberId": "9",
         "Name": "CPU2_VRMON Temp",
+        "SensorNumber": 23,
         "Status": {
           "State": "Enabled",
           "Health": "OK"
         },
-        "ReadingCelsius": 40,
-        "PhysicalContext": "CPU"
+        "ReadingCelsius": 39,
+        "UpperThresholdCritical": 100,
+        "UpperThresholdFatal": null,
+        "LowerThresholdCritical": 5,
+        "LowerThresholdFatal": null,
+        "MinReadingRangeTemp": null,
+        "MaxReadingRangeTemp": null,
+        "PhysicalContext": "CPU",
+        "RelatedItem": [
+          {
+            "@odata.id": "/redfish/v1/Systems/1/Processors/2"
+          }
+        ]
       },
       {
         "@odata.type": "#Thermal.v1_7_3.Temperature",
         "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/10",
         "MemberId": "10",
         "Name": "CPU2_VRMHV0 Temp",
+        "SensorNumber": 20,
         "Status": {
           "State": "Enabled",
           "Health": "OK"
         },
-        "ReadingCelsius": 34,
-        "PhysicalContext": "CPU"
+        "ReadingCelsius": 35,
+        "UpperThresholdCritical": 100,
+        "UpperThresholdFatal": null,
+        "LowerThresholdCritical": 5,
+        "LowerThresholdFatal": null,
+        "MinReadingRangeTemp": null,
+        "MaxReadingRangeTemp": null,
+        "PhysicalContext": "CPU",
+        "RelatedItem": [
+          {
+            "@odata.id": "/redfish/v1/Systems/1/Processors/2"
+          }
+        ]
       },
       {
         "@odata.type": "#Thermal.v1_7_3.Temperature",
         "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/11",
         "MemberId": "11",
         "Name": "P1_DIMMA~D Temp",
+        "SensorNumber": 176,
         "Status": {
           "State": "Enabled",
           "Health": "OK"
         },
-        "ReadingCelsius": 30,
+        "ReadingCelsius": 27,
+        "UpperThresholdCritical": 85,
+        "UpperThresholdFatal": null,
+        "LowerThresholdCritical": 5,
+        "LowerThresholdFatal": null,
+        "MinReadingRangeTemp": null,
+        "MaxReadingRangeTemp": null,
         "PhysicalContext": "Memory",
-        "Oem": {}
+        "RelatedItem": [
+          {
+            "@odata.id": "/redfish/v1/Chassis/1"
+          },
+          {
+            "@odata.id": "/redfish/v1/Systems/1"
+          }
+        ],
+        "Oem": {
+          "Supermicro": {
+            "@odata.type": "#SmcTemperatureExtensions.v1_4_0.Temperature",
+            "Details": {
+              "P1_DIMMG1 Temp": "27",
+              "P1_DIMMG2 Temp": "27",
+              "P1_DIMMH1 Temp": "27",
+              "P1_DIMMH2 Temp": "27",
+              "P1_DIMMI1 Temp": "26",
+              "P1_DIMMI2 Temp": "26",
+              "P1_DIMMJ1 Temp": "26",
+              "P1_DIMMJ2 Temp": "26"
+            }
+          }
+        }
       },
       {
         "@odata.type": "#Thermal.v1_7_3.Temperature",
         "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/12",
         "MemberId": "12",
         "Name": "P1_DIMME~H Temp",
+        "SensorNumber": 180,
         "Status": {
           "State": "Enabled",
           "Health": "OK"
         },
-        "ReadingCelsius": 29,
+        "ReadingCelsius": 27,
+        "UpperThresholdCritical": 85,
+        "UpperThresholdFatal": null,
+        "LowerThresholdCritical": 5,
+        "LowerThresholdFatal": null,
+        "MinReadingRangeTemp": null,
+        "MaxReadingRangeTemp": null,
         "PhysicalContext": "Memory",
-        "Oem": {}
+        "RelatedItem": [
+          {
+            "@odata.id": "/redfish/v1/Chassis/1"
+          },
+          {
+            "@odata.id": "/redfish/v1/Systems/1"
+          }
+        ],
+        "Oem": {
+          "Supermicro": {
+            "@odata.type": "#SmcTemperatureExtensions.v1_4_0.Temperature",
+            "Details": {
+              "P1_DIMMG1 Temp": "27",
+              "P1_DIMMG2 Temp": "27",
+              "P1_DIMMH1 Temp": "27",
+              "P1_DIMMH2 Temp": "27",
+              "P1_DIMMI1 Temp": "26",
+              "P1_DIMMI2 Temp": "26",
+              "P1_DIMMJ1 Temp": "26",
+              "P1_DIMMJ2 Temp": "26"
+            }
+          }
+        }
       },
       {
         "@odata.type": "#Thermal.v1_7_3.Temperature",
         "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/13",
         "MemberId": "13",
         "Name": "P2_DIMMA~D Temp",
+        "SensorNumber": 188,
         "Status": {
           "State": "Enabled",
           "Health": "OK"
         },
-        "ReadingCelsius": 30,
+        "ReadingCelsius": 28,
+        "UpperThresholdCritical": 85,
+        "UpperThresholdFatal": null,
+        "LowerThresholdCritical": 5,
+        "LowerThresholdFatal": null,
+        "MinReadingRangeTemp": null,
+        "MaxReadingRangeTemp": null,
         "PhysicalContext": "Memory",
-        "Oem": {}
+        "RelatedItem": [
+          {
+            "@odata.id": "/redfish/v1/Chassis/1"
+          },
+          {
+            "@odata.id": "/redfish/v1/Systems/1"
+          }
+        ],
+        "Oem": {
+          "Supermicro": {
+            "@odata.type": "#SmcTemperatureExtensions.v1_4_0.Temperature",
+            "Details": {
+              "P2_DIMMG1 Temp": "27",
+              "P2_DIMMG2 Temp": "27",
+              "P2_DIMMH1 Temp": "26",
+              "P2_DIMMH2 Temp": "26",
+              "P2_DIMMI1 Temp": "26",
+              "P2_DIMMI2 Temp": "26",
+              "P2_DIMMJ1 Temp": "26",
+              "P2_DIMMJ2 Temp": "26"
+            }
+          }
+        }
       },
       {
         "@odata.type": "#Thermal.v1_7_3.Temperature",
         "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/14",
         "MemberId": "14",
         "Name": "P2_DIMME~H Temp",
+        "SensorNumber": 189,
         "Status": {
           "State": "Enabled",
           "Health": "OK"
         },
-        "ReadingCelsius": 29,
+        "ReadingCelsius": 27,
+        "UpperThresholdCritical": 85,
+        "UpperThresholdFatal": null,
+        "LowerThresholdCritical": 5,
+        "LowerThresholdFatal": null,
+        "MinReadingRangeTemp": null,
+        "MaxReadingRangeTemp": null,
         "PhysicalContext": "Memory",
-        "Oem": {}
+        "RelatedItem": [
+          {
+            "@odata.id": "/redfish/v1/Chassis/1"
+          },
+          {
+            "@odata.id": "/redfish/v1/Systems/1"
+          }
+        ],
+        "Oem": {
+          "Supermicro": {
+            "@odata.type": "#SmcTemperatureExtensions.v1_4_0.Temperature",
+            "Details": {
+              "P2_DIMMG1 Temp": "27",
+              "P2_DIMMG2 Temp": "27",
+              "P2_DIMMH1 Temp": "26",
+              "P2_DIMMH2 Temp": "26",
+              "P2_DIMMI1 Temp": "26",
+              "P2_DIMMI2 Temp": "26",
+              "P2_DIMMJ1 Temp": "26",
+              "P2_DIMMJ2 Temp": "26"
+            }
+          }
+        }
       },
       {
         "@odata.type": "#Thermal.v1_7_3.Temperature",
         "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/15",
         "MemberId": "15",
         "Name": "PLX1 Temp",
+        "SensorNumber": 39,
         "Status": {
           "State": "Enabled",
           "Health": "OK"
         },
-        "ReadingCelsius": 33,
-        "PhysicalContext": "ASIC"
+        "ReadingCelsius": 31,
+        "UpperThresholdCritical": 110,
+        "UpperThresholdFatal": 115,
+        "LowerThresholdCritical": 5,
+        "LowerThresholdFatal": null,
+        "MinReadingRangeTemp": null,
+        "MaxReadingRangeTemp": 117,
+        "PhysicalContext": "ASIC",
+        "RelatedItem": []
       },
       {
         "@odata.type": "#Thermal.v1_7_3.Temperature",
         "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/16",
         "MemberId": "16",
         "Name": "PLX2 Temp",
+        "SensorNumber": 40,
         "Status": {
           "State": "Enabled",
           "Health": "OK"
         },
-        "ReadingCelsius": 32,
-        "PhysicalContext": "ASIC"
+        "ReadingCelsius": 29,
+        "UpperThresholdCritical": 110,
+        "UpperThresholdFatal": 115,
+        "LowerThresholdCritical": 5,
+        "LowerThresholdFatal": null,
+        "MinReadingRangeTemp": null,
+        "MaxReadingRangeTemp": 117,
+        "PhysicalContext": "ASIC",
+        "RelatedItem": []
       },
       {
         "@odata.type": "#Thermal.v1_7_3.Temperature",
         "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/17",
         "MemberId": "17",
-        "Name": "AOC_NIC1 Temp",
+        "Name": "AOC_PORTA Temp",
+        "SensorNumber": 160,
         "Status": {
           "State": "Enabled",
           "Health": "OK"
         },
-        "ReadingCelsius": 46,
-        "PhysicalContext": "ASIC"
+        "ReadingCelsius": 28,
+        "UpperThresholdCritical": 75,
+        "UpperThresholdFatal": null,
+        "LowerThresholdCritical": 5,
+        "LowerThresholdFatal": null,
+        "MinReadingRangeTemp": null,
+        "MaxReadingRangeTemp": null,
+        "PhysicalContext": "ASIC",
+        "RelatedItem": [],
+        "Oem": {
+          "Supermicro": {
+            "@odata.type": "#SmcTemperatureExtensions.v1_4_0.Temperature",
+            "Details": {
+              "AOC_PORT1 Temp": 28,
+              "AOC_PORT2 Temp": 28
+            }
+          }
+        }
       },
       {
         "@odata.type": "#Thermal.v1_7_3.Temperature",
         "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/18",
         "MemberId": "18",
-        "Name": "AOC_NIC2 Temp",
+        "Name": "AOC_NIC1 Temp",
+        "SensorNumber": 96,
         "Status": {
           "State": "Enabled",
           "Health": "OK"
         },
-        "ReadingCelsius": 44,
-        "PhysicalContext": "ASIC"
+        "ReadingCelsius": 42,
+        "UpperThresholdCritical": 100,
+        "UpperThresholdFatal": null,
+        "LowerThresholdCritical": 5,
+        "LowerThresholdFatal": null,
+        "MinReadingRangeTemp": null,
+        "MaxReadingRangeTemp": null,
+        "PhysicalContext": "ASIC",
+        "RelatedItem": [
+          {
+            "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/NIC1"
+          },
+          {
+            "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/1"
+          }
+        ]
       },
       {
         "@odata.type": "#Thermal.v1_7_3.Temperature",
         "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/19",
         "MemberId": "19",
-        "Name": "AOM_NIC Temp",
-        "Status": {
-          "State": "Enabled",
-          "Health": "OK"
-        },
-        "ReadingCelsius": 30,
-        "PhysicalContext": "ASIC"
-      },
-      {
-        "@odata.type": "#Thermal.v1_7_3.Temperature",
-        "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/20",
-        "MemberId": "20",
-        "Name": "AOM_SAS Temp",
-        "Status": {
-          "State": "Enabled",
-          "Health": "OK"
-        },
-        "ReadingCelsius": 36,
-        "PhysicalContext": "StorageDevice"
-      },
-      {
-        "@odata.type": "#Thermal.v1_7_3.Temperature",
-        "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/21",
-        "MemberId": "21",
-        "Name": "NVMe_SSDA Temp",
-        "Status": {
-          "State": "Enabled",
-          "Health": "OK"
-        },
-        "ReadingCelsius": 33,
-        "PhysicalContext": "StorageDevice"
-      },
-      {
-        "@odata.type": "#Thermal.v1_7_3.Temperature",
-        "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/22",
-        "MemberId": "22",
-        "Name": "NVMe_SSDB Temp",
-        "Status": {
-          "State": "Absent"
-        },
-        "ReadingCelsius": null,
-        "PhysicalContext": "StorageDevice"
-      },
-      {
-        "@odata.type": "#Thermal.v1_7_3.Temperature",
-        "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/23",
-        "MemberId": "23",
-        "Name": "HGX GPU Temp",
-        "Status": {
-          "State": "Enabled",
-          "Health": "OK"
-        },
-        "ReadingCelsius": 30,
-        "PhysicalContext": "GPU"
-      },
-      {
-        "@odata.type": "#Thermal.v1_7_3.Temperature",
-        "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/24",
-        "MemberId": "24",
-        "Name": "HGX HSC Temp",
-        "Status": {
-          "State": "Enabled",
-          "Health": "OK"
-        },
-        "ReadingCelsius": 34,
-        "PhysicalContext": "SystemBoard"
-      },
-      {
-        "@odata.type": "#Thermal.v1_7_3.Temperature",
-        "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/25",
-        "MemberId": "25",
-        "Name": "HGX Inlet Temp",
-        "Status": {
-          "State": "Enabled",
-          "Health": "OK"
-        },
-        "ReadingCelsius": 24,
-        "PhysicalContext": "SystemBoard"
-      },
-      {
-        "@odata.type": "#Thermal.v1_7_3.Temperature",
-        "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/26",
-        "MemberId": "26",
-        "Name": "HGX FPGA Temp",
-        "Status": {
-          "State": "Enabled",
-          "Health": "OK"
-        },
-        "ReadingCelsius": 36,
-        "PhysicalContext": "SystemBoard"
-      },
-      {
-        "@odata.type": "#Thermal.v1_7_3.Temperature",
-        "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/27",
-        "MemberId": "27",
-        "Name": "HGX HBM Temp",
-        "Status": {
-          "State": "Enabled",
-          "Health": "OK"
-        },
-        "ReadingCelsius": 33,
-        "PhysicalContext": "SystemBoard"
-      },
-      {
-        "@odata.type": "#Thermal.v1_7_3.Temperature",
-        "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/28",
-        "MemberId": "28",
-        "Name": "HGX Board Temp",
+        "Name": "AOC_NIC2 Temp",
+        "SensorNumber": 97,
         "Status": {
           "State": "Enabled",
           "Health": "OK"
         },
         "ReadingCelsius": 43,
-        "PhysicalContext": "SystemBoard"
+        "UpperThresholdCritical": 100,
+        "UpperThresholdFatal": null,
+        "LowerThresholdCritical": 5,
+        "LowerThresholdFatal": null,
+        "MinReadingRangeTemp": null,
+        "MaxReadingRangeTemp": null,
+        "PhysicalContext": "ASIC",
+        "RelatedItem": [
+          {
+            "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/NIC2"
+          },
+          {
+            "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/2"
+          }
+        ]
+      },
+      {
+        "@odata.type": "#Thermal.v1_7_3.Temperature",
+        "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/20",
+        "MemberId": "20",
+        "Name": "AOM_NIC Temp",
+        "SensorNumber": 98,
+        "Status": {
+          "State": "Enabled",
+          "Health": "OK"
+        },
+        "ReadingCelsius": 26,
+        "UpperThresholdCritical": 100,
+        "UpperThresholdFatal": null,
+        "LowerThresholdCritical": 5,
+        "LowerThresholdFatal": null,
+        "MinReadingRangeTemp": null,
+        "MaxReadingRangeTemp": null,
+        "PhysicalContext": "ASIC",
+        "RelatedItem": [
+          {
+            "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/NIC3"
+          },
+          {
+            "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/3"
+          }
+        ]
+      },
+      {
+        "@odata.type": "#Thermal.v1_7_3.Temperature",
+        "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/21",
+        "MemberId": "21",
+        "Name": "AOM_SAS Temp",
+        "SensorNumber": 15,
+        "Status": {
+          "State": "Enabled",
+          "Health": "OK"
+        },
+        "ReadingCelsius": 32,
+        "UpperThresholdCritical": 105,
+        "UpperThresholdFatal": null,
+        "LowerThresholdCritical": 5,
+        "LowerThresholdFatal": null,
+        "MinReadingRangeTemp": null,
+        "MaxReadingRangeTemp": null,
+        "PhysicalContext": "StorageDevice",
+        "RelatedItem": []
+      },
+      {
+        "@odata.type": "#Thermal.v1_7_3.Temperature",
+        "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/22",
+        "MemberId": "22",
+        "Name": "NVMe_SSDA Temp",
+        "SensorNumber": 32,
+        "Status": {
+          "State": "Enabled",
+          "Health": "OK"
+        },
+        "ReadingCelsius": 27,
+        "UpperThresholdCritical": 77,
+        "UpperThresholdFatal": null,
+        "LowerThresholdCritical": 5,
+        "LowerThresholdFatal": null,
+        "MinReadingRangeTemp": null,
+        "MaxReadingRangeTemp": null,
+        "PhysicalContext": "StorageDevice",
+        "RelatedItem": [
+          {
+            "@odata.id": "/redfish/v1/Chassis/NVMeSSD.0.Group.0.StorageBackplane"
+          }
+        ]
+      },
+      {
+        "@odata.type": "#Thermal.v1_7_3.Temperature",
+        "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/23",
+        "MemberId": "23",
+        "Name": "NVMe_SSDB Temp",
+        "SensorNumber": 33,
+        "Status": {
+          "State": "Absent"
+        },
+        "ReadingCelsius": null,
+        "UpperThresholdCritical": null,
+        "UpperThresholdFatal": null,
+        "LowerThresholdCritical": null,
+        "LowerThresholdFatal": null,
+        "MinReadingRangeTemp": null,
+        "MaxReadingRangeTemp": null,
+        "PhysicalContext": "StorageDevice",
+        "RelatedItem": []
+      },
+      {
+        "@odata.type": "#Thermal.v1_7_3.Temperature",
+        "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/24",
+        "MemberId": "24",
+        "Name": "HGX GPU Temp",
+        "SensorNumber": 224,
+        "Status": {
+          "State": "Enabled",
+          "Health": "OK"
+        },
+        "ReadingCelsius": 59,
+        "UpperThresholdCritical": 89,
+        "UpperThresholdFatal": 94,
+        "LowerThresholdCritical": 5,
+        "LowerThresholdFatal": 5,
+        "MinReadingRangeTemp": 3,
+        "MaxReadingRangeTemp": 96,
+        "PhysicalContext": "GPU",
+        "RelatedItem": []
+      },
+      {
+        "@odata.type": "#Thermal.v1_7_3.Temperature",
+        "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/25",
+        "MemberId": "25",
+        "Name": "HGX HSC Temp",
+        "SensorNumber": 226,
+        "Status": {
+          "State": "Enabled",
+          "Health": "OK"
+        },
+        "ReadingCelsius": 52,
+        "UpperThresholdCritical": 100,
+        "UpperThresholdFatal": 105,
+        "LowerThresholdCritical": 5,
+        "LowerThresholdFatal": 5,
+        "MinReadingRangeTemp": 3,
+        "MaxReadingRangeTemp": 107,
+        "PhysicalContext": "SystemBoard",
+        "RelatedItem": []
+      },
+      {
+        "@odata.type": "#Thermal.v1_7_3.Temperature",
+        "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/26",
+        "MemberId": "26",
+        "Name": "HGX Inlet Temp",
+        "SensorNumber": 227,
+        "Status": {
+          "State": "Enabled",
+          "Health": "OK"
+        },
+        "ReadingCelsius": 39,
+        "UpperThresholdCritical": 85,
+        "UpperThresholdFatal": null,
+        "LowerThresholdCritical": 5,
+        "LowerThresholdFatal": null,
+        "MinReadingRangeTemp": null,
+        "MaxReadingRangeTemp": null,
+        "PhysicalContext": "SystemBoard",
+        "RelatedItem": []
+      },
+      {
+        "@odata.type": "#Thermal.v1_7_3.Temperature",
+        "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/27",
+        "MemberId": "27",
+        "Name": "HGX FPGA Temp",
+        "SensorNumber": 228,
+        "Status": {
+          "State": "Enabled",
+          "Health": "OK"
+        },
+        "ReadingCelsius": 48,
+        "UpperThresholdCritical": 95,
+        "UpperThresholdFatal": 100,
+        "LowerThresholdCritical": 5,
+        "LowerThresholdFatal": 5,
+        "MinReadingRangeTemp": 3,
+        "MaxReadingRangeTemp": 102,
+        "PhysicalContext": "SystemBoard",
+        "RelatedItem": []
+      },
+      {
+        "@odata.type": "#Thermal.v1_7_3.Temperature",
+        "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/28",
+        "MemberId": "28",
+        "Name": "HGX HBM Temp",
+        "SensorNumber": 229,
+        "Status": {
+          "State": "Enabled",
+          "Health": "OK"
+        },
+        "ReadingCelsius": 56,
+        "UpperThresholdCritical": 105,
+        "UpperThresholdFatal": 110,
+        "LowerThresholdCritical": 5,
+        "LowerThresholdFatal": 5,
+        "MinReadingRangeTemp": 3,
+        "MaxReadingRangeTemp": 112,
+        "PhysicalContext": "SystemBoard",
+        "RelatedItem": []
       },
       {
         "@odata.type": "#Thermal.v1_7_3.Temperature",
         "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/29",
         "MemberId": "29",
-        "Name": "HGX NVLink Temp",
+        "Name": "HGX Board Temp",
+        "SensorNumber": 230,
         "Status": {
           "State": "Enabled",
           "Health": "OK"
         },
-        "ReadingCelsius": 60,
-        "PhysicalContext": "SystemBoard"
+        "ReadingCelsius": 70,
+        "UpperThresholdCritical": 105,
+        "UpperThresholdFatal": null,
+        "LowerThresholdCritical": 5,
+        "LowerThresholdFatal": null,
+        "MinReadingRangeTemp": null,
+        "MaxReadingRangeTemp": null,
+        "PhysicalContext": "SystemBoard",
+        "RelatedItem": []
       },
       {
         "@odata.type": "#Thermal.v1_7_3.Temperature",
         "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/30",
         "MemberId": "30",
-        "Name": "HGX NVMGMT Temp",
+        "Name": "HGX NVLink Temp",
+        "SensorNumber": 231,
         "Status": {
           "State": "Enabled",
           "Health": "OK"
         },
-        "ReadingCelsius": 51,
-        "PhysicalContext": "SystemBoard"
+        "ReadingCelsius": 67,
+        "UpperThresholdCritical": 105,
+        "UpperThresholdFatal": 115,
+        "LowerThresholdCritical": 5,
+        "LowerThresholdFatal": 5,
+        "MinReadingRangeTemp": 3,
+        "MaxReadingRangeTemp": 117,
+        "PhysicalContext": "SystemBoard",
+        "RelatedItem": []
       },
       {
         "@odata.type": "#Thermal.v1_7_3.Temperature",
         "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/31",
         "MemberId": "31",
-        "Name": "HGX HMC Temp",
+        "Name": "HGX NVMGMT Temp",
+        "SensorNumber": 234,
         "Status": {
           "State": "Enabled",
           "Health": "OK"
         },
-        "ReadingCelsius": 30,
-        "PhysicalContext": "SystemBoard"
+        "ReadingCelsius": 62,
+        "UpperThresholdCritical": 100,
+        "UpperThresholdFatal": 105,
+        "LowerThresholdCritical": 5,
+        "LowerThresholdFatal": 5,
+        "MinReadingRangeTemp": 3,
+        "MaxReadingRangeTemp": 107,
+        "PhysicalContext": "SystemBoard",
+        "RelatedItem": []
       },
       {
         "@odata.type": "#Thermal.v1_7_3.Temperature",
         "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/32",
         "MemberId": "32",
-        "Name": "HGX CX8 Temp",
+        "Name": "HGX HMC Temp",
+        "SensorNumber": 235,
         "Status": {
           "State": "Enabled",
           "Health": "OK"
         },
-        "ReadingCelsius": 49,
-        "PhysicalContext": "SystemBoard"
+        "ReadingCelsius": 40,
+        "UpperThresholdCritical": 95,
+        "UpperThresholdFatal": 100,
+        "LowerThresholdCritical": 5,
+        "LowerThresholdFatal": 5,
+        "MinReadingRangeTemp": 3,
+        "MaxReadingRangeTemp": 102,
+        "PhysicalContext": "SystemBoard",
+        "RelatedItem": []
       },
       {
         "@odata.type": "#Thermal.v1_7_3.Temperature",
         "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/33",
         "MemberId": "33",
-        "Name": "HGX CX8 PORT",
+        "Name": "HGX CX8 Temp",
+        "SensorNumber": 236,
         "Status": {
           "State": "Enabled",
           "Health": "OK"
         },
-        "ReadingCelsius": 38,
-        "PhysicalContext": "SystemBoard"
+        "ReadingCelsius": 63,
+        "UpperThresholdCritical": 100,
+        "UpperThresholdFatal": 105,
+        "LowerThresholdCritical": 5,
+        "LowerThresholdFatal": 5,
+        "MinReadingRangeTemp": 3,
+        "MaxReadingRangeTemp": 107,
+        "PhysicalContext": "SystemBoard",
+        "RelatedItem": []
       },
       {
         "@odata.type": "#Thermal.v1_7_3.Temperature",
         "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/34",
         "MemberId": "34",
-        "Name": "M2SSD Temp",
+        "Name": "HGX CX8 PORT",
+        "SensorNumber": 237,
         "Status": {
           "State": "Enabled",
           "Health": "OK"
         },
-        "ReadingCelsius": 33,
-        "PhysicalContext": "StorageDevice"
+        "ReadingCelsius": 38,
+        "UpperThresholdCritical": 75,
+        "UpperThresholdFatal": null,
+        "LowerThresholdCritical": 5,
+        "LowerThresholdFatal": null,
+        "MinReadingRangeTemp": null,
+        "MaxReadingRangeTemp": null,
+        "PhysicalContext": "SystemBoard",
+        "RelatedItem": []
+      },
+      {
+        "@odata.type": "#Thermal.v1_7_3.Temperature",
+        "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Temperatures/35",
+        "MemberId": "35",
+        "Name": "M2SSD Temp",
+        "SensorNumber": 81,
+        "Status": {
+          "State": "Enabled",
+          "Health": "OK"
+        },
+        "ReadingCelsius": 26,
+        "UpperThresholdCritical": 77,
+        "UpperThresholdFatal": null,
+        "LowerThresholdCritical": 5,
+        "LowerThresholdFatal": null,
+        "MinReadingRangeTemp": null,
+        "MaxReadingRangeTemp": null,
+        "PhysicalContext": "StorageDevice",
+        "RelatedItem": []
       }
     ],
     "Fans": [
@@ -940,20 +1411,46 @@
         "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Fans/0",
         "MemberId": "0",
         "Name": "MB Fan 1-4 RPM",
+        "SensorNumber": 65,
         "PhysicalContext": "Fan",
         "Status": {
           "State": "Enabled",
           "Health": "OK"
         },
         "ReadingUnits": "RPM",
-        "Reading": 16380,
-        "Oem": {}
+        "Reading": 15960,
+        "UpperThresholdCritical": null,
+        "UpperThresholdFatal": null,
+        "LowerThresholdCritical": 420,
+        "LowerThresholdFatal": null,
+        "MinReadingRange": null,
+        "MaxReadingRange": null,
+        "RelatedItem": [
+          {
+            "@odata.id": "/redfish/v1/Systems/1"
+          },
+          {
+            "@odata.id": "/redfish/v1/Chassis/1"
+          }
+        ],
+        "Oem": {
+          "Supermicro": {
+            "@odata.type": "#SmcSensorExtensions.v1_0_1.Fan",
+            "Details": {
+              "MB Fan1": "16100",
+              "MB Fan2": "16100",
+              "MB Fan3": "16100",
+              "MB Fan4": "15960"
+            }
+          }
+        }
       },
       {
         "@odata.type": "#Thermal.v1_7_3.Fan",
         "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Fans/1",
         "MemberId": "1",
         "Name": "Fan 1-5 RPM",
+        "SensorNumber": 66,
         "PhysicalContext": "Fan",
         "Status": {
           "State": "Enabled",
@@ -961,13 +1458,39 @@
         },
         "ReadingUnits": "RPM",
         "Reading": 11600,
-        "Oem": {}
+        "UpperThresholdCritical": null,
+        "UpperThresholdFatal": null,
+        "LowerThresholdCritical": 500,
+        "LowerThresholdFatal": null,
+        "MinReadingRange": null,
+        "MaxReadingRange": null,
+        "RelatedItem": [
+          {
+            "@odata.id": "/redfish/v1/Systems/1"
+          },
+          {
+            "@odata.id": "/redfish/v1/Chassis/1"
+          }
+        ],
+        "Oem": {
+          "Supermicro": {
+            "@odata.type": "#SmcSensorExtensions.v1_0_1.Fan",
+            "Details": {
+              "Fan1": "11600",
+              "Fan2": "11700",
+              "Fan3": "11700",
+              "Fan4": "11700",
+              "Fan5": "11600"
+            }
+          }
+        }
       },
       {
         "@odata.type": "#Thermal.v1_7_3.Fan",
         "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Fans/2",
         "MemberId": "2",
         "Name": "Fan 6-10 RPM",
+        "SensorNumber": 67,
         "PhysicalContext": "Fan",
         "Status": {
           "State": "Enabled",
@@ -975,27 +1498,76 @@
         },
         "ReadingUnits": "RPM",
         "Reading": 11600,
-        "Oem": {}
+        "UpperThresholdCritical": null,
+        "UpperThresholdFatal": null,
+        "LowerThresholdCritical": 500,
+        "LowerThresholdFatal": null,
+        "MinReadingRange": null,
+        "MaxReadingRange": null,
+        "RelatedItem": [
+          {
+            "@odata.id": "/redfish/v1/Systems/1"
+          },
+          {
+            "@odata.id": "/redfish/v1/Chassis/1"
+          }
+        ],
+        "Oem": {
+          "Supermicro": {
+            "@odata.type": "#SmcSensorExtensions.v1_0_1.Fan",
+            "Details": {
+              "Fan6": "11700",
+              "Fan7": "11700",
+              "Fan8": "11600",
+              "Fan9": "11700",
+              "Fan10": "11700"
+            }
+          }
+        }
       },
       {
         "@odata.type": "#Thermal.v1_7_3.Fan",
         "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Fans/3",
         "MemberId": "3",
         "Name": "Fan A-B RPM",
+        "SensorNumber": 68,
         "PhysicalContext": "Fan",
         "Status": {
           "State": "Enabled",
           "Health": "OK"
         },
         "ReadingUnits": "RPM",
-        "Reading": 11600,
-        "Oem": {}
+        "Reading": 11300,
+        "UpperThresholdCritical": null,
+        "UpperThresholdFatal": null,
+        "LowerThresholdCritical": 500,
+        "LowerThresholdFatal": null,
+        "MinReadingRange": null,
+        "MaxReadingRange": null,
+        "RelatedItem": [
+          {
+            "@odata.id": "/redfish/v1/Systems/1"
+          },
+          {
+            "@odata.id": "/redfish/v1/Chassis/1"
+          }
+        ],
+        "Oem": {
+          "Supermicro": {
+            "@odata.type": "#SmcSensorExtensions.v1_0_1.Fan",
+            "Details": {
+              "Fan1": "11300",
+              "Fan2": "11500"
+            }
+          }
+        }
       },
       {
         "@odata.type": "#Thermal.v1_7_3.Fan",
         "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Fans/4",
         "MemberId": "4",
         "Name": "PS 1-2 Fan RPM",
+        "SensorNumber": 208,
         "PhysicalContext": "Fan",
         "Status": {
           "State": "Enabled",
@@ -1003,23 +1575,71 @@
         },
         "ReadingUnits": "RPM",
         "Reading": 13700,
-        "Oem": {}
+        "UpperThresholdCritical": null,
+        "UpperThresholdFatal": null,
+        "LowerThresholdCritical": 500,
+        "LowerThresholdFatal": null,
+        "MinReadingRange": null,
+        "MaxReadingRange": null,
+        "RelatedItem": [
+          {
+            "@odata.id": "/redfish/v1/Systems/1"
+          },
+          {
+            "@odata.id": "/redfish/v1/Chassis/1"
+          }
+        ],
+        "Oem": {
+          "Supermicro": {
+            "@odata.type": "#SmcSensorExtensions.v1_0_1.Fan",
+            "Details": {
+              "PS1 Fan": "13800",
+              "PS2 Fan": "13700"
+            }
+          }
+        }
       },
       {
         "@odata.type": "#Thermal.v1_7_3.Fan",
         "@odata.id": "/redfish/v1/Chassis/1/Thermal#/Fans/5",
         "MemberId": "5",
         "Name": "PS 3-6 Fan RPM",
+        "SensorNumber": 209,
         "PhysicalContext": "Fan",
         "Status": {
           "State": "Enabled",
           "Health": "OK"
         },
         "ReadingUnits": "RPM",
-        "Reading": 13600,
-        "Oem": {}
+        "Reading": 13500,
+        "UpperThresholdCritical": null,
+        "UpperThresholdFatal": null,
+        "LowerThresholdCritical": 500,
+        "LowerThresholdFatal": null,
+        "MinReadingRange": null,
+        "MaxReadingRange": null,
+        "RelatedItem": [
+          {
+            "@odata.id": "/redfish/v1/Systems/1"
+          },
+          {
+            "@odata.id": "/redfish/v1/Chassis/1"
+          }
+        ],
+        "Oem": {
+          "Supermicro": {
+            "@odata.type": "#SmcSensorExtensions.v1_0_1.Fan",
+            "Details": {
+              "PS3 Fan": "13500",
+              "PS4 Fan": "13800",
+              "PS5 Fan": "13600",
+              "PS6 Fan": "13600"
+            }
+          }
+        }
       }
-    ]
+    ],
+    "@odata.etag": "\"63548a45b656c4e6dc796da2083a1795\""
   },
   "/redfish/v1/Systems/1/EthernetInterfaces?$expand=.": {
     "@odata.type": "#EthernetInterfaceCollection.EthernetInterfaceCollection",

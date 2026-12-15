@@ -589,3 +589,5 @@ Use `nodemon node01 --gpu-details --json` for per-card GPU temperature, HBM temp
 
 Legacy dell entries join compute and retain a DELL group. Run `nodetools_runtime/oem/vendors/dell/hgx/ins-racadm.sh --check` on the management host. Use `nodebios node01 bf3-status` for NIC configuration, `nodepsu node01 policy` to read the policy and `nodepsu node01 policy --help` to list modes for that node. `nodemon node01 --psu-policy` adds policy and status columns.
 A mode writes immediately to one node. `nodepsu node01 policy nm` enables PSU redundancy. `nodepsu node01 policy max --dry-run` previews the change. Removing `--dry-run` disables redundancy. See the [Dell migration table](DELL-XE9780.md).
+
+On Aivres/KAYTUS, nodevm status can display readable standard slots while explicitly reporting an unavailable OEM service. Missing insertion state is NA. This does not imply mounting is ready; mount preparation remains required.

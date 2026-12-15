@@ -9,18 +9,17 @@
   "model": "KR9288-X3-A0-F0-01",
   "samples": [
     {
-      "file": "aivres-kaytus-hgx-b300-kr9288-x3-a0-f0-01-bmc-2.03.ef-20261128.redfish.json.gz",
+      "file": "aivres-kaytus-hgx-b300-kr9288-x3-a0-f0-01-bmc-2.03.ef-20261216.redfish.json.gz",
       "oem": "aivres-kaytus",
       "model": "KR9288-X3-A0-F0-01",
       "bmc_version": "2.03.ef",
       "capture": {
         "complete": false,
-        "pending": 89,
-        "seconds": 34.0,
-        "stop_reason": "time budget",
-        "transport_errors": 4
+        "pending": 0,
+        "transport_errors": 0,
+        "stop_reason": "capability-scoped live retest; not a whole-device export"
       },
-      "resource_count": 250,
+      "resource_count": 269,
       "verified_replays": [
         {
           "capability": "fan",
@@ -55,35 +54,46 @@
           "readings": 5,
           "exact_get_paths": [
             "/redfish/v1/Chassis/1/ThresholdSensors"
-          ],
-          "system_model": "KR9288-X3-A0-F0-01"
-        }
-      ],
-      "replay_gaps": [
+          ]
+        },
         {
           "capability": "macs",
-          "unavailable_gets": {
-            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard0/NetworkPorts/1": null,
-            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/1": null,
-            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/2": null,
-            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/3": null,
-            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/4": null,
-            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkDeviceFunctions": null,
-            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkDeviceFunctions/1": null,
-            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard11/NetworkPorts/1": null,
-            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard15/NetworkPorts/1": null,
-            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard15/NetworkPorts/2": null,
-            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard18/NetworkPorts/1": null,
-            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard22/NetworkPorts/1": null,
-            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard27/NetworkPorts/1": null,
-            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard32/NetworkPorts/1": null,
-            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard35/NetworkPorts/1": null,
-            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard35/NetworkPorts/2": null,
-            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard38/NetworkPorts/1": null,
-            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard42/NetworkPorts/1": null
-          }
+          "readings": 12,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/1/NetworkAdapters",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard0",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard0/NetworkPorts/1",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/1",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/2",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/3",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/4",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkDeviceFunctions",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkDeviceFunctions/1",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard11",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard11/NetworkPorts/1",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard15",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard15/NetworkPorts/1",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard15/NetworkPorts/2",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard18",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard18/NetworkPorts/1",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard22",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard22/NetworkPorts/1",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard27",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard27/NetworkPorts/1",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard32",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard32/NetworkPorts/1",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard35",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard35/NetworkPorts/1",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard35/NetworkPorts/2",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard38",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard38/NetworkPorts/1",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard42",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard42/NetworkPorts/1"
+          ]
         }
       ],
+      "replay_gaps": [],
       "historical_verified_replays": [
         {
           "capability": "monitor",
@@ -95,13 +105,6 @@
           ],
           "system_model": "KR9288-X3-A0-F0-01"
         }
-      ],
-      "monitor_csv": [
-        "23",
-        "15080",
-        "7474",
-        "14310",
-        "16860"
       ],
       "offline_reads": {
         "rows": {
@@ -116,8 +119,10 @@
           "nodepower": 1,
           "nodeinventory": 25,
           "nodeinventory/details": 2,
+          "nodeinventory/gpu": 8,
           "nodebootorder": 12,
           "nodenetboot": 12,
+          "nodemacs": 12,
           "nodebios": 560,
           "nodebios/pending": 1,
           "nodevm": 5,
@@ -126,17 +131,176 @@
           "nodefru": 1,
           "nodefw/show": 27
         },
-        "gaps": {
-          "nodeinventory/gpu": "missing",
-          "nodemacs": "missing"
+        "gaps": {}
+      },
+      "previous_capture": {
+        "file": "aivres-kaytus-hgx-b300-kr9288-x3-a0-f0-01-bmc-2.03.ef-20261128.redfish.json.gz",
+        "commit": "448e53315afedce3aa652db98436c039a1602946",
+        "sha256": "1ba8ba7f45f56134caba3d3aa5a32e9f107c2ca671496c7cc44103b7d4398bf0"
+      },
+      "bios_version": "04.00.07",
+      "bios_opt_preview": {
+        "rows": 12,
+        "requests": [
+          "/redfish/v1/Systems/1",
+          "/redfish/v1/Systems/1/Processors",
+          "/redfish/v1/Systems/1/Processors/CPU0",
+          "/redfish/v1/Systems/1/Processors/CPU1",
+          "/redfish/v1/Systems/1/Bios",
+          "/redfish/v1/Systems/1/Bios/Settings"
+        ]
+      },
+      "site_retest": "2026-12-16",
+      "monitor_csv": [
+        "22",
+        "7943",
+        "1901",
+        "14310",
+        "16935"
+      ],
+      "capture_history": [
+        {
+          "file": "aivres-kaytus-hgx-b300-kr9288-x3-a0-f0-01-bmc-2.03.ef-20261128.redfish.json.gz",
+          "commit": "448e53315afedce3aa652db98436c039a1602946",
+          "sha256": "1ba8ba7f45f56134caba3d3aa5a32e9f107c2ca671496c7cc44103b7d4398bf0"
         }
-      }
+      ]
+    },
+    {
+      "file": "aivres-kaytus-hgx-b300-kr9288-x3-bmc-2.03.ee.redfish.json.gz",
+      "oem": "aivres-kaytus",
+      "model": "KR9288-X3-A0-F0-01",
+      "bmc_version": "2.03.ee",
+      "capture": {
+        "complete": false,
+        "pending": 0,
+        "transport_errors": 0,
+        "stop_reason": "capability-scoped live retest; not a whole-device export"
+      },
+      "resource_count": 55,
+      "verified_replays": [
+        {
+          "capability": "fan",
+          "readings": 40,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/1/Thermal"
+          ]
+        },
+        {
+          "capability": "psu",
+          "readings": 8,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/1/Power"
+          ]
+        },
+        {
+          "capability": "temp",
+          "readings": 71,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/1/Thermal"
+          ]
+        },
+        {
+          "capability": "inlet",
+          "readings": 1,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/1/Thermal"
+          ]
+        },
+        {
+          "capability": "monitor",
+          "readings": 5,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/1/ThresholdSensors"
+          ]
+        },
+        {
+          "capability": "macs",
+          "readings": 12,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/1/NetworkAdapters",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard0",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard0/NetworkPorts/1",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/1",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/2",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/3",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/4",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkDeviceFunctions",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkDeviceFunctions/1",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard11",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard11/NetworkPorts/1",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard15",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard15/NetworkPorts/1",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard15/NetworkPorts/2",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard18",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard18/NetworkPorts/1",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard22",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard22/NetworkPorts/1",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard27",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard27/NetworkPorts/1",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard32",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard32/NetworkPorts/1",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard35",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard35/NetworkPorts/1",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard35/NetworkPorts/2",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard38",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard38/NetworkPorts/1",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard42",
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard42/NetworkPorts/1"
+          ]
+        }
+      ],
+      "replay_gaps": [],
+      "offline_reads": {
+        "rows": {
+          "nodefan": 40,
+          "nodefan/check": 40,
+          "nodepsu": 8,
+          "nodepsu/details": 8,
+          "nodetemp": 71,
+          "nodeinlet": 1,
+          "nodeinlet/check": 1,
+          "nodemon": 5,
+          "nodepower": 1,
+          "nodeinventory": 25,
+          "nodeinventory/details": 2,
+          "nodeinventory/gpu": 8,
+          "nodebootorder": 13,
+          "nodenetboot": 12,
+          "nodemacs": 12,
+          "nodebios": 560,
+          "nodebios/pending": 1,
+          "nodevm": 3,
+          "nodebmc/info": 4,
+          "nodebmc/time": 1,
+          "nodefru": 1,
+          "nodefw/show": 27
+        },
+        "gaps": {}
+      },
+      "bios_version": "04.00.07",
+      "bios_opt_preview": {
+        "rows": 12,
+        "requests": [
+          "/redfish/v1/Systems/1",
+          "/redfish/v1/Systems/1/Processors",
+          "/redfish/v1/Systems/1/Processors/CPU0",
+          "/redfish/v1/Systems/1/Processors/CPU1",
+          "/redfish/v1/Systems/1/Bios",
+          "/redfish/v1/Systems/1/Bios/Settings"
+        ]
+      },
+      "site_retest": "2026-12-16",
+      "monitor_csv": [
+        "23",
+        "8621",
+        "5953",
+        "6360",
+        "6548"
+      ]
     }
   ],
-  "missing_archives": [
-    {
-      "model": "KR9288-X3-A0-F0-01",
-      "bmc_version": "2.03.ee"
-    }
-  ]
+  "missing_archives": [],
+  "scope_retest": "2026-12-16 capability-scoped reads; prior payloads and scope retained in Git, events and task bodies private"
 }

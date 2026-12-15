@@ -536,3 +536,5 @@ Dell PowerEdge XE9780 单机可用 `./nodebmc HOST ipmi --set enable` 或
 
 旧清单的 dell 标签归入 compute，保留 DELL 分组。管理端执行 `nodetools_runtime/oem/vendors/dell/hgx/ins-racadm.sh --check` 检查依赖。用 `nodebios node01 bf3-status` 查看网卡配置，用 `nodepsu node01 policy` 查询策略，用 `nodepsu node01 policy --help` 查看该节点可用的模式。`nodemon node01 --psu-policy` 追加策略和运行状态。
 指定模式立即写入单台节点。例如 `nodepsu node01 policy nm` 开启模块冗余。`nodepsu node01 policy max --dry-run` 仅预览，去掉 `--dry-run` 会关闭冗余。详见[旧脚本对照](DELL-XE9780.md)。
+
+Aivres/KAYTUS 的 nodevm status 在 OEM 服务不可用而标准槽位仍可读时显示槽位，并明确提示服务不可用；未报告的插入状态显示 NA。这不表示挂载可用，挂载准备仍须通过。

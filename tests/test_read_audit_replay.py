@@ -41,6 +41,9 @@ def load_sample(path):
         # Older resources must not mask missing responses from the current run.
         paths = data["supplement"]["captured_at"]
         data["resources"] = {key: data["resources"][key] for key in paths}
+    current = data.get("scope", {}).get("current_paths")
+    if current:
+        data["resources"] = {key: data["resources"][key] for key in current}
     return data
 
 
@@ -141,7 +144,7 @@ def combinations():
 @pytest.mark.parametrize("path,sample,model,case", list(combinations()))
 def test_public_read(path, sample, model, case, offline, monkeypatch):
     """Exercise all applicable cases, including those with incomplete evidence."""
-    snap = redfish_snapshot.load(path)
+    snap = load_sample(path)
     variables = dict(snap["device"])
     role = variables["role"]
     variables.setdefault("system_model", model)

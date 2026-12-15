@@ -368,6 +368,32 @@ class AivresRedfish(Oem):
 
     def vm(self, device, action, options=None):
         action = (action or "status").strip().lower() or "status"
+        if action == "status" and not common.resource(device, _VMM):
+            from nodetools_runtime.subjects import boot_nics
+            lines = ["OEM remote mount service unavailable; standard VirtualMedia slot status only"]
+            base = _MANAGER + "/VirtualMedia"
+            collection = common.resource(device, base, required=True)
+            paths = common.member_ids(collection)
+            count = collection.get("Members@odata.count")
+            if (type(count) is not int or count != len(paths) or not paths
+                    or len(set(paths)) != len(paths) or collection.get("Members@odata.nextLink")):
+                raise CapUnsupported("incomplete VirtualMedia collection at " + base)
+            for path in paths:
+                if not boot_nics.local_link(path) or path.rsplit("/", 1)[0] != base:
+                    raise CapUnsupported("invalid VirtualMedia slot link")
+                slot = common.resource(device, path, required=True)
+                ident = path.rsplit("/", 1)[1]
+                # KR9288 2.03.ee/ef may omit the slash before its slot ID.
+                if (slot.get("Id") != ident
+                        or slot.get("@odata.id", path) not in (path, base + ident)):
+                    raise CapUnsupported("VirtualMedia slot identity mismatch at " + path)
+                lines.append("{}\tinserted={}\timage={}".format(
+                    slot.get("Id") or path, slot["Inserted"] if isinstance(slot.get("Inserted"), bool) else "NA",
+                    slot.get("ImageName") or slot.get("Image") or "-",
+                ))
+            if len(lines) == 1:
+                raise CapUnsupported("BMC did not report any standard VirtualMedia slots")
+            return self._label_lines(device, lines)
         if action == "mount":
             _, source = vm.image_source(options, "nfs")
             nfs_path = source.path

@@ -27,3 +27,4 @@ inventory.generated.ini
 
 # Private raw revalidation evidence; only sanitized hardware archives are published
 /logs/revalidation-20261213-smc-aivres/
+/logs/

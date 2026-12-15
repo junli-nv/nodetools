@@ -1051,13 +1051,13 @@
         "/redfish/v1/Chassis/1/Thermal"
       ],
       "request_count": 1,
-      "expected_rows": 35,
+      "expected_rows": 36,
       "interpretation": "HGX sensor readings",
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_smc_01070400",
       "test": "tests/test_direct_read_contract.py",
       "adapter": "nodetools_runtime.oem.vendors.smc.hgx.models.SmcB300",
-      "live_validation": "2026-11-28: exact GETs and counts measured on representative hardware",
+      "live_validation": "2026-12-16: current SYS-822GS-NB3RT 01.07.04.00 representatives with BIOS 1.5 and 2.0 each expose 36 temperature rows via one Thermal GET; previous capture exposed 35. Raw layouts retained in Git.",
       "unverified_scope": [
         "writes",
         "unlisted firmware and topology"

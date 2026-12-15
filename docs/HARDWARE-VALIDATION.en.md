@@ -229,3 +229,75 @@ Commit `6ae38d5`, Dell HGX B300, Xeon 6767P, BIOS 1.9.16, iDRAC 1.30.60.52. No r
 - Both BF3 ports configured as NIC. Current and Settings agreed on IPv4 port 1, IPv4 port 2, Ubuntu. SNC and CPU virtualization disabled, PerfOptimized, no pending BIOS changes. Five BIOS jobs completed. Five unrelated SupportAssist collection jobs showed exceptions. Both media slots empty.
 - The 251-resource standard sample passed checksum verification. All 22 public replay row counts matched. P2P bridge versions and previous firmware entries differed. Restricted offline replay matched all 28 request path/status multisets, row counts, sensor readings and audit states. SEL, task bodies and site identifiers remain private. See [Dell evidence](DELL-XE9780.md) for the projected job fields.
 - No new acceptance of interactive console, AUX reseat, log clearing, BF3 switching, BIOS job creation, PXE port 2 failover or bulk controls. Earlier evidence retains its original scope.
+
+
+### 2026-12-16: post-refactor SMC / Aivres-KAYTUS read-only retest
+
+Baseline 448e533 plus the delivered media-status and snapshot-path fixes.
+The site inventory was migrated to gpu, bmc_username and separate IPMI credentials;
+266 addresses and credentials were preserved, 12 missing labels were verified
+against BMC identity and completed, and mode 0600 retained. No retired field or
+compatibility alias was restored. Inventory, raw responses, full logs and source
+mapping remain private.
+
+Identity reads covered 210 SYS-822GS-NB3RT and 56 KR9288-X3-A0-F0-01 nodes:
+SMC 01.12.02.03/BIOS 2.0 (88), 01.07.04.00/2.0 (114),
+01.12.05.00/2.0 (2), 01.07.04.00/1.5 (6), and KAYTUS
+2.03.ef/04.00.07 (53), 2.03.ee/04.00.07 (3).
+Seven representatives cover all six combinations and both aivres/kaytus labels.
+Each ran 28 read-audit cases covering sensors, monitor, power status, event
+sources, firmware/hardware/GPU inventory, MACs, active/pending BIOS, boot order,
+PXE, media, BMC information/time, FRU and tasks. Actual CLI checks also exercised
+opt dry-run, two monitor samples, default and explicit IPMI/Redfish power status,
+and BMC IPMI state. IPMI power status and sol info returned on all seven;
+SOL configuration reads are not interactive-console acceptance.
+
+| Paired bulk check | Complete / selected | Expected rows/node | GET | Seconds |
+| --- | ---: | ---: | ---: | ---: |
+| KAYTUS fan | 56/56 | 40 | 56 | 3.388 |
+| KAYTUS PSU | 55/56 | 8 | 56 | 11.303 |
+| SMC fan | 209/210 | 6 | 210 | 4.014 |
+| SMC PSU | 208/210 | 6 | 1673 | 15.257 |
+
+Site concurrency 24 was retained. All 532 node/capability results were persisted
+incrementally and all transports closed; peak RSS was 35892 KiB. Complete reads
+do not imply healthy hardware. HGX436 PSU5 lacks a valid reading, HGX504 reports
+six unavailable fan/PSU groups, and HGX613 reports only five PSUs. No inference
+of physical absence or host power state was made. Monitor returned 266 rows in
+14.430 seconds without separate missing-value messages. GPU_W was NA on eight:
+a scoped recheck returned HTTP 503 for HGX504/HGX663, and HTTP 200 with null
+Reading for HGX538/HGX554/HGX586/HGX167/HGX169/HGX661.
+
+**The SMC detailed-inventory default-budget limitation remains.** HGX478,
+HGX582 and HGX061 exceeded the site 60-second budget. Separate, explicit
+120-second retries returned all 81 rows / 84 GET in 61.038, 54.375 and
+77.104 seconds; HGX462 completed within the default budget. Defaults were not
+changed or retries counted as default success. An attempted parallel-read
+change did not resolve every timeout and was withdrawn. Both currently tested
+01.07.04.00 BIOS layouts expose 36 Thermal rows, adding MemberId=35 relative
+to the older 35-row sample. The fixture/contract follows these observed layouts;
+historical evidence remains in Git.
+
+**Media fix and limitation.** VMMService consistently returned HTTP 500 on
+HGX260/HGX346. Standard VirtualMedia exists without a Manager link, reports
+/VirtualMediaCD for /VirtualMedia/CD, and has null Inserted. The adapter now reads
+the verified fixed collection, validates completeness and matching slot Id,
+accepts only that missing-slash alias, and displays unknown insertion as NA
+with an explicit OEM-service-unavailable notice. Both machines returned their
+two slots; this does not certify service recovery or mounting. Mount preparation
+still fails before any write when the OEM service is unavailable. The normal
+representative's status remains working.
+
+Six snapshots now replay 22 applicable read cases and BIOS opt preview each,
+closing the old MAC, boot, detailed/GPU inventory and SMC BIOS-option-description
+gaps, plus the missing 2.03.ee, 01.12.05.00 and separate BIOS 2.0 layout.
+Only resources already read for these capabilities were added; no full-tree
+recrawl. Explicit local registry paths and Location.Uri are supported without
+adding default root probes. previous_capture retains the prior file, Git revision
+and SHA256; unrelated prior responses remain, and mixed-time supplements are
+not presented as atomic full backups. Event/task bodies remain private.
+
+No B200, NVL or AMD hardware was available. Power controls, fan changes,
+BIOS writes/activation, log clearing, media mounting, BMC resets, firmware
+updates, OS NUMA/virtualization and performance were not tested. Prior evidence
+retains its original scope.
