@@ -3,7 +3,6 @@
 from ..errors import CapUnsupported, TransportError
 from . import common, firmware
 
-PS_SYSTEM = "system"
 _RESET = {"on": "On", "off": "ForceOff", "cycle": "PowerCycle"}
 _READ = ("", "status", "check", "read")
 
@@ -98,28 +97,3 @@ def collect(device, action, options):
     reset = ("ForceRestart",) if action == "reset" else (_RESET[action],)
     accepted = common.reset_system(device, path, data, reset)
     return [f"{device.name}: Accepted {accepted} via Redfish"]
-
-
-def _reset_lines(device, path, action):
-    status, body = common.post(
-        device, path, {"ResetType": _RESET[action]}
-    )
-    text = common.jq_out(body)
-    return ["{}: {}".format(device.name, text)] if text else []
-
-
-def _powershelf(device, action):
-    base = "/redfish/v1/Systems/" + PS_SYSTEM
-    if action in _RESET:
-        return _reset_lines(device, base + "/Actions/ComputerSystem.Reset", action)
-    chassis = common.resource(device, "/redfish/v1/Chassis", required=True)
-    lines = []
-    for oid in common.member_ids(chassis):
-        data = device.redfish.get(oid)
-        if isinstance(data, dict) and "error" not in data:
-            lines.append(
-                "{}: {},{}".format(
-                    device.name, data.get("SerialNumber", ""), data.get("PowerState", "")
-                )
-            )
-    return lines

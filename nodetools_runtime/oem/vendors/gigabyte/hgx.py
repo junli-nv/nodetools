@@ -4,13 +4,14 @@ import re
 
 from nodetools_runtime.subjects import common
 from nodetools_runtime.oem.base import Oem
+from nodetools_runtime.oem.vendors.ami.media import AmiVirtualMedia
 from nodetools_runtime.oem.base import firmware_name_lines
 
 _SEL = "/redfish/v1/Managers/1/LogServices/SEL"
 _EVENT_TYPE = re.compile(r"Event.*Event_Type")
 
 
-class Gigabyte(Oem):
+class Gigabyte(AmiVirtualMedia, Oem):
     name = "giga"
     family = "hgx"
     fan_profile = "gigabyte-hgx"

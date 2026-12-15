@@ -218,7 +218,7 @@ def test_nodemon_csv_archive(archive, monkeypatch, capsys, omit_gpu):
     from nodetools_runtime.inventory import Host
 
     snapshot = redfish_snapshot.load(archive)
-    from nodetools_runtime.caps.tray_monitor import GPU_PATH
+    from nodetools_runtime.oem.vendors.smc.monitor import GPU_PATH
     removed = omit_gpu and snapshot["resources"].pop(GPU_PATH, None) is not None
     variables = dict(snapshot["device"])
     sample = next(s for s in MANIFESTS[archive.parent]["samples"] if s["file"] == archive.name)

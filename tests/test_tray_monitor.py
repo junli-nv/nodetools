@@ -9,6 +9,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 from nodetools_runtime.caps import tray_monitor as mon
+from nodetools_runtime.oem.vendors.smc.monitor import GPU_PATH
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -70,17 +71,17 @@ def test_optional_gpu_unavailable_is_na_without_sample_error(failure):
     from nodetools_runtime.errors import NodetoolsError
     data = saved("hgx_b300_smc_01120203")
     if failure == "missing":
-        data.pop(mon.GPU_PATH)
+        data.pop(GPU_PATH)
     elif failure == "null":
-        data[mon.GPU_PATH]["Reading"] = None
+        data[GPU_PATH]["Reading"] = None
     elif failure == "error":
-        data[mon.GPU_PATH] = {"error": {"code": "Unavailable"}}
+        data[GPU_PATH] = {"error": {"code": "Unavailable"}}
     elif failure == "wrong-unit":
-        data[mon.GPU_PATH]["ReadingUnits"] = "A"
+        data[GPU_PATH]["ReadingUnits"] = "A"
     elif failure == "wrong-id":
-        data[mon.GPU_PATH]["Id"] = "another-sensor"
+        data[GPU_PATH]["Id"] = "another-sensor"
     def get(path):
-        if failure == "read-error" and path == mon.GPU_PATH:
+        if failure == "read-error" and path == GPU_PATH:
             raise NodetoolsError("optional GPU sensor unavailable")
         return data.get(path)
     rows, error = mon.collect(SimpleNamespace(redfish=SimpleNamespace(get=get)), "smc300")
@@ -101,7 +102,7 @@ def test_other_trays_also_treat_missing_gpu_as_optional(name, plan):
         rows = data[mon.BASE + "1/ThresholdSensors"]["Sensors"]
         rows[:] = [row for row in rows if row.get("Name") != "GPU_Total_Power"]
     else:
-        data.pop(mon.GPU_PATH, None)
+        data.pop(GPU_PATH, None)
     readings, error = mon.collect(SimpleNamespace(redfish=SimpleNamespace(get=data.get)), plan)
     assert error is None and readings[2]["value"] is None
 
@@ -112,7 +113,7 @@ def test_cli_resolved_monitor_schema_and_optional_gpu(tmp_path, monkeypatch, cap
     from nodetools_runtime import cli, runtime, model
     data = saved("hgx_b300_smc_01120203")
     if missing_gpu:
-        data.pop(mon.GPU_PATH)
+        data.pop(GPU_PATH)
     get = Mock(side_effect=data.get)
     def build(host, *args, **kwargs):
         d = model.Device(host, redfish_factory=lambda _: SimpleNamespace(get=get, close=lambda: None),
@@ -133,12 +134,12 @@ def test_cli_resolved_monitor_schema_and_optional_gpu(tmp_path, monkeypatch, cap
     assert (row["GPU_W"] == "NA") is missing_gpu
     assert row["FAN_MIN"] != "NA" and row["FAN_MAX"] != "NA"
     assert [call.args[0] for call in get.call_args_list] == [
-        mon.BASE + "1/Thermal", mon.BASE + "1/Power", mon.GPU_PATH]
+        mon.BASE + "1/Thermal", mon.BASE + "1/Power", GPU_PATH]
 
 
 @pytest.mark.parametrize("oem,product,expected", [
-    ("smc", "SYS-822GS-NB3RT", mon.GPU_PATH),
-    ("wistron", "GB300", mon.GPU_PATH),
+    ("smc", "SYS-822GS-NB3RT", GPU_PATH),
+    ("wistron", "GB300", GPU_PATH),
     ("kaytus", "KR9288-X3-A0-F0-01", mon.BASE + "1/ThresholdSensors"),
 ])
 def test_machine_export_prioritizes_known_monitor_resource(tmp_path, monkeypatch, oem, product, expected):
@@ -192,7 +193,7 @@ def test_absent_fans_preserve_real_zero_power_without_an_extra_line():
     for control in data[mon.BASE + "1/Power"]["PowerControl"]:
         if control["Name"] == "System Power Control":
             control["PowerConsumedWatts"] = 0
-    data.pop(mon.GPU_PATH)
+    data.pop(GPU_PATH)
     readings, error = mon.collect(SimpleNamespace(redfish=SimpleNamespace(get=data.get)), "smc300")
     assert error is None
     assert [row["value"] for row in readings][1:] == [0, None, None, None]

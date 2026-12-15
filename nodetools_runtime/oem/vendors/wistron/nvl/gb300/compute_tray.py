@@ -1,6 +1,10 @@
-"""wistron gb300 compute_tray entrypoint."""
+"""Wistron GB300 compute tray."""
 
-from nodetools_runtime.oem.vendors.wistron.nvl.common import AuthError, CapUnsupported, TransportError, TransportTimeout, WISTRON_GB300_TEMP, Wistron, WistronRedfish, common, local_link, netboot
+from nodetools_runtime.errors import AuthError, CapUnsupported, TransportError, TransportTimeout
+from nodetools_runtime.subjects import common, netboot
+from nodetools_runtime.subjects.boot_nics import local_link
+from ..common import Wistron, WistronRedfish
+from ..sensors import WISTRON_GB300_TEMP
 
 
 class WistronGb300(WistronRedfish):

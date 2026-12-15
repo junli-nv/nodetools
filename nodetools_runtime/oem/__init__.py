@@ -105,6 +105,7 @@ _POWER_SHELF_PSU_FALLBACKS = dict.fromkeys(
 
 _GENERIC = Oem()
 _KAYTUS_KR9288 = KaytusKr9288()
+_HGX_FALLBACKS = {"kaytus": KaytusKr9288.fallback}
 _HGX_READ_MODELS = {
     ("dell", "POWEREDGE XE9780"): xe9780.XE9780(),
     ("smc", "SYS-822GS-NB3RT"): SmcB300(),
@@ -217,22 +218,19 @@ def for_device(device, capability=None, *, configured_read=False):
         return module
     if device.role in ("nvswitch", "powershelf"):
         scoped = any(device.vars.get(field) for field in RESOURCE_ID_KEYS)
-        legacy = platform == "nvl" and odm in ("nvidia", "dgx")
-        if not legacy or scoped:
-            return _DISCOVERED_INFRA
-    if platform == "hgx" and odm in ("kaytus", "aivres") and device.role == "compute":
-        product = str(model.hardware_identity(device).get("model") or "").upper()
-        if product == "KR9288-X3-A0-F0-01" and generation == "b300":
-            return _KAYTUS_KR9288
-        if capability == "fan" and odm == "kaytus" and product.startswith("KR9288-X3-"):
-            return get("aivres")
-    if platform == "nvl" and odm in ("nvidia", "dgx", "gb200"):
-        return get("gb200")
+        if not scoped and platform == "nvl":
+            adapter, _ = nvl_registration(VENDORS, odm, generation, "compute")
+            if getattr(adapter, "legacy_infrastructure", False):
+                return adapter
+        return _DISCOVERED_INFRA
+    if platform == "hgx" and device.role == "compute" and odm in _HGX_FALLBACKS:
+        fallback = _HGX_FALLBACKS[odm](model.hardware_identity(device), capability)
+        if fallback:
+            return get(fallback)
+    if platform == "nvl" and device.role == "compute":
+        adapter, _ = nvl_registration(VENDORS, odm, generation, "compute")
+        return adapter or _NVL_COMPUTE
     adapter = get(odm)
-    if platform == "nvl" and device.role == "compute" and (
-        adapter is _GENERIC or adapter.family != "nvl"
-    ):
-        return _NVL_COMPUTE
     if platform == "hgx" and adapter.family != "hgx":
         return _GENERIC
     return adapter
@@ -250,8 +248,7 @@ def names():
     return sorted(_MODULES)
 
 # Vendor drivers implement the common collect(host, capability, options) contract.
-from .vendors.nvidia.nvl import nvos as _nvos_backend
-CAPABILITY_BACKENDS = {"nvos": _nvos_backend}
+from .vendors.nvidia.nvl import nvos
 
 
 MONITOR_READERS = {

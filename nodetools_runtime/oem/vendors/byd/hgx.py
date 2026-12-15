@@ -1,9 +1,10 @@
 """BYD tray."""
 
+from nodetools_runtime.oem.vendors.ami.media import AmiVirtualMedia
 from nodetools_runtime.oem.base import Oem
 
 
-class Byd(Oem):
+class Byd(AmiVirtualMedia, Oem):
     name = "byd"
     family = "hgx"
     fan_profile = "byd-hgx"

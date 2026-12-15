@@ -1,9 +1,4 @@
-"""``nodevm`` - virtual media (mount/eject ISO) via the ODM Redfish dialect.
-
-The action set and endpoints differ per ODM (reference ``oem/<vendor>/nodevm*``);
-the compute-tray ODM dispatches to its own implementation, everything else falls
-back to the NVIDIA/AMI ``AMIVirtualMedia`` behaviour.
-"""
+"""Virtual media actions use the selected adapter and its declared protocols."""
 
 from urllib.parse import urlsplit
 

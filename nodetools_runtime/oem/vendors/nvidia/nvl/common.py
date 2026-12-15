@@ -7,8 +7,12 @@ from nodetools_runtime.errors import CapUnsupported
 from nodetools_runtime.oem.base import _body_lines
 from nodetools_runtime.subjects import common
 from nodetools_runtime.subjects import power
-from nodetools_runtime.oem.base import Oem
+from nodetools_runtime.oem.vendors.ami.media import AmiVirtualMedia
+from nodetools_runtime.oem.vendors.nvidia.nvl.tray import GbTray
 
+
+NVSW_LOG = "/redfish/v1/Systems/System_0/LogServices/EventLog"
+PS_LOG = "/redfish/v1/Managers/PMC_0/LogServices/EventLog"
 
 BF3_ATTRIBUTES = {
     "EGM": True,
@@ -19,12 +23,55 @@ BF3_ATTRIBUTES = {
 }
 
 
-class NvidiaNvl(Oem):
+class NvidiaNvl(AmiVirtualMedia, GbTray):
     vm_write_supported = True
     name = "gb200"
     family = "nvl"
     fan_profile = "gb200-nvl"
     fan_chassis = ("Chassis_0", "BMC_0")
+
+    legacy_infrastructure = True
+    nvswitch_system = "System_0"
+
+    def _reset_lines(self, device, base, action):
+        _, body = common.post(device, base + "/Actions/ComputerSystem.Reset",
+                              {"ResetType": power._RESET[action]})
+        text = common.jq_out(body)
+        return ["{}: {}".format(device.name, text)] if text else []
+
+    # -- nvswitch power (nvswpower) -------------------------------------
+    # Legacy NVIDIA NVSwitch trays use ``Systems/System_0``.
+    def nvswitch_power(self, device, action):
+        base = "/redfish/v1/Systems/" + self.nvswitch_system
+        if action in power._RESET:
+            return self._reset_lines(device, base, action)
+        data = common.resource(device, base, required=True)
+        return ["{}: {}".format(device.name, common.jq(data.get("PowerState")))]
+
+    def powershelf_power(self, device, action):
+        base = "/redfish/v1/Systems/" + self.system_id
+        if action in power._RESET:
+            return self._reset_lines(device, base, action)
+        chassis = common.resource(device, "/redfish/v1/Chassis", required=True)
+        lines = []
+        for oid in common.member_ids(chassis):
+            data = device.redfish.get(oid)
+            if isinstance(data, dict) and "error" not in data:
+                lines.append(
+                    "{}: {},{}".format(
+                        device.name, data.get("SerialNumber", ""), data.get("PowerState", "")
+                    )
+                )
+        return lines
+
+    def infrastructure_eventlog(self, device, action):
+        base = NVSW_LOG if device.role == "nvswitch" else PS_LOG
+        if action == "clear":
+            status, body = common.post(device, base + "/Actions/LogService.ClearLog", {})
+            text = common.body_text(body)
+            return ["{}: {}".format(device.name, text)] if text else []
+        lines = common.log_lines(device, base + "/Entries", sep=" ")
+        return ["{}: {}".format(device.name, line) for line in lines]
 
     def power(self, device, action):
         if action == "status":

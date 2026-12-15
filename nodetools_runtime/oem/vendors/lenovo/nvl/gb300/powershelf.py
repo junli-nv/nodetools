@@ -151,6 +151,12 @@ _PSU_NAME_HINTS = ("psu", "hsc", "pwr", "power supply")
 class DeltaPowerShelf(RedfishDiscovery):
     name = "delta"
 
+    @staticmethod
+    def psu_health(detail):
+        oem = (detail.get("Oem") or {}).get("deltaenergysystems") or {}
+        if isinstance(oem.get("Power"), bool):
+            return "On" if oem["Power"] else "Off"
+
     def infrastructure_inventory(self, device):
         discovery_error = None
         try:

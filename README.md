@@ -280,7 +280,7 @@ NVSwitch 的 `nvswpsu` 和 `nvswtemp` 通过 SSH 从 NVOS 读取。在 inventory
 
 ### 启动命令（boot / bootorder / netboot / macs / bios / vm）
 
-这组只对 **compute tray** 有意义（`nvsw*`/`ps*` 无此对象）。默认 NVIDIA GBXX 实现
+这组只对 **compute tray** 有意义（`nvsw*`/`ps*` 无此对象）。NVIDIA GBXX 专用实现
 与旧脚本逐字对齐，各 ODM 覆盖各自的端点（端点缺失时回退基类）：
 
 * **boot** — `nodeboot` 默认用 IPMI 设置下次启动设备（默认 PXE），加 `--backend redfish` 则使用 Redfish `Once`。为节点指定 `system_id` 或多个节点共用 BMC 时，写操作需用 Redfish。两种后端各自报告失败。Supermicro B300 的 `bios` 会写入并核实单次 UEFI 启动覆盖。

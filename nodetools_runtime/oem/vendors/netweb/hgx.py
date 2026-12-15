@@ -14,6 +14,7 @@ from nodetools_runtime.subjects import vm
 from nodetools_runtime.oem.base import Oem
 from nodetools_runtime.oem.base import _body_lines
 from nodetools_runtime.oem.base import _jq_r
+from nodetools_runtime.oem.vendors.ami.media import AmiVirtualMedia
 from nodetools_runtime.oem.base import firmware_name_lines
 
 _SYSTEM = "/redfish/v1/Systems/System_0"
@@ -33,7 +34,7 @@ _BIOS_BASE = {
 _BIOS_EXCLUDES = ("MAPIDS", "SETUP")
 
 
-class Netweb(Oem):
+class Netweb(AmiVirtualMedia, Oem):
     vm_write_supported = True
     name = "netweb"
     family = "hgx"

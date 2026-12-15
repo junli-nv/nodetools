@@ -67,13 +67,15 @@ def _wire_value(metrics, in_w, out_w):
     return "/".join(parts) if parts else None
 
 
-def _psu_health(detail):
+def _psu_health(detail, adapter):
     status = detail.get("Status") or {}
     if status.get("Health"):
         return status["Health"]
-    oem = (detail.get("Oem") or {}).get("deltaenergysystems") or {}
-    if isinstance(oem.get("Power"), bool):
-        return "On" if oem["Power"] else "Off"
+    decoder = getattr(adapter, "psu_health", None)
+    if decoder:
+        health = decoder(detail)
+        if health:
+            return health
     return common.health_of(status)
 
 
@@ -89,7 +91,7 @@ def _metrics_for(redfish, detail):
     return {}
 
 
-def _supply_reading(redfish, detail):
+def _supply_reading(redfish, detail, adapter=None):
     metrics = _metrics_for(redfish, detail)
     in_w, out_w = _power_watts(metrics, detail)
     input_power = metrics.get("InputPowerWatts")
@@ -101,7 +103,7 @@ def _supply_reading(redfish, detail):
         detail.get("MemberId") or detail.get("Id"),
         detail.get("Name"),
         _wire_value(metrics, in_w, out_w),
-        _psu_health(detail),
+        _psu_health(detail, adapter),
         manufacturer=detail.get("Manufacturer"),
         model=detail.get("Model"),
         firmware=detail.get("FirmwareVersion"),
@@ -207,7 +209,7 @@ def _from_power_supplies(device, endpoint=None):
 
 
     details = _unique_supplies(common.flatten(common.map_chassis(scan, chassis)))
-    return [_supply_reading(rf, detail) for detail in details]
+    return [_supply_reading(rf, detail, device.odm) for detail in details]
 
 
 def _from_sensors(device, chassis=None):
@@ -327,7 +329,7 @@ def _from_legacy_slots(device, specification):
         slot = expected[ident]
         detail = dict(supply, MemberId=slot, Id=slot)
         detail.setdefault("@odata.id", path + "#/PowerSupplies/" + ident)
-        found[ident] = _supply_reading(device.redfish, detail)
+        found[ident] = _supply_reading(device.redfish, detail, device.odm)
     if found.keys() != expected.keys():
         return []
     return [found[ident] for ident in expected]

@@ -107,13 +107,13 @@ def test_power_compute_ipmi_failure_is_reported():
 
 def test_power_nvsw_status_is_quoted():
     data = {"/redfish/v1/Systems/System_0": {"PowerState": "On"}}
-    device = _device("nvswitch", redfish=FakeRedfish(data))
+    device = _device("nvswitch", odm=oem.get("gb200"), redfish=FakeRedfish(data))
     assert power.collect(device, "status", None) == ['cp-01: "On"']
 
 
 def test_power_nvsw_cycle_posts_reset():
     rf = FakeRedfish(post={"/redfish/v1/Systems/System_0/Actions/ComputerSystem.Reset": (200, {})})
-    device = _device("nvswitch", redfish=rf)
+    device = _device("nvswitch", odm=oem.get("gb200"), redfish=rf)
     lines = power.collect(device, "cycle", None)
     assert lines == ["cp-01: {}"]
     assert rf.posts["/redfish/v1/Systems/System_0/Actions/ComputerSystem.Reset"] == {
@@ -147,7 +147,7 @@ def test_power_smc_status_is_normalized():
 def test_power_nvsw_reseat_defaults_to_status():
     data = {"/redfish/v1/Systems/System_0": {"PowerState": "On"}}
     rf = FakeRedfish(data)
-    device = _device("nvswitch", redfish=rf)
+    device = _device("nvswitch", odm=oem.get("gb200"), redfish=rf)
     assert power.collect(device, "reseat", None) == ['cp-01: "On"']
     assert rf.posts == {}
 
@@ -205,7 +205,7 @@ def test_eventlog_base_hmc_lines():
             ]
         }
     }
-    lines = eventlog.collect(_device(redfish=FakeRedfish(data)), "status", None)
+    lines = eventlog.collect(_device(odm=oem.get("gb200"), redfish=FakeRedfish(data)), "status", None)
     assert lines == [
         "cp-01[HMC]: 2024-01-01T00:00:00\tOK\tboot",
         "cp-01[HMC]: 2024-01-02T03:04:05\tWarning\tfan slow",
@@ -221,7 +221,7 @@ def test_eventlog_nvsw_space_separated():
             ]
         }
     }
-    device = _device("nvswitch", redfish=FakeRedfish(data))
+    device = _device("nvswitch", odm=oem.get("gb200"), redfish=FakeRedfish(data))
     assert eventlog.collect(device, "status", None) == [
         "cp-01: 2024-01-01T00:00:00 OK up"
     ]
@@ -464,7 +464,7 @@ def test_macs_base_uses_boot_options_for_compute_only():
         bmc: {"Members": [{"@odata.id": bmc + "/eth0"}]},
         bmc + "/eth0": {"Id": "eth0", "MACAddress": "AA:BB:CC:DD:EE:FF"},
     }
-    lines = macs.collect(_device(redfish=FakeRedfish(data)), None, None)
+    lines = macs.collect(_device(odm=oem.get("gb200"), redfish=FakeRedfish(data)), None, None)
     assert lines == [
         "cp-01:OS Boot0001 A0:88:C2:12:34:56 PciRoot(0x16)/Pci(1|0)",
     ]
@@ -485,7 +485,7 @@ def test_bios_base_filters_and_formats():
             }
         }
     }
-    lines = bios.collect(_device(redfish=FakeRedfish(data)), "status", None)
+    lines = bios.collect(_device(odm=oem.get("gb200"), redfish=FakeRedfish(data)), "status", None)
     assert lines == [
         "cp-01:BootOrder=x",
         "cp-01:HyperThreading=true",
@@ -784,9 +784,9 @@ def _ami_vm_data(manager="BMC_0"):
     }
 
 
-def test_vm_base_status_discovers_bmc_and_interface():
+def test_vm_ami_status_discovers_bmc_and_interface():
     rf = FakeRedfish(data=_ami_vm_data())
-    lines = vm.collect(_device(redfish=rf), "status", None)
+    lines = vm.collect(_device(redfish=rf, odm=oem.get("ami")), "status", None)
     assert lines == [
         "cp-01: BMC_ID=BMC_0, VMI=CD1",
         "cp-01: {",

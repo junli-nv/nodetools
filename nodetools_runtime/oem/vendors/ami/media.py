@@ -30,6 +30,7 @@ class AmiVirtualMedia:
     # GBXX/AMI reference: ``Managers/<id>/VirtualMedia/<CD*|USB*>`` with the
     # ``AMIVirtualMedia.EnableRMedia`` OEM action (reference ``oem/gb200/nodevm``).
 
+    bmc_id = "BMC_0"
     vm_write_supported = False
     vm_protocols = ("smb", "cifs")
     vm_mount_steps = ("enable", "insert")

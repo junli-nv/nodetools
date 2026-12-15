@@ -130,7 +130,7 @@ argv
 | `subjects/{power,eventlog,inventory}.py` | 三个信息对象的 handler；nvsw 转 ODM 的 `nvswitch_power`、ps 走固定 NVIDIA 路径、compute 转 ODM | 见第 4b 节 |
 | `subjects/{boot,bootorder,netboot,macs,bios}.py` | 五个启动对象的 handler（仅 compute），转 `device.odm.<subject>` | 见第 4c 节 |
 | `console.py` | `nodeconsole`：`_argv`/`open_one`/`close_all`/`attach`（IPMI SOL，legacy 端口 + pty 交互） | 见第 4d 节 |
-| `oem/base.py` | `Oem` 基类（GBXX 参考）+ `power`/`nvswitch_power`/`eventlog`/`firmware_inventory`/`boot`/`bootorder`/`macs`/`bios`/`netboot`/`vm` + `_ipmi_raw` | 端点缺失时 vendor 回退到这里 |
+| `oem/base.py` | 共享 IPMI、Redfish、启动和格式化方法 | 未实现的厂商操作抛出 `CapUnsupported` |
 | `oem/vendors/<vendor>/generic|hgx|nvl/<model>.py` | 单个 ODM 的控制动作/专用 chassis/信息覆盖 | 读数据主要靠通用阶梯 |
 | `runtime.py` | `build_device`（附 scan profile）、`Runner`/`InfoRunner` 并行、`Scanner`、错误隔离 | 每台独立 try/except |
 | `report.py` | 传感器行/汇总（按对象选字段顺序）+ 信息逐行（`format_lines`） | 兼容 `grep -v ,OK` |
@@ -169,23 +169,10 @@ eventlog 的 BMC/HMC 带 `[BMC]`/`[HMC]` 前缀），`report.render` 检测到�
 派发规则（`subjects/{power,eventlog,inventory}.py`）：
 
 - `runtime.InfoRunner` 按平台、产品归属、组件 OEM、设备角色、代际和具体机型选择适配器。
-- NVSwitch 和 Power Shelf 各自分派。NVIDIA 旧版路径保留在基础适配器里，其他设备按
-  Redfish 资源发现。共享 BMC 时可用 `system_id`、`manager_id` 或 `chassis_id` 指定设备。
-- Compal NVSwitch 可从 `Systems` 发现 `Systems/Self` 并读取电源状态。旧 `nvswpower.cpl`
-  的 `reseat=FullPowerCycle` 是 NVL 接口参考，启用写操作前需按实际机型验收。
-- Oem 保留旧 GBXX 查询默认值和普通 IPMI 电源操作。
-  - 计算节点 reseat、BF3 预设和虚拟介质写入须由适配器明确支持，验收时验证不支持的动作零写入。
-    NVIDIA NVL 必须确认 AUX 动作地址和 AuxPowerCycle 允许值，禁止预先关机或猜测 Raw 兜底。
-    DGX、Aivres 和 SMC 各自实现。BF3 写入前须确认全部预设属性。
-  - `nvswitch_power`：旧版 NVIDIA 使用 `Systems/System_0` 的 `ComputerSystem.Reset`，支持 `on/off/cycle`。
-  - `eventlog`：默认读 `HGX_Baseboard_0/LogServices/EventLog/Entries`（`[HMC]`），
-    `bmc` 走 IPMI `sel list`（`[BMC]`），`clear` 清 `Systems/system`、BMC SEL/EventLog
-    与 HGX EventLog；
-  - `firmware_inventory`：`UpdateService/FirmwareInventory`，行 `name:Id Version`
-    （冒号后**无空格**，对应旧 `query_firmware`）。
-- 各 vendor 覆盖**仅在其 HGX x86 脚本不同处**（如 Dell iDRAC Sel、Lenovo
-  `PlatformLog`、SMC `Log1`、AMI/GIGABYTE `Managers/1/SEL`、DGX BIOS+HGX），端点缺失
-  时回退 `super()`（GBXX 约定）。
+- `Oem` 提供普通 IPMI 电源操作与协议辅助方法。未知设备不继承 NVIDIA 日志清除、交换机或电源架复位、GB BIOS 格式和 AMI 虚拟介质。
+- `vendors/nvidia/nvl/tray.py` 由 NVIDIA、Inventec、Wistron 显式复用，提供 GB 计算托盘日志、MAC 和 BIOS 方法。旧基础设施固定路径仅由 NVIDIA 参考适配器使用。显式资源选择和产品角色分派独立处理。Compal NVSwitch 可发现 `Systems/Self`，未启用 `FullPowerCycle` 回退。
+- 适配器显式选择 AMI 虚拟介质实现。Lenovo GB300 复用空集合状态格式化。标准 Health 缺失时，各机型的 Delta 电源架实现自行解析电源状态。
+- 未支持动作须验证零写入。NVIDIA AUX 必须确认动作地址和允许值，禁止预先关机或猜测 Raw。各厂商分别核验 reseat、BF3 属性和目标。迁移前后比较请求、命令参数、输出与错误。
 
 改信息对象前，**先回读对应旧脚本**确认端点、字段与分隔符（空格 / 逗号 / tab /
 `column -t` 对齐），不要凭字段名猜。`subjects/common.py` 的 `column_t` 近似

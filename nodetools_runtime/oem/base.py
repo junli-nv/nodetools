@@ -1,33 +1,14 @@
-"""Base class shared by ODM modules.
-
-The default implementation is the NVIDIA GBXX reference (the legacy top-level
-scripts + ``func.sh``): IPMI power, the ``Systems/system`` + ``HGX_Baseboard_0``
-event logs and ``UpdateService/FirmwareInventory``. Vendor subclasses override
-only where their HGX x86 script differs, falling back to ``super()`` when the
-vendor-specific endpoint is absent (which is how GBXX trays of that vendor keep
-working).
-"""
+"""Shared protocol helpers and adapter defaults."""
 
 import json
 import re
 
 from .. import fan_profiles
-from .vendors.ami.media import AmiVirtualMedia
-from ..errors import CapUnsupported, NodetoolsError, TransportError, TransportTimeout
-from ..subjects import boot, common, eventlog, firmware, inventory, power
-
-# func.sh identifiers (GBXX / NVIDIA reference).
-SYSTEM_ID = "system"
-CHASSIS_ID = "Chassis_0"
-BMC_ID = "BMC_0"
-HGX_BASEBOARD_ID = "HGX_Baseboard_0"
-HGX_BMC_ID = "HGX_BMC_0"
+from ..errors import CapUnsupported, NodetoolsError, TransportError
+from ..subjects import boot, common, firmware, inventory, power
 
 FIRMWARE = "/redfish/v1/UpdateService/FirmwareInventory"
 
-# Reset types the default ``nvswpower`` handler maps (no ``reseat``: the
-# legacy NVIDIA/Netweb scripts fall through to ``status``).
-_NVSW_RESET = {"on": "On", "off": "ForceOff", "cycle": "PowerCycle"}
 
 def _parse_sel(text):
     """Reproduce ``func.sh``'s ``sel list | awk`` transform."""
@@ -70,12 +51,6 @@ def _grep_word(rows, token):
     return [row for row in rows if pattern.search(row)]
 
 
-def _format_mac(mac_a):
-    """``query_gb200_macs`` MAC rendering: chars 4..16 colon-separated, cut to 17."""
-    body = mac_a[4:16]
-    return ":".join(body[i : i + 2] for i in range(0, len(body), 2))[:17]
-
-
 def _body_lines(body, pretty=False):
     """Split a Redfish response body into display lines."""
     if isinstance(body, (dict, list)):
@@ -87,32 +62,33 @@ def _body_lines(body, pretty=False):
     return text.splitlines() if text else []
 
 
-class Oem(AmiVirtualMedia):
-    """Default ODM behaviour: NVIDIA GBXX reference."""
-
+class Oem:
     name = "generic"
-    # Platform family: the base reference is the NVIDIA GBXX tray (nvl); the
-    # x86 HGX B-series ODMs override it with ``family = "hgx"``.
-    family = "nvl"
+    family = "generic"
     fan_chassis = ("Chassis_0", "1", "System.Embedded.1", "DGX")
 
-    system_id = SYSTEM_ID
-    bmc_id = BMC_ID
-    hgx_baseboard_id = HGX_BASEBOARD_ID
-    nvswitch_system = "System_0"
+    system_id = "system"
 
     # -- boot-family hooks (overridden per ODM) -------------------------
     # ``None`` means "use system_id".
     bootorder_system = None
     bios_system = None
     bootorder_fields = ("Id", "DisplayName", "UefiDevicePath")
-    bootorder_quoted = True  # GBXX pipes through ``jq`` (quoted); ODMs use ``jq -r``
+    bootorder_quoted = True
     bootorder_sep = "\t"
-    bootorder_expand = True  # GBXX expands members; ODMs fetch each member
+    bootorder_expand = True
 
     # -- controls --------------------------------------------------------
     fan_actions = ("auto", "max")
     fan_profile = None
+
+    vm_write_supported = False
+    vm_extra_actions = ()
+    vm_eject_action = "eject"
+    vm_mount_steps = ("insert",)
+
+    def vm(self, device, action, options=None):
+        raise CapUnsupported("virtual media unavailable for " + self.name)
 
     def set_ipmi_lan(self, device, path, current, enabled):
         raise CapUnsupported("IPMI over LAN changes unsupported for " + self.name)
@@ -142,26 +118,14 @@ class Oem(AmiVirtualMedia):
             return power.host_status(device.name, out)
         return ["{}: {}".format(device.name, out or "N/A")]
 
-    # -- nvswitch power (nvswpower) -------------------------------------
-    # Legacy NVIDIA NVSwitch trays use ``Systems/System_0``.
     def nvswitch_power(self, device, action):
-        base = "/redfish/v1/Systems/" + self.nvswitch_system
-        if action in _NVSW_RESET:
-            _, body = common.post(
-                device,
-                base + "/Actions/ComputerSystem.Reset",
-                {"ResetType": _NVSW_RESET[action]},
-            )
-            text = common.jq_out(body)
-            return ["{}: {}".format(device.name, text)] if text else []
-        data = common.resource(device, base, required=True)
-        return ["{}: {}".format(device.name, common.jq(data.get("PowerState")))]
+        raise CapUnsupported("NVSwitch power unavailable for " + self.name)
 
     def powershelf_power(self, device, action):
-        return power._powershelf(device, action)
+        raise CapUnsupported("PowerShelf power unavailable for " + self.name)
 
     def infrastructure_eventlog(self, device, action):
-        return eventlog._infra(device, action)
+        raise CapUnsupported("infrastructure logs unavailable for " + self.name)
 
     def infrastructure_inventory(self, device):
         return inventory._firmware(device)
@@ -169,36 +133,8 @@ class Oem(AmiVirtualMedia):
     def _reseat(self, device):
         raise CapUnsupported(f"AUX power cycle is unsupported for {self.name}")
 
-    # -- event log (nodeeventlog) ---------------------------------------
     def eventlog(self, device, action):
-        if action == "clear":
-            return self._clear_eventlog(device)
-        if action == "bmc":
-            return self._sel_lines(device)
-        return self._hgx_log_lines(device)
-
-    def _clear_eventlog(self, device):
-        lines = []
-        sys_log = "/redfish/v1/Systems/{}/LogServices/EventLog".format(self.system_id)
-        bmc = "/redfish/v1/Managers/{}".format(self.bmc_id)
-        for path in (
-            sys_log + "/Actions/LogService.ClearLog",
-            bmc + "/LogServices/SEL/Actions/LogService.ClearLog",
-            bmc + "/LogServices/EventLog/Actions/LogService.ClearLog",
-        ):
-            text = self._clear_one(device, path)
-            if text:
-                lines.append("{}[BMC]: {}".format(device.name, text))
-        text = self._sel_clear(device)
-        if text:
-            lines.append("{}[BMC]: {}".format(device.name, text))
-        hgx = "/redfish/v1/Systems/{}/LogServices/EventLog/Actions/LogService.ClearLog".format(
-            self.hgx_baseboard_id
-        )
-        text = self._clear_one(device, hgx)
-        if text:
-            lines.append("{}[HMC]: {}".format(device.name, text))
-        return lines
+        raise CapUnsupported("event log unavailable for " + self.name)
 
     def _clear_one(self, device, path):
         try:
@@ -225,21 +161,6 @@ class Oem(AmiVirtualMedia):
         return [
             "{}[BMC]: {}".format(device.name, line) for line in _parse_sel(raw)
         ]
-
-    def _hgx_log_lines(self, device):
-        path = "/redfish/v1/Systems/{}/LogServices/EventLog/Entries".format(
-            self.hgx_baseboard_id
-        )
-        rows = []
-        for entry in common.entries(device, path):
-            rows.append(
-                "\t".join(
-                    str(entry.get(key, ""))
-                    for key in ("Created", "Severity", "Message")
-                )
-            )
-        rows.sort()
-        return ["{}[HMC]: {}".format(device.name, row) for row in rows]
 
     # -- firmware inventory (nodeinventory) -----------------------------
     def firmware_inventory(self, device):
@@ -287,26 +208,11 @@ class Oem(AmiVirtualMedia):
             lines.extend(matches)
         return [self._label(device, line, spaced=True) for line in lines]
 
-    # -- MAC addresses (nodemacs) ---------------------------------------
     def macs(self, device, action):
-        lines = []
-        for row in self._boot_option_rows(device):
-            if "PXEv4" not in row and not re.search("PXE.*IPv4", row):
-                continue
-            sed = row.replace("/MAC", '"MAC').replace("/IPv4", '"IPv4')
-            parts = sed.split('"')
-            boot = parts[1] if len(parts) > 1 else ""
-            bus_b = parts[5] if len(parts) > 5 else ""
-            mac_a = parts[6] if len(parts) > 6 else ""
-            lines.append("OS {} {} {}".format(boot, _format_mac(mac_a), bus_b))
-        return ["{}:{}".format(device.name, line) for line in lines]
+        raise CapUnsupported("MAC addresses unavailable for " + self.name)
 
-    # -- BIOS settings (nodebios) ---------------------------------------
     def bios(self, device, action):
-        if action == "bf3":
-            raise CapUnsupported(f"BF3 settings are unsupported for {self.name}")
-        rows = self._bios_rows(device, ("MAPIDS", "SETUP006"))
-        return ["{}:{}".format(device.name, row) for row in rows]
+        raise CapUnsupported("BIOS unavailable for " + self.name)
 
     # -- network boot override (nodenetboot) ----------------------------
     def netboot(self, device, action):

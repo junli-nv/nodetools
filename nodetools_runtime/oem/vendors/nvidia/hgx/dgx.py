@@ -6,6 +6,7 @@ from nodetools_runtime.subjects import common
 from nodetools_runtime.oem.base import FIRMWARE
 from nodetools_runtime.oem.base import Oem
 from nodetools_runtime.oem.base import _body_lines
+from nodetools_runtime.oem.vendors.ami.media import AmiVirtualMedia
 from nodetools_runtime.oem.base import _jq_r
 
 _BIOS = "/redfish/v1/Systems/DGX/LogServices/BIOS"
@@ -13,7 +14,7 @@ _HGX = "/redfish/v1/Systems/HGX_Baseboard_0/LogServices/EventLog"
 _AC_CYCLE = "/redfish/v1/Chassis/BMC/Actions/Oem/NvidiaChassis.AuxPowerReset"
 
 
-class DgxRedfish(Oem):
+class DgxRedfish(AmiVirtualMedia, Oem):
     name = "dgx"
     family = "hgx"
     fan_profile = "dgx-hgx"

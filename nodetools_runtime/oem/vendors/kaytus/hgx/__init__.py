@@ -9,6 +9,12 @@ from nodetools_runtime.oem.vendors.aivres.hgx.models import AivresRedfish
 
 class KaytusKr9288(AivresRedfish):
     monitor_plan = staticmethod(monitor.layout)
+
+    @staticmethod
+    def fallback(identity, capability):
+        if capability == "fan" and str(identity.get("model") or "").upper().startswith("KR9288-X3-"):
+            return "aivres"
+
     network_bbs_write = True
     inventory_fixed_caps = (*AivresRedfish.inventory_fixed_caps, "temp", "inlet", "monitor")
     temp_read_chassis = "1"

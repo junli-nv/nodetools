@@ -154,8 +154,14 @@ def test_psu_delta_state():
             "Status": {"State": "Enabled"},
         },
     }
-    readings = psu.collect(_device(data, role="powershelf", chassis=("PowerShelf_0",)))
-    assert readings[0]["health"] == "On"
+    from nodetools_runtime import oem
+    device = _device(data, role="powershelf", chassis=("PowerShelf_0",))
+    for owner in ("wistron", "lenovo", "smc"):
+        shelf = oem.VENDORS[owner]["nvl"]["gb300"]["powershelf"]
+        device.odm = shelf.resolve("delta")
+        assert psu.collect(device)[0]["health"] == "On"
+    device.odm = oem._DISCOVERED_INFRA
+    assert psu.collect(device)[0]["health"] != "On"
 
 
 @pytest.mark.parametrize("oem_name, expects_delta", [

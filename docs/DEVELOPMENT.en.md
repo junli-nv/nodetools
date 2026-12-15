@@ -147,7 +147,7 @@ argv
 | `subjects/{power,eventlog,inventory}.py` | handlers for the three info subjects; nvsw dispatches to the ODM `nvswitch_power`, ps uses fixed NVIDIA paths, compute dispatches to ODM | see §4b |
 | `subjects/{boot,bootorder,netboot,macs,bios}.py` | handlers for the five boot subjects (compute only), dispatching to `device.odm.<subject>` | see §4c |
 | `console.py` | `nodeconsole`: `_argv`/`open_one`/`close_all`/`attach` (IPMI SOL: legacy port + pty session) | see §4d |
-| `oem/base.py` | `Oem` base (GBXX reference) + `power`/`nvswitch_power`/`eventlog`/`firmware_inventory`/`boot`/`bootorder`/`macs`/`bios`/`netboot`/`vm` + `_ipmi_raw` | vendors fall back here when an endpoint is absent |
+| `oem/base.py` | Shared IPMI, Redfish, boot and formatting helpers | Unimplemented OEM operations raise `CapUnsupported` |
 | `oem/vendors/<vendor>/generic|hgx|nvl/<model>.py` | per-ODM control actions / extra chassis / info overrides | reading mostly uses the generic ladder |
 | `runtime.py` | `build_device` (+ scan profile), parallel `Runner`/`InfoRunner`, `Scanner`, error isolation | per-host try/except |
 | `report.py` | sensor lines/summary (field order per subject) + info lines (`format_lines`) | keeps `grep -v ,OK` working |
@@ -191,29 +191,10 @@ is to match the legacy scripts verbatim so existing pipes like `grep -v ,OK` and
 Dispatch rules (`subjects/{power,eventlog,inventory}.py`):
 
 - `runtime.InfoRunner` selects an adapter by platform, OEM, device role, and generation.
-- NVSwitches and power shelves dispatch independently. The base adapter keeps
-  the legacy NVIDIA paths. Other devices use Redfish discovery, with
-  `system_id`, `manager_id`, or `chassis_id` to scope a shared BMC.
-- On Compal NVSwitches, discovery can read power status from `Systems/Self`.
-  The legacy `nvswpower.cpl` mapping `reseat=FullPowerCycle` is an NVL interface
-  reference. Qualify writes on the actual model before enabling them.
-- Oem retains legacy GBXX read defaults and ordinary IPMI power actions.
-  - Compute reseat, BF3 presets and virtual media writes require explicit adapter support.
-    Test unsupported actions with zero writes. NVIDIA NVL requires an advertised
-    AuxPowerCycle target and value. Never force off first or guess a raw fallback.
-    DGX, Aivres and SMC use their own implementations. Check all BF3 keys before staging.
-  - `nvswitch_power`: the legacy NVIDIA `Systems/System_0` `ComputerSystem.Reset` supports `on/off/cycle`.
-  - `eventlog`: reads
-    `HGX_Baseboard_0/LogServices/EventLog/Entries` by default (`[HMC]`), `bmc`
-    uses IPMI `sel list` (`[BMC]`), `clear` clears `Systems/system`, the BMC
-    SEL/EventLog and the HGX EventLog;
-  - `firmware_inventory`: `UpdateService/FirmwareInventory`, line
-    `name:Id Version` (**no space** after the colon, matching legacy
-    `query_firmware`).
-- Each vendor overrides **only where its HGX x86 script differs** (e.g. Dell
-  iDRAC Sel, Lenovo `PlatformLog`, SMC `Log1`, AMI/GIGABYTE `Managers/1/SEL`,
-  DGX BIOS+HGX), and falls back to `super()` (the GBXX convention) when the
-  endpoint is absent.
+- `Oem` supplies ordinary IPMI power and shared protocol helpers. Unknown devices cannot inherit NVIDIA log clearing, switch or shelf resets, GB BIOS formatting or AMI virtual media.
+- `vendors/nvidia/nvl/tray.py` holds the GB compute log, MAC and BIOS methods used by NVIDIA, Inventec and Wistron. Only the NVIDIA reference adapter owns the legacy infrastructure paths. Explicit resource selection and product routing remain separate. Compal NVSwitch discovery can read `Systems/Self`. No `FullPowerCycle` fallback is enabled.
+- Adapters opt into AMI media operations. Lenovo GB300 reuses the empty-collection status formatter. Each product's Delta shelf handles its own power state when standard Health is absent.
+- Verify zero writes for unsupported actions. Require the advertised NVIDIA AUX target and reset type. Keep vendor-specific reseat and BF3 checks in the responsible adapters. Compare requests, command arguments, output and errors before and after migration.
 
 Before changing an info subject, **re-read the matching legacy script** to
 confirm the endpoint, fields and separator (space / comma / tab / `column -t`

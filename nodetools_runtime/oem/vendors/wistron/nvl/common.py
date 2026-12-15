@@ -2,21 +2,17 @@
 
 import time
 
-from nodetools_runtime.errors import AuthError
 from nodetools_runtime.errors import CapUnsupported
 from nodetools_runtime.errors import TransportError
-from nodetools_runtime.errors import TransportTimeout
 from nodetools_runtime.subjects import common
 from nodetools_runtime.subjects import netboot
 from nodetools_runtime.subjects import vm
 from nodetools_runtime.subjects.boot_nics import local_link
 from nodetools_runtime.subjects.boot_nics import members
-from nodetools_runtime.oem.base import Oem
-
-from .sensors import WISTRON_GB300_TEMP
+from nodetools_runtime.oem.vendors.nvidia.nvl.tray import GbTray
 
 
-class WistronRedfish(Oem):
+class WistronRedfish(GbTray):
     vm_write_supported = True
     name = "wistron"
     family = "nvl"
@@ -27,7 +23,7 @@ class WistronRedfish(Oem):
     psu_sensor_chassis = {"Chassis_0": 1, "PDB_0": 10}
     inlet_sensor = ("Chassis_0", "Chassis_0_Front_IO_Temp_0")
     inventory_fixed_caps = ("fan", "psu")
-    bootorder_system = Oem.system_id
+    bootorder_system = GbTray.system_id
     bios_write_target = "settings"
     gpu_reports_module_serials = True
     monitor_chassis = "Chassis_0"

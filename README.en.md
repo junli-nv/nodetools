@@ -299,7 +299,7 @@ output verbatim:
 ### Boot commands (boot / bootorder / netboot / macs / bios / vm)
 
 These only make sense for **compute trays** (`nvsw*`/`ps*` have no such
-subject). The default NVIDIA GBXX implementation matches the legacy scripts
+subject). The NVIDIA GBXX adapter matches the legacy scripts
 verbatim and each ODM overrides its own endpoints (falling back to the base
 class when an endpoint is absent):
 

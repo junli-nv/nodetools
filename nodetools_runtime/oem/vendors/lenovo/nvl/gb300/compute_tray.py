@@ -12,6 +12,7 @@ from nodetools_runtime.subjects import management
 from nodetools_runtime.subjects import netboot
 from nodetools_runtime.subjects import vm
 from nodetools_runtime.oem.redfish import ReadOnlyCompute
+from nodetools_runtime.oem.vendors.ami.media import AmiVirtualMedia
 
 
 class LenovoNvl(ReadOnlyCompute):
@@ -24,6 +25,7 @@ class LenovoNvl(ReadOnlyCompute):
     monitor_power_control = "Chassis Power Control"
     monitor_hsc_sensors = {"79": ("79_0", "HSC0_Power"), "84": ("84_0", "HSC1_Power")}
 
+    vm_empty_detail = staticmethod(AmiVirtualMedia.vm_empty_detail)
     vm_write_supported = True
     vm_protocols = ("nfs", "cifs", "smb", "https")
     vm_mount_steps = ("enable", "insert")

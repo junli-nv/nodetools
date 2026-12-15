@@ -1,5 +1,8 @@
 """Supermicro HGX and NVL summaries."""
-from nodetools_runtime.caps.tray_monitor import BASE, GPU, GPU_PATH
+from nodetools_runtime.caps.tray_monitor import BASE
+
+GPU = "HGX_Chassis_0_TotalGPU_Power_0"
+GPU_PATH = BASE + "HGX_Chassis_0/Sensors/" + GPU
 
 
 def layout(variables):

@@ -69,3 +69,25 @@ def test_registered_adapters_deny_unimplemented_writes():
                 with pytest.raises(CapUnsupported):
                     power.collect(node, "reseat", None)
             assert not node.redfish.mock_calls and not node.ipmi.mock_calls
+
+
+@pytest.mark.parametrize("role", ["nvswitch", "powershelf"])
+@pytest.mark.parametrize("adapter", [Oem(), oem.get("dell"), oem.get("smc"), oem.get("inventec")])
+def test_no_implicit_nvidia_infrastructure_writes(role, adapter):
+    from nodetools_runtime.subjects import eventlog
+    node = device(adapter)
+    node.role = role
+    for operation, action in ((power.collect, "cycle"), (eventlog.collect, "clear")):
+        with pytest.raises(CapUnsupported):
+            operation(node, action, None)
+    assert not node.redfish.mock_calls and not node.ipmi.mock_calls
+
+
+def test_unknown_compute_has_no_reference_log_or_media_actions():
+    from nodetools_runtime.subjects import eventlog
+    node = device(oem.get(None))
+    for operation, action in ((eventlog.collect, "clear"), (vm.collect, "status"),
+                              (vm.collect, "mount"), (bios.collect, "bf3")):
+        with pytest.raises(CapUnsupported):
+            operation(node, action, None)
+    assert not node.redfish.mock_calls and not node.ipmi.mock_calls

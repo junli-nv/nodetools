@@ -15,6 +15,7 @@ from nodetools_runtime.subjects import vm
 from nodetools_runtime.oem.base import Oem
 from nodetools_runtime.oem.base import _body_lines
 from nodetools_runtime.oem.base import _jq_r
+from nodetools_runtime.oem.vendors.ami.media import AmiVirtualMedia
 from nodetools_runtime.oem.base import firmware_name_lines
 
 _SYSTEM = "/redfish/v1/Systems/Self"
@@ -39,7 +40,7 @@ _BIOS_EXCLUDES = ("BootOrder", "MAPIDS", "UefiPriorities")
 _EVENT_TYPE = re.compile(r"Event.*Event_Type")
 
 
-class Compal(Oem):
+class Compal(AmiVirtualMedia, Oem):
     vm_write_supported = True
     name = "compal"
     family = "hgx"

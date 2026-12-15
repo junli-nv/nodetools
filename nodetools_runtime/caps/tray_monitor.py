@@ -3,8 +3,6 @@ from .monitor import _number
 from ..errors import AuthError, NodetoolsError
 
 BASE = "/redfish/v1/Chassis/"
-GPU = "HGX_Chassis_0_TotalGPU_Power_0"
-GPU_PATH = BASE + "HGX_Chassis_0/Sensors/" + GPU
 FIELDS = (
     ("inlet", "INLET_C", "°C"), ("node_power", "POWER_W", "W"),
     ("gpu_power", "GPU_W", "W"), ("fan_min", "FAN_MIN", "RPM"),

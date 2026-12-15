@@ -10,6 +10,7 @@ from nodetools_runtime.oem.base import FIRMWARE
 from nodetools_runtime.oem.base import Oem
 from nodetools_runtime.oem.base import _body_lines
 from nodetools_runtime.oem.base import _jq_r
+from nodetools_runtime.oem.vendors.ami.media import AmiVirtualMedia
 from nodetools_runtime.oem.base import _members_static
 
 _SYSTEM = "/redfish/v1/Systems/1"
@@ -26,7 +27,7 @@ _BIOS_BASE = {
 _BIOS_EXCLUDES = ("BootOrder", "MACAddress", "NvidiaNetworkAdapter")
 
 
-class Lenovo(Oem):
+class Lenovo(AmiVirtualMedia, Oem):
     name = "lenovo"
     family = "hgx"
     bios_base_preset = True
