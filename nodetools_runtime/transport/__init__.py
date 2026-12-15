@@ -1,1 +1,1 @@
-"""Transports: Redfish, IPMI and racadm."""
+"""Shared management transports."""

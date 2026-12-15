@@ -6,7 +6,7 @@ import pytest
 from nodetools_runtime import oem
 from nodetools_runtime.errors import CapUnsupported
 from nodetools_runtime.oem.base import Oem
-from nodetools_runtime.oem.vendors.dell.xe9780 import XE9780
+from nodetools_runtime.oem.vendors.dell.hgx.models.xe9780 import XE9780
 from nodetools_runtime.subjects import bios, common, power, vm
 
 

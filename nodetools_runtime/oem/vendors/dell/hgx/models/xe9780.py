@@ -1,6 +1,6 @@
 """PowerEdge XE9780 Redfish reads. HGX resources are optional."""
-from .hgx import BIOS, PROFILE, Dell
-from . import activation, bios as preset, diagnostics, power_policy
+from .. import BIOS, PROFILE, Dell
+from .. import activation, bios as preset, diagnostics, power_policy
 
 SYSTEM = "/redfish/v1/Systems/System.Embedded.1"
 BASE = "/redfish/v1/Chassis/System.Embedded.1/"

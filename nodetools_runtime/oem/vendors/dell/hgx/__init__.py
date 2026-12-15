@@ -7,7 +7,6 @@ from nodetools_runtime.errors import TransportError
 from nodetools_runtime.subjects import common
 from nodetools_runtime.subjects import power
 from nodetools_runtime.subjects import vm
-from nodetools_runtime.oem.vendors.dell.racadm import Racadm
 from nodetools_runtime.oem.base import Oem
 from . import diagnostics
 
@@ -127,6 +126,7 @@ class Dell(Oem):
 
     # -- boot-family overrides ------------------------------------------
     def _racadm(self, device, *args):
+        from .racadm import Racadm
         racadm = Racadm(
             device.address, device.cred("bmc_username"), device.cred("bmc_password")
         )

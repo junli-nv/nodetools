@@ -417,7 +417,7 @@ class AivresRedfish(Oem):
         return _body_lines(value, pretty=True)
 
     def netboot_preplan(self, device, path, adapters, filters, family, action):
-        from nodetools_runtime.oem.vendors.aivres import netboot
+        from nodetools_runtime.oem.vendors.aivres.hgx import netboot
         return netboot.plan(device, path, adapters, filters, family, action)
 
 

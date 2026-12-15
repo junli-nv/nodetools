@@ -122,7 +122,7 @@ def test_cli_resolved_monitor_schema_and_optional_gpu(tmp_path, monkeypatch, cap
         return d
     monkeypatch.setattr(runtime, "build_device", build)
     inventory = tmp_path / "inventory.ini"
-    text = DEFAULTS + "[compute]\nnode host=192.0.2.1\n"
+    text = DEFAULTS + "oem=smc\n[compute]\nnode host=192.0.2.1\n"
     if configured:
         text += "[compute:vars]\nplatform=hgx\noem=smc\nsystem_model=SYS-822GS-NB3RT\ntemp_chassis_id=1\n"
     inventory.write_text(text)
@@ -212,3 +212,14 @@ def test_cli_all_unavailable_fields_are_one_na_row(tmp_path, monkeypatch, capsys
     assert output.err == ""
     row, = csv.DictReader(io.StringIO(output.out))
     assert [row[key] for _, key, _ in mon.FIELDS] == ["NA"] * 5
+
+
+@pytest.mark.parametrize("vendor,product", [
+    ("dell", "PowerEdge XE9780"), ("smc", "SYS-822GS-NBRT"),
+    ("smc", "SYS-822GS-NB3RT"), ("kaytus", "KR9288-X3-A0-F0-01"),
+])
+def test_monitor_respects_explicit_platform_vendor_and_role(vendor, product):
+    config = dict(platform="hgx", oem=vendor, system_model=product)
+    assert mon.layout(config)
+    for override in (dict(oem="byd"), dict(platform="gb200"), dict(role="powershelf")):
+        assert mon.layout({**config, **override}) is None

@@ -3,7 +3,7 @@
 from functools import partial
 from .. import model
 from ..errors import CapUnsupported
-from .vendors.kaytus import monitor as kaytus_monitor
+from .vendors.kaytus.hgx import monitor as kaytus_monitor
 from .vendors.smc import monitor as smc_monitor
 from .vendors.smc.hgx import firmware as smc_firmware
 from nodetools_runtime.oem.vendors.hpe.generic.models import HpeDl325
@@ -16,7 +16,7 @@ from nodetools_runtime.oem.vendors.byd.hgx import Byd
 from nodetools_runtime.oem.vendors.cisco.hgx import CiscoHgx
 from nodetools_runtime.oem.vendors.compal.hgx import Compal
 from nodetools_runtime.oem.vendors.dell.hgx import Dell
-from nodetools_runtime.oem.vendors.dell import xe9780
+from nodetools_runtime.oem.vendors.dell.hgx.models import xe9780
 from nodetools_runtime.oem.vendors.dell.nvl.common import DellNvl
 from nodetools_runtime.oem.vendors.wistron.nvl.gb300.powershelf import DeltaPowerShelf
 from nodetools_runtime.oem.vendors.wistron.nvl.gb300.powershelf import DeltaPowerShelfGb300
@@ -270,6 +270,10 @@ def monitor_plan(variables):
     """Return an optional model-specific summary reader."""
     key = (str(variables.get("oem", "")).lower(),
            str(variables.get("system_model", "")).strip().upper())
+    if variables.get("role", "compute") != "compute":
+        return None
+    if variables.get("platform", "hgx") != "hgx":
+        return smc_monitor.layout(variables)
     adapter = _HGX_READ_MODELS.get(key)
     choose = getattr(adapter, "monitor_plan", None)
-    return (choose(variables) if choose else None) or kaytus_monitor.layout(variables) or smc_monitor.layout(variables)
+    return choose(variables) if choose else smc_monitor.layout(variables)

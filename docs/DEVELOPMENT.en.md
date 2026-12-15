@@ -140,7 +140,7 @@ argv
 | `ladder.py` | "try in order, return the first non-empty" | core control flow of collectors |
 | `transport/redfish.py` | Redfish `get/get_raw/post/patch` | `verify=False`, 3s connect timeout |
 | `transport/ipmi.py` | ipmitool wrapper, `sdr` / `raw` | two password modes, see §5 |
-| `oem/vendors/dell/racadm.py` | Dell racadm | `available()` returns False when missing |
+| `oem/vendors/dell/hgx/racadm.py` | Dell racadm | `available()` returns False when missing |
 | `caps/common.py` | Reading construction, health/speed/num, collection/sensor enumeration, `rung_chassis` | shared helpers |
 | `caps/{fan,psu,temp}.py` | fallback ladders for the three sensor caps | see §4 |
 | `subjects/common.py` | info helpers: `resource`/`entries`/`log_lines`/`column_t`/`jq`/`post`/`patch` | shared line-output helpers |

@@ -6,7 +6,6 @@ from nodetools_runtime.errors import CapUnsupported, TransportError
 from nodetools_runtime.subjects import netboot
 from .bios import BIOS, SYSTEM, OPT_INTEL
 from .power_policy import MANAGER
-from .racadm import Racadm
 
 SETTINGS = SYSTEM + "/Settings"
 JOBS = "/redfish/v1/JobService/Jobs"
@@ -105,6 +104,7 @@ def job(device, action, options):
         return netboot.label(device, ["No pending changes; no job created"])
     if staged(device) != before:
         raise TransportError("pending settings changed concurrently")
+    from .racadm import Racadm
     client = Racadm(device.address, device.cred("bmc_username"), device.cred("bmc_password"), timeout=36)
     out = client.run("jobqueue", "create", "BIOS.Setup.1-1", "-s", "TIME_NOW")
     ids = set(re.findall(r"\bJID_\d+\b", out))

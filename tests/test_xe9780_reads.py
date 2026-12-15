@@ -1,4 +1,5 @@
 from inventory_fixtures import DEFAULTS
+from nodetools_runtime.oem.vendors.dell.hgx import racadm
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -10,7 +11,7 @@ from nodetools_runtime import cli, runtime, redfish_snapshot, scan
 from nodetools_runtime.arguments import parse_args
 from nodetools_runtime.errors import TransportError
 from nodetools_runtime.inventory import Host
-from nodetools_runtime.oem.vendors.dell import xe9780 as dell
+from nodetools_runtime.oem.vendors.dell.hgx.models import xe9780 as dell
 
 DOC = Path(__file__).resolve().parents[1] / "docs"
 DIR = DOC / "hardware/dell/hgx/poweredge-xe9780/redfish-archives"
@@ -149,7 +150,7 @@ def test_firmware_incomplete():
 
 
 def test_policy_replay(monkeypatch):
-    from nodetools_runtime.oem.vendors.dell import power_policy as p
+    from nodetools_runtime.oem.vendors.dell.hgx import power_policy as p
     record = next(r for r in CASES if r["capability"] == "psu")
     runner, host, transport = replay(record, monkeypatch)
     runner.options.psu_mode = True
@@ -178,7 +179,7 @@ def policy_device():
 
 @pytest.mark.parametrize("action", ["max", "nm", "failover"])
 def test_policy_actions(policy_device, action):
-    from nodetools_runtime.oem.vendors.dell import power_policy as p
+    from nodetools_runtime.oem.vendors.dell.hgx import power_policy as p
     d = policy_device
     assert "preview" in p.control(d, action, False)
     d.redfish.patch.assert_not_called()
@@ -191,7 +192,7 @@ def test_policy_actions(policy_device, action):
 
 
 def test_policy_missing_member(policy_device):
-    from nodetools_runtime.oem.vendors.dell import power_policy as p
+    from nodetools_runtime.oem.vendors.dell.hgx import power_policy as p
     policy_device.redfish.get(p.POWER)["PowerSupplyRedundancy"][0]["RedundancyGroup"].pop()
     with pytest.raises(TransportError):
         p.read(policy_device)
@@ -208,7 +209,7 @@ def test_bios_groups(policy_device):
 
 
 def test_dell_preset(policy_device):
-    from nodetools_runtime.oem.vendors.dell import bios
+    from nodetools_runtime.oem.vendors.dell.hgx import bios
     d = policy_device
     assert "preview" in bios.apply(d, dry_run=True)[-1]
     d.redfish.patch.assert_not_called()
@@ -218,7 +219,7 @@ def test_dell_preset(policy_device):
 
 
 def test_bf3_status_does_not_stage(policy_device, monkeypatch):
-    from nodetools_runtime.oem.vendors.dell import diagnostics
+    from nodetools_runtime.oem.vendors.dell.hgx import diagnostics
     from nodetools_runtime.subjects import bios
     d = policy_device
     d.odm = dell.XE9780()
@@ -230,7 +231,7 @@ def test_bf3_status_does_not_stage(policy_device, monkeypatch):
     get = d.redfish.get.side_effect
     d.redfish.get.side_effect = lambda path: {} if "/DellNetworkAttributes/" in path else get(path)
     client = Mock()
-    monkeypatch.setattr(diagnostics, "Racadm", lambda *a: client)
+    monkeypatch.setattr(racadm, "Racadm", lambda *a: client)
     group = "NIC.BlueFieldInternalCpuConfiguration"
     client.run.side_effect = [f"{group}.1 [Key=NIC.Slot.6-1-1#BlueFieldInternalCpuConfiguration]",
                               "InternalCpuOffloadEngine=Disabled"]
@@ -243,7 +244,7 @@ def test_bf3_status_does_not_stage(policy_device, monkeypatch):
 
 
 def test_monitor_policy_extra_requests(monkeypatch):
-    from nodetools_runtime.oem.vendors.dell import power_policy as p
+    from nodetools_runtime.oem.vendors.dell.hgx import power_policy as p
     record = next(r for r in CASES if r["capability"] == "monitor")
     runner, host, t = replay(record, monkeypatch)
     runner.options.psu_mode = True
@@ -254,7 +255,7 @@ def test_monitor_policy_extra_requests(monkeypatch):
 
 
 def test_policy_guard(policy_device):
-    from nodetools_runtime.oem.vendors.dell import power_policy as p
+    from nodetools_runtime.oem.vendors.dell.hgx import power_policy as p
     from nodetools_runtime.errors import CapUnsupported
     d = policy_device
     d.vars["manager_id"] = "HGX_BMC_0"
@@ -505,7 +506,7 @@ def test_xe9780_pxe_preview(monkeypatch):
 
 @pytest.fixture
 def activation_device(policy_device, monkeypatch):
-    from nodetools_runtime.oem.vendors.dell import activation as a
+    from nodetools_runtime.oem.vendors.dell.hgx import activation as a
     d = policy_device
     d.odm = dell.XE9780()
     d.role = "compute"
@@ -520,7 +521,7 @@ def activation_device(policy_device, monkeypatch):
     d.redfish._etags = {a.SETTINGS: '"test"'}
     rac = Mock()
     rac.run.return_value = "Job created: JID_123"
-    monkeypatch.setattr(a, "Racadm", Mock(return_value=rac))
+    monkeypatch.setattr(racadm, "Racadm", Mock(return_value=rac))
     monkeypatch.setattr(a.time, "sleep", lambda _: None)
     jid = a.JOBS + "/JID_123"
     data[jid] = {"@odata.id": jid, "Name": a.CONFIG, "Id": "JID_123", "JobState": "Starting",
@@ -529,7 +530,7 @@ def activation_device(policy_device, monkeypatch):
 
 
 def test_dual_pxe_stage_and_schedule(activation_device):
-    from nodetools_runtime.oem.vendors.dell import activation as a
+    from nodetools_runtime.oem.vendors.dell.hgx import activation as a
     from nodetools_runtime.subjects import netboot, bios
     from nodetools_runtime.errors import CapUnsupported
     d, data, rac = activation_device
@@ -566,7 +567,7 @@ def test_dual_pxe_stage_and_schedule(activation_device):
 
 @pytest.mark.parametrize("case", ["busy", "partial", "override", "etag", "foreign", "changed"])
 def test_activation_guards(activation_device, case):
-    from nodetools_runtime.oem.vendors.dell import activation as a
+    from nodetools_runtime.oem.vendors.dell.hgx import activation as a
     from nodetools_runtime.errors import CapUnsupported
     from nodetools_runtime.subjects import netboot
     d, data, rac = activation_device
@@ -606,7 +607,7 @@ def test_bootorder_fallback_and_override(policy_device):
 
 
 def test_activation_noop_and_failures(activation_device):
-    from nodetools_runtime.oem.vendors.dell import activation as a
+    from nodetools_runtime.oem.vendors.dell.hgx import activation as a
     from nodetools_runtime.subjects import bios
     from nodetools_runtime.errors import CapUnsupported
     d, data, rac = activation_device

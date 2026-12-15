@@ -3,7 +3,6 @@ import re
 import time
 
 from nodetools_runtime.errors import CapUnsupported, TransportError
-from .racadm import Racadm
 
 
 def bluefield_line(slot, value):
@@ -33,6 +32,7 @@ def read(device, action):
     if getattr(opts, "node_timeout_default", False):
         budget = max(180, budget)
     end = (getattr(device, "deadline_start", None) or time.monotonic()) + budget
+    from .racadm import Racadm
     client = Racadm(device.address, device.cred("bmc_username"), device.cred("bmc_password"))
 
     def run(*args):

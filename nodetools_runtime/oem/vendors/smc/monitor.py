@@ -3,11 +3,18 @@ from nodetools_runtime.caps.tray_monitor import BASE, GPU, GPU_PATH
 
 
 def layout(variables):
-    model = str(variables.get("system_model") or "").strip().upper()
-    plan = {"SYS-822GS-NB3RT": "smc300", "SYS-822GS-NBRT": "smc200"}.get(model)
-    if not plan and (variables.get("platform") == "gb300" or (variables.get("platform") == "nvl" and variables.get("generation") == "gb300")):
-        if variables.get("oem") == "smc":
-            plan = "nvl"
+    if variables.get("oem", "smc").lower() != "smc":
+        return None
+    platform = variables.get("platform", "hgx")
+    if platform == "hgx":
+        model = str(variables.get("system_model") or "").strip().upper()
+        plan = {"SYS-822GS-NB3RT": "smc300", "SYS-822GS-NBRT": "smc200"}.get(model)
+    elif platform == "gb300" or (platform == "nvl" and variables.get("generation") == "gb300"):
+        if not variables.get("oem"):
+            return None
+        plan = "nvl"
+    else:
+        return None
     chassis = "Chassis_0" if plan == "nvl" else "1"
     if all(str(variables.get(k) or chassis) == chassis for k in ("chassis_id", "temp_chassis_id")):
         return plan

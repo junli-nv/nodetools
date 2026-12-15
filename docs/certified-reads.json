@@ -2755,7 +2755,7 @@
         "writes",
         "other layouts"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.dell.xe9780.XE9780"
+      "adapter": "nodetools_runtime.oem.vendors.dell.hgx.models.xe9780.XE9780"
     },
     {
       "id": "xe9780_hgx_psu",
@@ -2798,7 +2798,7 @@
         "writes",
         "other layouts"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.dell.xe9780.XE9780"
+      "adapter": "nodetools_runtime.oem.vendors.dell.hgx.models.xe9780.XE9780"
     },
     {
       "id": "xe9780_hgx_temp",
@@ -2829,7 +2829,7 @@
         "writes",
         "other layouts"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.dell.xe9780.XE9780"
+      "adapter": "nodetools_runtime.oem.vendors.dell.hgx.models.xe9780.XE9780"
     },
     {
       "id": "xe9780_hgx_inlet",
@@ -2860,7 +2860,7 @@
         "writes",
         "other layouts"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.dell.xe9780.XE9780"
+      "adapter": "nodetools_runtime.oem.vendors.dell.hgx.models.xe9780.XE9780"
     },
     {
       "id": "xe9780_hgx_monitor",
@@ -2894,7 +2894,7 @@
         "writes",
         "other layouts"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.dell.xe9780.XE9780"
+      "adapter": "nodetools_runtime.oem.vendors.dell.hgx.models.xe9780.XE9780"
     },
     {
       "id": "xe9780_hgx_macs",
@@ -2926,7 +2926,7 @@
         "writes",
         "other layouts"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.dell.xe9780.XE9780"
+      "adapter": "nodetools_runtime.oem.vendors.dell.hgx.models.xe9780.XE9780"
     },
     {
       "id": "xe9780_hgx_bios",
@@ -2959,7 +2959,7 @@
         "writes",
         "other layouts"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.dell.xe9780.XE9780"
+      "adapter": "nodetools_runtime.oem.vendors.dell.hgx.models.xe9780.XE9780"
     },
     {
       "id": "xe9780_hgx_bootorder",
@@ -2991,7 +2991,7 @@
         "writes",
         "other layouts"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.dell.xe9780.XE9780"
+      "adapter": "nodetools_runtime.oem.vendors.dell.hgx.models.xe9780.XE9780"
     },
     {
       "id": "xe9780_hgx_netboot",
@@ -3026,7 +3026,7 @@
         "writes",
         "other layouts"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.dell.xe9780.XE9780"
+      "adapter": "nodetools_runtime.oem.vendors.dell.hgx.models.xe9780.XE9780"
     },
     {
       "id": "xe9780_hgx_vm",
@@ -3058,7 +3058,7 @@
         "writes",
         "other layouts"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.dell.xe9780.XE9780"
+      "adapter": "nodetools_runtime.oem.vendors.dell.hgx.models.xe9780.XE9780"
     }
   ],
   "legacy_baseline_commit": "f6373fe63f6ea7b162b13d82f2699c0aaa9968ec",

@@ -109,3 +109,57 @@ def test_legacy_role_routes_keep_explicit_resource_and_product_alias_semantics(v
     else:
         expected=oem.get("gb200")
     assert oem.for_device(device) is expected
+
+
+@pytest.mark.parametrize("vendor", [
+    "dell", "hpe", "aivres", "ami", "byd", "cisco", "compal", "dgx",
+    "gigabyte", "lenovo", "netweb", "smc",
+])
+def test_hgx_vendor_default_and_unlisted_model(vendor):
+    from nodetools_runtime import model
+    from nodetools_runtime.inventory import Host
+
+    host = Host("unit", variables=dict(platform="hgx", oem=vendor, role="compute"))
+    adapter = oem.for_device(model.Device(host))
+    owner = "nvidia" if vendor == "dgx" else vendor
+    assert type(adapter).__module__.startswith(f"nodetools_runtime.oem.vendors.{owner}.hgx")
+    host.vars["system_model"] = "OTHER"
+    assert oem.for_device(model.Device(host)) is adapter
+
+
+@pytest.mark.parametrize("vendor,platform,product", [
+    ("dell", "hgx", "PowerEdge XE9780"), ("smc", "hgx", "SYS-822GS-NB3RT"),
+    ("kaytus", "hgx", "KR9288-X3-A0-F0-01"), ("aivres", "hgx", "KR9288-X3-A0-F0-01"),
+    ("hpe", "generic", "ProLiant DL325 Gen10 Plus"), ("hpe", "generic", "ProLiant DL380 Gen11"),
+])
+def test_model_override_scoped_to_vendor_and_platform(vendor, platform, product):
+    from nodetools_runtime import model
+    from nodetools_runtime.inventory import Host
+
+    def select(owner, family, name):
+        host = Host("unit", variables=dict(oem=owner, platform=family, system_model=name, role="compute"))
+        return oem.for_device(model.Device(host))
+
+    chosen = select(vendor, platform, product)
+    assert chosen is not select(vendor, platform, "OTHER")
+    assert chosen is not select("byd", platform, product)
+    assert chosen is not select(vendor, "gb300", product)
+
+
+def test_dell_nvl_is_independent_of_racadm():
+    import subprocess
+    import sys
+
+    subprocess.run([sys.executable, "-c", """
+import sys
+from nodetools_runtime import model, oem
+from nodetools_runtime.inventory import Host
+for platform in ("gb200", "gb300"):
+    for role in ("compute", "nvswitch", "powershelf"):
+        host = Host("unit", variables=dict(platform=platform, role=role, oem="dell"))
+        adapter = oem.for_device(model.Device(host))
+        assert not hasattr(adapter, "_racadm")
+        if role == "compute":
+            assert ".dell.nvl." in type(adapter).__module__
+assert not any(name.endswith(".racadm") for name in sys.modules)
+"""], cwd=ROOT, check=True)

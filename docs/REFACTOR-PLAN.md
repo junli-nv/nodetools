@@ -42,7 +42,7 @@ HGX 从厂商通用实现开始，仅覆盖型号差异。NVL 先选整机厂商
 - [x] 1. 新旧功能对照。见[逐项对照](OEM-CROSSWALK.md)和[整改前基线](REFACTOR-BASELINE.md)。逐项核对旧 tools/hc/nodetools 顶层入口、oem/ 下脚本、公共函数和新版实际调用链，包含依赖安装。每个动作分别标记等价、差异、缺失、明确不支持或待验证。先核对样本，再核对实现。
 - [x] 2. Inventory。实现下方导入与示例计划。解析完整示例及裁剪后的单厂商配置，检查分组选择、凭据继承、角色和最终适配器。重复导入应无变化。
 - [x] 3. 分派。验证空缓存下的厂商直达路径和必要的安全检查。覆盖 HGX 无代际、精确型号、显式禁用、NVL 两代三角色和未知设备。核对正常读取的请求路径、次数与回退。
-- [ ] 4. Generic 与 HGX。按第一阶段清单逐厂商整理，包括 Dell RACADM。验证型号覆盖、同厂其他型号和其他厂商，确认 Dell NVL 无 RACADM 依赖。
+- [x] 4. Generic 与 HGX。按第一阶段清单逐厂商整理，包括 Dell RACADM。验证型号覆盖、同厂其他型号和其他厂商，确认 Dell NVL 无 RACADM 依赖。
 - [ ] 5. NVL。逐整机厂商和机型核对三角色，标明未支持项。测试不同组件供应商、身份冲突和跨代隔离。验证迁移后的实际目标，旧字段必须报错。
 - [ ] 6. 公共代码。逐项迁出 GBXX 默认业务和厂商特判，删除已无调用的注册和回退。对比迁移前后的命令、输出、错误和请求。未支持的控制动作零写入。
 - [ ] 7. 验收。运行全套测试、样本回放和示例检查，更新双语文档与[支持目录](SUPPORTED_PLATFORMS.md)。按[检查表](NEW-MODEL-CHECKLIST.md)逐机型核验，包含 nodeconsole。实机缺口单列，不能用离线通过代替。
@@ -58,6 +58,14 @@ HGX 从厂商通用实现开始，仅覆盖型号差异。NVL 先选整机厂商
 ## 第三阶段结果
 
 基于 da8e07a。1794 项离线测试通过。Dell HGX 只配置厂商和平台时，XE9780 1.30.60.52 快照单机和双机回放每台 BIOS 2 GET、MAC 1 GET，均无身份探测。BIOS 注册表不匹配时回退 RACADM。仅精确 XE9780 额外检查物理端口布局。其他型号、固件及实机时延未验证，其他能力继续按原有要求获取身份。型号注册不再硬编码 B300。验证显式禁用、未知设备、Wistron GB200 与 GB300 三角色分派。整机与组件的逐厂商验证留在第五阶段。
+
+## 第四阶段结果
+
+基于 3d0caa7，1817 项离线测试通过。旧实现的逐动作差异仍见 [OEM 对照表](OEM-CROSSWALK.md)，其中路径为基线版本。此阶段核验目录、分派和权限边界，未做实机操作。
+
+- Dell HGX 的 BIOS、作业、诊断、电源策略和 RACADM 位于 dell/hgx，XE9780 覆盖位于 hgx/models。RACADM 按需加载，独立进程验证 Dell GB200、GB300 三角色均不加载该模块。管理节点安装入口仍为 scripts/ins-racadm.sh。
+- HPE 账户删除归 generic，Aivres 网络启动归 hgx，KAYTUS 监控归 hgx。SMC 网络启动与监控在同厂 HGX 和 NVL 共用。KAYTUS 仅按已登记型号选择专用监控，未登记型号不借用 KR9288 实现。
+- tests/test_vendor_layout.py 覆盖 Dell、HPE、Aivres、AMI、BYD、Cisco、Compal、DGX、Gigabyte、Lenovo、Netweb、SMC 的默认与未列型号，另测六种精确组合。tests/test_tray_monitor.py 核对厂商、平台、角色隔离。测试不证明旧脚本全部等价，Dell BF3 模式写入、DGX 固件升级和 Lenovo OneCLI reseat 仍未补齐。未恢复旧脚本隐式重启。
 
 ## Inventory 迁移目标
 
