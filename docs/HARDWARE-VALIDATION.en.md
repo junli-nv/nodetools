@@ -219,3 +219,13 @@ Base staged SNC Disabled. A separate manual RACADM job completed after reboot, w
 On the reserved node, the new prefer command reconciled the stale Settings order to the active dual IPv4 order. Independent Redfish and OS checks confirmed port 1, port 2, Ubuntu. BootCurrent remained port 1. The opt, apply and jobs commands issued 7, 9 and 6 GETs respectively with no changes, no new job and no reboot. Job creation through the new CLI remains an offline result.
 
 [Offline acceptance and live gaps](SUPPORTED_PLATFORMS.md#refactor-acceptance)
+
+### XE9780 single-node read check · 2026-12-15 UTC
+
+Commit `6ae38d5`, Dell HGX B300, Xeon 6767P, BIOS 1.9.16, iDRAC 1.30.60.52. No reboot or configuration change. All 28 built-in audit cases returned data. Another 15 status checks and previews ran. All 425 recorded Redfish GETs returned 200. IPMI independently reported On. The audit used 20 s/request and 90 s/node. Timings are single observations.
+
+- 24 cases avoided generic discovery. Inventory/details (36.80 s), inventory/gpu (15.07 s), fru (0.93 s) and fw/show (10.58 s) used discovery and lack fixed-path acceptance here.
+- 20 fans, 12 PSUs, 12 temperatures, 4 MACs and 8 GPUs. All eight cards reported GPU temperature, HBM temperature and power. Nodemon took 1.32 s and reported about 1466 W GPU power. PSU mode A/B Grid Redundant, health OK. System rollup OK.
+- Both BF3 ports configured as NIC. Current and Settings agreed on IPv4 port 1, IPv4 port 2, Ubuntu. SNC and CPU virtualization disabled, PerfOptimized, no pending BIOS changes. Five BIOS jobs completed. Five unrelated SupportAssist collection jobs showed exceptions. Both media slots empty.
+- The 251-resource standard sample passed checksum verification. All 22 public replay row counts matched. P2P bridge versions and previous firmware entries differed. Restricted offline replay matched all 28 request path/status multisets, row counts, sensor readings and audit states. SEL, task bodies and site identifiers remain private. See [Dell evidence](DELL-XE9780.md) for the projected job fields.
+- No new acceptance of interactive console, AUX reseat, log clearing, BF3 switching, BIOS job creation, PXE port 2 failover or bulk controls. Earlier evidence retains its original scope.

@@ -280,3 +280,13 @@ base 暂存 SNC Disabled，另用 RACADM 手工建任务。重启后 NUMA 从 4 
 实机补验：新 prefer 命令成功将残留的 Settings 对齐当前双 IPv4 顺序，独立 Redfish 与 OS 回读均为端口 1、端口 2、Ubuntu。BootCurrent 为端口 1。实跑 opt、apply、jobs 分别为 7、9、6 GET，目标已匹配，零写入、零新增任务、未重启。新 CLI 创建任务分支目前仅离线验证。
 
 [离线验收与实机缺口](SUPPORTED_PLATFORMS.md#refactor-acceptance)
+
+### XE9780 单机只读复核 · 2026-12-15 UTC
+
+代码 `6ae38d5`，Dell HGX B300，Xeon 6767P，BIOS 1.9.16，iDRAC 1.30.60.52。单台，未重启、未写配置。28 项内置审计均返回数据，另查 15 项状态和预览。两轮记录的 425 次 Redfish GET 均为 200。IPMI 单独确认电源 On。本轮审计使用单请求 20 秒、单节点 90 秒，耗时仅代表本轮。
+
+- 24 项无需通用发现。另 4 项进入发现，inventory/details 36.80 秒、inventory/gpu 15.07 秒、fru 0.93 秒、fw/show 10.58 秒。未将这些路径认定为固定端点。
+- 风扇 20、PSU 12、温度 12、MAC 4、GPU 8。每卡 GPU 温度、HBM 温度、功耗各 8 项可读。nodemon 1.32 秒，GPU_W 约 1466 W。PSU 为 A/B Grid Redundant，健康 OK。系统健康汇总 OK。
+- 双口 BF3 均配置 NIC。Current 与 Settings 均为端口 1 IPv4、端口 2 IPv4、Ubuntu。SNC 和处理器虚拟化关闭，PerfOptimized，无 pending。5 个 BIOS 作业完成，另有 5 个 SupportAssist 采集任务异常。两个虚拟介质槽均空。
+- 既有 251 资源标准样本哈希通过。22 项公开回放行数与现场一致。P2P Bridge 版本和历史固件条目有差异。受限记录断网复现 28 项请求路径与状态码集合（含重复次数）、行数、传感器读数和审计状态。SEL、任务正文及现场标识仅留受限记录。作业字段投影见 [Dell 记录](DELL-XE9780.md)。
+- 本次未新验控制台交互、AUX reseat、清日志、BF3 切换、BIOS 创建任务、PXE 第二端口故障切换或批量控制。保留此前各项实测边界。

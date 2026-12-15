@@ -771,3 +771,22 @@ def test_virtual_ac_cycle_cli(vac, tmp_path, monkeypatch, capsys):
     assert "completion unverified" in capsys.readouterr().out
     rf.post.assert_called_once_with(target, {"ResetType": "PowerCycle", "FinalState": "Off"})
     node.ipmi.power.assert_not_called()
+
+
+def test_xe9780_recorded_jobs(activation_device):
+    from nodetools_runtime.oem.vendors.dell.hgx import activation as a
+
+    device, data, rac = activation_device
+    path = a.JOBS + "?$expand=*($levels=1)"
+    sample = Path(__file__).with_name("fixtures") / "xe9780-bios-jobs.json"
+    data[path] = json.loads(sample.read_text())
+    lines = a.job(device, "jobs", device.options)
+    assert len(lines) == 5
+    assert all(line.endswith("Completed 100% OK") for line in lines)
+    device.options.bios_dry_run = True
+    assert "Preview only" in a.job(device, "apply", device.options)[-1]
+    data[path]["Members"].pop()
+    with pytest.raises(TransportError, match="incomplete"):
+        a.job(device, "apply", device.options)
+    rac.run.assert_not_called()
+    device.redfish.patch.assert_not_called()

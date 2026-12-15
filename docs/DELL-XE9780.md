@@ -127,3 +127,9 @@ nodebios 默认显示 SysProfileSettings（保留原 23 项）、ProcSettings（
 - Redfish POST、PATCH 遇到 307、308 会再次发送写请求，302 会转成 GET。`reseat` 的模拟 POST 只验证了调用次数，尚不能证明传输层只发送一次。
 
 修复后用 tests/test_redfish_write_redirects.py 离线复测。POST 和 PATCH 收到 301、302、303、307、308 时均只发送一次并报错。首次写入可能已生效，重试前须核对设备状态。GET 跳转和 PATCH 202 任务地址保留。日志清理收到 307、401、403、404、500 时报告节点及状态码并非零退出，204 正常退出。本轮未操作实机。
+
+## BIOS 作业队列补样
+
+[单机复核](HARDWARE-VALIDATION.md#xe9780-单机只读复核--2026-12-15-utc)使用代码 `6ae38d5`，固件 1.30.60.52，BIOS 1.9.16。保留原 251 资源标准归档。JobService 不在公开快照范围内。
+
+[脱敏作业字段](../tests/fixtures/xe9780-bios-jobs.json) 来自 `GET /redfish/v1/JobService/Jobs?$expand=*($levels=1)`，保留 37 项次序、状态和完成百分比，重新编号，非 BIOS 名称统一替换为 Other，去除现场消息和时间。SHA-256 为 `3485e54b2d1dfddfcb27a156e43d7f6f54cd5479bd0dd8a0e276063368b7cb2a`。`test_xe9780_recorded_jobs` 验证 BIOS 作业筛选、apply 预览和队列缺项拒绝，其他依赖由测试模拟。未验证真实建任务。
