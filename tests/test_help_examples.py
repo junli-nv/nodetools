@@ -23,7 +23,8 @@ def capture(factory):
     def stop(parser, *args, **kwargs):
         found.append(parser)
         raise ParserCaptured()
-    with patch.object(argparse.ArgumentParser, "parse_args", stop):
+    with patch.object(argparse.ArgumentParser, "parse_args", stop), \
+         patch.object(argparse.ArgumentParser, "parse_intermixed_args", stop):
         with pytest.raises(ParserCaptured):
             factory()
     assert len(found) == 1

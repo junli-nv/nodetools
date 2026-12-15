@@ -56,7 +56,7 @@ def main(argv, prog):
         return 0
     if prog == "nodebmc" and any(v in ("user", "adduser", "deluser", "moduser", "listuser", "checkuser") for v in argv):
         cli.error("BMC users through OS: nodeos HOSTS bmc adduser USERNAME PASSWORD")
-    args = cli.parse_args(argv)
+    args = cli.parse_intermixed_args(argv)
     if prog == "nodetask" and args.task_id is not None and args.task is not None:
         cli.error("specify TASK_ID or --task, not both")
     if prog == "nodebmc" and args.set is not None:

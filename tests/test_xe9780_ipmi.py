@@ -30,9 +30,24 @@ def sample(monkeypatch):
     return d, data
 
 
+def discover(d, data):
+    d.vars.pop("manager_id")
+    for host, names in ((M, ["HGX_BMC_0", "HGX_FabricManager_0"]),
+                        (S, ["HGX_Baseboard_0"])):
+        base = host.rsplit("/", 1)[0]
+        paths = [base + "/" + name for name in names]
+        data[base] = {"Members": [{"@odata.id": path} for path in paths + [host]]}
+        for name, path in zip(names, paths):
+            data[path] = {"Id": name}
+    data["/redfish/v1/Managers/HGX_BMC_0"]["ManagerType"] = "BMC"
+
+
+@pytest.mark.parametrize("auto", [True, False])
 @pytest.mark.parametrize("target", [True, False])
-def test_change(sample, target):
+def test_change(sample, target, auto):
     d, data = sample
+    if auto:
+        discover(d, data)
     attrs = data[A]["Attributes"]
     proto = data[N]["IPMI"]
     attrs[KEY] = "Disabled" if target else "Enabled"
@@ -52,6 +67,15 @@ def test_change(sample, target):
     assert d.redfish.patch.call_count == 1
     assert d.ipmi.power.call_count == (2 if target else 0)
     assert model.platform_for(d) == "hgx"
+
+
+def test_ambiguous_host(sample):
+    d, data = sample
+    discover(d, data)
+    data[S]["Links"]["ManagedBy"].append({"@odata.id": "/redfish/v1/Managers/HGX_BMC_0"})
+    with pytest.raises(CapUnsupported):
+        management.bmc(d, "ipmi", "enable")
+    d.redfish.patch.assert_not_called()
 
 
 def test_guards(sample):
@@ -108,7 +132,7 @@ def test_invalid(args):
 def test_batch(tmp_path, monkeypatch, capsys):
     p = tmp_path / "hosts.ini"
     p.write_text("[compute]\nx1 host=192.0.2.1\nx2 host=192.0.2.2\n")
-    args = ["x[1-2]", "ipmi", "-i", str(p)]
+    args = ["x[1-2]", "-x", "ipmi", "-i", str(p)]
     monkeypatch.setattr(management_cli.firmware_cli, "build_device", Mock(side_effect=AssertionError))
     assert management_cli.main(args + ["--set", "enable"], "nodebmc") == 1
     assert "exactly one" in capsys.readouterr().err
