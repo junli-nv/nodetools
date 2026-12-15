@@ -275,6 +275,18 @@ eventlog 的 BMC/HMC 带 `[BMC]`/`[HMC]` 前缀），`report.render` 检测到�
 
 ### 公共框架与厂商适配
 
+#### OEM 代码归属与配置原则
+
+[架构整改计划](REFACTOR-PLAN.md)记录迁移状态。以下为新增和迁移代码的设计原则，现有路径与配置在迁移前继续有效。
+
+- 公共层负责命令、选择、并发、超时、输出、凭据和协议原语。厂商负责端点、字段解释、控制流程及限制。允许局部重复，只有稳定且实际共用的行为才上移。
+- HGX 在厂商目录下按功能组织。具体型号按需覆盖或禁用单项功能，显式禁用后不得回退。GPU 代际变化本身无需复制整套实现。Dell RACADM 的依赖检查、安装说明和调用归入 dell/hgx/，NVL 不依赖它。
+- NVL 按整机厂商、机型、角色组织，如 smc/nvl/gb300/powershelf.py。GB200 和 GB300 分别维护 Compute Tray、NVSwitch 和 PowerShelf。组件供应商在机型内处理，禁止仅凭代际猜测。
+- Inventory 优先组级配置厂商、平台和认证。HGX 通常无需指定 GPU 代际，NVL 明确机型和角色。保留显式资源选择与旧配置含义。提供可解析示例并测试最终分派。
+- 复用代码不转移认证。按机型、角色、固件和能力核对证据。身份冲突或动作不支持时拒绝写入。变更公共逻辑须验证其他厂商和代际，避免给已验证的读取增加无关发现请求。
+
+#### 当前实现
+
 按标准 v1.5 的 LAYER-01、DATA-01、INVENTORY-01 执行：共用层不放厂商实现，powershelf 按机型独立；资料统一到 docs/hardware/，库存示例只有 inventory.example.ini。
 
 
@@ -445,7 +457,7 @@ OEM、型号及接口选择实现。同一 OEM 的不同代际或机型如有接
 
 ### Power Shelf PMC 接入
 
-`product_vendor` 表示整机 NVL 产品归属，`oem` 表示 PMC 实报组件供应商。完整适配、端点、布局和控制在 `oem/vendors/<vendor>/nvl/<model>/powershelf.py` 内独立维护；只共用传输、认证、预算、分页等基础机制，不在 `protocols` 新增共用完整适配器。
+在现行配置格式中，`product_vendor` 表示整机 NVL 产品归属，`oem` 表示 PMC 实报组件供应商。完整适配、端点、布局和控制在 `oem/vendors/<vendor>/nvl/<model>/powershelf.py` 内独立维护；只共用传输、认证、预算、分页等基础机制，不在 `protocols` 新增共用完整适配器。
 
 在本机型模块登记已实现的组件身份，经真实 Runner 验证产品角色选路。显式未知组件身份须在 I/O 前拒绝。已有仅按组件选路的入口属于历史用法，不证明整机归属；保留其请求契约，不增加兼容层。
 

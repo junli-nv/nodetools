@@ -309,6 +309,18 @@ Follow [ARCH-01](BMC-ADAPTATION-STANDARD.en.md#ARCH-01), [LAYER-01](BMC-ADAPTATI
 
 ### Shared framework and vendor adapters
 
+#### OEM ownership and inventory design
+
+The [refactoring plan](REFACTOR-PLAN.md) tracks migration. Apply these principles to new and migrated code. Existing paths and inventory semantics remain valid during migration.
+
+- Share CLI handling, selection, concurrency, deadlines, output, credentials and protocol primitives. Keep endpoints, field interpretation, controls and restrictions in adapters. Allow local duplication. Extract stable behavior only where multiple implementations use it.
+- Organize HGX by vendor and function. Override or disable individual operations by model. Never fall back after an explicit denial. A GPU generation change alone does not require a new stack. Keep Dell RACADM installation notes, dependency checks and calls under dell/hgx/ and independent of NVL.
+- Organize NVL by system vendor, model and role, for example smc/nvl/gb300/powershelf.py. Maintain Compute Tray, NVSwitch and PowerShelf independently for GB200 and GB300. Resolve component suppliers inside the model. Never infer suppliers from generation alone.
+- Prefer group defaults for vendor, platform and credentials. HGX usually needs no GPU generation. Specify model and role for NVL. Preserve explicit resource selection and legacy inventory semantics. Provide parseable examples and test adapter selection.
+- Code reuse confers no certification. Verify evidence by model, role, firmware and capability. Deny writes on conflicting identity or unsupported operations. Test shared changes across vendors and generations. Keep verified reads free of unrelated discovery requests.
+
+#### Existing implementation
+
 Follow standard v1.5 LAYER-01, DATA-01 and INVENTORY-01. Keep vendor implementation out of common layers; powershelf is model-local. Use docs/hardware/ and the single inventory.example.ini.
 
 
@@ -502,7 +514,7 @@ Follow section 7 for read-only hardware validation after implementation.
 
 ### Adding a power-shelf PMC
 
-Use `product_vendor` for the NVL product owner and the PMC-reported `oem` for the component supplier. Implement the complete adapter, paths, layouts and controls locally under `oem/vendors/<vendor>/nvl/<model>/powershelf.py`. Each vendor owns its own implementation; share only transport/authentication/budget/pagination primitives. Do not add shared full-adapter implementations under `protocols`.
+In the current inventory format, use `product_vendor` for the NVL product owner and the PMC-reported `oem` for the component supplier. Implement the complete adapter, paths, layouts and controls locally under `oem/vendors/<vendor>/nvl/<model>/powershelf.py`. Each vendor owns its own implementation; share only transport/authentication/budget/pagination primitives. Do not add shared full-adapter implementations under `protocols`.
 
 Register supported component identities in that model module and exercise product-role routing through the real Runner. Unknown explicit component identities must fail before I/O. Existing component-only routes are historical entrypoints, not proof of product ownership. Preserve their request contracts without adding compatibility layers.
 

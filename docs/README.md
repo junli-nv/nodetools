@@ -12,6 +12,7 @@
 | 代理执行 / Agent execution | [AGENTS.md](../AGENTS.md) | 改动前阅读、执行约束、完成检查；引用规范而非另建标准 |
 | 核查 / Checklist | [检查表](NEW-MODEL-CHECKLIST.md) · [English](NEW-MODEL-CHECKLIST.en.md) | 按规范条目执行，不额外定义门槛 |
 | 报告模板 / Optional template | [空白模板](templates/new-model-onboarding.md) · [English](templates/new-model-onboarding.en.md) | 仅在任务需要报告时复制，不自动产生实机报告 |
+| 架构整改 / Architecture | [整改清单](REFACTOR-PLAN.md) | OEM 归属、库存简化、迁移顺序与验收进度 |
 | 当前整改 / Current work | [整改计划](BMC-ADAPTATION-PLAN.md) · [English](BMC-ADAPTATION-PLAN.en.md) | 阶段、退出条件、落实范围；不代替支持证据 |
 | 原始资料 / Evidence | [资料布局](hardware/README.md) · [总索引](hardware/MANIFEST.json) | 按厂商/机型集中 BIOS 与 Redfish；保留原始内容、范围及校验和 |
 | 精确请求 / Read certification | [certified-reads.json](certified-reads.json) | 逐能力、机型、固件的正常请求和回放契约 |
