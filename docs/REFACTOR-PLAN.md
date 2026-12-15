@@ -29,7 +29,7 @@ HGX 从厂商通用实现开始，仅覆盖型号差异。NVL 先选整机厂商
 每项完成后记录提交号、测试结果与未覆盖范围。有实机证据时链接对应记录。每阶段独立提交，保留可回退边界。
 
 - [ ] 1. 新旧功能对照。逐项核对旧 tools/hc/nodetools 顶层入口、oem/ 下脚本、公共函数和新版实际调用链，包含依赖安装。每个动作分别标记等价、差异、缺失、明确不支持或待验证。先核对样本，再核对实现。
-- [ ] 2. Inventory。实现下方导入与示例计划。逐个解析示例，检查分组选择、凭据继承、角色和最终适配器。重复导入应无变化。
+- [ ] 2. Inventory。实现下方导入与示例计划。分别解析默认配置和注释中的独立场景，检查分组选择、凭据继承、角色和最终适配器。重复导入应无变化。
 - [ ] 3. 分派。集中处理历史别名与配置兼容。覆盖 HGX 无代际、精确型号、显式禁用、NVL 两代三角色和未知设备。核对正常读取的请求路径、次数与回退。
 - [ ] 4. HGX。按第一阶段清单逐厂商整理，包括 Dell RACADM。验证型号覆盖、同厂其他型号和其他厂商，确认 Dell NVL 无 RACADM 依赖。
 - [ ] 5. NVL。逐整机厂商和机型核对三角色，标明未支持项。测试不同组件供应商、身份冲突和跨代隔离。保留旧配置的目标选择。
@@ -53,13 +53,10 @@ HGX 从厂商通用实现开始，仅覆盖型号差异。NVL 先选整机厂商
 导入 hosts.list 时区分厂商、平台和角色，无法确定时明确报告。解析 passwd.sh 中支持的赋值，不执行脚本。保留人工设置，报告冲突，避免重复主机。
 旧 NVL 配置保留 product_vendor 表示整机、oem 表示组件的含义。新简写由整机 OEM、平台、机型和角色定位，组件身份由适配器核实。两种写法须验证指向相同设备，遇到歧义停止写入。
 
-| 目标文件 | 示例内容 |
-| --- | --- |
-| inventory.example.ini | 最小单厂商 HGX，compute 组设置 oem、platform、凭据 |
-| examples/inventory/hgx.ini | 各厂商 HGX 基本配置 |
-| examples/inventory/hgx-mixed.ini | 多厂商分组与凭据隔离 |
-| examples/inventory/nvl.ini | 整机 OEM、platform=nvl、generation=gb300 和三角色 |
-| examples/inventory/mixed.ini | HGX 与 NVL 混合、分组选择 |
-| examples/inventory/advanced.ini | 独立账号、资源 ID、旧配置兼容和特殊覆盖 |
+### 单一示例
 
-使用文档专用地址和占位凭据。保留[现有完整示例](../inventory.example.ini)的厂商和角色覆盖，迁移示例时同步调整索引和测试。
+只维护 [inventory.example.ini](../inventory.example.ini)。默认启用最小 HGX 配置。用独立注释块展示 NVL 三角色和混合分组，标明如何替换默认段。注释列出支持的 OEM 和平台，高级覆盖放入 README。使用文档地址和占位凭据。
+
+- HGX 使用 `platform=hgx`，通常无需代际。
+- NVL 使用 `platform=gb200` 或 `platform=gb300`，无需重复填写 generation。保留 `platform=nvl` 配合对应 generation 的旧写法。
+- 分别测试简写与旧写法的平台、代际、角色和最终适配器。保留原有厂商覆盖测试，避免把测试矩阵塞进用户示例。显式代际冲突时报告错误，禁止静默切换机型。

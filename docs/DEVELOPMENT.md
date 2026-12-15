@@ -282,7 +282,7 @@ eventlog 的 BMC/HMC 带 `[BMC]`/`[HMC]` 前缀），`report.render` 检测到�
 - 公共层负责命令、选择、并发、超时、输出、凭据和协议原语。厂商负责端点、字段解释、控制流程及限制。允许局部重复，只有稳定且实际共用的行为才上移。
 - HGX 在厂商目录下按功能组织。具体型号按需覆盖或禁用单项功能，显式禁用后不得回退。GPU 代际变化本身无需复制整套实现。Dell RACADM 的依赖检查、安装说明和调用归入 dell/hgx/，NVL 不依赖它。
 - NVL 按整机厂商、机型、角色组织，如 smc/nvl/gb300/powershelf.py。GB200 和 GB300 分别维护 Compute Tray、NVSwitch 和 PowerShelf。组件供应商在机型内处理，禁止仅凭代际猜测。
-- Inventory 优先组级配置厂商、平台和认证。HGX 通常无需指定 GPU 代际，NVL 明确机型和角色。保留显式资源选择与旧配置含义。提供可解析示例并测试最终分派。
+- Inventory 优先组级配置厂商、平台和认证。HGX 通常无需指定 GPU 代际，NVL 明确机型和角色。保留显式资源选择与旧配置含义。只维护一份 `inventory.example.ini`，默认展示 `platform=hgx`，用注释展示 NVL 和混合环境。NVL 推荐 `platform=gb200` 或 `platform=gb300`，兼容 `platform=nvl` 加对应的 `generation`。测试各场景的最终分派。
 - 复用代码不转移认证。按机型、角色、固件和能力核对证据。身份冲突或动作不支持时拒绝写入。变更公共逻辑须验证其他厂商和代际，避免给已验证的读取增加无关发现请求。
 
 #### 当前实现
