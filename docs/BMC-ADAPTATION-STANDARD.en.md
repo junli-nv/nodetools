@@ -347,6 +347,12 @@ commit/push within task scope.
 
 ### LAYER-01: Common interfaces and vendor implementations
 
+Check existing extension points first. Keep behavior specific to one model in its implementation.
+Share behavior across models of one vendor within that vendor's OEM adapter.
+Leave shared code unchanged when the model or vendor adapter can handle the change.
+If an extension is necessary, document the gap and add only the smallest general mechanism needed.
+Check requests and failure paths for affected models and vendors even when interface signatures stay the same.
+
 caps, subjects and transport own common interfaces, workflows, validation, output
 and transport primitives. Do not branch on BMC vendor names for proprietary paths,
 layouts or write semantics. Vendor adapters implement the common interfaces.

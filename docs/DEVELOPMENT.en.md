@@ -330,6 +330,10 @@ Follow standard v1.5 LAYER-01, DATA-01 and INVENTORY-01. Keep vendor implementat
   regression tests for affected existing implementations, and validate representative
   hardware as described in section 7. Record cases where hardware is unavailable.
   Results from one vendor apply to the models tested for that vendor.
+- **Review scope under [LAYER-01](BMC-ADAPTATION-STANDARD.en.md#LAYER-01).** Check the model implementation first, then the vendor adapter, then shared code.
+  For shared workflow changes, compare request targets, counts, retries and fallbacks across affected models and vendors.
+  Verify that rejected operations stop at the same step without writes. For example, when adding dual-BMC detection for one model,
+  check that other vendors' requests previously rejected at Managers still stop there without enumerating Systems.
 
 ### inventory syntax and precedence
 
