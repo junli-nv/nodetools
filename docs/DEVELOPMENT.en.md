@@ -1051,6 +1051,13 @@ retests and remain incomplete for their respective capability.
 
 ### Archive Redfish evidence during direct-read acceptance
 
+For each vendor, platform, generation, role, model and firmware, keep one standard
+capture per confirmed normal layout. Select a healthy, responsive device with
+complete resources. Add a layout only for verified hardware or interface differences.
+Before replacement, compare endpoint coverage, request counts and readings, then
+verify redaction, checksums and offline replay. Simulate missing resources in memory.
+Use Git history to retrieve older captures.
+
 Reuse the same direct-read layout for the same OEM, model, generation, and role.
 A firmware revision alone does not change runtime routing. Verify the established
 request and reading contract on each tested revision. Add a layout or firmware
@@ -1383,6 +1390,6 @@ For a shared read change, run python3 -m pytest -q tests/test_read_audit_replay.
 
 ## Dell PowerEdge XE9780
 
-Prefer the host and iDRAC during dual-system discovery and honor explicit resource IDs. The adapter supplies fixed paths and operation budgets. Explicit site or CLI timeouts take precedence. After HTTP 412, reread offset and profile and stop on concurrent changes. Run `tests/test_xe9780_reads.py` for both layouts, request counts and delayed application.
+Prefer the host and iDRAC during dual-system discovery and honor explicit resource IDs. The adapter supplies fixed paths and operation budgets. Explicit site or CLI timeouts take precedence. After HTTP 412, reread offset and profile and stop on concurrent changes. Run `tests/test_xe9780_reads.py` for standard snapshot replay, request counts and delayed application.
 
-Keep bf3-status read-only and separate from the bf3 preset. Optional PSU policy reads use an adapter hook to preserve the default monitor request count. Test both layouts in tests/test_xe9780_reads.py.
+Keep bf3-status read-only and separate from the bf3 preset. Optional PSU policy reads use an adapter hook to preserve the default monitor request count.

@@ -133,10 +133,9 @@ status, Redfish and IPMI power status, fan, PSU, CPU and air temperature reads
 on one system. The Dell enable operation was exercised via Redfish separately.
 CLI changes and disable use offline tests.
 
-Both host-only and HGX layouts have replay coverage for fans, PSUs, temperature,
-inlet and Ethernet MAC reads. Monitor certification covers the HGX layout.
-See `certified-reads.json` for the exact scope. The two layouts expose different
-firmware inventories. The host-only sample lacks per-GPU sensor data.
+One standard capture includes the host and HGX resources. Direct-read certification
+covers fans, PSUs, temperature, inlet, Ethernet MACs and monitoring.
+See `certified-reads.json` for the exact scope. Tests simulate missing GPU power.
 
 Use `nodemon node01 --gpu-details --json` for per-card GPU temperature, HBM temperature and power when iDRAC exposes HGX sensors. The default CSV reports `NA` for missing GPU power.
 

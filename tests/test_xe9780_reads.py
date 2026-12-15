@@ -129,7 +129,7 @@ def test_fan_offset_preserves_profile(monkeypatch, concurrent):
 
 
 def test_dual_system_identity(monkeypatch):
-    runner, host, t = replay(next(r for r in CASES if r["layout"] == "hgx"), monkeypatch)
+    runner, host, t = replay(CASES[0], monkeypatch)
     identity = scan.read_identity(t)
     assert identity["model"] == "PowerEdge XE9780"
     assert identity["bmc_fw"] == "1.30.60.52"
@@ -146,10 +146,9 @@ def test_firmware_incomplete():
         dell.XE9780().firmware_members(device, "/redfish/v1/UpdateService/FirmwareInventory")
 
 
-@pytest.mark.parametrize("layout", ["host", "hgx"])
-def test_policy_replay(monkeypatch, layout):
+def test_policy_replay(monkeypatch):
     from nodetools_runtime.oem.vendors.dell import power_policy as p
-    record = next(r for r in CASES if r["layout"] == layout and r["capability"] == "psu")
+    record = next(r for r in CASES if r["capability"] == "psu")
     runner, host, transport = replay(record, monkeypatch)
     runner.options.psu_mode = True
     result = runner._one(host)
@@ -161,7 +160,7 @@ def test_policy_replay(monkeypatch, layout):
 @pytest.fixture
 def policy_device():
     import gzip
-    record = next(r for r in CASES if r["layout"] == "hgx")
+    record = CASES[0]
     with gzip.open(DIR / record["fixture"]) as f:
         data = {k: v["body"] for k, v in json.load(f)["resources"].items()}
     d = SimpleNamespace(vars={}, name="node", redfish=Mock())
@@ -254,11 +253,11 @@ def test_policy_guard(policy_device):
 
 def test_sensor_trace(policy_device):
     d = policy_device
-    path = dell.BASE + "Sensors/"
-    item = {"@odata.id": path + "sensor", "Id": "sensor", "Reading": 0, "ReadingUnits": "W"}
-    d.redfish.get.side_effect = None
-    d.redfish.get.return_value = {"Members": [item], "Members@odata.count": 1}
-    assert dell.XE9780.diagnostic_read(d, "trace") == ["sensor 0 W NA"]
-    d.redfish.get.return_value["Members@odata.count"] = 2
+    path = dell.BASE + "Sensors?$expand=*($levels=1)"
+    data = d.redfish.get(path)
+    assert len(dell.XE9780.diagnostic_read(d, "trace")) == 127
+    data["Members"][0]["Reading"] = 0
+    assert dell.XE9780.diagnostic_read(d, "trace")[0].split()[1] == "0"
+    data["Members"].pop()
     with pytest.raises(TransportError):
         dell.XE9780.diagnostic_read(d, "trace")

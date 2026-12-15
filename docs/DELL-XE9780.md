@@ -7,13 +7,13 @@
 | ins-racadm.sh | `scripts/ins-racadm.sh --check` | 管理端 11.4.0.0 预检通过。Ubuntu 24.04 amd64 可用 `--install [ARCHIVE]`，新装未实测 |
 | nodebf3.dell | `nodebios NODE bf3-status` | 实测两个端口配置为 NIC。旧脚本的模式写入、建任务和开机未执行。其他平台的 `bf3` 可能写 BIOS |
 | nodebios.dell | `nodebios`、`pending`、`base`、`opt --dry-run` | 查询和预览实测。base 只关 SNC 和 CPU 虚拟化，opt 增加 PerfOptimized。暂存仅模拟，未验证激活、OS 拓扑和性能 |
-| nodebootorder.dell | `nodebootorder` | 两种布局均有启动顺序回放 |
+| nodebootorder.dell | `nodebootorder` | 标准样本回放 3 个启动项 |
 | nodeeventlog.dell | `nodeeventlog` | 实机读取 SEL，清空未验证 |
 | nodefan.dell | `nodefan`、`check`、`max`、`auto` | 两台验证 Max 和 Off，仅调偏移，保留排风上限和 ThermalProfile |
-| nodefru.dell | `nodefru` | 两种布局有回放，归档已脱敏 |
+| nodefru.dell | `nodefru` | 标准样本已脱敏并回放 |
 | nodeinventory.dell | `nodeinventory`、`nodefw NODE show` | 对比 Redfish 固件集合，未逐行比对 racadm swinventory |
 | nodeipmi.dell | `nodebmc NODE ipmi` | 之前在一台启用并验证，保留原权限，不强制 PrivLimit 4 |
-| nodemacs.dell | `nodemacs` | 两种布局均回放 4 个以太网地址 |
+| nodemacs.dell | `nodemacs` | 回放 4 个以太网地址 |
 | nodemon.dell | `nodemon`、`--psu-mode`、`trace`、`history`、`average` | 保留 GPU_W。trace 实测每台 127 条。history 返回温度统计，不自动导出 CSV。average 依赖 OME-PMP，现场样本未发现报告 |
 | nodenetboot.dell | `nodenetboot` | 只读列表有回放。旧固定槽位设置与电源动作未验收，勿以 net 动作试探 |
 | nodepsu.dell | `nodepsu`、`--details`、`mode`、`rs` | rs 为 mode 别名。max 关闭冗余，nm 为 PSU 冗余，failover 为 A/B 电网冗余。三者默认预览，单节点加 `--apply` 才写入，写入仅模拟 |
@@ -29,7 +29,7 @@
 
 PSU_MODE 来自 ServerPwr.1.PSRedPolicy，PSU_HEALTH 和 PSU_STATE 来自 PowerSupplyRedundancy。10 节点带策略查询用时 7.14 秒。已知机型时汇总 4 次 GET，开启选项后 6 次。其他厂商尚无同等策略认证。
 
-两种布局都能读取主机电源状态。仅主机布局未暴露 HGX 管理器，GPU_W 返回 NA。两台散热偏移均为 Off。历史电源告警与 HGX 缺失的因果关系未证实。
+标准快照包含主机和 HGX 资源。缺少 GPU 功耗时 GPU_W 返回 NA，该场景由离线测试模拟。
 
 ## 已确认型号的节点组
 

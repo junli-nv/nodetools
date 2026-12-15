@@ -93,10 +93,6 @@ def test_archive_replays_match_certification(directory, sample, monkeypatch, cap
     snapshot = redfish_snapshot.load(archive)
     matching = [record for record in CERTIFICATES
                 if (record["model"], record["bmc_firmware"]) == (sample["model"], sample["bmc_version"])]
-    if "layout" in sample:
-        assert snapshot["layout"] == sample["layout"]
-        matching = [r for r in matching if r.get("layout", sample["layout"]) == sample["layout"]]
-        assert matching
     records = {record["capability"]: record for record in matching}
     verified = {replay["capability"] for replay in sample["verified_replays"]}
     gaps = {gap["capability"] for gap in sample.get("replay_gaps", ())}

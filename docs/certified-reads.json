@@ -2727,180 +2727,7 @@
       "adapter": "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl380Gen11"
     },
     {
-      "id": "xe9780_host_fan",
-      "layout": "host",
-      "status": "verified",
-      "model": "PowerEdge XE9780",
-      "bmc_firmware": "1.30.60.52",
-      "configuration": {
-        "platform": "hgx",
-        "oem": "dell",
-        "generation": "b300",
-        "role": "compute",
-        "system_model": "PowerEdge XE9780"
-      },
-      "command": "nodefan",
-      "capability": "fan",
-      "direct_requests": [
-        "/redfish/v1/Chassis/System.Embedded.1/ThermalSubsystem/Fans?$expand=."
-      ],
-      "request_count": 1,
-      "expected_rows": 20,
-      "interpretation": "20 fan RPM readings",
-      "fixture": "xe9780-1.30.60.52-host.redfish.json.gz",
-      "test": "tests/test_xe9780_reads.py",
-      "fallback": "Honor explicit selections. Validate sensor groups and use scoped collection fallback. Monitor retains NA for missing fields.",
-      "live_validation": "2026-12-15 Redfish read audit, BIOS 1.9.16, Xeon 6767P",
-      "unverified_scope": [
-        "other firmware",
-        "writes",
-        "other layouts"
-      ],
-      "adapter": "nodetools_runtime.oem.vendors.dell.xe9780.XE9780"
-    },
-    {
-      "id": "xe9780_host_psu",
-      "layout": "host",
-      "status": "verified",
-      "model": "PowerEdge XE9780",
-      "bmc_firmware": "1.30.60.52",
-      "configuration": {
-        "platform": "hgx",
-        "oem": "dell",
-        "generation": "b300",
-        "role": "compute",
-        "system_model": "PowerEdge XE9780"
-      },
-      "command": "nodepsu",
-      "capability": "psu",
-      "direct_requests": [
-        "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies?$expand=.",
-        "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.2/Metrics",
-        "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.9/Metrics",
-        "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.10/Metrics",
-        "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.6/Metrics",
-        "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.12/Metrics",
-        "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.4/Metrics",
-        "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.7/Metrics",
-        "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.11/Metrics",
-        "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.1/Metrics",
-        "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.8/Metrics",
-        "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.3/Metrics",
-        "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.5/Metrics"
-      ],
-      "request_count": 13,
-      "expected_rows": 12,
-      "interpretation": "12 physical PSU inputs and outputs in W",
-      "fixture": "xe9780-1.30.60.52-host.redfish.json.gz",
-      "test": "tests/test_xe9780_reads.py",
-      "fallback": "Honor explicit selections. Validate sensor groups and use scoped collection fallback. Monitor retains NA for missing fields.",
-      "live_validation": "2026-12-15 Redfish read audit, BIOS 1.9.16, Xeon 6767P",
-      "unverified_scope": [
-        "other firmware",
-        "writes",
-        "other layouts"
-      ],
-      "adapter": "nodetools_runtime.oem.vendors.dell.xe9780.XE9780"
-    },
-    {
-      "id": "xe9780_host_temp",
-      "layout": "host",
-      "status": "verified",
-      "model": "PowerEdge XE9780",
-      "bmc_firmware": "1.30.60.52",
-      "configuration": {
-        "platform": "hgx",
-        "oem": "dell",
-        "generation": "b300",
-        "role": "compute",
-        "system_model": "PowerEdge XE9780"
-      },
-      "command": "nodetemp",
-      "capability": "temp",
-      "direct_requests": [
-        "/redfish/v1/Chassis/System.Embedded.1/Thermal"
-      ],
-      "request_count": 1,
-      "expected_rows": 4,
-      "interpretation": "CPU, air and available GPU temperatures in Celsius",
-      "fixture": "xe9780-1.30.60.52-host.redfish.json.gz",
-      "test": "tests/test_xe9780_reads.py",
-      "fallback": "Honor explicit selections. Validate sensor groups and use scoped collection fallback. Monitor retains NA for missing fields.",
-      "live_validation": "2026-12-15 Redfish read audit, BIOS 1.9.16, Xeon 6767P",
-      "unverified_scope": [
-        "other firmware",
-        "writes",
-        "other layouts"
-      ],
-      "adapter": "nodetools_runtime.oem.vendors.dell.xe9780.XE9780"
-    },
-    {
-      "id": "xe9780_host_inlet",
-      "layout": "host",
-      "status": "verified",
-      "model": "PowerEdge XE9780",
-      "bmc_firmware": "1.30.60.52",
-      "configuration": {
-        "platform": "hgx",
-        "oem": "dell",
-        "generation": "b300",
-        "role": "compute",
-        "system_model": "PowerEdge XE9780"
-      },
-      "command": "nodeinlet",
-      "capability": "inlet",
-      "direct_requests": [
-        "/redfish/v1/Chassis/System.Embedded.1/Sensors/InletTemp"
-      ],
-      "request_count": 1,
-      "expected_rows": 1,
-      "interpretation": "chassis air intake in Celsius",
-      "fixture": "xe9780-1.30.60.52-host.redfish.json.gz",
-      "test": "tests/test_xe9780_reads.py",
-      "fallback": "Honor explicit selections. Validate sensor groups and use scoped collection fallback. Monitor retains NA for missing fields.",
-      "live_validation": "2026-12-15 Redfish read audit, BIOS 1.9.16, Xeon 6767P",
-      "unverified_scope": [
-        "other firmware",
-        "writes",
-        "other layouts"
-      ],
-      "adapter": "nodetools_runtime.oem.vendors.dell.xe9780.XE9780"
-    },
-    {
-      "id": "xe9780_host_macs",
-      "layout": "host",
-      "status": "verified",
-      "model": "PowerEdge XE9780",
-      "bmc_firmware": "1.30.60.52",
-      "configuration": {
-        "platform": "hgx",
-        "oem": "dell",
-        "generation": "b300",
-        "role": "compute",
-        "system_model": "PowerEdge XE9780"
-      },
-      "command": "nodemacs",
-      "capability": "macs",
-      "direct_requests": [
-        "/redfish/v1/Systems/System.Embedded.1/EthernetInterfaces?$expand=*($levels=1)"
-      ],
-      "request_count": 1,
-      "expected_rows": 4,
-      "interpretation": "host Ethernet interfaces, excluding InfiniBand",
-      "fixture": "xe9780-1.30.60.52-host.redfish.json.gz",
-      "test": "tests/test_xe9780_reads.py",
-      "fallback": "Honor explicit selections. Validate sensor groups and use scoped collection fallback. Monitor retains NA for missing fields.",
-      "live_validation": "2026-12-15 Redfish read audit, BIOS 1.9.16, Xeon 6767P",
-      "unverified_scope": [
-        "other firmware",
-        "writes",
-        "other layouts"
-      ],
-      "adapter": "nodetools_runtime.oem.vendors.dell.xe9780.XE9780"
-    },
-    {
       "id": "xe9780_hgx_fan",
-      "layout": "hgx",
       "status": "verified",
       "model": "PowerEdge XE9780",
       "bmc_firmware": "1.30.60.52",
@@ -2919,7 +2746,7 @@
       "request_count": 1,
       "expected_rows": 20,
       "interpretation": "20 fan RPM readings",
-      "fixture": "xe9780-1.30.60.52-hgx.redfish.json.gz",
+      "fixture": "xe9780-1.30.60.52.redfish.json.gz",
       "test": "tests/test_xe9780_reads.py",
       "fallback": "Honor explicit selections. Validate sensor groups and use scoped collection fallback. Monitor retains NA for missing fields.",
       "live_validation": "2026-12-15 Redfish read audit, BIOS 1.9.16, Xeon 6767P",
@@ -2932,7 +2759,6 @@
     },
     {
       "id": "xe9780_hgx_psu",
-      "layout": "hgx",
       "status": "verified",
       "model": "PowerEdge XE9780",
       "bmc_firmware": "1.30.60.52",
@@ -2947,23 +2773,23 @@
       "capability": "psu",
       "direct_requests": [
         "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies?$expand=.",
-        "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.4/Metrics",
+        "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.12/Metrics",
         "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.9/Metrics",
+        "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.3/Metrics",
         "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.6/Metrics",
-        "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.2/Metrics",
         "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.8/Metrics",
-        "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.7/Metrics",
         "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.5/Metrics",
         "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.10/Metrics",
+        "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.4/Metrics",
         "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.11/Metrics",
-        "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.12/Metrics",
-        "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.3/Metrics",
-        "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.1/Metrics"
+        "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.2/Metrics",
+        "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.1/Metrics",
+        "/redfish/v1/Chassis/System.Embedded.1/PowerSubsystem/PowerSupplies/PSU.Slot.7/Metrics"
       ],
       "request_count": 13,
       "expected_rows": 12,
       "interpretation": "12 physical PSU inputs and outputs in W",
-      "fixture": "xe9780-1.30.60.52-hgx.redfish.json.gz",
+      "fixture": "xe9780-1.30.60.52.redfish.json.gz",
       "test": "tests/test_xe9780_reads.py",
       "fallback": "Honor explicit selections. Validate sensor groups and use scoped collection fallback. Monitor retains NA for missing fields.",
       "live_validation": "2026-12-15 Redfish read audit, BIOS 1.9.16, Xeon 6767P",
@@ -2976,7 +2802,6 @@
     },
     {
       "id": "xe9780_hgx_temp",
-      "layout": "hgx",
       "status": "verified",
       "model": "PowerEdge XE9780",
       "bmc_firmware": "1.30.60.52",
@@ -2995,7 +2820,7 @@
       "request_count": 1,
       "expected_rows": 12,
       "interpretation": "CPU, air and available GPU temperatures in Celsius",
-      "fixture": "xe9780-1.30.60.52-hgx.redfish.json.gz",
+      "fixture": "xe9780-1.30.60.52.redfish.json.gz",
       "test": "tests/test_xe9780_reads.py",
       "fallback": "Honor explicit selections. Validate sensor groups and use scoped collection fallback. Monitor retains NA for missing fields.",
       "live_validation": "2026-12-15 Redfish read audit, BIOS 1.9.16, Xeon 6767P",
@@ -3008,7 +2833,6 @@
     },
     {
       "id": "xe9780_hgx_inlet",
-      "layout": "hgx",
       "status": "verified",
       "model": "PowerEdge XE9780",
       "bmc_firmware": "1.30.60.52",
@@ -3027,7 +2851,7 @@
       "request_count": 1,
       "expected_rows": 1,
       "interpretation": "chassis air intake in Celsius",
-      "fixture": "xe9780-1.30.60.52-hgx.redfish.json.gz",
+      "fixture": "xe9780-1.30.60.52.redfish.json.gz",
       "test": "tests/test_xe9780_reads.py",
       "fallback": "Honor explicit selections. Validate sensor groups and use scoped collection fallback. Monitor retains NA for missing fields.",
       "live_validation": "2026-12-15 Redfish read audit, BIOS 1.9.16, Xeon 6767P",
@@ -3040,7 +2864,6 @@
     },
     {
       "id": "xe9780_hgx_monitor",
-      "layout": "hgx",
       "status": "verified",
       "model": "PowerEdge XE9780",
       "bmc_firmware": "1.30.60.52",
@@ -3062,7 +2885,7 @@
       "request_count": 4,
       "expected_rows": 5,
       "interpretation": "inlet, system watts, GPU watts and fan extrema",
-      "fixture": "xe9780-1.30.60.52-hgx.redfish.json.gz",
+      "fixture": "xe9780-1.30.60.52.redfish.json.gz",
       "test": "tests/test_xe9780_reads.py",
       "fallback": "Honor explicit selections. Validate sensor groups and use scoped collection fallback. Monitor retains NA for missing fields.",
       "live_validation": "2026-12-15 Redfish read audit, BIOS 1.9.16, Xeon 6767P",
@@ -3075,7 +2898,6 @@
     },
     {
       "id": "xe9780_hgx_macs",
-      "layout": "hgx",
       "status": "verified",
       "model": "PowerEdge XE9780",
       "bmc_firmware": "1.30.60.52",
@@ -3094,7 +2916,7 @@
       "request_count": 1,
       "expected_rows": 4,
       "interpretation": "host Ethernet interfaces, excluding InfiniBand",
-      "fixture": "xe9780-1.30.60.52-hgx.redfish.json.gz",
+      "fixture": "xe9780-1.30.60.52.redfish.json.gz",
       "test": "tests/test_xe9780_reads.py",
       "fallback": "Honor explicit selections. Validate sensor groups and use scoped collection fallback. Monitor retains NA for missing fields.",
       "live_validation": "2026-12-15 Redfish read audit, BIOS 1.9.16, Xeon 6767P",

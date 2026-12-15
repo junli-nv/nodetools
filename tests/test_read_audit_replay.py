@@ -153,12 +153,7 @@ def test_public_read(path, sample, model, case, offline, monkeypatch):
     result = read_audit.run_case(host, case)
     expected = sample["offline_reads"]
     gap = expected["gaps"].get(case["id"])
-    if gap == "unsupported":
-        assert case["id"] == "nodeinventory/gpu" and snap["layout"] == "host"
-        assert not transport.missing and not transport.failed and transport.requests
-        assert result["rows"] == 0
-        assert result["error"] == "CapUnsupported: Redfish did not advertise any GPU processors"
-    elif gap == "missing":
+    if gap == "missing":
         assert transport.missing
     elif gap == "failed_capture":
         assert transport.failed and not transport.missing
