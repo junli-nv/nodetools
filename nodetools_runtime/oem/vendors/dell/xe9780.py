@@ -120,12 +120,12 @@ class XE9780(Dell):
                 or len(ids) != listing.get("Members@odata.count")):
             raise TransportError("incomplete Dell firmware listing")
         if any(p.startswith(path + "/HGX_") for p in ids):
-            rows = inventory._model_hardware(device, path, False, self.hardware_inventory_workers, listing=listing)
+            rows = inventory._model_hardware(device, path, False, 12, listing=listing)
         else:
             rows = list(firmware.collection(device, path, required=True, expand=True))
         if (len(rows) != len(ids) or {p for p, _ in rows} != set(ids)
                 or any(r.get("@odata.id") != p or r.get("Id") != p.split("/")[-1]
-                       or "Version" not in r for p, r in rows)):
+                       or not str(r.get("Version") or "").strip() for p, r in rows)):
             raise TransportError("Dell firmware member identity or version mismatch")
         return rows
 
@@ -155,6 +155,23 @@ class XE9780(Dell):
         if not lines:
             return super().bluefield_status(device)
         return self._label_lines(device, [lines[k] for k in sorted(lines)])
+
+    @staticmethod
+    def boot_port(item):
+        import re
+        links = item.get("RelatedItem") or []
+        if not isinstance(links, list) or len(links) != 1 or not isinstance(links[0], dict):
+            return None
+        path = links[0].get("@odata.id") or ""
+        match = re.fullmatch(r"(/redfish/v1/Chassis/System\.Embedded\.1/NetworkAdapters/"
+                             r"NIC\.Slot\.(\d+))/NetworkDeviceFunctions/(NIC\.Slot\.\2-\d+)-\d+", str(path))
+        return (match[1], match[3]) if match else None
+
+    @staticmethod
+    def adapter_slot(adapter):
+        import re
+        match = re.fullmatch(r"NIC\.Slot\.(\d+)", str(adapter.get("Id")))
+        return match[1] if match else None
 
     def netboot(self, device, action):
         system = device.vars.get("system_id") or self.read_system_id
@@ -233,10 +250,11 @@ class XE9780(Dell):
             rows = [common.resource(device, p, required=True) for p in ids]
             if not valid(rows, listing.get("Members@odata.count")):
                 raise TransportError("incomplete or duplicate EthernetInterfaces")
-        # The certified two-card layout needs no extra requests.
+        # Two complete dual-port adapters, in any slots.
         actual = {r["Id"] for r in rows}
-        expected = {f"NIC.Slot.{slot}-{port}-1" for slot in (1, 6) for port in (1, 2)}
-        if actual != expected:
+        slots = {m[1] for ident in actual if (m := re.fullmatch(r"NIC\.Slot\.(\d+)-[12]-1", ident))}
+        expected = {f"NIC.Slot.{slot}-{port}-1" for slot in slots for port in (1, 2)}
+        if len(slots) != 2 or actual != expected:
             if path != SYSTEM or device.vars.get("chassis_id", "System.Embedded.1") != "System.Embedded.1":
                 raise TransportError("cannot verify physical ports for selected resources")
             def expanded(uri):

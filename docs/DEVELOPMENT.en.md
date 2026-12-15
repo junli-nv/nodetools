@@ -1040,7 +1040,7 @@ Supermicro reads system EthernetInterfaces. Aivres/KAYTUS reads ports and
 device functions from chassis NetworkAdapters. See `certified-reads.json` for
 per-firmware request sequences, row counts and sanitized fixtures. Set the
 BMC-verified `system_model` in inventory for direct reads on these three
-models. See `inventory.example.ini`. Dell checks four ports in slots 1 and 6. Cross-check physical ports on layout changes and reject invalid or duplicate MACs. Follow all SEL pages. Submit BIOS and PSU changes once, check asynchronous tasks and read back the target values.
+models. See `inventory.example.ini`. Dell identifies two dual-port cards in any slots by interface ID. Cross-check physical ports for other layouts and reject invalid or duplicate MACs. Follow all SEL pages. Submit BIOS and PSU changes once, check asynchronous tasks and read back the target values.
 
 The BCM inventory contains 254 confirmed nodes. Fan and PSU completeness
 checks each passed on 253 nodes. HGX169 reported Absent for all six fan

@@ -119,18 +119,29 @@ def inventory(device):
     from .. import oem
     adapter = getattr(device, "odm", None) or (oem.for_device(device, configured_read=True)
             if isinstance(device, model.Device) else None)
-    if not getattr(adapter, "read_management_fixed", False):
-        yield from _legacy_inventory(device)
-        return
-    for _, system in read_collection(device, "Systems"):
+    fixed = getattr(adapter, "read_management_fixed", False)
+    if fixed:
+        systems = read_collection(device, "Systems")
+        managers = read_collection(device, "Managers")
+    else:
+        systems = list(collection(device, "/redfish/v1/Systems"))
+        hosts = [s for _, s in systems if s.get("Model") and s.get("BiosVersion")]
+        if len(hosts) == 1 and isinstance(device, model.Device) and not device.vars.get("system_id"):
+            device.identity = dict(device.identity, model=hosts[0]["Model"],
+                                   manufacturer=hosts[0].get("Manufacturer"))
+            adapter = oem.hgx_read_adapter(device)
+            if getattr(adapter, "firmware_members", None):
+                device.odm = adapter
+        managers = collection(device, "/redfish/v1/Managers")
+    for _, system in systems:
         if system.get("BiosVersion"):
             yield "{} BIOS  {}".format(system.get("Model") or system.get("Id") or "System",
                                        system["BiosVersion"])
-    for _, manager in read_collection(device, "Managers"):
+    for _, manager in managers:
         if manager.get("FirmwareVersion"):
             yield "{} BMC   {}".format(manager.get("Model") or manager.get("Id") or "Manager",
                                        manager["FirmwareVersion"])
-    direct = getattr(adapter, "read_firmware_path", None)
+    direct = getattr(adapter, "read_firmware_path", None) if fixed else None
     if direct:
         path = direct
     else:
@@ -195,35 +206,3 @@ def task_details(path, task):
             yield "  Message  " + "  ".join(str(value) for value in fields if value)
         if message.get("Resolution"):
             yield "  Resolution  " + str(message["Resolution"])
-
-
-def _legacy_inventory(device):
-    from .. import oem
-    systems = list(collection(device, "/redfish/v1/Systems"))
-    hosts = [s for _, s in systems if s.get("Model") and s.get("BiosVersion")]
-    if len(hosts) == 1 and isinstance(device, model.Device) and not device.vars.get("system_id"):
-        device.identity = dict(device.identity, model=hosts[0]["Model"],
-                               manufacturer=hosts[0].get("Manufacturer"))
-        adapter = oem.hgx_read_adapter(device)
-        if getattr(adapter, "firmware_members", None):
-            device.odm = adapter
-    for _, system in systems:
-        if not system.get("BiosVersion"):
-            continue
-        yield "{} BIOS  {}".format(system.get("Model") or system.get("Id") or "System",
-                                    system.get("BiosVersion") or "NA")
-    for _, manager in collection(device, "/redfish/v1/Managers"):
-        if not manager.get("FirmwareVersion"):
-            continue
-        yield "{} BMC   {}".format(manager.get("Model") or manager.get("Id") or "Manager",
-                                    manager.get("FirmwareVersion") or "NA")
-    root = common.resource(device, "/redfish/v1/", required=True)
-    if not root.get("UpdateService"):
-        return
-    service = common.resource(device, link(root["UpdateService"]), required=True)
-    if service.get("FirmwareInventory"):
-        for path, item in components(device, link(service["FirmwareInventory"])):
-            label = item.get("Name")
-            if not label or label == "Software Inventory":
-                label = item.get("Id") or path.rsplit("/", 1)[-1]
-            yield "{}  {}".format(label, item.get("Version") or "NA")

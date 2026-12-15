@@ -908,7 +908,7 @@ NVSwitch 和 Power Shelf 选至少一台代表设备，各跑一遍适用的只�
 Supermicro 使用系统 EthernetInterfaces，Aivres/KAYTUS 使用机箱 NetworkAdapters 的端口及设备功能。
 每个固件组合的 GET 顺序、读数和脱敏 fixture 见 `certified-reads.json`。这三款 B300 可以用
 inventory 中经 BMC 核对的 `system_model` 启用机型直读，参见 `inventory.example.ini`。
-Dell 标准配置核对槽位 1 和 6 的四个端口。布局变化时交叉核对物理端口，拒绝无效或重复 MAC。SEL 必须读完所有分页。BIOS 和 PSU 写入仅提交一次，检查异步任务并回读目标值。
+Dell 从接口 ID 识别任意两个槽位的双口卡。其他布局交叉核对物理端口，拒绝无效或重复 MAC。SEL 必须读完所有分页。BIOS 和 PSU 写入仅提交一次，检查异步任务并回读目标值。
 
 BCM 实际库存覆盖 254 台已识别节点。批量风扇与 PSU 各有 253 台通过完整性检查。
 HGX169 的 6 个风扇读数都标为 Absent，HGX613 的 BMC 只报告 5 个 PSU；单独复测结果一致。

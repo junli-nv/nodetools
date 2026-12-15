@@ -114,12 +114,16 @@ def entry(key, label, path, adapters):
     return Entry(key, label, path, mac, family, fields)
 
 
-def options_for(device, path, system, adapters, required):
+def boot_items(device, path, system, required):
     boot = system.get("Boot") or {}
     collection = nics.local_link(system.get("BootOptions") or boot.get("BootOptions")) or path + "/BootOptions"
+    return nics.members(device, collection, required=required)
+
+
+def options_for(items, adapters):
     options = []
     names = {}
-    for _, item in nics.members(device, collection, required=required):
+    for _, item in items:
         key = item.get("BootOptionReference") or item.get("Id")
         name = str(item.get("DisplayName") or "")
         if key and name:
@@ -226,15 +230,32 @@ def collect(device, action, options):
     fixed_reader = getattr(device.odm, "netboot_fixed_order", None)
     fixed = fixed_reader(device, path) if fixed_reader else {}
     chassis = "/redfish/v1/Chassis/" + ("Chassis_0" if model.platform_for(device) == "nvl" else "1")
-    adapters = (nics.inventory(device, system, chassis)
-                if getattr(device.odm, "read_nic_inventory", True) else {})
+    items = None
+    adapters = {}
+    resolver = getattr(device.odm, "boot_port", None)
+    if (resolver and action in ("list", "status", "mac", "net")
+            and not any(device.vars.get(k) for k in ("system_id", "chassis_id", "manager_id"))):
+        items = list(boot_items(device, path, system, required=True))
+        targets = []
+        for _, item in items:
+            title, uefi = item.get("DisplayName") or "", item.get("UefiDevicePath") or ""
+            if item.get("BootOptionEnabled") is not False and pxe(title, uefi):
+                targets.append((address(title, uefi), resolver(item)))
+        if targets and all(mac and port for mac, port in targets):
+            paths = {port[0] for _, port in targets}
+            adapters = nics.inventory(device, system, chassis, adapter_paths=paths)
+            if any(adapters.get(mac, {}).get("port") != port for mac, (_, port) in targets):
+                adapters = {}
+    if not adapters and getattr(device.odm, "read_nic_inventory", True):
+        adapters = nics.inventory(device, system, chassis)
     preplan = getattr(device.odm, "netboot_preplan", None)
     if preplan:
         result = preplan(device, path, adapters, filters, family, action)
         if result is not None:
             return result
-    have_bbs = bool(fixed)
-    rows, names = options_for(device, path, system, adapters, required=not have_bbs)
+    if items is None:
+        items = boot_items(device, path, system, required=not fixed)
+    rows, names = options_for(items, adapters)
     planner = getattr(device.odm, "netboot_plan", None)
     result = planner(device, path, system, fixed, rows, adapters, filters, family, action, names) if planner else None
     if result is None:

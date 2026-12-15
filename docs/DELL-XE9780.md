@@ -11,7 +11,7 @@
 | nodeeventlog.dell | `nodeeventlog` | 实机读取 SEL，清空未验证 |
 | nodefan.dell | `nodefan`、`check`、`max`、`auto` | 两台验证 Max 和 Off，仅调偏移，保留排风上限和 ThermalProfile |
 | nodefru.dell | `nodefru` | 标准样本已脱敏并回放 |
-| nodeinventory.dell | `nodeinventory`、`nodefw NODE show` | RACADM 当前 54 项按组件类别和版本匹配 23 组 Installed，未证明逐槽等价 |
+| nodeinventory.dell | `nodeinventory`、`nodefw NODE show` | DellSoftwareInventory 的 54 条 Installed 与 RACADM 当前固件按 FQDD 和版本逐项一致，未核对备用和回滚版本 |
 | nodeipmi.dell | `nodebmc NODE ipmi` | 之前在一台启用并验证，保留原权限，不强制 PrivLimit 4 |
 | nodemacs.dell | `nodemacs` | 回放 4 个以太网地址 |
 | nodemon.dell | `nodemon`、`--psu-mode`、`trace`、`history`、`average` | 保留 GPU_W。trace 实测每台 127 条。history 返回温度统计，不自动导出 CSV。average 依赖 OME-PMP，现场样本未发现报告 |
@@ -59,6 +59,7 @@ BIOS SerialComm=Off、SerialPortAddress=Com1、FailSafeBaud=115200。核对 Linu
 ## 查询与介质验收
 
 - 固件样本的 85 项由 46 个 HGX 资源、23 个 Installed、11 个 Current 和 5 个 Previous 组成。旧脚本只筛选 Current Version。RACADM 另有 38 条 Available 和 6 条 Rollback，其中一条回滚记录未解析出 FQDD。保留原有两种统计口径。
-- 同一节点 8 路并发读取 85 个固件 ID 和版本与 5 路结果一致。CLI 单次观测 nodeinventory 11.00 秒、nodefw show 16.91 秒。后者 95 次 GET 无重复。计时不作为超时阈值。
-- BF3 读取 NetworkDeviceFunctions 下的 DellNetworkAttributes，InternalCpuOffloadEngine 为 Disabled 对应 NIC，Enabled 对应 DPU。两端口与 RACADM 一致。只读 pxe 查询四组 BIOS 字段，普通列表仍枚举网卡。average 保留旧入口，缺少 OME-PMP 时明确报告不支持。
+- 同一节点单次对照，nodeinventory 从 13.63 秒降到 7.61 秒（89 GET），nodefw show 从 14.84 秒降到 13.21 秒（95 GET）。排序后分别核对 85 和 88 行，内容一致。计时仅供参考。
+- nodenetboot 从 11 GET、5.74 秒降到 7 GET、2.65 秒。两个 PXE 项补齐槽号。按 RelatedItem 缩小查询范围，用 MAC 和物理端口复核。关联缺失、过期或错配时遍历网卡。换槽仅做离线模拟。
+- BF3 读取 NetworkDeviceFunctions 下的 DellNetworkAttributes，InternalCpuOffloadEngine 为 Disabled 对应 NIC，Enabled 对应 DPU。两端口与 RACADM 一致。只读 pxe 查询四组 BIOS 字段，普通列表按启动项关联查询。average 保留旧入口，缺少 OME-PMP 时明确报告不支持。
 - 测试介质仅含文本。服务已启用时直接使用，不重复设置。测试前确认双槽空闲，挂载后确认镜像名及 HTTP 读取，只卸载本次镜像，最终双槽为空。未验证启动、HTTPS 或禁用状态下的启用操作。

@@ -138,18 +138,22 @@ def linked(item, field):
     return local_link(item.get(field) or (item.get("Links") or {}).get(field))
 
 
-def inventory(device, system, chassis_default):
+def inventory(device, system, chassis_default, *, adapter_paths=None):
     links = (system.get("Links") or {}).get("Chassis") or []
     chassis = device.vars.get("chassis_id")
     paths = ["/redfish/v1/Chassis/" + chassis] if chassis else (links or [chassis_default])
     known = getattr(getattr(device, "odm", None), "network_inventory_chassis", ())
     if known and not chassis:
         paths = ["/redfish/v1/Chassis/" + ident for ident in known]
+    adapter_slot = getattr(getattr(device, "odm", None), "adapter_slot", None)
     by_mac = defaultdict(lambda: defaultdict(set))
     for chassis_path in dict.fromkeys(local_link(path) for path in paths):
         if not chassis_path or not chassis_path.startswith("/redfish/v1/Chassis/"):
             continue
         for path, adapter in members(device, chassis_path + "/NetworkAdapters"):
+            if adapter_paths is not None and path not in adapter_paths:
+                continue
+            location = slot(adapter) or (adapter_slot(adapter) if adapter_slot else None)
             labels = tuple(adapter.get(key) for key in ("Model", "PartNumber", "Name"))
             nic_type = product(*labels)
             maker = vendor_name(adapter.get("Manufacturer"))
@@ -168,7 +172,7 @@ def inventory(device, system, chassis_default):
                     "type": kind or nic_type,
                     "model": adapter.get("Model"),
                     "vendor": "nvidia" if kind or nic_type else maker,
-                    "slot": slot(adapter) or slot(pci),
+                    "slot": location or slot(pci),
                     "port": port.get("PhysicalPortNumber") or port.get("Id") or item.get("PhysicalPortNumber"),
                     "pci": pci_address(item, pci, adapter),
                     "link": port.get("LinkNetworkTechnology") or port.get("ActiveLinkTechnology"),

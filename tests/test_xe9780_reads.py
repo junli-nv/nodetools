@@ -342,3 +342,30 @@ def test_dual_host_status(monkeypatch):
     rows["/redfish/v1/Systems/other"] = {"PowerState": "On"}
     with pytest.raises(CapUnsupported):
         power._redfish_power_source(None, None)
+
+
+@pytest.mark.parametrize("linked_slot", ["9", "6", "swapped", None])
+def test_network_card_moved(monkeypatch, linked_slot):
+    from nodetools_runtime.subjects import netboot
+    runner, host, t = replay(next(r for r in CASES if r["capability"] == "macs"), monkeypatch)
+    t.records = json.loads(json.dumps(t.records).replace("NIC.Slot.6", "NIC.Slot.9"))
+    result = runner._one(host)
+    assert not result["error"] and len(result["lines"]) == 4
+    assert sum("NIC.Slot.9-" in row for row in result["lines"]) == 2
+    assert len(t.requests) == 1
+    items = t.records[dell.SYSTEM + "/BootOptions?$expand=."]["body"]["Members"]
+    if linked_slot:
+        adapter = "NIC.Slot." + ("9" if linked_slot == "swapped" else linked_slot)
+        for item in items:
+            if not item["DisplayName"].startswith("PXE"):
+                continue
+            port = int(item["DisplayName"].split(" Port ")[1].split()[0])
+            if linked_slot == "swapped":
+                port = 3 - port
+            item["RelatedItem"] = [{"@odata.id": dell.BASE + f"NetworkAdapters/{adapter}/"
+                                    f"NetworkDeviceFunctions/{adapter}-{port}-1"}]
+    d = SimpleNamespace(odm=dell.XE9780(), redfish=t, vars=host.vars, name=host.name,
+                        role="compute", identity={}, profile=None)
+    rows = netboot.collect(d, "list", SimpleNamespace(netboot_filters={"slot": "9"}))
+    assert len(rows) == 2 and all("slot=9 " in row for row in rows)
+    assert any("NIC.Slot.1/Ports" in path for path, _ in t.requests) == (linked_slot != "9")
