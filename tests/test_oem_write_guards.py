@@ -45,4 +45,27 @@ def test_nvl_aux_requires_exact_advertisement(monkeypatch):
     aux["ResetType@Redfish.AllowableValues"] = ["AuxPowerCycle"]
     power.collect(node, "reseat", None)
     post.assert_called_once_with(node, target, {"ResetType": "AuxPowerCycle"})
+    from nodetools_runtime.errors import TransportError
+    post.reset_mock()
+    post.return_value = (500, {})
+    with pytest.raises(TransportError):
+        power.collect(node, "reseat", None)
+    post.assert_called_once_with(node, target, {"ResetType": "AuxPowerCycle"})
     assert not node.ipmi.mock_calls and not node.redfish.mock_calls
+
+
+def test_registered_adapters_deny_unimplemented_writes():
+    for registry in (oem._MODULES, oem._PLATFORM_MODULES, oem._ROLE_MODULES,
+                     oem._GENERIC_READ_MODELS, oem._HGX_READ_MODELS):
+        for adapter in registry.values():
+            node = device(adapter)
+            if not adapter.vm_write_supported:
+                with pytest.raises(CapUnsupported):
+                    vm.collect(node, "eject", None)
+            if not hasattr(adapter, "bios_bf3"):
+                with pytest.raises(CapUnsupported):
+                    bios.collect(node, "bf3", None)
+            if type(adapter).power is Oem.power and type(adapter)._reseat is Oem._reseat:
+                with pytest.raises(CapUnsupported):
+                    power.collect(node, "reseat", None)
+            assert not node.redfish.mock_calls and not node.ipmi.mock_calls

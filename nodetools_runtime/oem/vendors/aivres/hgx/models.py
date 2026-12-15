@@ -49,6 +49,8 @@ def _bbs_number(row):
 
 
 class AivresRedfish(Oem):
+    system_path = _SYSTEM
+    event_logs = (_SEL, _IDL)
     vm_write_supported = True
     name = "aivres"
     family = "hgx"

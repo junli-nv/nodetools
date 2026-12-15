@@ -1,6 +1,6 @@
 """Supermicro NVL compute trays."""
 
-from nodetools_runtime.oem.reading_layouts import SMC_GB300
+from .sensors import SMC_GB300
 from nodetools_runtime.oem.fixed_reads import FixedManagementReads
 from nodetools_runtime.oem.redfish import ReadOnlyCompute
 

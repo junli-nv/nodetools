@@ -3,7 +3,7 @@
 import json
 import time
 
-from nodetools_runtime.errors import CapUnsupported, TransportError
+from nodetools_runtime.errors import CapUnsupported
 from nodetools_runtime.oem.base import _body_lines
 from nodetools_runtime.subjects import common
 from nodetools_runtime.subjects import power
@@ -49,9 +49,7 @@ class NvidiaNvl(Oem):
             allowed = aux.get("ResetType@Redfish.AllowableValues")
             if aux.get("target") != target or not isinstance(allowed, list) or "AuxPowerCycle" not in allowed:
                 continue
-            status, body = common.post(device, target, {"ResetType": "AuxPowerCycle"})
-            if not 200 <= status < 300 or (isinstance(body, dict) and "error" in body):
-                raise TransportError(f"AuxPowerCycle failed (HTTP {status})")
+            body = common.require_write_success(target, common.post(device, target, {"ResetType": "AuxPowerCycle"}))
             return [self._label(device, line) for line in _body_lines(body, pretty=True)]
         raise CapUnsupported("no advertised NVIDIA AuxPowerCycle action")
 
@@ -63,9 +61,7 @@ class NvidiaNvl(Oem):
         attrs = current.get("Attributes")
         if not isinstance(attrs, dict) or not BF3_ATTRIBUTES.keys() <= attrs.keys():
             raise CapUnsupported("NVIDIA BF3 BIOS attributes are unavailable")
-        status, body = common.patch(device, path, {"Attributes": BF3_ATTRIBUTES})
-        if not 200 <= status < 300 or (isinstance(body, dict) and "error" in body):
-            raise TransportError(f"BF3 preset failed (HTTP {status})")
+        body = common.require_write_success(path, common.patch(device, path, {"Attributes": BF3_ATTRIBUTES}))
         lines = _body_lines(body)
         time.sleep(3)
         data = common.resource(device, path, required=True)

@@ -1,8 +1,18 @@
 """NVIDIA N5500_LD, GB300 NVSwitch BMC 88.0002.1962 read layout."""
 
-from nodetools_runtime.oem.reading_layouts import NVIDIA_N5500
 from nodetools_runtime.oem.fixed_reads import FixedManagementReads
 from nodetools_runtime.oem.redfish import RedfishDiscovery
+
+
+NVIDIA_N5500 = {'temp': [{'path': '/redfish/v1/Chassis/MGX_BMC_0/Sensors?$expand=.',
+           'kind': 'Members',
+           'readings': {'BMC_TEMP': {'unit': 'Cel', 'type': 'Temperature'}}},
+          {'path': '/redfish/v1/Chassis/MGX_NVSwitch_0/Sensors?$expand=.',
+           'kind': 'Members',
+           'readings': {'MGX_NVSwitch_0_TEMP_0': {'unit': 'Cel', 'type': 'Temperature'}}},
+          {'path': '/redfish/v1/Chassis/MGX_NVSwitch_1/Sensors?$expand=.',
+           'kind': 'Members',
+           'readings': {'MGX_NVSwitch_1_TEMP_0': {'unit': 'Cel', 'type': 'Temperature'}}}]}
 
 
 class NvidiaN5500(FixedManagementReads, RedfishDiscovery):

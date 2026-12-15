@@ -62,12 +62,3 @@ def processor_vendor(device, system_path, system, legacy=False):
         vendor = "intel" if vendors and all(v == "intel" for v in vendors) else (
             "amd" if vendors and all(v == "amd" for v in vendors) else "ambiguous")
     return vendor
-
-
-def require_intel(device, system_path, system, legacy=False):
-    vendor = processor_vendor(device, system_path, system, legacy)
-    if vendor == "amd":
-        raise CapUnsupported("SMC AMD BIOS opt is not implemented; Intel settings are not applicable. "
-                             "Use nodebios NODE --set KEY=VALUE for manual settings.")
-    if vendor != "intel":
-        raise CapUnsupported("BIOS opt requires a positively identified Intel CPU")

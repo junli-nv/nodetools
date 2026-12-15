@@ -123,6 +123,7 @@ from .product_roles import register_product_roles, for_product_component
 register_product_roles(VENDORS)
 
 
+_IDENTITY_HANDLERS = {"Dell": xe9780}
 _SSH_CONSOLES = {"dell-xe9780": xe9780.ssh_console}
 
 
@@ -133,20 +134,22 @@ def ssh_console(host, user, port, address):
 
 
 def identity_member(vendor, members):
-    return xe9780.identity_member(members) if vendor == "Dell" else members[0]
+    handler = _IDENTITY_HANDLERS.get(vendor)
+    return handler.identity_member(members) if handler else members[0]
 
 
 def direct_identity(vendor, redfish):
-    if vendor == "Dell":
-        return xe9780.direct_identity(redfish)
+    if handler := _IDENTITY_HANDLERS.get(vendor):
+        return handler.direct_identity(redfish)
 
 
 def host_manager_candidate(controllers):
-    return xe9780.host_manager_candidate(controllers)
+    return sum(bool(h.host_manager_candidate(controllers)) for h in _IDENTITY_HANDLERS.values()) == 1
 
 
 def compute_host(systems):
-    return xe9780.host_pair(systems)
+    matches = [host for h in _IDENTITY_HANDLERS.values() if (host := h.host_pair(systems))]
+    return matches[0] if len(matches) == 1 else None
 
 
 def hgx_read_adapter(device):

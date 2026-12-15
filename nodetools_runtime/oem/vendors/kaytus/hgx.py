@@ -4,9 +4,6 @@ from nodetools_runtime.errors import CapUnsupported
 from nodetools_runtime.subjects import common
 from nodetools_runtime.subjects import power
 from nodetools_runtime.oem.vendors.aivres.hgx.models import AivresRedfish
-from nodetools_runtime.oem.vendors.aivres.hgx.models import _IDL
-from nodetools_runtime.oem.vendors.aivres.hgx.models import _SEL
-from nodetools_runtime.oem.vendors.aivres.hgx.models import _SYSTEM
 
 
 class KaytusKr9288(AivresRedfish):
@@ -26,7 +23,7 @@ class KaytusKr9288(AivresRedfish):
     def bios(self, device, action):
         if action != "pending":
             return super().bios(device, action)
-        path = _SYSTEM + "/Bios/Settings"
+        path = self.system_path + "/Bios/Settings"
         data = common.resource(device, path, required=True)
         if not isinstance(data.get("Attributes"), dict):
             raise CapUnsupported("pending BIOS response has no Attributes object")
@@ -44,10 +41,10 @@ class KaytusKr9288(AivresRedfish):
         }
         if action not in ("status", *resets):
             raise CapUnsupported("no verified KR9288 power action {!r}".format(action))
-        data = common.resource(device, _SYSTEM, required=True)
+        data = common.resource(device, self.system_path, required=True)
         if action == "status":
             return power.host_status(device.name, data.get("PowerState"))
-        chosen = common.reset_system(device, _SYSTEM, data, resets[action])
+        chosen = common.reset_system(device, self.system_path, data, resets[action])
         return [self._label(device, "Accepted " + chosen)]
 
     def eventlog(self, device, action):
@@ -55,7 +52,7 @@ class KaytusKr9288(AivresRedfish):
             return super().eventlog(device, action)
         targets = [
             common.action_target(common.resource(device, log, required=True), "LogService.ClearLog", log)[0]
-            for log in (_SEL, _IDL)
+            for log in self.event_logs
         ]
         for target in targets:
             common.require_write_success(target, common.post(device, target))
@@ -66,10 +63,10 @@ class KaytusKr9288(AivresRedfish):
         target = boot_target.get(action or "pxe")
         if not target:
             raise CapUnsupported("no verified KR9288 boot target {!r}".format(action))
-        boot = common.resource(device, _SYSTEM, required=True).get("Boot") or {}
+        boot = common.resource(device, self.system_path, required=True).get("Boot") or {}
         if target not in (boot.get("BootSourceOverrideTarget@Redfish.AllowableValues") or ()):
             raise CapUnsupported("BMC does not advertise boot target " + target)
-        common.require_write_success(_SYSTEM, common.patch(device, _SYSTEM, {
+        common.require_write_success(self.system_path, common.patch(device, self.system_path, {
             "Boot": {"BootSourceOverrideEnabled": "Once", "BootSourceOverrideTarget": target},
         }))
         return [self._label(device, "One-time boot target staged: " + target)]
@@ -83,7 +80,7 @@ class KaytusKr9288(AivresRedfish):
             return self.bootorder(device, action)
         if action not in (None, "", "status"):
             raise CapUnsupported("no verified KR9288 netboot action {!r}".format(action))
-        boot = common.resource(device, _SYSTEM, required=True).get("Boot") or {}
+        boot = common.resource(device, self.system_path, required=True).get("Boot") or {}
         state = ", ".join("{}={}".format(key, boot.get(key, "-")) for key in (
             "BootSourceOverrideEnabled", "BootSourceOverrideMode", "BootSourceOverrideTarget",
         ))

@@ -7,7 +7,18 @@ from nodetools_runtime.errors import CapUnsupported
 from nodetools_runtime.subjects import bios
 from nodetools_runtime.subjects import common
 from nodetools_runtime.oem.bios_checks import child_path as _child_path
-from nodetools_runtime.oem.bios_checks import require_intel as _require_intel
+from nodetools_runtime.oem.bios_checks import processor_vendor
+
+
+
+def _require_intel(device, system_path, system, legacy=False):
+    vendor = processor_vendor(device, system_path, system, legacy)
+    if vendor == "amd":
+        raise CapUnsupported("SMC AMD BIOS opt is not implemented; Intel settings are not applicable. "
+                             "Use nodebios NODE --set KEY=VALUE for manual settings.")
+    if vendor != "intel":
+        raise CapUnsupported("BIOS opt requires a positively identified Intel CPU")
+
 
 SYSTEM = "/redfish/v1/Systems/1"
 TARGET = SYSTEM + "/Bios/SD"

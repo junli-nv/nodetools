@@ -13,7 +13,7 @@ from nodetools_runtime.subjects.boot_nics import local_link
 from nodetools_runtime.subjects.boot_nics import members
 from nodetools_runtime.oem.base import Oem
 
-from nodetools_runtime.oem.reading_layouts import WISTRON_GB300_TEMP
+from .sensors import WISTRON_GB300_TEMP
 
 
 class WistronRedfish(Oem):

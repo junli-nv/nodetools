@@ -99,3 +99,60 @@ class AmiVirtualMedia:
             )
         )
         return lines
+
+    def _vm_manager_id(self, device):
+        data = common.resource(device, "/redfish/v1/Managers")
+        for ident in _member_leaf_ids(data, "Managers"):
+            if "HGX" not in ident:
+                return ident
+        return self.bmc_id
+
+    def _vm_interface(self, device, bmc_id):
+        data = common.resource(device, "/redfish/v1/Managers/{}/VirtualMedia".format(bmc_id))
+        ids = _member_leaf_ids(data, "VirtualMedia")
+        for ident in ids:
+            if ident.startswith("CD"):
+                return ident
+        for ident in ids:
+            if ident.startswith("USB"):
+                return ident
+        return ids[0] if ids else ""
+
+    @staticmethod
+    def _vm_iface_path(bmc_id, vmi):
+        return "/redfish/v1/Managers/{}/VirtualMedia/{}".format(bmc_id, vmi)
+
+    @staticmethod
+    def _vm_insert_path(bmc_id, vmi):
+        return "/redfish/v1/Managers/{}/VirtualMedia/{}/Actions/VirtualMedia.InsertMedia".format(
+            bmc_id, vmi
+        )
+
+    @staticmethod
+    def _vm_eject_path(bmc_id, vmi):
+        return "/redfish/v1/Managers/{}/VirtualMedia/{}/Actions/VirtualMedia.EjectMedia".format(
+            bmc_id, vmi
+        )
+
+    def _vm_cifs_payload(self, options):
+        image, _ = vm.image_source(options, "smb", "cifs")
+        payload = {
+            "Image": image,
+            "TransferMethod": "Stream",
+            "TransferProtocolType": "CIFS",
+            "WriteProtected": True,
+        }
+        for field, option in (("UserName", "vm_user"), ("Password", "vm_password")):
+            value = getattr(options, option, None) or None
+            if value is not None:
+                payload[field] = value
+        return payload
+
+
+def _member_leaf_ids(collection, parent):
+    """Last path segment of each member's ``@odata.id`` (``sed 's#/.*/##g'``)."""
+    prefix = "/redfish/v1/{}/".format(parent)
+    out = []
+    for oid in common.member_ids(collection):
+        out.append(oid[len(prefix):] if oid.startswith(prefix) else oid.rstrip("/").rsplit("/", 1)[-1])
+    return out
