@@ -910,6 +910,8 @@ def test_vm_dell_mount_uses_racadm():
     assert lines == ["cp-01: Enabled", "cp-01: Remote Image is now Configured"]
     vm.collect(_device(redfish=FakeRedfish(), odm=odm), "eject", None)
     assert odm.calls[-1] == ("remoteimage", "-d")
+    odm._racadm = lambda *args: "Enable=Enabled"
+    assert odm.vm_prepare(None, None) == []
 
 
 @pytest.mark.parametrize("action", ["mount", "insert", "stop"])

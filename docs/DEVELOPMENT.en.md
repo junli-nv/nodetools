@@ -1396,6 +1396,8 @@ For a shared read change, run python3 -m pytest -q tests/test_read_audit_replay.
 
 ## Dell PowerEdge XE9780
 
+Replay both BlueField ports and four BIOS PXE pairs. Check current firmware by component class and version, keeping slot counts separate. Test virtual media with an empty drive and a nonbootable image. Verify the image identity before ejecting and recheck both slots. Record host console output and release separately from persistent kernel configuration.
+
 Prefer the host and iDRAC during dual-system discovery and honor explicit resource IDs. The adapter supplies fixed paths and operation budgets. Explicit site or CLI timeouts take precedence. After HTTP 412, reread offset and profile and stop on concurrent changes. Run `tests/test_xe9780_reads.py` for standard snapshot replay, request counts and delayed application.
 
 Keep bf3-status read-only and separate from the bf3 preset. Optional PSU policy reads use an adapter hook to preserve the default monitor request count.

@@ -11,7 +11,7 @@
 | nodeeventlog.dell | `nodeeventlog` | 实机读取 SEL，清空未验证 |
 | nodefan.dell | `nodefan`、`check`、`max`、`auto` | 两台验证 Max 和 Off，仅调偏移，保留排风上限和 ThermalProfile |
 | nodefru.dell | `nodefru` | 标准样本已脱敏并回放 |
-| nodeinventory.dell | `nodeinventory`、`nodefw NODE show` | 对比 Redfish 固件集合，未逐行比对 racadm swinventory |
+| nodeinventory.dell | `nodeinventory`、`nodefw NODE show` | RACADM 当前 54 项按组件类别和版本匹配 23 组 Installed，未证明逐槽等价 |
 | nodeipmi.dell | `nodebmc NODE ipmi` | 之前在一台启用并验证，保留原权限，不强制 PrivLimit 4 |
 | nodemacs.dell | `nodemacs` | 回放 4 个以太网地址 |
 | nodemon.dell | `nodemon`、`--psu-mode`、`trace`、`history`、`average` | 保留 GPU_W。trace 实测每台 127 条。history 返回温度统计，不自动导出 CSV。average 依赖 OME-PMP，现场样本未发现报告 |
@@ -19,7 +19,7 @@
 | nodepsu.dell | `nodepsu`、`--details`、`mode`、`rs` | rs 为 mode 别名。max 关闭冗余，nm 为 PSU 冗余，failover 为 A/B 电网冗余。三者默认预览，单节点加 `--apply` 才写入，写入仅模拟 |
 | nodetemp.dell | `nodetemp`、`nodeinlet` | 进出风和 CPU 温度有回放 |
 | nodeuser.dell | `nodeos NODE bmc listuser` | 账号管理走 OS 入口。没有自动把固定槽位 9 提升为管理员 |
-| nodevm.dell | `nodevm`、`lic`、`enable`、`mount`、`umount` | 状态有回放，未执行许可变更或挂载 |
+| nodevm.dell | `nodevm`、`lic`、`enable`、`mount`、`umount` | 许可只读查询、HTTP 非启动 ISO 挂载、镜像名回读、卸载和双槽恢复均通过。未修改许可或使能状态 |
 
 ## 注意事项
 
@@ -48,10 +48,17 @@ system_model=PowerEdge XE9780
 
 ## 串口验收
 
-`nodeconsole` 属于必验项 CAP-CONSOLE。实测 IPMI SOL 建连成功，单次回车后 15 秒未见登录提示。Ctrl-] 退出码 0，SOL 占用位图 0000 → 0100 → 0000，已确认释放。主机串口输出仍待验证。整机认证待完成。仅有 SSH 登录、SOL 配置或模拟测试均不足以通过。
+`nodeconsole` 属于必验项 CAP-CONSOLE。IPMI SOL 已通过。临时启动 serial-getty@ttyS0 后收到匹配主机名的登录提示，未登录。Ctrl-] 退出码 0，SOL 占用位图 0000 → 0100 → 0000，已确认释放。服务已恢复 inactive/disabled，设备恢复 root:dialout 0660。整机认证待完成。仅有 SSH 登录、SOL 配置或模拟测试均不足以通过。
 
 ## 现场复核
 
-BIOS SerialComm=Off、SerialPortAddress=Com1、FailSafeBaud=115200。核对 Linux /proc/tty/driver/serial、/proc/consoles 和 serial-getty 的实际映射。仅凭 COM 名称不能确认 SOL 路由。
+BIOS SerialComm=Off、SerialPortAddress=Com1、FailSafeBaud=115200。核对 Linux /proc/tty/driver/serial、/proc/consoles 和 serial-getty 的实际映射。本机 ttyS0 为 0x3F8，ttyS1 为 0x2F8。已验证 ttyS0 用户态登录提示，未验证内核启动日志或永久配置。
 
 未配置机型时，XE9780 识别由 5 次 GET 降至 3 次，显式资源选择优先。实测 nodemacs、nodefan、nodetemp、nodeeventlog 各 4 次，nodemon 7 次，带 PSU 策略 9 次。固件展开 85 项耗时 35.5 秒，保留并发分项读取。双系统只读查询区分主机和 HGX，写入仍使用原校验。
+
+## 查询与介质验收
+
+- 固件样本的 85 项由 46 个 HGX 资源、23 个 Installed、11 个 Current 和 5 个 Previous 组成。旧脚本只筛选 Current Version。RACADM 另有 38 条 Available 和 6 条 Rollback，其中一条回滚记录未解析出 FQDD。保留原有两种统计口径。
+- 同一节点 8 路并发读取 85 个固件 ID 和版本与 5 路结果一致。CLI 单次观测 nodeinventory 11.00 秒、nodefw show 16.91 秒。后者 95 次 GET 无重复。计时不作为超时阈值。
+- BF3 读取 NetworkDeviceFunctions 下的 DellNetworkAttributes，InternalCpuOffloadEngine 为 Disabled 对应 NIC，Enabled 对应 DPU。两端口与 RACADM 一致。只读 pxe 查询四组 BIOS 字段，普通列表仍枚举网卡。average 保留旧入口，缺少 OME-PMP 时明确报告不支持。
+- 测试介质仅含文本。服务已启用时直接使用，不重复设置。测试前确认双槽空闲，挂载后确认镜像名及 HTTP 读取，只卸载本次镜像，最终双槽为空。未验证启动、HTTPS 或禁用状态下的启用操作。

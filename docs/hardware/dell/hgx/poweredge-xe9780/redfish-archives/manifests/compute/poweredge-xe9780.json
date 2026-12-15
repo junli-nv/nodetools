@@ -14,11 +14,11 @@
       "bmc_version": "1.30.60.52",
       "bios_version": "1.9.16",
       "cpu": "Intel Xeon 6767P",
-      "scope": "Healthy host and HGX. Read-only Redfish dependencies including GPU telemetry, PSU policy, sensors and BIOS. Excludes logs, tasks and writes.",
+      "scope": "Healthy host and HGX. Read-only Redfish dependencies including GPU telemetry, PSU policy, sensors, BlueField configuration and BIOS PXE attributes. Excludes logs, tasks and writes.",
       "failed_gets": {
         "/redfish/v1/Managers/iDRAC.Embedded.1/VirtualMedia?$expand=.": 404
       },
-      "resource_count": 248,
+      "resource_count": 251,
       "offline_reads": {
         "rows": {
           "nodefan": 20,

@@ -120,7 +120,7 @@ class XE9780(Dell):
                 or len(ids) != listing.get("Members@odata.count")):
             raise TransportError("incomplete Dell firmware listing")
         if any(p.startswith(path + "/HGX_") for p in ids):
-            rows = inventory._model_hardware(device, path, False, 5, listing=listing)
+            rows = inventory._model_hardware(device, path, False, self.hardware_inventory_workers, listing=listing)
         else:
             rows = list(firmware.collection(device, path, required=True, expand=True))
         if (len(rows) != len(ids) or {p for p, _ in rows} != set(ids)
@@ -131,6 +131,42 @@ class XE9780(Dell):
 
     read_system_id = "System.Embedded.1"
     read_manager_id = "iDRAC.Embedded.1"
+
+    def bluefield_status(self, device):
+        from nodetools_runtime.subjects import boot_nics
+        root = BASE + "NetworkAdapters"
+        lines = {}
+        for path, adapter in boot_nics.members(device, root, required=True):
+            if "BlueField-3" not in str(adapter.get("Model")):
+                continue
+            ports = path + "/NetworkDeviceFunctions"
+            before = len(lines)
+            for uri, port in boot_nics.members(device, ports, required=True):
+                slot = port.get("Id")
+                if not slot or uri != ports + "/" + slot or slot in lines:
+                    return super().bluefield_status(device)
+                data = device.redfish.get(uri + "/Oem/Dell/DellNetworkAttributes/" + slot) or {}
+                value = (data.get("Attributes") or {}).get("InternalCpuOffloadEngine")
+                if value not in ("Enabled", "Disabled"):
+                    return super().bluefield_status(device)
+                lines[slot] = diagnostics.bluefield_line(slot, value)
+            if len(lines) == before:
+                return super().bluefield_status(device)
+        if not lines:
+            return super().bluefield_status(device)
+        return self._label_lines(device, [lines[k] for k in sorted(lines)])
+
+    def netboot(self, device, action):
+        system = device.vars.get("system_id") or self.read_system_id
+        data = device.redfish.get(f"/redfish/v1/Systems/{system}/Bios") or {}
+        attrs = data.get("Attributes") or {}
+        rows = []
+        for index in range(1, 5):
+            keys = (f"PxeDev{index}EnDis", f"PxeDev{index}Interface")
+            if not all(attrs.get(k) for k in keys):
+                return super().netboot(device, action)
+            rows.append(self._label(device, "\t".join(f"{k}={attrs[k]}" for k in keys)))
+        return rows
 
     def bios(self, device, action):
         if action == "base":
@@ -295,14 +331,12 @@ class XE9780(Dell):
                 time.sleep(5)
         raise TransportError(f"fan offset {target} not confirmed by iDRAC")
 
-
     def vm(self, device, action, options=None):
         if (action or "status") != "status":
             return super().vm(device, action, options)
         from nodetools_runtime.subjects import common, vm
         system = common.system_path(device, device.vars.get("system_id") or self.read_system_id)
         return self._label_lines(device, vm.status_lines(device, [system]))
-
 
     @staticmethod
     def operation_budget(subject, options):

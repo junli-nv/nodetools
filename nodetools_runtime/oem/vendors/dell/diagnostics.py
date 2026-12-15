@@ -6,6 +6,11 @@ from nodetools_runtime.errors import CapUnsupported, TransportError
 from .racadm import Racadm
 
 
+def bluefield_line(slot, value):
+    mode = "NIC" if value == "Disabled" else "DPU"
+    return f"{slot} configured={mode} InternalCpuOffloadEngine={value}"
+
+
 def read(device, action):
     if action == "average":
         root = "/redfish/v1/TelemetryService/MetricReports"
@@ -50,8 +55,7 @@ def read(device, action):
             value = re.search(r"^InternalCpuOffloadEngine=(Enabled|Disabled)\s*$", text, re.M)
             if not value:
                 raise TransportError("missing offload state for " + slot)
-            mode = "NIC" if value[1] == "Disabled" else "DPU"
-            lines.append(f"{slot} configured={mode} InternalCpuOffloadEngine={value[1]}")
+            lines.append(bluefield_line(slot, value[1]))
         return lines
     args = {"trace": ("getsensorinfo",), "history": ("inlettemphistory", "get")}[action]
     lines = [s for s in run(*args).splitlines() if s.strip()]

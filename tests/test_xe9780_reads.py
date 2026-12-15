@@ -214,6 +214,10 @@ def test_bf3_status_does_not_stage(policy_device, monkeypatch):
     d.options = SimpleNamespace(action="bf3-status")
     d.address = "192.0.2.1"
     d.cred = Mock(return_value="example")
+    assert len(bios.collect(d, "bf3-status", d.options)) == 2
+    assert len(d.odm.netboot(d, "pxe")) == 4
+    get = d.redfish.get.side_effect
+    d.redfish.get.side_effect = lambda path: {} if "/DellNetworkAttributes/" in path else get(path)
     client = Mock()
     monkeypatch.setattr(diagnostics, "Racadm", lambda *a: client)
     group = "NIC.BlueFieldInternalCpuConfiguration"

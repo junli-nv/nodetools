@@ -69,7 +69,7 @@ def _redfish_setting(host, options, field, fallback):
 
 
 def build_device(host, options, apply_deadline=True, load_profile=True, *,
-                 redfish_factory=None, ipmi_factory=None):
+                 redfish_factory=None, ipmi_factory=None, cache_reads=False):
     """Construct a Device for a host and attach its cached scan map (if any).
 
     The scan map is a per-machine-type template looked up from the device's
@@ -114,6 +114,8 @@ def build_device(host, options, apply_deadline=True, load_profile=True, *,
     device.options = options
     device.deadline_start = deadline - float(node_timeout) if apply_deadline and node_timeout else None
     try:
+        if cache_reads:
+            device.redfish.get = lru_cache(maxsize=None)(device.redfish.get)
         if load_profile:
             if getattr(options, "no_cache", False):
                 device.identity = scan.read_identity(device.redfish, device.vars)
@@ -411,6 +413,10 @@ class InfoRunner:
         if self.device_factory is not None:
             return self.device_factory(host)
         if not getattr(self.options, "backend", None) and self._needs_profile(host):
+            if (self.subject == "netboot" and is_info_read(self.subject, self.options)
+                    and not getattr(self.options, "no_cache", False)
+                    and not getattr(self.options, "netboot_plans", None)):
+                return build_device(host, self.options, cache_reads=True)
             return build_device(host, self.options)
         return build_device(host, self.options, load_profile=False)
 

@@ -133,7 +133,7 @@ status, Redfish and IPMI power status, fan, PSU, CPU and air temperature reads
 on one system. The Dell enable operation was exercised via Redfish separately.
 CLI changes and disable use offline tests.
 
-Mandatory CAP-CONSOLE remains pending. IPMI SOL connected. No login prompt within 15 seconds of one carriage return. Ctrl-] exited with code 0. SOL activation bitmap 0000 → 0100 → 0000 confirms release. Host output remains pending.
+Mandatory CAP-CONSOLE passed over IPMI. IPMI SOL passed. Temporary serial-getty@ttyS0 produced the expected host login prompt. No login was attempted. Ctrl-] exited with code 0. SOL activation bitmap 0000 → 0100 → 0000 confirms release. Restored inactive/disabled and root:dialout 0660.
 
 One standard capture includes the host and HGX resources. Direct-read certification
 covers fans, PSUs, temperature, inlet, Ethernet MACs and monitoring.

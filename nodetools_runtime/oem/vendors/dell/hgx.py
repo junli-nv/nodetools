@@ -158,14 +158,14 @@ class Dell(Oem):
     def vm_prepare(self, device, options):
         def state():
             text = self._racadm(device, "get", "iDRAC.VirtualMedia.Enable")
-            values = re.findall(r"(?im)^\s*Enable\s*=\s*([01])\s*$", text)
+            values = re.findall(r"(?im)^\s*Enable\s*=\s*(0|1|enabled|disabled)\s*$", text)
             if len(values) != 1:
-                raise CapUnsupported("iDRAC did not report VirtualMedia Enable=0/1")
-            return values[0]
-        if state() == "1":
+                raise CapUnsupported("iDRAC did not report a unique VirtualMedia enable state")
+            return values[0].lower() in ("1", "enabled")
+        if state():
             return []
         lines = self.vm(device, "enable", options)
-        if state() != "1":
+        if not state():
             raise TransportError("iDRAC VirtualMedia did not become enabled")
         return lines
 
