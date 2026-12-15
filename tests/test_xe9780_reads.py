@@ -690,3 +690,84 @@ def test_basic_dell_bios_scoped_fallback(monkeypatch):
         adapter.bios(device, None)
     fallback.assert_called_once_with(device)
     assert device.redfish.get.call_count == 2
+
+
+@pytest.fixture
+def vac():
+    from nodetools_runtime.subjects import power
+    data = redfish_snapshot.load(DIR / CASES[0]["fixture"])["resources"]
+    chassis = dell.BASE.rstrip("/")
+    docs = {key: data[key]["body"] for key in (chassis, dell.SYSTEM)}
+    for resource in docs.values():
+        resource["PowerState"] = "Off"
+    node = SimpleNamespace(name="fixture", role="compute", vars={}, odm=dell.XE9780(),
+                           redfish=Mock(), ipmi=Mock())
+    node.redfish.get.side_effect = docs.get
+    target = chassis + "/Actions/Oem/DellOemChassis.ExtendedReset"
+    return node, docs, target, lambda: power.collect(node, "reseat", None)
+
+
+@pytest.mark.parametrize("status", [200, 202, 204])
+def test_virtual_ac_cycle(vac, status):
+    node, docs, target, run = vac
+    node.redfish.post.return_value = status, {}
+    assert "accepted" in run()[0]
+    node.redfish.post.assert_called_once_with(target, {"ResetType": "PowerCycle", "FinalState": "Off"})
+    assert not node.ipmi.mock_calls
+
+
+@pytest.mark.parametrize("case", ["on", "transition", "wrong_host", "manager", "link", "selector",
+                                  "wrong_target", "wrong_state"])
+def test_virtual_ac_cycle_guards(vac, case):
+    from nodetools_runtime.errors import CapUnsupported
+    node, docs, target, run = vac
+    host, chassis = docs[dell.SYSTEM], docs[dell.BASE.rstrip("/")]
+    if case == "on":
+        host["PowerState"] = "On"
+    elif case == "transition":
+        chassis["PowerState"] = "PoweringOff"
+    elif case == "wrong_host":
+        host["Model"] = "Other"
+    elif case == "manager":
+        chassis["Links"]["ManagedBy"] = [{"@odata.id": "/redfish/v1/Managers/HGX_BMC_0"}]
+    elif case == "link":
+        host["Links"]["Chassis"] = []
+    elif case == "selector":
+        node.vars["chassis_id"] = "HGX_Chassis_0"
+    else:
+        action = {"target": target if case == "wrong_state" else "/other",
+                  "FinalState@Redfish.AllowableValues": ["On"]}
+        chassis["Actions"] = {"Oem": {"#DellOemChassis.ExtendedReset": action}}
+    with pytest.raises(CapUnsupported):
+        run()
+    node.redfish.post.assert_not_called()
+    assert not node.ipmi.mock_calls
+
+
+@pytest.mark.parametrize("response", [(500, {}), (200, {"error": {}}), None])
+def test_virtual_ac_cycle_no_retry(vac, response):
+    node, docs, target, run = vac
+    if response is None:
+        node.redfish.post.side_effect = TransportError("disconnect")
+    else:
+        node.redfish.post.return_value = response
+    with pytest.raises(TransportError, match="unknown" if response is None else "failed"):
+        run()
+    assert node.redfish.post.call_count == 1 and not node.ipmi.mock_calls
+
+
+def test_virtual_ac_cycle_cli(vac, tmp_path, monkeypatch, capsys):
+    node, docs, target, _ = vac
+    inv = tmp_path / "inventory.ini"
+    inv.write_text(DEFAULTS + "[compute]\nfixture host=192.0.2.1 gpu=b300\n")
+    rf = node.redfish
+    rf.read_error = None
+    rf.transport_errors = 0
+    rf.post.return_value = (202, {})
+    monkeypatch.setattr(runtime, "Redfish", lambda *a, **kw: rf)
+    monkeypatch.setattr(runtime, "Ipmi", lambda *a, **kw: node.ipmi)
+    monkeypatch.setattr(scan, "load", lambda device: None)
+    assert cli.main(["nodepower", "fixture", "reseat", "-i", str(inv)]) == 0
+    assert "completion unverified" in capsys.readouterr().out
+    rf.post.assert_called_once_with(target, {"ResetType": "PowerCycle", "FinalState": "Off"})
+    node.ipmi.power.assert_not_called()

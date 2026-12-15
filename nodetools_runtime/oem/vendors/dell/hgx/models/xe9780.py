@@ -120,6 +120,49 @@ class XE9780(Dell):
 
     bios_opt = staticmethod(preset.apply)
     product_name = "PowerEdge XE9780"
+
+    def _reseat(self, device):
+        """Request iDRAC10 Virtual AC Cycle on an already powered-off host."""
+        from nodetools_runtime.errors import AuthError, CapUnsupported, TransportError
+        from nodetools_runtime.subjects import common
+
+        chassis = BASE.rstrip("/")
+        manager = power_policy.MANAGER
+        for field, uri in (("system_id", SYSTEM), ("chassis_id", chassis), ("manager_id", manager)):
+            if device.vars.get(field) not in (None, "", uri.rsplit("/", 1)[1]):
+                raise CapUnsupported("reseat requires the XE9780 host iDRAC, system and chassis")
+        target = chassis + "/Actions/Oem/DellOemChassis.ExtendedReset"
+        request = {"ResetType": "PowerCycle", "FinalState": "Off"}
+        for uri in (chassis, SYSTEM):
+            data = device.redfish.get(uri)
+            if (not isinstance(data, dict) or data.get("@odata.id") != uri
+                    or data.get("Manufacturer") != "Dell Inc." or data.get("Model") != self.product_name
+                    or (data.get("Links") or {}).get("ManagedBy") != [{"@odata.id": manager}]):
+                raise CapUnsupported("cannot confirm XE9780 host resources for reseat")
+            if data.get("PowerState") != "Off":
+                raise CapUnsupported("reseat requires a powered-off host (PowerState=Off)")
+            if uri == SYSTEM:
+                if data["Links"].get("Chassis") != [{"@odata.id": chassis}]:
+                    raise CapUnsupported("system does not identify the XE9780 host chassis")
+            else:
+                action = ((data.get("Actions") or {}).get("Oem") or {}).get("#DellOemChassis.ExtendedReset")
+                if action is not None:
+                    if not isinstance(action, dict) or action.get("target") != target:
+                        raise CapUnsupported("unexpected Dell ExtendedReset target")
+                    for field, value in request.items():
+                        allowed = action.get(field + "@Redfish.AllowableValues")
+                        if allowed is not None and (not isinstance(allowed, list) or value not in allowed):
+                            raise CapUnsupported("Dell ExtendedReset does not allow " + value)
+        try:
+            status, body = common.post(device, target, request)
+        except AuthError:
+            raise
+        except TransportError as exc:
+            raise TransportError("Virtual AC Cycle outcome unknown, check iDRAC before retrying") from exc
+        if status not in (200, 202, 204) or (isinstance(body, dict) and "error" in body):
+            raise TransportError(f"Virtual AC Cycle request failed (HTTP {status})")
+        return [f"{device.name}: Virtual AC Cycle accepted (FinalState=Off), completion unverified"]
+
     psu_modes = power_policy.MODES
     psu_policy = staticmethod(power_policy.read)
     psu_control = staticmethod(power_policy.control)

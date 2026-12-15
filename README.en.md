@@ -279,6 +279,7 @@ Each of these commands corresponds to **one legacy script** and matches its
 output verbatim:
 
 * **power** — `nodepower` defaults to IPMI. Use `--backend redfish` to select Redfish. `reseat` uses the vendor adapter. Scoped or shared BMCs require Redfish for ordinary writes.
+  Dell XE9780 `nodepower <node> reseat` requests a Virtual AC Cycle only when the host is off and leaves it off. iDRAC may disconnect. Verify the outcome before retrying.
 
   IPMI status reads retry transient communication failures at most twice within the existing request timeout and node deadline. Authentication/privilege errors and power writes are not retried. Explicit IPMI does not switch protocols. Compare with `./nodepower 'HGX[390-443]' status --backend redfish`; legacy `nodepower.avr` status also uses Redfish.
   `nvswpower`/`pspower` are NVIDIA-only

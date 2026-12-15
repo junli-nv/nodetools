@@ -15,11 +15,12 @@ def device(adapter):
                            redfish=Mock(), ipmi=Mock())
 
 
-@pytest.mark.parametrize("adapter", [Oem(), XE9780(), oem.get("byd"), oem.get("inventec")])
+@pytest.mark.parametrize("adapter", [Oem(), XE9780(), oem.get("dell"), oem.get("byd"), oem.get("inventec")])
 def test_unsupported_controls_do_not_touch_transports(adapter):
     node = device(adapter)
-    with pytest.raises(CapUnsupported):
-        power.collect(node, "reseat", None)
+    if not isinstance(adapter, XE9780):
+        with pytest.raises(CapUnsupported):
+            power.collect(node, "reseat", None)
     with pytest.raises(CapUnsupported):
         bios.collect(node, "bf3", None)
     if not adapter.vm_write_supported:

@@ -264,6 +264,7 @@ NVSwitch 的 `nvswpsu` 和 `nvswtemp` 通过 SSH 从 NVOS 读取。在 inventory
 这组命令**每一条对应一个旧脚本**，输出格式与旧脚本逐字对齐：
 
 * **power** — `nodepower` 默认使用 IPMI。加 `--backend redfish` 使用 Redfish。`reseat` 使用厂商专用实现。为节点指定 `system_id` 或多个节点共用 BMC 时，普通电源写操作需用 Redfish。
+  Dell XE9780 的 `nodepower <节点> reseat` 仅在主机已关机时请求 Virtual AC Cycle，结束后保持关机。iDRAC 可能暂时离线，受理后请核查实际状态，避免重复提交。
 
   IPMI 状态查询遇到瞬时通信故障时最多尝试 3 次，遵守原单次超时和剩余节点预算。认证或权限错误、电源写操作不重试。显式 IPMI 不自动切换协议。可用 `./nodepower 'HGX[390-443]' status --backend redfish` 对比；旧 `nodepower.avr` 状态查询也使用 Redfish。
   `nvswpower`/`pspower` 是 NVIDIA 专有基础设施，默认固定走 Redfish 复位
