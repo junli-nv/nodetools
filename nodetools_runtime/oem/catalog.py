@@ -60,7 +60,7 @@ def build_vendor_catalog(legacy, platforms, shelves, generic_models, hgx_models)
 
 
 def nvl_registration(vendors, name, generation, role):
-    """Inspect catalog scope; this is not a live device-model selector."""
+    """Return the registered role and scope before applying hardware identity checks."""
     name = VENDOR_NAMES.get(name, name)
     data = vendors.get(name, {})
     slot = ROLE_NAMES.get(role, role)

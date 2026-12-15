@@ -120,7 +120,7 @@ VENDORS = build_vendor_catalog(
     _MODULES, _PLATFORM_MODULES, _ROLE_MODULES, _GENERIC_READ_MODELS, _HGX_READ_MODELS
 )
 
-from .product_roles import register_product_roles, for_product_component
+from .product_roles import check_nvl_identity, for_product_component, register_product_roles, select_component
 register_product_roles(VENDORS)
 
 
@@ -186,12 +186,13 @@ def for_device(device, capability=None, *, configured_read=False):
         return verified
     platform = model.platform_for(device)
     odm = model.odm_for(device)
-    if device.role in ("nvswitch", "powershelf") and device.vars.get("platform") in ("gb200", "gb300"):
-        from .catalog import ROLE_NAMES
-        roles = VENDORS.get(odm, {}).get("nvl", {}).get(device.vars["platform"], {})
-        entry = roles.get(ROLE_NAMES.get(device.role, device.role))
-        supplier = getattr(entry, "certified_supplier", None)
-        return entry.resolve(supplier) if supplier else _DISCOVERED_INFRA
+    configured = device.vars.get("platform")
+    if configured in ("gb200", "gb300"):
+        if device.role == "compute" and nvl_registration(VENDORS, odm, configured, device.role)[0] is None:
+            return _NVL_COMPUTE
+        check_nvl_identity(device, odm, configured)
+        if device.role in ("nvswitch", "powershelf"):
+            return select_component(VENDORS, device, odm, configured, _DISCOVERED_INFRA)
     product_vendor = device.vars.get("product_vendor")
     if product_vendor and platform == "nvl" and device.role in ("nvswitch", "powershelf"):
         return for_product_component(
@@ -238,7 +239,7 @@ def for_device(device, capability=None, *, configured_read=False):
 
 
 def powershelf_psu_fallback(device):
-    if device.vars.get("product_vendor"):
+    if device.vars.get("product_vendor") or device.vars.get("platform") in ("gb200", "gb300"):
         reader = getattr(device.odm, "legacy_psu_reader", None)
         return reader(device) if reader else []
     reader = _POWER_SHELF_PSU_FALLBACKS.get(model.odm_for(device))

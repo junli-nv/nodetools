@@ -15,11 +15,34 @@ NVIDIA N5500_LD 88.0002.1961 的配套关系。SMC、Lenovo 的未恢复明细�
 “历史资料待找回”不等于“未验证”，不得删除既有结论，也不猜测具体绑定。
 该基线不是逐能力整机认证报告，不扩展现有型号/固件/动作/后端证据。
 
-运行时 `product_vendor` 表示整机产品归属，`oem` 仍表示实际被管理组件的厂商。
-例如 Wistron GB300 电源架配置 `product_vendor=wistron`、`oem=delta`；
-NVSwitch 使用 `product_vendor=wistron`、`oem=nvidia`。
-产品入口按实际组件身份复用现有实现，不从计算托盘厂商猜测组件。
-选择器注册只代表代码可选，不代表每个供应商变体都在该整机中实测过。
+## 清单分派
+
+`oem` 填整机厂商，`platform` 选 `gb200` 或 `gb300`，显式填写 `role`。拒绝 `generation` 和 `product_vendor`。下表记录未取得硬件身份时的默认 Redfish 分派。RedfishDiscovery 和 ReadOnlyCompute 表示只读回退，未选用专用实现。NVOS 使用独立后端。
+
+Wistron GB300 直接选 Delta 和 N5500。SMC、Lenovo GB300 按已有组件证据在本机型内选择，电源架实现包括 Delta、LiteOn、Flex 和 Megmeet。仅有 NVIDIA 厂商名不足以确认 N5500。身份冲突时停止专用分派。选择器本身不增加请求。表中结果来自离线验证，不扩大实机认证范围。
+
+| OEM | Platform | Compute | NVSwitch | PowerShelf |
+|---|---|---|---|---|
+| aivres | gb200 | AivresNvl | RedfishDiscovery | RedfishDiscovery |
+| aivres | gb300 | AivresNvl | RedfishDiscovery | RedfishDiscovery |
+| dell | gb200 | DellNvl | RedfishDiscovery | RedfishDiscovery |
+| dell | gb300 | DellNvl | RedfishDiscovery | RedfishDiscovery |
+| hpe | gb200 | HpeGb200 | RedfishDiscovery | RedfishDiscovery |
+| hpe | gb300 | HpeGb300 | RedfishDiscovery | RedfishDiscovery |
+| inventec | gb200 | Inventec | RedfishDiscovery | RedfishDiscovery |
+| inventec | gb300 | Inventec | RedfishDiscovery | RedfishDiscovery |
+| kaytus | gb200 | KaytusNvl | RedfishDiscovery | RedfishDiscovery |
+| kaytus | gb300 | KaytusNvl | RedfishDiscovery | RedfishDiscovery |
+| lenovo | gb200 | ReadOnlyCompute | RedfishDiscovery | RedfishDiscovery |
+| lenovo | gb300 | LenovoNvl | RedfishDiscovery | RedfishDiscovery |
+| nvidia | gb200 | NvidiaNvl | RedfishDiscovery | RedfishDiscovery |
+| nvidia | gb300 | NvidiaNvl | NvidiaN5500 | RedfishDiscovery |
+| smc | gb200 | SmcNvl | RedfishDiscovery | RedfishDiscovery |
+| smc | gb300 | SmcGb300 | RedfishDiscovery | RedfishDiscovery |
+| wistron | gb200 | Wistron | RedfishDiscovery | RedfishDiscovery |
+| wistron | gb300 | WistronGb300 | NvidiaN5500 | DeltaPowerShelfGb300 |
+| wiwynn | gb200 | WiwynnNvl | RedfishDiscovery | RedfishDiscovery |
+| wiwynn | gb300 | WiwynnNvl | RedfishDiscovery | RedfishDiscovery |
 
 三家原实机环境已不可用，整改复用既有样本、NVOS 记录和控制记录离线回归，
 核对原路径、完整读数、动作及恢复语义；不得将重做实机验证作为迁移前提。

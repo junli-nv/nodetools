@@ -18,11 +18,34 @@ not unverified hardware; retain previous conclusions without inventing bindings.
 This baseline is not whole-model capability certification and expands no
 model/firmware/action/backend evidence.
 
-`product_vendor` records the system product owner; `oem` remains the managed
-component's actual supplier. A Wistron GB300 shelf uses product_vendor=wistron,
-oem=delta; its switch uses product_vendor=wistron, oem=nvidia.
-Resolve product roles using actual component identity, never compute-vendor guesses.
-Selectable code variants do not assert that every supplier was tested in that product.
+## Inventory routing
+
+Use the system owner in `oem`, `platform=gb200` or `platform=gb300` and an explicit `role`. The parser rejects `generation` and `product_vendor`. The table shows default Redfish selection without detected identity. RedfishDiscovery and ReadOnlyCompute indicate read-only fallback with no dedicated product implementation selected. NVOS uses a separate backend.
+
+Wistron GB300 selects Delta and N5500 directly. SMC and Lenovo GB300 use available component evidence within their own product. Supported shelf implementations include Delta, LiteOn, Flex and Megmeet. An NVIDIA vendor string alone cannot establish N5500. Conflicting evidence blocks dedicated routing. The selector makes no requests. These offline results do not extend hardware certification.
+
+| OEM | Platform | Compute | NVSwitch | PowerShelf |
+|---|---|---|---|---|
+| aivres | gb200 | AivresNvl | RedfishDiscovery | RedfishDiscovery |
+| aivres | gb300 | AivresNvl | RedfishDiscovery | RedfishDiscovery |
+| dell | gb200 | DellNvl | RedfishDiscovery | RedfishDiscovery |
+| dell | gb300 | DellNvl | RedfishDiscovery | RedfishDiscovery |
+| hpe | gb200 | HpeGb200 | RedfishDiscovery | RedfishDiscovery |
+| hpe | gb300 | HpeGb300 | RedfishDiscovery | RedfishDiscovery |
+| inventec | gb200 | Inventec | RedfishDiscovery | RedfishDiscovery |
+| inventec | gb300 | Inventec | RedfishDiscovery | RedfishDiscovery |
+| kaytus | gb200 | KaytusNvl | RedfishDiscovery | RedfishDiscovery |
+| kaytus | gb300 | KaytusNvl | RedfishDiscovery | RedfishDiscovery |
+| lenovo | gb200 | ReadOnlyCompute | RedfishDiscovery | RedfishDiscovery |
+| lenovo | gb300 | LenovoNvl | RedfishDiscovery | RedfishDiscovery |
+| nvidia | gb200 | NvidiaNvl | RedfishDiscovery | RedfishDiscovery |
+| nvidia | gb300 | NvidiaNvl | NvidiaN5500 | RedfishDiscovery |
+| smc | gb200 | SmcNvl | RedfishDiscovery | RedfishDiscovery |
+| smc | gb300 | SmcGb300 | RedfishDiscovery | RedfishDiscovery |
+| wistron | gb200 | Wistron | RedfishDiscovery | RedfishDiscovery |
+| wistron | gb300 | WistronGb300 | NvidiaN5500 | DeltaPowerShelfGb300 |
+| wiwynn | gb200 | WiwynnNvl | RedfishDiscovery | RedfishDiscovery |
+| wiwynn | gb300 | WiwynnNvl | RedfishDiscovery | RedfishDiscovery |
 
 The three original hardware environments are unavailable. Reuse saved snapshots,
 NVOS and control records offline to regress exact requests, complete readings,

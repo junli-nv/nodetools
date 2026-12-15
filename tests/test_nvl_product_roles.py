@@ -71,3 +71,133 @@ def test_powershelf_implementations_and_layouts_are_independent():
         assert left.DeltaPowerShelfGb300 is not right.DeltaPowerShelfGb300
         assert left.DELTA_GB300_TEMP is not right.DELTA_GB300_TEMP
         assert left.resolve("delta") is not right.resolve("delta")
+
+
+def configured_host(owner, generation, role, **options):
+    from inventory_fixtures import DEFAULTS
+    from nodetools_runtime.inventory import Inventory
+    settings = dict(oem=owner, platform=generation, role=role, **options)
+    text = DEFAULTS + "[rack]\nfixture-01 host=192.0.2.1\n[rack:vars]\n"
+    return Inventory.from_text(text + "".join(f"{k}={v}\n" for k, v in settings.items())).get("fixture-01")
+
+
+@pytest.mark.parametrize("owner,record", [
+    pytest.param(owner, r, id=owner + "-" + r["id"])
+    for r in RECORDS if r["configuration"].get("generation") == "gb300"
+    for owner in {"smc": ["smc"], "wistron": ["wistron"], "delta": ["wistron"],
+                  "nvidia": ["wistron", "nvidia"]}.get(r["configuration"]["oem"], [])
+])
+def test_inventory_replays_exact_requests(owner, record, monkeypatch):
+    runner, _, transport = prepare(record, monkeypatch)
+    config = record["configuration"]
+    options = {k: v for k, v in config.items() if k.endswith("_backend")}
+    host = configured_host(owner, "gb300", config["role"], **options)
+    result = runner._one(host)
+    assert result["error"] is None, result
+    assert len(result.get("readings", result.get("lines", []))) == record["expected_rows"]
+    assert transport.requests == record["direct_requests"]
+
+
+@pytest.mark.parametrize("owner", ["smc", "lenovo"])
+@pytest.mark.parametrize("supplier", ["delta", "liteon", "flex", "megmeet"])
+def test_detected_shelf_stays_in_product(owner, supplier):
+    device = model.Device(configured_host(owner, "gb300", "powershelf"))
+    assert oem.for_device(device) is oem._DISCOVERED_INFRA
+    device.identity = {"manufacturer": supplier}
+    shelf = oem.VENDORS[owner]["nvl"]["gb300"]["powershelf"]
+    assert oem.for_device(device) is shelf.resolve(supplier)
+    previous = model.Device(configured_host(owner, "gb200", "powershelf"))
+    previous.identity = device.identity
+    assert oem.for_device(previous) is oem._DISCOVERED_INFRA
+
+
+@pytest.mark.parametrize("owner,role,identity", [
+    ("wistron", "powershelf", {"manufacturer": "Lite-On"}),
+    ("wistron", "nvswitch", {"manufacturer": "Delta Electronics"}),
+    ("lenovo", "powershelf", {"manufacturer": "Flex", "vendor": "Megmeet"}),
+    ("smc", "compute", {"model": "GB200"}),
+    ("smc", "nvswitch", {"model": "GB200"}),
+    ("smc", "powershelf", {"model": "GB200"}),
+])
+def test_inventory_conflict_rejected_before_io(owner, role, identity):
+    device = model.Device(configured_host(owner, "gb300", role))
+    device.identity = identity
+    with pytest.raises(CapUnsupported, match="conflicting"):
+        oem.for_device(device)
+
+
+def test_compute_conflicting_manufacturer():
+    device = model.Device(configured_host("smc", "gb300", "compute"))
+    device.identity = {"manufacturer": "Dell", "model": "GB300"}
+    with pytest.raises(CapUnsupported, match="conflicting compute"):
+        oem.for_device(device)
+
+
+@pytest.mark.parametrize("owner", ["smc", "lenovo", "wistron", "nvidia"])
+def test_switch_model_conflict(owner):
+    device = model.Device(configured_host(owner, "gb300", "nvswitch"))
+    if owner in ("smc", "lenovo"):
+        device.identity = {"manufacturer": "NVIDIA"}
+        assert oem.for_device(device) is oem._DISCOVERED_INFRA
+    device.identity = {"model": "N5500_LD"}
+    assert type(oem.for_device(device)).__name__ == "NvidiaN5500"
+    device.identity = {"model": "N5200"}
+    with pytest.raises(CapUnsupported, match="conflicting switch"):
+        oem.for_device(device)
+
+
+@pytest.mark.parametrize("owner", sorted(v for v, data in oem.VENDORS.items() if data["nvl"]))
+@pytest.mark.parametrize("generation", ["gb200", "gb300"])
+def test_product_matrix(owner, generation):
+    for role in ("compute", "nvswitch", "powershelf"):
+        device = model.Device(configured_host(owner, generation, role))
+        selected = oem.for_device(device)
+        entry, scope = oem.nvl_registration(oem.VENDORS, owner, generation, role)
+        if scope == "product-component":
+            supplier = getattr(entry, "certified_supplier", None)
+            expected = entry.resolve(supplier) if supplier else oem._DISCOVERED_INFRA
+        elif entry is None:
+            expected = oem._NVL_COMPUTE if role == "compute" else oem._DISCOVERED_INFRA
+        else:
+            expected = entry
+        assert selected is expected, (owner, generation, role)
+        assert ("gb300" if generation == "gb200" else "gb200") not in type(selected).__module__
+
+
+@pytest.mark.parametrize("owner", ["smc", "lenovo"])
+@pytest.mark.parametrize("record", [
+    r for r in COMPONENT_RECORDS if r["capability"] == "temp"
+], ids=lambda r: r["id"])
+def test_observed_component_through_runner(owner, record, monkeypatch):
+    from nodetools_runtime import runtime
+
+    runner, _, transport = prepare(record, monkeypatch)
+    config = record["configuration"]
+    options = {k: v for k, v in config.items() if k.endswith("_backend")}
+    host = configured_host(owner, "gb300", config["role"], **options)
+    observed = {"manufacturer": config["oem"]}
+    if config["role"] == "nvswitch":
+        observed["model"] = "N5500_LD"
+
+    def load(device):
+        device.identity = observed
+
+    monkeypatch.setattr(runtime.scan, "load", load)
+    result = runner._one(host)
+    assert result["error"] is None, result
+    assert len(result["readings"]) == record["expected_rows"]
+    assert transport.requests == record["direct_requests"]
+
+
+def test_conflicting_shelf_stops_before_sensor_requests(monkeypatch):
+    from nodetools_runtime import runtime
+
+    record = next(r for r in COMPONENT_RECORDS if r["configuration"]["oem"] == "delta"
+                  and r["capability"] == "temp")
+    runner, _, transport = prepare(record, monkeypatch)
+    host = configured_host("wistron", "gb300", "powershelf")
+    runner.options.no_cache = True
+    monkeypatch.setattr(runtime.scan, "read_identity", lambda *args: {"manufacturer": "Lite-On"})
+    result = runner._one(host)
+    assert "conflicting component" in result["error"]
+    assert not transport.requests
