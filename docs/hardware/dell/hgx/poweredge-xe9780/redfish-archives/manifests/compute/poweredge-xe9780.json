@@ -36,7 +36,7 @@
           "nodebootorder": 3,
           "nodenetboot": 2,
           "nodemacs": 4,
-          "nodebios": 24,
+          "nodebios": 30,
           "nodebios/pending": 1,
           "nodevm": 2,
           "nodebmc/info": 4,
@@ -170,7 +170,7 @@
           },
           "nodebios": {
             "case": "nodebios",
-            "rows": 24
+            "rows": 30
           },
           "nodebios/pending": {
             "case": "nodebios/pending",

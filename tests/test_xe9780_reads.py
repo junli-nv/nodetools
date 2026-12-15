@@ -196,6 +196,22 @@ def test_policy_missing_member(policy_device):
         p.read(policy_device)
 
 
+def test_bios_groups(policy_device):
+    get = policy_device.redfish.get.side_effect
+    attrs = get(dell.BIOS)["Attributes"]
+    registry = get(dell.BIOS + "/BiosRegistry")["RegistryEntries"]["Attributes"]
+    for key, value in (("BootMode", "Uefi"), ("SetBootOrderFqdd1", "")):
+        attrs[key] = value
+        registry.append(dict(AttributeName=key, MenuPath="./BootSettingsRef", Hidden=False, ReadOnly=True))
+    rows = dell.XE9780().bios(policy_device, None)
+    assert policy_device.redfish.get.call_count == 2
+    for group, key in (("SysProfileSettings", "SysProfile"), ("ProcSettings", "SubNumaCluster"),
+                       ("MemSettings", "NodeInterleave"), ("BootSettings", "BootMode")):
+        assert any(row.endswith(f"#{group}]") for row in rows)
+        assert any(f"{key}=" in row for row in rows)
+    assert not any("SetBootOrder" in row and row.endswith("=") for row in rows)
+
+
 def test_dell_preset(policy_device):
     from nodetools_runtime.oem.vendors.dell import bios
     d = policy_device

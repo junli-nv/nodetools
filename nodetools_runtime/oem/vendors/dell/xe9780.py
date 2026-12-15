@@ -282,18 +282,29 @@ class XE9780(Dell):
         data = device.redfish.get(BIOS) or {}
         reg = device.redfish.get(BIOS + "/BiosRegistry") or {}
         attrs = data.get("Attributes") or {}
-        fields = [r for r in (reg.get("RegistryEntries") or {}).get("Attributes", [])
-                  if r.get("MenuPath") == "./SysProfileSettingsRef"
-                  and r.get("Hidden") is False and r.get("AttributeName") in attrs]
-        flags = {r["AttributeName"]: r.get("ReadOnly") for r in fields}
+        groups = {name: {} for name in ("SysProfileSettings", "ProcSettings", "MemSettings", "BootSettings")}
+        paths = {f"./{name}Ref": fields for name, fields in groups.items()}
+        for row in (reg.get("RegistryEntries") or {}).get("Attributes", []):
+            fields = paths.get(row.get("MenuPath"))
+            key = row.get("AttributeName")
+            if fields is None or row.get("Hidden") is not False or key not in attrs:
+                continue
+            if key in fields or type(row.get("ReadOnly")) is not bool or attrs[key] is None:
+                return super().bios(device, action)
+            if key.startswith("SetBootOrder") and attrs[key] == "":
+                continue
+            fields[key] = row["ReadOnly"]
         if (data.get("@odata.id") != BIOS or not reg.get("Id")
-                or data.get("AttributeRegistry") != reg["Id"] or set(flags) != set(PROFILE)
-                or len(fields) != len(PROFILE)
-                or any(type(flags[k]) is not bool or attrs[k] is None for k in PROFILE)):
+                or data.get("AttributeRegistry") != reg["Id"]
+                or set(groups["SysProfileSettings"]) != set(PROFILE)):
             return super().bios(device, action)
-        lines = ["[Key BIOS.Setup.1-1#SysProfileSettings]"]
-        for key in PROFILE:
-            lines.append(("#" if flags[key] else "") + f"{key}={attrs[key]}")
+        lines = []
+        for name, fields in groups.items():
+            if not fields:
+                continue
+            lines.append(f"[Key BIOS.Setup.1-1#{name}]")
+            for key in PROFILE if name == "SysProfileSettings" else sorted(fields):
+                lines.append(("#" if fields[key] else "") + f"{key}={attrs[key]}")
         return [self._label(device, line) for line in lines]
 
     def macs(self, device, action):

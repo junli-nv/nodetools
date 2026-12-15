@@ -89,7 +89,7 @@ BIOS SerialComm=Off、SerialPortAddress=Com1、FailSafeBaud=115200。核对 Linu
 ## BIOS 和 UEFI 只读验收
 
 2026-12-15，单台 XE9780，Xeon 6767P，BIOS 1.9.16，BiosAttributeRegistry.v1_0_3。
-nodebios 默认输出与 RACADM SysProfileSettings 的 23 个属性及只读标记一致，标题分隔符不同。
+nodebios 默认显示 SysProfileSettings（保留原 23 项）、ProcSettings（含 SubNumaCluster）、MemSettings 和 BootSettings 的可见直属属性。`#` 表示只读，空的 SetBootOrder 槽位省略。使用原有 BIOS 和 BiosRegistry 两次查询。
 当前 552 个属性，Settings 无暂存值。RACADM 队列中 4 个 BIOS 配置作业和 1 个 BIOS 更新作业均已完成。
 
 - `nodebios NODE base --dry-run` 和 `nodebios NODE opt --dry-run` 各 7 GET。两者仅建议将 SubNumaCluster 从 Enabled 调为 Disabled。ProcVirtualization 已关闭，SysProfile 已为 PerfOptimized。
