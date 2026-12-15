@@ -13,6 +13,7 @@
 
 以下是 nodetools_runtime/oem/vendors/ 下的示意路径。文件按实际差异创建。
 
+    hpe/generic/
     dell/hgx/
       bios.py  boot.py  fan.py  power.py  racadm.py
       models/xe9780.py
@@ -22,17 +23,27 @@
 
 HGX 从厂商通用实现开始，仅覆盖型号差异。NVL 先选整机厂商和机型，再选角色。
 例如只调整 SMC GB300 的 PowerShelf 时，验证 GB200 和另外两个角色仍沿用原行为。
-允许局部重复，避免为消除重复引入跨代继承。PowerShelf 供应商在对应机型内部识别，同代可有不同供应商。
+允许局部重复，避免为消除重复引入跨代继承。PowerShelf 按整机厂商、机型和角色直接使用已认证的配套实现。正常查询不额外探测供应商。认证记录包含组件供应商、型号、固件和接口。若实测出现不同配套，在对应机型内部处理。证据不全或身份冲突时禁止专用控制。
+
+## HGX 通用操作与性能验收
+
+给定 `oem=dell` 和 `platform=hgx`，直接选择 Dell HGX 实现。同组允许不同型号。日常操作无需填写 `system_model`，也无需预先查询服务器型号、CPU 或 GPU 代际。仅在确有差异时采用型号覆盖，显式禁用的动作不得退回通用实现。
+
+- 不新增硬件身份缓存、批量 discover 命令或预热步骤。已有缓存与 `--no-cache` 保持原有语义。正常路径在空缓存下也能工作。
+- 读取优先使用已验证的厂商端点。只有请求所需的资源缺失或校验失败时才在该能力范围内发现资源。尊重用户显式选择的资源 ID。
+- BIOS 通用预设优先复用本次读取的 Attributes。核对厂商语义、目标允许值、可写性和依赖条件，跳过已符合项。以 Dell 的 SysProfile、SubNumaCluster 和 ProcVirtualization 为例，迁移前逐项核实适用范围，属性同名不足以证明兼容。
+- 仅在具体操作需要时补查必要信息。保留现有机型、处理器、固件和目标身份保护，已有专用预设未经验证不得放宽。无法确认适用性时停止写入并说明原因。
+- 用模拟传输从 runtime.Runner 验证单节点和多节点的实际请求序列。空缓存且仅配置厂商、平台和基本连接信息时，通用查询每台额外身份探测为零。分别测试型号差异、预设无变化、目标值不可用和身份冲突，后三种情况不得产生写请求。
 
 ## 七阶段清单
 
 每项完成后记录提交号、测试结果与未覆盖范围。有实机证据时链接对应记录。每阶段独立提交，保留可回退边界。
 
 - [ ] 1. 新旧功能对照。逐项核对旧 tools/hc/nodetools 顶层入口、oem/ 下脚本、公共函数和新版实际调用链，包含依赖安装。每个动作分别标记等价、差异、缺失、明确不支持或待验证。先核对样本，再核对实现。
-- [ ] 2. Inventory。实现下方导入与示例计划。分别解析默认配置和注释中的独立场景，检查分组选择、凭据继承、角色和最终适配器。重复导入应无变化。
-- [ ] 3. 分派。集中处理历史别名与配置兼容。覆盖 HGX 无代际、精确型号、显式禁用、NVL 两代三角色和未知设备。核对正常读取的请求路径、次数与回退。
-- [ ] 4. HGX。按第一阶段清单逐厂商整理，包括 Dell RACADM。验证型号覆盖、同厂其他型号和其他厂商，确认 Dell NVL 无 RACADM 依赖。
-- [ ] 5. NVL。逐整机厂商和机型核对三角色，标明未支持项。测试不同组件供应商、身份冲突和跨代隔离。保留旧配置的目标选择。
+- [ ] 2. Inventory。实现下方导入与示例计划。解析完整示例及裁剪后的单厂商配置，检查分组选择、凭据继承、角色和最终适配器。重复导入应无变化。
+- [ ] 3. 分派。验证空缓存下的厂商直达路径和必要的安全检查。覆盖 HGX 无代际、精确型号、显式禁用、NVL 两代三角色和未知设备。核对正常读取的请求路径、次数与回退。
+- [ ] 4. Generic 与 HGX。按第一阶段清单逐厂商整理，包括 Dell RACADM。验证型号覆盖、同厂其他型号和其他厂商，确认 Dell NVL 无 RACADM 依赖。
+- [ ] 5. NVL。逐整机厂商和机型核对三角色，标明未支持项。测试不同组件供应商、身份冲突和跨代隔离。验证迁移后的实际目标，旧字段必须报错。
 - [ ] 6. 公共代码。逐项迁出 GBXX 默认业务和厂商特判，删除已无调用的注册和回退。对比迁移前后的命令、输出、错误和请求。未支持的控制动作零写入。
 - [ ] 7. 验收。运行全套测试、样本回放和示例检查，更新双语文档与[支持目录](SUPPORTED_PLATFORMS.md)。按[检查表](NEW-MODEL-CHECKLIST.md)逐机型核验，包含 nodeconsole。实机缺口单列，不能用离线通过代替。
 
@@ -49,14 +60,37 @@ HGX 从厂商通用实现开始，仅覆盖型号差异。NVL 先选整机厂商
 
 ## Inventory 迁移目标
 
-保留 host=、组变量、节点覆盖和旧导入命令。主机行通常只列名称和 BMC 地址。组内共用凭据，独立 IPMI 账号可覆盖。
-导入 hosts.list 时区分厂商、平台和角色，无法确定时明确报告。解析 passwd.sh 中支持的赋值，不执行脚本。保留人工设置，报告冲突，避免重复主机。
-旧 NVL 配置保留 product_vendor 表示整机、oem 表示组件的含义。新简写由整机 OEM、平台、机型和角色定位，组件身份由适配器核实。两种写法须验证指向相同设备，遇到歧义停止写入。
+主机行只需名称和 `host=` 地址。参数优先级为单机、分组、全局。分组和主机名用于组织与选择，不能要求名称中包含厂商、角色或代际。无需重复列出角色清单，保留业务组和 POD 选择。
+
+    [all:vars]
+    bmc_username=root
+    bmc_password=CHANGE_ME
+    ipmi_bmc_username=root
+    ipmi_bmc_password=CHANGE_ME
+
+即使两套凭据相同也显式提供四项。统一解析、生成、导入、认证调用、帮助和测试，不保留 `bmc_user` 别名。切换前检查旧键并提示人工改名，禁止静默忽略或自动改写现场配置。
+### 导入规则
+
+以下为迁移后的命令格式。每批必须提供 --oem 和 --platform，混合环境分批导入。
+
+    ./nodetools inventory import hosts.list passwd.sh --oem dell --platform hgx
+    ./nodetools inventory import hosts.list passwd.sh --oem hpe --platform generic
+    ./nodetools inventory import hosts.list passwd.sh --oem smc --platform gb300
+
+- hosts.list 仅接受三列，依次为设备标签、主机名、BMC 地址。已知厂商标签对应 compute，须与指定 OEM 一致。PhysicalNode、Switch、PowerShelf 分别映射 compute、nvswitch、powershelf。
+- 缺少必填参数、标签未知、厂商冲突、角色与平台不匹配或列数错误时明确报错。不从主机名猜测，不访问 BMC。
+- 只解析 passwd.sh 的四个认证赋值，原样导入，不执行脚本。保留人工设置，报告已有地址或配置冲突。测试重复导入无变化，错误信息不输出密码。
 
 ### 单一示例
 
-只维护 [inventory.example.ini](../inventory.example.ini)。默认启用最小 HGX 配置。用独立注释块展示 NVL 三角色和混合分组，标明如何替换默认段。注释列出支持的 OEM 和平台，高级覆盖放入 README。使用文档地址和占位凭据。
+只维护 [inventory.example.ini](../inventory.example.ini)。三类分组同时生效，单厂商环境直接裁剪。使用文档地址和占位密码，高级资源覆盖放入 README。区分样本、历史验证和逐能力认证。
 
-- HGX 使用 `platform=hgx`，通常无需代际。
-- NVL 使用 `platform=gb200` 或 `platform=gb300`，无需重复填写 generation。保留 `platform=nvl` 配合对应 generation 的旧写法。
-- 分别测试简写与旧写法的平台、代际、角色和最终适配器。保留原有厂商覆盖测试，避免把测试矩阵塞进用户示例。显式代际冲突时报告错误，禁止静默切换机型。
+| 平台 | 示例范围 | 选择规则 |
+| --- | --- | --- |
+| `generic` | HPE DL380 Gen11、DL325 Gen10 Plus | 默认 compute，按厂商实现，型号按需覆盖 |
+| `hgx` | Dell XE9780、SMC SYS-822GS-NBRT 和 NB3RT、Aivres 与 KAYTUS KR9288-X3 | 默认 compute，同厂不同型号可同组 |
+| `gb200`、`gb300` | 已有三角色历史记录的 SMC、Wistron、Lenovo GB300 | 每家分别指定 compute、nvswitch、powershelf。GB200 单独测试，不借用 GB300 认证 |
+
+NVL 示例按 `smc_nvl_compute`、`smc_nvl_nvswitch`、`smc_nvl_powershelf` 命名。简写由 `oem` 表示整机，`platform` 指定机型，`role` 指定角色。示例须在每组或其继承范围内明确填写整机厂商和平台。
+每台设备必须有生效的 `oem` 和 `platform`，允许从全局或分组继承。平台取 `generic`、`hgx`、`gb200`、`gb300`。NVL 须明确 `role`。
+移除 inventory 的 `generation` 和 `product_vendor`，不保留兼容分支。旧 `platform=nvl` 须改为实际机型，原整机厂商填入 `oem`。内部认证记录仍保留代际与组件信息。测试缺失字段、旧键拒绝和各厂商的目标选择。
