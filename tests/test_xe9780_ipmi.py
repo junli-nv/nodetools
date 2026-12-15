@@ -173,3 +173,45 @@ def test_host_manager_reads_only(sample):
     d.redfish.patch.assert_not_called()
     d.redfish.post.assert_not_called()
     d.ipmi.run.assert_not_called()
+
+
+@pytest.mark.parametrize("current", [True, False])
+def test_enable_also_enables_sol(sample, current):
+    d, data = sample
+    attrs = data[A]["Attributes"]
+    sol = "IPMISOL.1.Enable"
+    attrs[sol] = "Disabled"
+    attrs[KEY] = "Enabled" if current else "Disabled"
+    data[N]["IPMI"]["ProtocolEnabled"] = current
+
+    def patch(uri, body):
+        attrs.update(body["Attributes"])
+        data[N]["IPMI"]["ProtocolEnabled"] = True
+        return 200, {}
+
+    d.redfish.patch.side_effect = patch
+    assert management.bmc(d, "ipmi", "enable")[1] == "SOL Enabled (updated)"
+    assert management.bmc(d, "ipmi", "enable")[1] == "SOL Enabled (unchanged)"
+    changes = {sol: "Enabled"}
+    if not current:
+        changes[KEY] = "Enabled"
+    d.redfish.patch.assert_called_once_with(A, {"Attributes": changes})
+
+
+@pytest.mark.parametrize("failure", ["missing", "unchanged", "privilege"])
+def test_sol_guards(sample, failure):
+    d, data = sample
+    attrs = data[A]["Attributes"]
+    attrs["IPMISOL.1.Enable"] = None if failure == "missing" else "Disabled"
+
+    def patch(uri, body):
+        if failure == "privilege":
+            attrs.update(body["Attributes"])
+            attrs["IPMISOL.1.MinPrivilege"] = "Operator"
+        return 200, {}
+
+    d.redfish.patch.side_effect = patch
+    with pytest.raises(CapUnsupported if failure == "missing" else TransportError, match="SOL"):
+        management.bmc(d, "ipmi", "enable")
+    if failure == "missing":
+        d.redfish.patch.assert_not_called()

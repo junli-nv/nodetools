@@ -97,3 +97,5 @@ nodebios 默认显示 SysProfileSettings（保留原 23 项）、ProcSettings（
 - `nodebootorder NODE` 与 RACADM UefiBootSeq、当前和待生效 BootOrder 一致。BOSS Ubuntu 首位，随后为 BF3 两个 IPv4 PXE 端口。未启用启动覆盖。
 - `nodenetboot NODE list` 查询端口，使用返回的实际值执行 `nodenetboot NODE prefer --slot SLOT --port PORT --dry-run`。两个端口分别预览各 12 GET。匹配项移到首位，未选项相对顺序不变。XE9780 拒绝实际写入。
 - 预览前后当前和暂存的 BIOS 属性、Boot 对象均未改变。未暂存、创建任务、改序或重启，实际激活及启动结果未验证。
+
+`nodebmc NODE ipmi --set enable` 同时开启 IPMI over LAN 和 SOL。即使 IPMI 已开启也会补开 SOL，分别报告结果，保留权限和波特率。`--set disable` 仅关闭 IPMI over LAN。

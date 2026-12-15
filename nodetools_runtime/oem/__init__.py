@@ -119,6 +119,15 @@ from .product_roles import register_product_roles, for_product_component
 register_product_roles(VENDORS)
 
 
+_SSH_CONSOLES = {"dell-xe9780": xe9780.ssh_console}
+
+
+def ssh_console(host, user, port, address):
+    handler = _SSH_CONSOLES.get(host.vars.get("sol_ssh_profile"))
+    if handler:
+        return handler(host, user, port, address)
+
+
 def identity_member(vendor, members):
     return xe9780.identity_member(members) if vendor == "Dell" else members[0]
 

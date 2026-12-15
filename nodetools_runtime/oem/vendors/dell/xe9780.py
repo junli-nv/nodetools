@@ -29,6 +29,13 @@ def direct_identity(redfish):
                     model=host["Model"], bios=host["BiosVersion"])
 
 
+def ssh_console(host, user, port, address):
+    v = host.vars
+    if (address == host.address and port == 22 and user and user == v.get("bmc_user")
+            and v.get("bmc_password")):
+        return "console com2", v["bmc_password"]
+
+
 def host_manager_candidate(controllers):
     base = "/redfish/v1/Managers/"
     if set(controllers) != {base + "iDRAC.Embedded.1", base + "HGX_BMC_0"}:

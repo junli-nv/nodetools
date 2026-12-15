@@ -356,6 +356,8 @@ Wistron GB300 的 `nodebios pending` 读取 BIOS 公布的 `SettingsObject`。`n
 
 `nodeconsole HGX390` 默认走 IPMI SOL。BMC 提供 SSH 串口时，用 `nodeconsole HGX390 --ssh`。SSH 默认连 BMC 地址的 22 端口。可在 inventory 里设置 `sol_ssh_host`、`sol_ssh_port`、`sol_ssh_user` 和设备要求的 `sol_ssh_command`。没有入口命令时，直接进入设备提供的 SSH 会话。SSH 认证由 OpenSSH 处理。SSH 会话正常退出时直接断开。配合 `--console` 时，日志只记录输出。
 
+Dell XE9780 使用 `nodeconsole NODE --ssh --console` 自动进入 iDRAC 串口。默认 BMC 地址、账号和端口 22 下，仅对库存中标有 `sol_ssh_profile=dell-xe9780` 的主机或组生效，借助 `sshpass` 使用库存密码执行 `console com2`。自定义入口命令优先。单用 `--ssh` 保留普通 SSH 会话。
+
 以 Supermicro HGX609 为例，运行 `nodeconsole HGX609 --ssh --console`，在 ATEN SMASH-CLP 的 `->` 提示符输入 `start /system1/sol1` 打开串口。按 `Ctrl-]` 断开。
 
 Aivres HGX390 实测 SSH 登录进入 BMC 的管理命令行，内置帮助未列出串口入口。该节点的 IPMI SOL 配置已启用，可用默认 IPMI 后端 `nodeconsole HGX390`。

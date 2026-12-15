@@ -29,6 +29,8 @@
   },
   "/redfish/v1/Managers/iDRAC.Embedded.1/Oem/Dell/DellAttributes/iDRAC.Embedded.1": {
     "Attributes": {
+      "IPMISOL.1.Enable": "Enabled",
+      "IPMISOL.1.MinPrivilege": "Administrator",
       "IPMILan.1.Enable": "Enabled",
       "IPMILan.1.PrivLimit": "Administrator"
     }

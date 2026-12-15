@@ -21,6 +21,7 @@ import pty
 import re
 import select
 import signal
+import shutil
 import subprocess
 import sys
 import termios
@@ -250,7 +251,7 @@ def _reap(pid, fd):
             time.sleep(0.05)
 
 
-def ssh_argv(host, options):
+def _ssh_session(host, options, *, interactive=False):
     address = host.vars.get("sol_ssh_host") or host.address
     user = options.user or host.vars.get("sol_ssh_user") or host.vars.get("bmc_user")
     try:
@@ -264,10 +265,23 @@ def ssh_argv(host, options):
         argv += ["-l", user]
     argv += ["--", address]
     command = host.vars.get("sol_ssh_command")
+    password = None
+    if interactive and not command and host.vars.get("sol_ssh_profile"):
+        from . import oem
+        command, password = oem.ssh_console(host, user, port, address) or (None, None)
+    if password:
+        if not shutil.which("sshpass"):
+            raise NodetoolsError("automatic SSH login requires sshpass")
+        argv[1:1] = ["-o", "NumberOfPasswordPrompts=2",
+                     "-o", "PreferredAuthentications=keyboard-interactive,password"]
     if command:
         argv.append(command)
     debug(options.debug, "nodeconsole", f"{host.name}: SSH SOL {address}:{port}")
-    return argv
+    return argv, password
+
+
+def ssh_argv(host, options):
+    return _ssh_session(host, options)[0]
 
 
 def open_ssh(host, options):
@@ -279,12 +293,24 @@ def open_ssh(host, options):
         return 130
 
 
+def _password_argv(argv, password):
+    # Called only in the forked PTY child, with a fresh pipe per connection.
+    secret = (password + "\n").encode()
+    if len(secret) > 4096 or "\n" in password or "\r" in password:
+        raise OSError(errno.EINVAL, "invalid SSH password format")
+    reader, writer = os.pipe()
+    with os.fdopen(writer, "wb") as stream:
+        stream.write(secret)
+    os.set_inheritable(reader, True)
+    return ["sshpass", "-d", str(reader), *argv]
+
+
 def attach(host, options, *, ssh=False):
     """Enhanced ``--console``: pty-backed SOL with logging and reconnect."""
     if not (sys.stdin.isatty() and sys.stdout.isatty()):
         print("nodeconsole: --console requires a terminal", file=sys.stderr)
         return 2
-    command = ssh_argv(host, options) if ssh else None
+    command, password = _ssh_session(host, options, interactive=True) if ssh else (None, None)
     device = None if ssh else build_device(host, options, apply_deadline=False, load_profile=False)
     log = None
     try:
@@ -318,6 +344,8 @@ def attach(host, options, *, ssh=False):
             pid, fd = pty.fork()
             if pid == 0:  # child: exec the console client on the pty
                 try:
+                    if password:
+                        argv = _password_argv(argv, password)
                     os.execvpe(argv[0], argv, env)
                 except OSError as exc:
                     print(f"nodeconsole: cannot start {argv[0]}: {exc.strerror}", file=sys.stderr, flush=True)
@@ -331,6 +359,9 @@ def attach(host, options, *, ssh=False):
                     os.close(fd)
             if outcome == "detached" or (ssh and status == 0):
                 return 0
+            if password and status in (5, 6, 7, 127):
+                print(f"nodeconsole: SSH failed (exit {status})", file=sys.stderr)
+                return 1
             if attempt >= attempts:
                 break
         print("nodeconsole: SOL reconnect attempts exhausted", file=sys.stderr)

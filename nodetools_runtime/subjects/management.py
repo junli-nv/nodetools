@@ -97,13 +97,14 @@ def ipmi_lan(device, value):
     device.identity = {"manufacturer": data.get("Manufacturer"), "model": data.get("Model")}
     enabled = value == "enable"
     adapter = oem.for_device(device)
-    adapter.set_ipmi_lan(device, path, current, enabled)
+    detail = adapter.set_ipmi_lan(device, path, current, enabled)
     if ipmi_state(device, mode="ipmi-write") != (path, enabled):
         raise TransportError("IPMI over LAN state not confirmed, check nodebmc ipmi")
     if enabled:
         device.ipmi.power("status")
-    return ["IPMI over LAN {} ({})".format(
-        "Enabled" if enabled else "Disabled", "unchanged" if current == enabled else "updated")]
+    status = "IPMI over LAN {} ({})".format(
+        "Enabled" if enabled else "Disabled", "unchanged" if current == enabled else "updated")
+    return [status, detail] if detail else [status]
 
 
 def bmc(device, action, value=None):

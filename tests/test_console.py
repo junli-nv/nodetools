@@ -250,3 +250,32 @@ def test_console_exit_and_output_only_log(backend, ssh_status, expected_attempts
             os.close(slave)
     assert "fixture-secret" not in log.read_text()
     assert not fake.with_suffix(".deactivated").exists()
+
+
+def test_xe9780_ssh_console(monkeypatch):
+    import os
+    from unittest.mock import Mock
+
+    host = Host("x", "192.0.2.9", {"bmc_user": "root", "bmc_password": "fixture-secret"}, ["compute"])
+    opts = types.SimpleNamespace(user=None, timeout=10, debug=False)
+    monkeypatch.setattr(console, "build_device", Mock(side_effect=AssertionError("unexpected discovery")))
+    plain = console.ssh_argv(host, opts)
+    assert console._ssh_session(host, opts, interactive=True) == (plain, None)
+    host.vars["sol_ssh_profile"] = "other"
+    assert console._ssh_session(host, opts, interactive=True) == (plain, None)
+    host.vars["sol_ssh_profile"] = "dell-xe9780"
+    assert console.ssh_argv(host, opts) == plain
+    monkeypatch.setattr(console.shutil, "which", lambda name: "/usr/bin/sshpass")
+    argv, password = console._ssh_session(host, opts, interactive=True)
+    assert argv[-1] == "console com2"
+    wrapped = console._password_argv(argv, password)
+    assert "fixture-secret" not in str(wrapped)
+    with os.fdopen(int(wrapped[2]), "rb") as pipe:
+        assert pipe.read() == b"fixture-secret\n"
+    for key, value in (("sol_ssh_host", "192.0.2.8"), ("sol_ssh_port", "2222"),
+                       ("sol_ssh_command", "custom"), ("sol_ssh_user", "other")):
+        host.vars[key] = value
+        assert console._ssh_session(host, opts, interactive=True)[1] is None
+        del host.vars[key]
+    del host.vars["bmc_password"]
+    assert console._ssh_session(host, opts, interactive=True) == (console.ssh_argv(host, opts), None)

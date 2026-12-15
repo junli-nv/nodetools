@@ -387,6 +387,8 @@ Compute acceptance (CAP-CONSOLE) requires a real host serial prompt or output an
 
 `nodeconsole HGX390` uses IPMI SOL by default. Use `nodeconsole HGX390 --ssh` for a BMC with SSH serial access. SSH connects to the BMC address on port 22 by default. Inventory may set `sol_ssh_host`, `sol_ssh_port`, `sol_ssh_user` and the vendor's `sol_ssh_command`. OpenSSH handles authentication. A normal SSH exit ends the session. With `--console`, the SSH log records output only.
 
+On Dell XE9780, `nodeconsole NODE --ssh --console` requires `sol_ssh_profile=dell-xe9780` on the inventory host or group and runs `console com2` using `sshpass` and the inventory password for the default BMC address, account and port 22. An explicit console command takes precedence. Use `--ssh` alone for a normal SSH session.
+
 On the tested Supermicro HGX609, run `nodeconsole HGX609 --ssh --console`. At the ATEN SMASH-CLP `->` prompt, enter `start /system1/sol1` to open SOL. Press `Ctrl-]` to detach.
 
 On Aivres HGX390, SSH reached the BMC management shell, whose built-in help listed no SOL entry. IPMI reports SOL enabled on this node. Use the default IPMI backend with `nodeconsole HGX390`.

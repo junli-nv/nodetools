@@ -58,18 +58,29 @@ class Dell(Oem):
         before = read().copy()
         if before.get(key) != ("Enabled" if current else "Disabled") or not before.get(limit):
             raise CapUnsupported("inconsistent iDRAC IPMI state or missing privilege limit")
-        if current == enabled:
-            return
-        target = "Enabled" if enabled else "Disabled"
-        common.require_write_success(uri, device.redfish.patch(uri, {"Attributes": {key: target}}))
-        for _ in range(5):
-            time.sleep(1)
-            after = read()
-            if after.get(limit) != before[limit]:
-                raise TransportError("IPMI privilege limit changed or unavailable")
-            if after.get(key) == target:
-                return
-        raise TransportError("iDRAC did not confirm IPMI change")
+        sol = "IPMISOL.1.Enable"
+        targets = {key: "Enabled" if enabled else "Disabled"}
+        limits = [limit]
+        if enabled:
+            if before.get(sol) not in ("Enabled", "Disabled") or not before.get("IPMISOL.1.MinPrivilege"):
+                raise CapUnsupported("missing iDRAC SOL state or privilege limit")
+            targets[sol] = "Enabled"
+            limits.append("IPMISOL.1.MinPrivilege")
+        changes = {k: v for k, v in targets.items() if before[k] != v}
+        if changes:
+            common.require_write_success(uri, device.redfish.patch(uri, {"Attributes": changes}))
+            for _ in range(5):
+                time.sleep(1)
+                after = read()
+                if any(after.get(k) != before[k] for k in limits):
+                    raise TransportError("IPMI or SOL privilege limit changed or unavailable")
+                if all(after.get(k) == v for k, v in targets.items()):
+                    break
+            else:
+                missing = [k for k, v in targets.items() if after.get(k) != v]
+                raise TransportError("iDRAC did not confirm " + ", ".join(missing))
+        if enabled:
+            return "SOL Enabled (updated)" if sol in changes else "SOL Enabled (unchanged)"
 
     def fan_control(self, device, action):
         if action == "max":
