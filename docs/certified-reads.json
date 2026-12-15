@@ -2898,6 +2898,7 @@
     },
     {
       "id": "xe9780_hgx_macs",
+      "replay_without_model": "nodetools_runtime.oem.vendors.dell.hgx.Dell",
       "status": "verified",
       "model": "PowerEdge XE9780",
       "bmc_firmware": "1.30.60.52",
@@ -2929,6 +2930,7 @@
     },
     {
       "id": "xe9780_hgx_bios",
+      "replay_without_model": "nodetools_runtime.oem.vendors.dell.hgx.Dell",
       "status": "verified",
       "model": "PowerEdge XE9780",
       "bmc_firmware": "1.30.60.52",

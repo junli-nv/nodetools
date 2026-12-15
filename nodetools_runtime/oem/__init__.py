@@ -2,6 +2,7 @@
 
 from functools import partial
 from .. import model
+from ..errors import CapUnsupported
 from .vendors.kaytus import monitor as kaytus_monitor
 from .vendors.smc import monitor as smc_monitor
 from .vendors.smc.hgx import firmware as smc_firmware
@@ -153,11 +154,19 @@ def compute_host(systems):
 
 
 def hgx_read_adapter(device):
-    if (device.role != "compute" or model.platform_for(device) != "hgx"
-            or model.generation_for(device) != "b300"):
+    if device.role != "compute" or model.platform_for(device) != "hgx":
         return None
     product = (model.hardware_identity(device).get("model") or device.vars.get("system_model") or "")
-    return _HGX_READ_MODELS.get((model.odm_for(device), str(product).strip().upper()))
+    key = (model.odm_for(device), str(product).strip().upper())
+    if key not in _HGX_READ_MODELS:
+        return None
+    expected = model._MODEL_GENERATIONS.get(key)
+    if expected and model.generation_for(device) != expected:
+        return None
+    adapter = _HGX_READ_MODELS[key]
+    if adapter is None:
+        raise CapUnsupported(f"disabled HGX adapter for {key[0]} {key[1]}")
+    return adapter
 
 _DISCOVERED_INFRA = RedfishDiscovery()
 
@@ -196,9 +205,12 @@ def for_device(device, capability=None, *, configured_read=False):
         return _GENERIC_COMPUTE
     key = (platform, odm, device.role)
     generation = model.generation_for(device)
-    module = _PLATFORM_MODULES.get((*key, generation)) or _PLATFORM_MODULES.get((*key, None))
-    if module is not None:
-        return module
+    for variant in (generation, None):
+        if (*key, variant) in _PLATFORM_MODULES:
+            module = _PLATFORM_MODULES[(*key, variant)]
+            if module is None:
+                raise CapUnsupported(f"disabled adapter for {odm}/{generation}/{device.role}")
+            return module
     module = _ROLE_MODULES.get((odm, device.role))
     if module is not None:
         return module

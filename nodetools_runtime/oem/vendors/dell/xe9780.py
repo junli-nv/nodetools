@@ -1,5 +1,5 @@
 """PowerEdge XE9780 Redfish reads. HGX resources are optional."""
-from .hgx import Dell
+from .hgx import BIOS, PROFILE, Dell
 from . import activation, bios as preset, diagnostics, power_policy
 
 SYSTEM = "/redfish/v1/Systems/System.Embedded.1"
@@ -85,13 +85,6 @@ def summary(fetch, value, index):
     return inlet, power, gpu, speeds, [INLET, POWER, GPU, FANS, FANS]
 
 
-PROFILE = """UncoreFrequencyCompute CpuInterconnectBusLinkPower PowerLimit2
-PwrPerfSwitch ProcC1E CustomUncoreFrequencyIO PowerLimit1 MemPatrolScrub
-WorkloadConfiguration UncoreFrequencyIO MonitorMwait ProcTurboMode
-CustomUncoreFrequencyCompute EnergyPerformanceBias WorkloadProfile ProcPwrPerf
-PcieAspmL1 LatencyOptimizedMode SysProfile ProcCStates MemFrequency
-EnergyEfficientTurbo MemRefreshRate""".split()
-BIOS = SYSTEM + "/Bios"
 MACS = SYSTEM + "/EthernetInterfaces?$expand=*($levels=1)"
 
 
@@ -300,66 +293,12 @@ class XE9780(Dell):
         if device.vars.get("system_id", self.read_system_id) != self.read_system_id:
             from nodetools_runtime.errors import CapUnsupported
             raise CapUnsupported("XE9780 BIOS requires the host system")
-        if action:
-            return super().bios(device, action)
-        data = device.redfish.get(BIOS) or {}
-        reg = device.redfish.get(BIOS + "/BiosRegistry") or {}
-        attrs = data.get("Attributes") or {}
-        groups = {name: {} for name in ("SysProfileSettings", "ProcSettings", "MemSettings", "BootSettings")}
-        paths = {f"./{name}Ref": fields for name, fields in groups.items()}
-        for row in (reg.get("RegistryEntries") or {}).get("Attributes", []):
-            fields = paths.get(row.get("MenuPath"))
-            key = row.get("AttributeName")
-            if fields is None or row.get("Hidden") is not False or key not in attrs:
-                continue
-            if key in fields or type(row.get("ReadOnly")) is not bool or attrs[key] is None:
-                return super().bios(device, action)
-            if key.startswith("SetBootOrder") and attrs[key] == "":
-                continue
-            fields[key] = row["ReadOnly"]
-        if (data.get("@odata.id") != BIOS or not reg.get("Id")
-                or data.get("AttributeRegistry") != reg["Id"]
-                or set(groups["SysProfileSettings"]) != set(PROFILE)):
-            return super().bios(device, action)
-        lines = []
-        for name, fields in groups.items():
-            if not fields:
-                continue
-            lines.append(f"[Key BIOS.Setup.1-1#{name}]")
-            for key in PROFILE if name == "SysProfileSettings" else sorted(fields):
-                lines.append(("#" if fields[key] else "") + f"{key}={attrs[key]}")
-        return [self._label(device, line) for line in lines]
+        return super().bios(device, action)
 
-    def macs(self, device, action):
+    def _validate_ports(self, device, path, rows):
         import re
         from nodetools_runtime.errors import TransportError
         from nodetools_runtime.subjects import common
-        path = common.system_path(device, device.vars.get("system_id") or self.read_system_id)
-        base = path + "/EthernetInterfaces"
-
-        def valid(rows, count):
-            return (isinstance(rows, list) and len(rows) == count and count > 0
-                    and all(isinstance(r, dict) and r.get("Id") and r.get("UefiDevicePath")
-                            and r.get("@odata.id") == base + "/" + r["Id"]
-                            and re.fullmatch(r"(?:[0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}",
-                                             r.get("MACAddress") or "")
-                            and r["MACAddress"] != "00:00:00:00:00:00"
-                            and not int(r["MACAddress"][:2], 16) & 1 for r in rows)
-                    and len({r["Id"] for r in rows}) == count
-                    and len({r["MACAddress"].lower() for r in rows}) == count)
-
-        data = common.resource(device, base + "?$expand=*($levels=1)")
-        rows = data.get("Members")
-        if data.get("Members@odata.nextLink") or not valid(rows, data.get("Members@odata.count")):
-            listing = common.resource(device, base, required=True)
-            if listing.get("Members@odata.nextLink"):
-                raise TransportError("incomplete paged EthernetInterfaces")
-            ids = common.member_ids(listing)
-            if not all(p.startswith(base + "/") and "/" not in p[len(base)+1:] for p in ids):
-                raise TransportError("invalid EthernetInterface link")
-            rows = [common.resource(device, p, required=True) for p in ids]
-            if not valid(rows, listing.get("Members@odata.count")):
-                raise TransportError("incomplete or duplicate EthernetInterfaces")
         # Two complete dual-port adapters, in any slots.
         actual = {r["Id"] for r in rows}
         slots = {m[1] for ident in actual if (m := re.fullmatch(r"NIC\.Slot\.(\d+)-[12]-1", ident))}
@@ -384,8 +323,6 @@ class XE9780(Dell):
                         physical.append(str(port.get("Id")) + "-1")
             if len(physical) != len(rows) or set(physical) != actual:
                 raise TransportError("EthernetInterfaces do not match physical Ethernet ports")
-        return sorted(self._label(device, "\t".join(r[k] for k in
-                      ("Id", "MACAddress", "UefiDevicePath"))) for r in rows)
 
     @staticmethod
     def gpu_details(fetch, value):

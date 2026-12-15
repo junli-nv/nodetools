@@ -276,6 +276,8 @@ def test_new_fixed_capabilities_require_executable_certification():
               for cap in caps}
     certified = {(r["adapter"], r["capability"]) for r in manifest["records"]
                  if r["status"] == "verified" and r["capability"] not in {"macs", "power", "eventlog", "inventory", "firmware", "vm", "bootorder"}}
+    certified.update((r["replay_without_model"], r["capability"]) for r in manifest["records"]
+                     if r["status"] == "verified" and "replay_without_model" in r)
     declared = set()
     for registry in (oem._MODULES, oem._PLATFORM_MODULES, oem._ROLE_MODULES, oem._HGX_READ_MODELS, oem._GENERIC_READ_MODELS):
         for adapter in registry.values():
@@ -497,3 +499,30 @@ def test_hgx_profile_selection(vendor, selected, expected):
     opts = cli.Options(parse_args(["nodebios", "test"]))
     opts.action = None
     assert runtime.InfoRunner("bios", opts)._needs_profile(host) is expected
+
+
+@pytest.mark.parametrize("platform", ["gb200", "gb300"])
+@pytest.mark.parametrize("role", ["compute", "nvswitch", "powershelf"])
+def test_nvl_short_form_is_generation_scoped(platform, role):
+    device = model.Device(Host("unit", variables=dict(oem="wistron", platform=platform, role=role)))
+    adapter = oem.for_device(device)
+    if platform == "gb300":
+        assert ".gb300." in type(adapter).__module__
+    elif role != "compute":
+        assert adapter is oem._DISCOVERED_INFRA
+    else:
+        assert ".gb300." not in type(adapter).__module__
+
+
+def test_disabled_registration_never_falls_back(monkeypatch):
+    from nodetools_runtime.errors import CapUnsupported
+    device = model.Device(Host("unit", variables=dict(oem="dell", platform="hgx", role="compute",
+                                                     system_model="PowerEdge XE9780")))
+    monkeypatch.setitem(oem._HGX_READ_MODELS, ("dell", "POWEREDGE XE9780"), None)
+    with pytest.raises(CapUnsupported):
+        oem.for_device(device)
+    device.vars.update(oem="smc", platform="gb300")
+    monkeypatch.setitem(oem._PLATFORM_MODULES, ("nvl", "smc", "compute", "gb300"), None)
+    with pytest.raises(CapUnsupported):
+        oem.for_device(device)
+    assert oem.for_device(model.Device(Host("unknown"))) is oem._GENERIC

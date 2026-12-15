@@ -15,10 +15,20 @@ _SEL = "/redfish/v1/Managers/iDRAC.Embedded.1/LogServices/Sel"
 _SQUEEZE = re.compile(r"\s+")
 
 _SYSTEM = "/redfish/v1/Systems/System.Embedded.1"
-_IFACE = _SYSTEM + "/EthernetInterfaces/"
+_HOST_ID = "System.Embedded.1"
+
+
+PROFILE = """UncoreFrequencyCompute CpuInterconnectBusLinkPower PowerLimit2
+PwrPerfSwitch ProcC1E CustomUncoreFrequencyIO PowerLimit1 MemPatrolScrub
+WorkloadConfiguration UncoreFrequencyIO MonitorMwait ProcTurboMode
+CustomUncoreFrequencyCompute EnergyPerformanceBias WorkloadProfile ProcPwrPerf
+PcieAspmL1 LatencyOptimizedMode SysProfile ProcCStates MemFrequency
+EnergyEfficientTurbo MemRefreshRate""".split()
+BIOS = _SYSTEM + "/Bios"
 
 
 class Dell(Oem):
+    info_fixed_caps = ("bios", "macs")
     vm_write_supported = True
     diagnostic_read = staticmethod(diagnostics.read)
 
@@ -124,16 +134,83 @@ class Dell(Oem):
             racadm.debug_label = device.name
         return racadm.run(*args)
 
-    def macs(self, device, action):
-        rows = self._iface_rows(
-            device, _IFACE, ("Id", "MACAddress", "UefiDevicePath")
-        )
-        return sorted(self._label(device, row) for row in rows)
-
     def bluefield_status(self, device):
         return [self._label(device, line) for line in self.diagnostic_read(device, "bf3")]
 
     def bios(self, device, action):
+        if action:
+            return self._profile_settings(device)
+        if device.vars.get("system_id", _HOST_ID) != _HOST_ID:
+            raise CapUnsupported("Dell BIOS requires the host system")
+        data = device.redfish.get(BIOS) or {}
+        reg = device.redfish.get(BIOS + "/BiosRegistry") or {}
+        attrs = data.get("Attributes") if isinstance(data, dict) else None
+        entries = reg.get("RegistryEntries") if isinstance(reg, dict) else None
+        rows = entries.get("Attributes") if isinstance(entries, dict) else None
+        if not isinstance(attrs, dict) or not isinstance(rows, list):
+            return self._profile_settings(device)
+        groups = {name: {} for name in ("SysProfileSettings", "ProcSettings", "MemSettings", "BootSettings")}
+        paths = {f"./{name}Ref": fields for name, fields in groups.items()}
+        for row in rows:
+            if not isinstance(row, dict):
+                return self._profile_settings(device)
+            fields = paths.get(row.get("MenuPath"))
+            key = row.get("AttributeName")
+            if fields is None or row.get("Hidden") is not False or key not in attrs:
+                continue
+            if key in fields or type(row.get("ReadOnly")) is not bool or attrs[key] is None:
+                return self._profile_settings(device)
+            if key.startswith("SetBootOrder") and attrs[key] == "":
+                continue
+            fields[key] = row["ReadOnly"]
+        if (data.get("@odata.id") != BIOS or not reg.get("Id")
+                or data.get("AttributeRegistry") != reg["Id"]
+                or set(groups["SysProfileSettings"]) != set(PROFILE)):
+            return self._profile_settings(device)
+        lines = []
+        for name, fields in groups.items():
+            if not fields:
+                continue
+            lines.append(f"[Key BIOS.Setup.1-1#{name}]")
+            for key in PROFILE if name == "SysProfileSettings" else sorted(fields):
+                lines.append(("#" if fields[key] else "") + f"{key}={attrs[key]}")
+        return [self._label(device, line) for line in lines]
+
+    def macs(self, device, action):
+        path = common.system_path(device, device.vars.get("system_id") or _HOST_ID)
+        base = path + "/EthernetInterfaces"
+
+        def valid(rows, count):
+            return (isinstance(rows, list) and len(rows) == count and count > 0
+                    and all(isinstance(r, dict) and r.get("Id") and r.get("UefiDevicePath")
+                            and r.get("@odata.id") == base + "/" + r["Id"]
+                            and re.fullmatch(r"(?:[0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}",
+                                             r.get("MACAddress") or "")
+                            and r["MACAddress"] != "00:00:00:00:00:00"
+                            and not int(r["MACAddress"][:2], 16) & 1 for r in rows)
+                    and len({r["Id"] for r in rows}) == count
+                    and len({r["MACAddress"].lower() for r in rows}) == count)
+
+        data = common.resource(device, base + "?$expand=*($levels=1)")
+        rows = data.get("Members")
+        if data.get("Members@odata.nextLink") or not valid(rows, data.get("Members@odata.count")):
+            listing = common.resource(device, base, required=True)
+            if listing.get("Members@odata.nextLink"):
+                raise TransportError("incomplete paged EthernetInterfaces")
+            ids = common.member_ids(listing)
+            if not all(p.startswith(base + "/") and "/" not in p[len(base)+1:] for p in ids):
+                raise TransportError("invalid EthernetInterface link")
+            rows = [common.resource(device, p, required=True) for p in ids]
+            if not valid(rows, listing.get("Members@odata.count")):
+                raise TransportError("incomplete or duplicate EthernetInterfaces")
+        self._validate_ports(device, path, rows)
+        return sorted(self._label(device, "\t".join(r[k] for k in
+                      ("Id", "MACAddress", "UefiDevicePath"))) for r in rows)
+
+    def _validate_ports(self, device, path, rows):
+        """Models with known physical layouts can check for missing ports."""
+
+    def _profile_settings(self, device):
         out = self._racadm(device, "get", "bios.SysProfileSettings")
         return [
             self._label(device, line) for line in out.splitlines() if line.strip()

@@ -386,11 +386,14 @@ class InfoRunner:
         if host.role != "compute":
             return not getattr(oem.for_device(device), "read_management_fixed", False)
         platform = model.platform_for(device)
+        adapter = oem.for_device(device)
+        if (platform == "hgx" and self.options.action is None
+                and self.subject in getattr(adapter, "info_fixed_caps", ())):
+            return False
         if platform == "unknown" or model.generation_for(device) == "unknown":
             return True
         if platform == "hgx" and oem.hgx_read_adapter(device) is not None:
             return False
-        adapter = oem.for_device(device)
         if platform == "hgx" and getattr(adapter, "discover_without_system_id", False):
             return not host.vars.get("system_id")
         return adapter.name == "generic" or (

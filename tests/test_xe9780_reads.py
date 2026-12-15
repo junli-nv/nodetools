@@ -641,9 +641,51 @@ def test_bios_registry_fallback_and_selection(policy_device, monkeypatch):
     adapter = dell.XE9780()
     d.redfish.get.side_effect(dell.BIOS + "/BiosRegistry")["Id"] = "other"
     fallback = Mock(return_value=["fallback"])
-    monkeypatch.setattr(dell.Dell, "bios", fallback)
+    monkeypatch.setattr(dell.Dell, "_profile_settings", fallback)
     assert adapter.bios(d, None) == ["fallback"]
     d.vars["system_id"] = "other"
     with pytest.raises(CapUnsupported):
         adapter.bios(d, None)
     fallback.assert_called_once()
+
+
+@pytest.mark.parametrize("size", [1, 2])
+@pytest.mark.parametrize("record", [r for r in CASES if "replay_without_model" in r],
+                         ids=lambda r: r["id"])
+def test_dell_hgx_basic_inventory(record, size, monkeypatch):
+    from nodetools_runtime import model, oem
+    from nodetools_runtime.inventory import Inventory
+
+    runner, _, _ = replay(record, monkeypatch)
+    hosts = list(Inventory.from_text(DEFAULTS + "[rack]\n" + "".join(
+        f"unit{i} host=192.0.2.{i}\n" for i in range(1, size + 1))).hosts.values())
+    adapter = type(oem.for_device(model.Device(hosts[0])))
+    assert adapter.__module__ + "." + adapter.__name__ == record["replay_without_model"]
+    snapshot = redfish_snapshot.load(DIR / record["fixture"])
+    transports = {h.address: redfish_snapshot.Replay(snapshot) for h in hosts}
+    monkeypatch.setattr(runtime, "Redfish", lambda address, *a, **kw: transports[address])
+    runner.options.jobs = size
+    results = runner.run(hosts)
+    assert len(results) == size
+    for result in results:
+        assert not result["error"], result
+        assert len(result["lines"]) == record["expected_rows"]
+    for transport in transports.values():
+        assert transport.requests == [(path, 200) for path in record["direct_requests"]]
+
+
+def test_basic_dell_bios_scoped_fallback(monkeypatch):
+    from nodetools_runtime.errors import CapUnsupported
+    device = SimpleNamespace(vars={}, redfish=Mock())
+    device.redfish.get.side_effect = [{"Attributes": {}}, {"RegistryEntries": []}]
+    adapter = dell.Dell()
+    fallback = Mock(return_value=["profile"])
+    monkeypatch.setattr(adapter, "_profile_settings", fallback)
+    assert adapter.bios(device, None) == ["profile"]
+    assert [call.args[0] for call in device.redfish.get.call_args_list] == [
+        dell.BIOS, dell.BIOS + "/BiosRegistry"]
+    device.vars["system_id"] = "other"
+    with pytest.raises(CapUnsupported):
+        adapter.bios(device, None)
+    fallback.assert_called_once_with(device)
+    assert device.redfish.get.call_count == 2
