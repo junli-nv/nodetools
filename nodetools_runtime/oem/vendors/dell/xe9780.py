@@ -10,6 +10,15 @@ FANS = BASE + "ThermalSubsystem/Fans?$expand=*($levels=1)"
 GPU = "/redfish/v1/Chassis/HGX_Chassis_0/Sensors/HGX_Chassis_0_TotalGPU_Power_0"
 
 
+def identity_member(members):
+    manager = "/redfish/v1/Managers/iDRAC.Embedded.1"
+    if manager in members:
+        return manager
+    if members[0] == "/redfish/v1/Systems/HGX_Baseboard_0" and SYSTEM in members:
+        return SYSTEM
+    return members[0]
+
+
 def direct_identity(redfish):
     host = redfish.get("/redfish/v1/Systems/System.Embedded.1") or {}
     if not (host.get("Model") == "PowerEdge XE9780" and host.get("Manufacturer") and host.get("BiosVersion")):
@@ -20,7 +29,7 @@ def direct_identity(redfish):
                     model=host["Model"], bios=host["BiosVersion"])
 
 
-def ipmi_host_candidate(controllers):
+def host_manager_candidate(controllers):
     base = "/redfish/v1/Managers/"
     if set(controllers) != {base + "iDRAC.Embedded.1", base + "HGX_BMC_0"}:
         return False
@@ -165,6 +174,26 @@ class XE9780(Dell):
         if not lines:
             return super().bluefield_status(device)
         return self._label_lines(device, [lines[k] for k in sorted(lines)])
+
+    def boot_inventory(self, device, system, chassis, items):
+        from nodetools_runtime.subjects import boot_nics, netboot
+
+        targets = []
+        for _, item in items:
+            title, uefi = item.get("DisplayName") or "", item.get("UefiDevicePath") or ""
+            if item.get("BootOptionEnabled") is False or not netboot.pxe(title, uefi):
+                continue
+            mac, link = netboot.address(title, uefi), self.boot_port(item)
+            if not mac or not link:
+                return {}
+            targets.append((mac, *link))
+        if not targets:
+            return {}
+        paths = {path for _, path, _ in targets}
+        adapters = boot_nics.inventory(device, system, chassis, adapter_paths=paths)
+        if any(adapters.get(mac, {}).get("port") != port for mac, _, port in targets):
+            return {}
+        return adapters
 
     @staticmethod
     def boot_port(item):

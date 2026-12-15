@@ -11,7 +11,7 @@
 | nodeeventlog.dell | `nodeeventlog` | 实机读取 SEL，清空未验证 |
 | nodefan.dell | `nodefan`、`check`、`max`、`auto` | 两台验证 Max 和 Off，仅调偏移，保留排风上限和 ThermalProfile |
 | nodefru.dell | `nodefru` | 标准样本已脱敏并回放 |
-| nodeinventory.dell | `nodeinventory`、`nodefw NODE show` | DellSoftwareInventory 的 54 条 Installed 与 RACADM 当前固件按 FQDD 和版本逐项一致，未核对备用和回滚版本 |
+| nodeinventory.dell | `nodeinventory`、`nodefw NODE show` | DellSoftwareInventory 的 54 条 Installed 与 RACADM 当前固件按 FQDD 和版本逐项一致，38 条可用和 6 条回滚版本也逐项一致 |
 | nodeipmi.dell | `nodebmc NODE ipmi` | 之前在一台启用并验证，保留原权限，不强制 PrivLimit 4 |
 | nodemacs.dell | `nodemacs` | 回放 4 个以太网地址 |
 | nodemon.dell | `nodemon`、`--psu-mode`、`trace`、`history`、`average` | 保留 GPU_W。trace 实测每台 127 条。history 返回温度统计，不自动导出 CSV。average 依赖 OME-PMP，现场样本未发现报告 |
@@ -58,8 +58,22 @@ BIOS SerialComm=Off、SerialPortAddress=Com1、FailSafeBaud=115200。核对 Linu
 
 ## 查询与介质验收
 
-- 固件样本的 85 项由 46 个 HGX 资源、23 个 Installed、11 个 Current 和 5 个 Previous 组成。旧脚本只筛选 Current Version。RACADM 另有 38 条 Available 和 6 条 Rollback，其中一条回滚记录未解析出 FQDD。保留原有两种统计口径。
+- 固件样本的 85 项由 46 个 HGX 资源、23 个 Installed、11 个 Current 和 5 个 Previous 组成。旧脚本只筛选 Current Version。按 ComponentType 分隔 RACADM 记录，按状态、FQDD 和版本比较多重集。DellSoftwareInventory 的 INSTALLED、CURRENT、PREVIOUS 分别对应 RACADM Current、Available、Rollback。98 条均唯一且一致。此核验独立于标准 Redfish 85 项列表，不证明升级或回滚动作。
 - 同一节点单次对照，nodeinventory 从 13.63 秒降到 7.61 秒（89 GET），nodefw show 从 14.84 秒降到 13.21 秒（95 GET）。排序后分别核对 85 和 88 行，内容一致。计时仅供参考。
 - nodenetboot 从 11 GET、5.74 秒降到 7 GET、2.65 秒。两个 PXE 项补齐槽号。按 RelatedItem 缩小查询范围，用 MAC 和物理端口复核。关联缺失、过期或错配时遍历网卡。换槽仅做离线模拟。
 - BF3 读取 NetworkDeviceFunctions 下的 DellNetworkAttributes，InternalCpuOffloadEngine 为 Disabled 对应 NIC，Enabled 对应 DPU。两端口与 RACADM 一致。只读 pxe 查询四组 BIOS 字段，普通列表按启动项关联查询。average 保留旧入口，缺少 OME-PMP 时明确报告不支持。
 - 测试介质仅含文本。服务已启用时直接使用，不重复设置。测试前确认双槽空闲，挂载后确认镜像名及 HTTP 读取，只卸载本次镜像，最终双槽为空。未验证启动、HTTPS 或禁用状态下的启用操作。
+
+## 2026-12-15 验收范围复核
+
+适用于 XE9780 计算节点，iDRAC 1.30.60.52、BIOS 1.9.16 标准布局。整机认证未完成。
+
+| 标准 | 已有证据 | 边界与缺口 |
+| --- | --- | --- |
+| MODEL / ARCH / LAYER / ROUTE | Dell 资源选择、PXE 端口筛选由机型实现。自动识别、显式选择、其他厂商与 NVL 优先级有回归 | 其他厂商本轮仅离线验证 |
+| READ / DATA / EVIDENCE | 251 条资源，22 项只读回放，清单与归档校验通过 | 精确请求认证仅 fan、psu、temp、inlet、monitor、macs。其他动作分别核对默认入口、异常回退和现场请求后再登记 |
+| CAP-MAC / BOOT | 双节点各 4 个 MAC、2 个 PXE 项，分别 4、7 GET。启动顺序回放 3 项 | 换槽仅模拟，未验证改序、一次性覆盖及实际启动 |
+| CAP-FAN / PSU / BULK | 9 台成对读取、两台风扇控制见硬件验证记录。此次 jobs=2 两台均成功，风扇和电源每台分别 4、16 GET | PSU 切换暂缓，未做大规模资源压力认证 |
+| CAP-POWER / CONSOLE | IPMI 和 Redfish 状态一致。SOL 交互已通过 | 未操作电源，SSH 串口未验，未验证永久内核串口 |
+| CAP-BIOS / LOG / VM | BIOS 预览、BF3 状态、SEL 查询、HTTP 介质挂载及恢复 | BIOS 与 BF3 控制暂缓。未清日志，HTTPS、服务开启和介质启动未验 |
+| CLI / TRANSPORT / WRITE | 默认 BMC 信息三台、时间一台。单台 IPMI 已开启，真实状态查询成功，启用幂等路径在禁止写入条件下返回 unchanged，零 PATCH | 自动发现后从关闭到开启仍缺本轮实机证据。未改权限，未重置 BMC |

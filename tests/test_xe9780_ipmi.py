@@ -157,3 +157,19 @@ def test_unrelated_controllers_stop_at_managers(sample, case):
             management.bmc(d, "ipmi", "enable")
     assert [c.args[0] for c in d.redfish.get.call_args_list] == [base] + [m["@odata.id"] for m in members]
     d.redfish.patch.assert_not_called()
+
+
+def test_host_manager_reads_only(sample):
+    d, data = sample
+    discover(d, data)
+    data[M]["DateTime"] = "2026-12-15T07:00:00+00:00"
+    assert "FirmwareVersion 1.30.60.52" in management.bmc(d, "info")
+    assert management.bmc(d, "time") == [data[M]["DateTime"]]
+    for action, value in (("reset", None), ("time", Mock())):
+        d.redfish.get.reset_mock()
+        with pytest.raises(CapUnsupported, match="unique host BMC"):
+            management.bmc(d, action, value)
+        assert all("/Systems" not in c.args[0] for c in d.redfish.get.call_args_list)
+    d.redfish.patch.assert_not_called()
+    d.redfish.post.assert_not_called()
+    d.ipmi.run.assert_not_called()

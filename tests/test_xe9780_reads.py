@@ -369,3 +369,40 @@ def test_network_card_moved(monkeypatch, linked_slot):
     rows = netboot.collect(d, "list", SimpleNamespace(netboot_filters={"slot": "9"}))
     assert len(rows) == 2 and all("slot=9 " in row for row in rows)
     assert any("NIC.Slot.1/Ports" in path for path, _ in t.requests) == (linked_slot != "9")
+
+
+@pytest.mark.parametrize("vendor,expected", [("Dell", 1), ("Other", 0)])
+def test_discovery_member_scope(vendor, expected):
+    managers = ["/redfish/v1/Managers/" + name for name in ("HGX_BMC_0", "iDRAC.Embedded.1")]
+    systems = ["/redfish/v1/Systems/" + name for name in ("HGX_Baseboard_0", "System.Embedded.1")]
+    root = "/redfish/v1"
+    data = {root: {"Vendor": vendor}}
+    for kind, paths in (("Managers", managers), ("Systems", systems)):
+        data[root + "/" + kind] = {"Members": [{"@odata.id": path} for path in paths]}
+    rf = Mock()
+    rf.get.side_effect = data.get
+    scan.read_identity(rf, {"chassis_id": "selected"})
+    assert rf.get.call_args_list[2].args[0] == managers[expected]
+    assert rf.get.call_args_list[-1].args[0] == root + "/Chassis/selected"
+    rf.reset_mock()
+    scan.read_identity(rf, {"manager_id": "HGX_BMC_0"})
+    assert [c.args[0] for c in rf.get.call_args_list] == [
+        root, managers[0], root + "/Systems", systems[expected]]
+    data[root + "/Systems"]["Members"].append({"@odata.id": root + "/Systems/System_0"})
+    scan.read_identity(rf, {"manager_id": "HGX_BMC_0"})
+    assert rf.get.call_args.args[0] == root + "/Systems/System_0"
+
+
+def test_firmware_discovery_preserves_device(monkeypatch):
+    from nodetools_runtime import model
+    from nodetools_runtime.subjects import firmware
+    d = model.Device(Host("test", "192.0.2.1", {}, ["compute"]))
+    d.redfish = Mock()
+    d.redfish.get.return_value = {"Id": "Root"}
+    d.identity = {"model": "original"}
+    def members(device, path):
+        if path.endswith("/Systems"):
+            yield path + "/1", {"Manufacturer": "Other", "Model": "example", "BiosVersion": "1"}
+    monkeypatch.setattr(firmware, "collection", members)
+    assert list(firmware.inventory(d)) == ["example BIOS  1"]
+    assert d.identity == {"model": "original"} and d.odm is None

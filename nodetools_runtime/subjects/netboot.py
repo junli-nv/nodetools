@@ -232,20 +232,11 @@ def collect(device, action, options):
     chassis = "/redfish/v1/Chassis/" + ("Chassis_0" if model.platform_for(device) == "nvl" else "1")
     items = None
     adapters = {}
-    resolver = getattr(device.odm, "boot_port", None)
+    resolver = getattr(device.odm, "boot_inventory", None)
     if (resolver and action in ("list", "status", "mac", "net")
             and not any(device.vars.get(k) for k in ("system_id", "chassis_id", "manager_id"))):
         items = list(boot_items(device, path, system, required=True))
-        targets = []
-        for _, item in items:
-            title, uefi = item.get("DisplayName") or "", item.get("UefiDevicePath") or ""
-            if item.get("BootOptionEnabled") is not False and pxe(title, uefi):
-                targets.append((address(title, uefi), resolver(item)))
-        if targets and all(mac and port for mac, port in targets):
-            paths = {port[0] for _, port in targets}
-            adapters = nics.inventory(device, system, chassis, adapter_paths=paths)
-            if any(adapters.get(mac, {}).get("port") != port for mac, (_, port) in targets):
-                adapters = {}
+        adapters = resolver(device, system, chassis, items)
     if not adapters and getattr(device.odm, "read_nic_inventory", True):
         adapters = nics.inventory(device, system, chassis)
     preplan = getattr(device.odm, "netboot_preplan", None)

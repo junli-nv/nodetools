@@ -119,13 +119,17 @@ from .product_roles import register_product_roles, for_product_component
 register_product_roles(VENDORS)
 
 
+def identity_member(vendor, members):
+    return xe9780.identity_member(members) if vendor == "Dell" else members[0]
+
+
 def direct_identity(vendor, redfish):
     if vendor == "Dell":
         return xe9780.direct_identity(redfish)
 
 
-def ipmi_host_candidate(controllers):
-    return xe9780.ipmi_host_candidate(controllers)
+def host_manager_candidate(controllers):
+    return xe9780.host_manager_candidate(controllers)
 
 
 def compute_host(systems):

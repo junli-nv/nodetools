@@ -1,6 +1,7 @@
 """Vendor-neutral Redfish firmware inventory and task reads."""
 
 import re
+from copy import copy
 
 from .. import model
 from ..errors import CapUnsupported, TransportError
@@ -127,6 +128,8 @@ def inventory(device):
         systems = list(collection(device, "/redfish/v1/Systems"))
         hosts = [s for _, s in systems if s.get("Model") and s.get("BiosVersion")]
         if len(hosts) == 1 and isinstance(device, model.Device) and not device.vars.get("system_id"):
+            # Keep discovered identity and adapter local to this inventory read.
+            device = copy(device)
             device.identity = dict(device.identity, model=hosts[0]["Model"],
                                    manufacturer=hosts[0].get("Manufacturer"))
             adapter = oem.hgx_read_adapter(device)

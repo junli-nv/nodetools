@@ -11,7 +11,7 @@ def managed_by(system):
             and path.startswith(prefix) and "/" not in path[len(prefix):]}
 
 
-def manager(device, *, ipmi=None):
+def manager(device, *, discovery=None):
     managers = list(firmware.collection(device, "/redfish/v1/Managers"))
     if len(managers) == 1:
         return managers[0]
@@ -39,9 +39,9 @@ def manager(device, *, ipmi=None):
             linked = [(path, data) for path, data in controllers if path in paths]
             if len(linked) == 1:
                 return linked[0]
-    if ipmi and not selected and len(controllers) == 2 and device.role == "compute":
-        from ..oem import compute_host, ipmi_host_candidate
-        if ipmi == "read" or ipmi_host_candidate(dict(controllers)):
+    if discovery and not selected and len(controllers) == 2 and getattr(device, "role", None) == "compute":
+        from ..oem import compute_host, host_manager_candidate
+        if discovery == "ipmi-read" or host_manager_candidate(dict(controllers)):
             host = compute_host(dict(firmware.collection(device, common.SYSTEMS)))
         else:
             host = None
@@ -63,7 +63,7 @@ def ipmi_state(device, *, mode=None):
         if not path or path.rsplit("/", 1)[0] + "/" != prefix:
             raise CapUnsupported("invalid manager_id")
     else:
-        path, _ = manager(device, ipmi=mode)
+        path, _ = manager(device, discovery=mode)
     if not path:
         raise CapUnsupported("no Redfish manager")
     data = common.resource(device, path + "/NetworkProtocol", required=True)
@@ -76,7 +76,7 @@ def ipmi_state(device, *, mode=None):
 
 def ipmi_lan(device, value):
     from .. import oem
-    path, current = ipmi_state(device, mode="read" if value is None else "write")
+    path, current = ipmi_state(device, mode="ipmi-read" if value is None else "ipmi-write")
     if value is None:
         return ["IPMI over LAN " + ("Enabled" if current else "Disabled")]
     if value not in ("enable", "disable") or device.role != "compute":
@@ -98,7 +98,7 @@ def ipmi_lan(device, value):
     enabled = value == "enable"
     adapter = oem.for_device(device)
     adapter.set_ipmi_lan(device, path, current, enabled)
-    if ipmi_state(device, mode="write") != (path, enabled):
+    if ipmi_state(device, mode="ipmi-write") != (path, enabled):
         raise TransportError("IPMI over LAN state not confirmed, check nodebmc ipmi")
     if enabled:
         device.ipmi.power("status")
@@ -125,7 +125,8 @@ def bmc(device, action, value=None):
         if data and (action != "time" or data.get("DateTime")):
             path = target
     if path is None:
-        path, data = manager(device)
+        read_host = not selected and action in ("info", "time") and value is None
+        path, data = manager(device, discovery="host-read" if read_host else None)
     if action == "info":
         if not path:
             return device.ipmi.run("mc", "info").splitlines()
