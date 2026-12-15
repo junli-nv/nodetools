@@ -443,3 +443,45 @@ def test_policy_cli(policy_device, tmp_path, monkeypatch, capsys):
         output = capsys.readouterr()
         assert "PSU policy unavailable" in output.out + output.err
     d.redfish.patch.assert_not_called()
+
+
+def test_bios_preview_cli(policy_device, tmp_path, monkeypatch, capsys):
+    inv = tmp_path / "inventory.ini"
+    inv.write_text("[compute]\nx host=192.0.2.1\n")
+    d = policy_device
+    d.close = Mock()
+    d.redfish.read_error = None
+    adapter = dell.XE9780()
+    monkeypatch.setattr(runtime.InfoRunner, "_device", lambda self, host: d)
+    monkeypatch.setattr(runtime.oem, "for_device", lambda *a, **kw: adapter)
+    for action in ("base", "opt"):
+        assert cli.main(["nodebios", "-i", str(inv), "x", action, "--dry-run"]) == 0
+        out = capsys.readouterr().out
+        assert "preview only" in out and "SubNumaCluster" in out
+        assert ("SysProfile" in out) == (action == "opt")
+    adapter = SimpleNamespace(bios=Mock())
+    assert cli.main(["nodebios", "-i", str(inv), "x", "base", "--dry-run"]) == 1
+    assert "--dry-run requires nodebios NODE opt" in capsys.readouterr().out
+    adapter.bios.assert_not_called()
+    d.redfish.patch.assert_not_called()
+    d.redfish.post.assert_not_called()
+
+
+def test_xe9780_pxe_preview_only(monkeypatch):
+    from nodetools_runtime.errors import CapUnsupported
+    from nodetools_runtime.subjects import netboot
+    _, host, rf = replay(CASES[0], monkeypatch)
+    opts = SimpleNamespace(netboot_dry_run=True)
+    d = SimpleNamespace(odm=dell.XE9780(), redfish=rf, vars=host.vars, name=host.name,
+                        role="compute", identity={}, profile=None, options=opts)
+    for port, order in [(1, "Boot0004 -> Boot0001 -> Boot0000"), (2, "Boot0000 -> Boot0001 -> Boot0004")]:
+        opts.netboot_filters = {"slot": "6", "port": f"nic.slot.6-{port}"}
+        rows = netboot.collect(d, "prefer", opts)
+        assert isinstance(rows, list) and rows[2].endswith(order)
+    opts.netboot_dry_run = False
+    with pytest.raises(CapUnsupported, match="preview only"):
+        netboot.collect(d, "prefer", opts)
+    opts.netboot_dry_run = True
+    rf.records[dell.SYSTEM + "/Settings"]["body"]["Boot"]["BootOrder"].reverse()
+    with pytest.raises(CapUnsupported, match="conflicting"):
+        netboot.collect(d, "prefer", opts)

@@ -136,7 +136,7 @@ _COMMAND_HELP_EPILOG = {
 
 Run list first to see available types and positions. An unknown value is shown
 as -. Use a UEFI path from the list when the slot or PCI address is unavailable.
-Prefer moves all matching entries ahead in their current order. Remove
+Prefer keeps the relative order of matched entries. On write-capable models, remove
 --dry-run to write the persistent priority, then reboot separately.""",
     "vm": """Examples
   nodevm HGX390 status
@@ -314,7 +314,7 @@ def _add_info_opts(parser, subject, role):
         )
     if subject == "bios":
         parser.add_argument("--dry-run", action="store_true",
-                            help="preview BIOS opt targets and excluded optional settings without writing")
+                            help="preview opt or supported base presets without writing")
         parser.add_argument(
             "--set", dest="bios_updates", action="append", metavar="KEY=VALUE",
             help="stage a BIOS attribute on supported OEMs without rebooting (repeatable)",
@@ -591,7 +591,7 @@ def build_parser():
         if subject == "inventory":
             examples = [f"{name} {hosts}", f"{name} {hosts} --details"]
         elif subject == "bios":
-            examples = [f"{name} {hosts} status", "nodebios HGX390 pending", "nodebios node01 bf3-status", "nodebios HGX504 base",
+            examples = [f"{name} {hosts} status", "nodebios HGX390 pending", "nodebios node01 bf3-status", "nodebios HGX504 base", "nodebios xe9780-01 base --dry-run",
                         "nodebios HGX002 opt --dry-run", "nodebios HGX002 opt",
                         "nodebios HGX390 opt --dry-run", "nodebios HGX390 opt",
                         "nodebios 'HGX[002-003]' opt --dry-run"]

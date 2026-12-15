@@ -6,8 +6,8 @@
 |---|---|---|
 | ins-racadm.sh | `scripts/ins-racadm.sh --check` | 管理端 11.4.0.0 预检通过。Ubuntu 24.04 amd64 可用 `--install [ARCHIVE]`，新装未实测 |
 | nodebf3.dell | `nodebios NODE bf3-status` | 实测两个端口配置为 NIC。旧脚本的模式写入、建任务和开机未执行。其他平台的 `bf3` 可能写 BIOS |
-| nodebios.dell | `nodebios`、`pending`、`base`、`opt --dry-run` | 查询和预览实测。base 只关 SNC 和 CPU 虚拟化，opt 增加 PerfOptimized。暂存仅模拟，未验证激活、OS 拓扑和性能 |
-| nodebootorder.dell | `nodebootorder` | 标准样本回放 3 个启动项 |
+| nodebios.dell | `nodebios`、`pending`、`base --dry-run`、`opt --dry-run` | 查询和预览实测。base 只关 SNC 和 CPU 虚拟化，opt 增加 PerfOptimized。暂存仅模拟，未验证激活、OS 拓扑和性能 |
+| nodebootorder.dell | `nodebootorder` | 实机和标准样本均为 3 个启动项 |
 | nodeeventlog.dell | `nodeeventlog` | 实机读取 SEL，清空未验证 |
 | nodefan.dell | `nodefan`、`check`、`max`、`auto` | 两台验证 Max 和 Off，仅调偏移，保留排风上限和 ThermalProfile |
 | nodefru.dell | `nodefru` | 标准样本已脱敏并回放 |
@@ -15,7 +15,7 @@
 | nodeipmi.dell | `nodebmc NODE ipmi` | 之前在一台启用并验证，保留原权限，不强制 PrivLimit 4 |
 | nodemacs.dell | `nodemacs` | 回放 4 个以太网地址 |
 | nodemon.dell | `nodemon`、`--psu-policy`、`trace`、`history`、`average` | 保留 GPU_W。trace 实测每台 127 条。history 返回温度统计，不自动导出 CSV。average 依赖 OME-PMP，现场样本未发现报告 |
-| nodenetboot.dell | `nodenetboot` | 旧 mac 动作的 Id、MACAddress 和 UefiDevicePath 由 nodemacs 提供。只读列表有回放。已删除旧固定槽位 net 分支及关联电源动作 |
+| nodenetboot.dell | `nodenetboot` | 旧 mac 动作的 Id、MACAddress 和 UefiDevicePath 由 nodemacs 提供。只读列表有回放，prefer 仅支持 --dry-run。已删除旧固定槽位 net 分支及关联电源动作 |
 | nodepsu.dell | `nodepsu`、`--details`、`policy [MODE]` | `policy` 查询，`policy --help` 列出本机策略。`nm` 为模块冗余，`failover` 为 A/B 电网冗余，`max` 关闭冗余。指定模式即单机写入，预览加 `--dry-run` |
 | nodetemp.dell | `nodetemp`、`nodeinlet` | 进出风和 CPU 温度有回放 |
 | nodeuser.dell | `nodeos NODE bmc listuser` | 账号管理走 OS 入口。没有自动把固定槽位 9 提升为管理员 |
@@ -85,3 +85,15 @@ BIOS SerialComm=Off、SerialPortAddress=Com1、FailSafeBaud=115200。核对 Linu
 | CAP-POWER / CONSOLE | IPMI 和 Redfish 状态一致。SOL 交互已通过 | 未操作电源，SSH 串口未验，未验证永久内核串口 |
 | CAP-BIOS / LOG / VM | BIOS 预览、BF3 状态、SEL 查询、HTTP 介质挂载及恢复 | BIOS 与 BF3 控制暂缓。未清日志，HTTPS、服务开启和介质启动未验 |
 | CLI / TRANSPORT / WRITE | 默认 BMC 信息三台、时间一台。单台 IPMI 已开启，真实状态查询成功，启用幂等路径在禁止写入条件下返回 unchanged，零 PATCH | 自动发现后从关闭到开启仍缺本轮实机证据。未改权限，未重置 BMC |
+
+## BIOS 和 UEFI 只读验收
+
+2026-12-15，单台 XE9780，Xeon 6767P，BIOS 1.9.16，BiosAttributeRegistry.v1_0_3。
+nodebios 默认输出与 RACADM SysProfileSettings 的 23 个属性及只读标记一致，标题分隔符不同。
+当前 552 个属性，Settings 无暂存值。RACADM 队列中 4 个 BIOS 配置作业和 1 个 BIOS 更新作业均已完成。
+
+- `nodebios NODE base --dry-run` 和 `nodebios NODE opt --dry-run` 各 7 GET。两者仅建议将 SubNumaCluster 从 Enabled 调为 Disabled。ProcVirtualization 已关闭，SysProfile 已为 PerfOptimized。
+- ProcPwrPerf 为 MaxPerf，在当前配置下只读。SysDbpm 和 OsDbpm 是另外两个选项。Turbo 开启，C1E 和 C States 关闭。未测试 OS 运行频率或负载性能。
+- `nodebootorder NODE` 与 RACADM UefiBootSeq、当前和待生效 BootOrder 一致。BOSS Ubuntu 首位，随后为 BF3 两个 IPv4 PXE 端口。未启用启动覆盖。
+- `nodenetboot NODE list` 查询端口，使用返回的实际值执行 `nodenetboot NODE prefer --slot SLOT --port PORT --dry-run`。两个端口分别预览各 12 GET。匹配项移到首位，未选项相对顺序不变。XE9780 拒绝实际写入。
+- 预览前后当前和暂存的 BIOS 属性、Boot 对象均未改变。未暂存、创建任务、改序或重启，实际激活及启动结果未验证。

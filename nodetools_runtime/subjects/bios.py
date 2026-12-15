@@ -10,8 +10,15 @@ from . import common
 def collect(device, action, options):
     updates = getattr(options, "bios_updates", None)
     dry_run = getattr(options, "bios_dry_run", False)
+    if dry_run and action == "base":
+        if updates:
+            raise NodetoolsError("BIOS base preview cannot be combined with --set")
+        preview = getattr(device.odm, "bios_base_preview", None)
+        if preview is None:
+            raise NodetoolsError("--dry-run requires nodebios NODE opt on this model")
+        return preview(device)
     if dry_run and action != "opt":
-        raise NodetoolsError("--dry-run requires nodebios NODE opt")
+        raise NodetoolsError("--dry-run requires nodebios NODE opt or base")
     if action == "bf3-status":
         if updates:
             raise NodetoolsError("bf3-status is read-only")

@@ -599,8 +599,10 @@ def _cmd_info(args):
     if options.bios_updates and (action or not explicit_targets):
         raise NodetoolsError("nodebios --set requires explicit targets and cannot be combined with an action")
     if subject == "bios":
-        if options.bios_dry_run and action != "opt":
-            raise NodetoolsError("--dry-run requires nodebios NODE opt")
+        if options.bios_dry_run and action not in ("opt", "base"):
+            raise NodetoolsError("--dry-run requires nodebios NODE opt or base")
+        if options.bios_dry_run and action == "base" and not explicit_targets:
+            raise NodetoolsError("nodebios base --dry-run requires explicit targets")
         if action == "opt" and not explicit_targets:
             raise NodetoolsError("nodebios opt requires explicit targets")
     if subject == "netboot":
@@ -610,6 +612,7 @@ def _cmd_info(args):
             {key: getattr(args, key, None) for key in netboot.FILTERS}
         )
         options.netboot_family = args.family
+        options.netboot_dry_run = args.dry_run
         if action in ("prefer", "pxe") and not explicit_targets:
             raise NodetoolsError("nodenetboot {} requires explicit targets".format(action))
         if action == "prefer" and not options.netboot_filters:
