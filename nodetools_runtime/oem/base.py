@@ -10,9 +10,9 @@ working).
 
 import json
 import re
-import time
 
 from .. import fan_profiles
+from .vendors.ami.media import AmiVirtualMedia
 from ..errors import CapUnsupported, NodetoolsError, TransportError, TransportTimeout
 from ..subjects import boot, common, eventlog, firmware, inventory, power, vm
 
@@ -25,31 +25,9 @@ HGX_BMC_ID = "HGX_BMC_0"
 
 FIRMWARE = "/redfish/v1/UpdateService/FirmwareInventory"
 
-# Chassis ids cycled by the auxiliary "reseat" power action (func.sh
-# ``reseat_gb200``): the NVIDIA auxiliary power reset lives on both.
-AUX_CHASSIS = ("Chassis_0", "BMC_0")
-
 # Reset types the default ``nvswpower`` handler maps (no ``reseat``: the
 # legacy NVIDIA/Netweb scripts fall through to ``status``).
 _NVSW_RESET = {"on": "On", "off": "ForceOff", "cycle": "PowerCycle"}
-
-# func.sh ``configure_bf3``: the fixed BlueField-3 attributes and the keys the
-# follow-up read echoes back, in the original ``jq`` order.
-BF3_ATTRIBUTES = {
-    "EGM": True,
-    "Socket0Pcie0MaxPayloadSize": "Auto",
-    "Socket0Pcie6DisableOptionROM": False,
-    "Socket1Pcie6DisableOptionROM": False,
-    "EnablePcieNicTopology": False,
-}
-BF3_FIELDS = (
-    "EGM",
-    "Socket0Pcie0MaxPayloadSize",
-    "Socket0Pcie6DisableOptionROM",
-    "Socket1Pcie6DisableOptionROM",
-    "EnablePcieNicTopology",
-)
-
 
 def _parse_sel(text):
     """Reproduce ``func.sh``'s ``sel list | awk`` transform."""
@@ -109,7 +87,7 @@ def _body_lines(body, pretty=False):
     return text.splitlines() if text else []
 
 
-class Oem:
+class Oem(AmiVirtualMedia):
     """Default ODM behaviour: NVIDIA GBXX reference."""
 
     name = "generic"
@@ -189,60 +167,7 @@ class Oem:
         return inventory._firmware(device)
 
     def _reseat(self, device):
-        """Auxiliary power cycle: func.sh ``reseat_gb200`` with a ``nodeAC``
-        IPMI fallback when the NvidiaChassis OEM action is unavailable."""
-        # Deliberately long and staged (several seconds of sleeps, and a 60s
-        # wait in the fallback): drop the per-node budget so it is not cut off.
-        device.redfish.set_deadline(None)
-        if device.ipmi:
-            device.ipmi.set_deadline(None)
-        lines = ["power off"]
-        try:
-            common.post(
-                device,
-                "/redfish/v1/Systems/{}/Actions/ComputerSystem.Reset".format(
-                    self.system_id
-                ),
-                {"ResetType": "ForceOff"},
-            )
-        except Exception:  # noqa: BLE001 - output is suppressed upstream
-            pass
-        time.sleep(3)
-        lines.append("AC power cycle")
-        cycled = False
-        for chassis in AUX_CHASSIS:
-            path = "/redfish/v1/Chassis/" + chassis
-            if not common.resource(device, path):
-                continue
-            try:
-                _, body = common.post(
-                    device,
-                    path + "/Actions/Oem/NvidiaChassis.AuxPowerReset",
-                    {"ResetType": "AuxPowerCycle"},
-                )
-            except Exception:  # noqa: BLE001 - try the other chassis id
-                continue
-            lines.extend(_body_lines(body, pretty=True))
-            cycled = True
-        if not cycled:
-            lines.extend(self._aux_ipmi_cycle(device))
-        lines.append("Ping {}".format(device.address))
-        return ["{}: {}".format(device.name, line) for line in lines]
-
-    def _aux_ipmi_cycle(self, device):
-        """nodeAC fallback: raw OEM AC cycle, then power the node back on."""
-        if not device.ipmi:
-            return ["N/A"]
-        try:
-            device.ipmi.raw(0x3C, 0xA2)
-        except Exception as exc:  # noqa: BLE001 - nodeAC echoes the raw error
-            return [str(exc)]
-        time.sleep(60)
-        try:
-            out = device.ipmi.power("on").strip()
-        except Exception:  # noqa: BLE001 - legacy scripts echo N/A
-            out = "N/A"
-        return [out or "N/A"]
+        raise CapUnsupported(f"AUX power cycle is unsupported for {self.name}")
 
     # -- event log (nodeeventlog) ---------------------------------------
     def eventlog(self, device, action):
@@ -379,97 +304,15 @@ class Oem:
     # -- BIOS settings (nodebios) ---------------------------------------
     def bios(self, device, action):
         if action == "bf3":
-            return self._bios_bf3(device)
+            raise CapUnsupported(f"BF3 settings are unsupported for {self.name}")
         rows = self._bios_rows(device, ("MAPIDS", "SETUP006"))
         return ["{}:{}".format(device.name, row) for row in rows]
-
-    def _bios_bf3(self, device):
-        """func.sh ``configure_bf3``: stage the BlueField-3 attributes on the
-        pending BIOS resource, then echo the five keys back."""
-        path = "/redfish/v1/Systems/{}/Bios/Settings".format(
-            self._sys(self.bios_system)
-        )
-        _, body = common.patch(device, path, {"Attributes": BF3_ATTRIBUTES})
-        lines = _body_lines(body)
-        time.sleep(3)
-        data = common.resource(device, path, required=True)
-        attrs = data.get("Attributes") or {}
-        payload = json.dumps(
-            {key: attrs.get(key) for key in BF3_FIELDS}, indent=2
-        )
-        lines.extend(payload.splitlines())
-        return ["{}:{}".format(device.name, line) for line in lines]
 
     # -- network boot override (nodenetboot) ----------------------------
     def netboot(self, device, action):
         if action != "pxe":
             raise CapUnsupported("unsupported legacy network boot action")
         return self.boot(device, "pxe")
-
-    # -- virtual media (nodevm) -----------------------------------------
-    # GBXX/AMI reference: ``Managers/<id>/VirtualMedia/<CD*|USB*>`` with the
-    # ``AMIVirtualMedia.EnableRMedia`` OEM action (reference ``oem/gb200/nodevm``).
-
-    vm_write_supported = True
-    vm_protocols = ("smb", "cifs")
-    vm_mount_steps = ("enable", "insert")
-    vm_eject_action = "eject"
-    vm_extra_actions = ("enable",)
-
-    def vm_prepare(self, device, options):
-        """Pre-mount contract: return only after this adapter confirms readiness."""
-        if "enable" not in self.vm_mount_steps:
-            raise CapUnsupported("no virtual media readiness adapter for " + self.name)
-        manager = getattr(self, "vm_ready_manager", None)
-        if manager is None:
-            manager = "/redfish/v1/Managers/" + self._vm_manager_id(device)
-        return vm.prepare_ami(device, manager, lambda: self.vm(device, "enable", options))
-
-    def vm(self, device, action, options=None):
-        action = (action or "status").strip().lower() or "status"
-        payload = self._vm_cifs_payload(options) if action in ("mount", "insert") else None
-        bmc_id = self._vm_manager_id(device)
-        vmi = self._vm_interface(device, bmc_id) if action != "enable" else ""
-        if action != "enable" and not vmi:
-            raise CapUnsupported("No Virtual Media Interface found")
-        lines = ["BMC_ID={}, VMI={}".format(bmc_id, vmi)]
-        if action == "enable":
-            _, body = vm.post(
-                device,
-                "/redfish/v1/Managers/{}/Actions/Oem/AMIVirtualMedia.EnableRMedia".format(
-                    bmc_id
-                ),
-                {"RMediaState": "Enable"},
-            )
-            lines += _body_lines(body, pretty=True)
-        elif action in ("mount", "insert"):
-            _, body = vm.post(
-                device, self._vm_insert_path(bmc_id, vmi), payload
-            )
-            lines += _body_lines(body, pretty=True)
-        elif action == "eject":
-            _, body = vm.post(device, self._vm_eject_path(bmc_id, vmi), {})
-            lines += _body_lines(body, pretty=True)
-        else:
-            lines += self._vm_ami_status(device, bmc_id, vmi)
-        return [self._label(device, line) for line in lines]
-
-    def _vm_ami_status(self, device, bmc_id, vmi):
-        data = common.resource(
-            device, "/redfish/v1/Managers/{}".format(bmc_id), required=True
-        )
-        oem = ((data.get("Oem") or {}).get("Ami") or {}).get("VirtualMedia")
-        lines = _body_lines(oem, pretty=True) if isinstance(oem, (dict, list)) else []
-        time.sleep(1)
-        iface = common.resource(device, self._vm_iface_path(bmc_id, vmi))
-        lines.append(
-            "{}\t{}\t{}".format(
-                _jq_r(iface.get("Id")),
-                _jq_r(iface.get("ImageName")),
-                _jq_r(iface.get("Image")),
-            )
-        )
-        return lines
 
     def _vm_manager_id(self, device):
         data = common.resource(device, "/redfish/v1/Managers")

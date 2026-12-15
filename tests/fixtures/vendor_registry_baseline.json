@@ -37,7 +37,7 @@
       "auto",
       "max"
     ],
-    "vm_write": true
+    "vm_write": false
   },
   {
     "registry": "_MODULES",
@@ -78,7 +78,7 @@
       "auto",
       "max"
     ],
-    "vm_write": true
+    "vm_write": false
   },
   {
     "registry": "_MODULES",
@@ -92,7 +92,7 @@
       "auto",
       "max"
     ],
-    "vm_write": true
+    "vm_write": false
   },
   {
     "registry": "_MODULES",
@@ -106,7 +106,7 @@
       "auto",
       "max"
     ],
-    "vm_write": true
+    "vm_write": false
   },
   {
     "registry": "_MODULES",
@@ -131,7 +131,7 @@
       "auto",
       "max"
     ],
-    "vm_write": true
+    "vm_write": false
   },
   {
     "registry": "_MODULES",
@@ -193,7 +193,7 @@
       "auto",
       "max"
     ],
-    "vm_write": true
+    "vm_write": false
   },
   {
     "registry": "_PLATFORM_MODULES",
@@ -235,7 +235,7 @@
       "auto",
       "max"
     ],
-    "vm_write": true
+    "vm_write": false
   },
   {
     "registry": "_PLATFORM_MODULES",
@@ -337,7 +337,7 @@
       "auto",
       "max"
     ],
-    "vm_write": true
+    "vm_write": false
   },
   {
     "registry": "_PLATFORM_MODULES",
@@ -356,7 +356,7 @@
       "auto",
       "max"
     ],
-    "vm_write": true
+    "vm_write": false
   },
   {
     "registry": "_PLATFORM_MODULES",
@@ -445,7 +445,7 @@
       "auto",
       "max"
     ],
-    "vm_write": true
+    "vm_write": false
   },
   {
     "registry": "_ROLE_MODULES",
@@ -459,7 +459,7 @@
       "auto",
       "max"
     ],
-    "vm_write": true
+    "vm_write": false
   },
   {
     "registry": "_ROLE_MODULES",
@@ -473,7 +473,7 @@
       "auto",
       "max"
     ],
-    "vm_write": true
+    "vm_write": false
   },
   {
     "registry": "_ROLE_MODULES",
@@ -487,7 +487,7 @@
       "auto",
       "max"
     ],
-    "vm_write": true
+    "vm_write": false
   },
   {
     "registry": "_HGX_READ_MODELS",

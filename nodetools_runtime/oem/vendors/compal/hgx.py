@@ -40,6 +40,7 @@ _EVENT_TYPE = re.compile(r"Event.*Event_Type")
 
 
 class Compal(Oem):
+    vm_write_supported = True
     name = "compal"
     family = "hgx"
     fan_profile = "compal-hgx"

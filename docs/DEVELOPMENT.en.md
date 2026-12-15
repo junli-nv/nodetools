@@ -197,13 +197,11 @@ Dispatch rules (`subjects/{power,eventlog,inventory}.py`):
 - On Compal NVSwitches, discovery can read power status from `Systems/Self`.
   The legacy `nvswpower.cpl` mapping `reseat=FullPowerCycle` is an NVL interface
   reference. Qualify writes on the actual model before enabling them.
-- The `Oem` base class is the **NVIDIA GBXX reference implementation** (legacy
-  top-level scripts + `func.sh`):
-  - `power`: IPMI `power <action>`, printing `N/A` on failure (matching the
-    legacy `|| echo 'N/A'`); `reseat` uses the GBXX auxiliary power cycle
-    (`nodereseat`/`func.sh`), while DGX overrides it to `Chassis/BMC`
-    `AuxPowerCycleForce`, Aivres to IPMI `raw 0x3c 0x28`, and SMC/Lenovo
-    implement their own;
+- Oem retains legacy GBXX read defaults and ordinary IPMI power actions.
+  - Compute reseat, BF3 presets and virtual media writes require explicit adapter support.
+    Test unsupported actions with zero writes. NVIDIA NVL requires an advertised
+    AuxPowerCycle target and value. Never force off first or guess a raw fallback.
+    DGX, Aivres and SMC use their own implementations. Check all BF3 keys before staging.
   - `nvswitch_power`: the legacy NVIDIA `Systems/System_0` `ComputerSystem.Reset` supports `on/off/cycle`.
   - `eventlog`: reads
     `HGX_Baseboard_0/LogServices/EventLog/Entries` by default (`[HMC]`), `bmc`
@@ -1405,3 +1403,9 @@ Replay both BlueField ports and four BIOS PXE pairs. Check current firmware by c
 Prefer the host and iDRAC during dual-system discovery and honor explicit resource IDs. The adapter supplies fixed paths and operation budgets. Explicit site or CLI timeouts take precedence. After HTTP 412, reread offset and profile and stop on concurrent changes. Run `tests/test_xe9780_reads.py` for standard snapshot replay, request counts and delayed application.
 
 Keep bf3-status read-only and separate from the bf3 preset. Optional PSU policy reads use an adapter hook to preserve the default monitor request count.
+
+### OEM routing and XE9780 activation
+
+Keep CLI argument validation and the two-pass Plan executor generic. The OEM registry dispatches discovery policy, monitor readers and snapshot paths. KAYTUS and Supermicro own layout and sensor parsing. Shared AMI media readiness and enable operations live in the AMI driver. Verify offline paths with test_tray_monitor, test_direct_read_contract and test_published_redfish_archives after routing changes.
+
+XE9780 uses Deferred plus an ETag for boot priority. Reject mismatched readback even after HTTP 200. Only the separate apply operation schedules BIOS.Setup.1-1 without reset. Reject active jobs, unconfirmed order differences and changes outside the preset values. Job creation and activation are separate evidence.

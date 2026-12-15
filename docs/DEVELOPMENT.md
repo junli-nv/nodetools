@@ -173,11 +173,10 @@ eventlog 的 BMC/HMC 带 `[BMC]`/`[HMC]` 前缀），`report.render` 检测到�
   Redfish 资源发现。共享 BMC 时可用 `system_id`、`manager_id` 或 `chassis_id` 指定设备。
 - Compal NVSwitch 可从 `Systems` 发现 `Systems/Self` 并读取电源状态。旧 `nvswpower.cpl`
   的 `reseat=FullPowerCycle` 是 NVL 接口参考，启用写操作前需按实际机型验收。
-- `Oem` 基类就是 **NVIDIA GBXX 参考实现**（旧顶层脚本 + `func.sh`）：
-  - `power`：IPMI `power <action>`，失败输出 `N/A`（对应旧脚本 `|| echo 'N/A'`）；
-    `reseat` 走 GBXX 辅助电源环（`nodereseat`/`func.sh`）；DGX 覆盖为
-    `Chassis/BMC` 的 `AuxPowerCycleForce`，Aivres 覆盖为 IPMI `raw 0x3c 0x28`，
-    SMC/Lenovo 各自实现；
+- Oem 保留旧 GBXX 查询默认值和普通 IPMI 电源操作。
+  - 计算节点 reseat、BF3 预设和虚拟介质写入须由适配器明确支持，验收时验证不支持的动作零写入。
+    NVIDIA NVL 必须确认 AUX 动作地址和 AuxPowerCycle 允许值，禁止预先关机或猜测 Raw 兜底。
+    DGX、Aivres 和 SMC 各自实现。BF3 写入前须确认全部预设属性。
   - `nvswitch_power`：旧版 NVIDIA 使用 `Systems/System_0` 的 `ComputerSystem.Reset`，支持 `on/off/cycle`。
   - `eventlog`：默认读 `HGX_Baseboard_0/LogServices/EventLog/Entries`（`[HMC]`），
     `bmc` 走 IPMI `sel list`（`[BMC]`），`clear` 清 `Systems/system`、BMC SEL/EventLog
@@ -1226,3 +1225,9 @@ XE9780 默认四次 GET，输出八列 CSV。`--psu-policy` 增加两次 GET，�
 双系统发现优先选择主机和 iDRAC，保留显式指定的资源。固定路径和耗时操作预算由机型适配器提供，站点或命令行显式超时优先。风扇写入遇到 412 时重新读取偏移和散热配置，发现并发变更则停止。用 `tests/test_xe9780_reads.py` 检查标准快照、请求数量和延迟生效。
 
 bf3-status 是独立只读动作，保留 bf3 预设原语义。PSU 策略由适配器按需读取，默认监控请求数不变。
+
+### OEM 选路与 XE9780 任务
+
+公共 CLI 只校验参数并沿用两阶段 Plan 执行器。OEM 注册表负责分派发现策略、监控读取器和快照补采路径。KAYTUS 与 Supermicro 各自解析布局和传感器。多家共用的 AMI 介质就绪和启用逻辑由 AMI 模块维护。改变选路后运行 test_tray_monitor、test_direct_read_contract 和 test_published_redfish_archives。
+
+XE9780 使用 Deferred 和 ETag 暂存顺序，即使 HTTP 200 也必须核对完整回读。只有独立 apply 动作通过 BIOS.Setup.1-1 创建任务，不发重启。遇到活动任务、未确认的顺序差异或预设以外的属性值时停止。创建任务和重启生效分别取证。

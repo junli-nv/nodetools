@@ -1,0 +1,48 @@
+from types import SimpleNamespace
+from unittest.mock import Mock
+
+import pytest
+
+from nodetools_runtime import oem
+from nodetools_runtime.errors import CapUnsupported
+from nodetools_runtime.oem.base import Oem
+from nodetools_runtime.oem.vendors.dell.xe9780 import XE9780
+from nodetools_runtime.subjects import bios, common, power, vm
+
+
+def device(adapter):
+    return SimpleNamespace(name="offline", role="compute", vars={}, odm=adapter,
+                           redfish=Mock(), ipmi=Mock())
+
+
+@pytest.mark.parametrize("adapter", [Oem(), XE9780(), oem.get("byd"), oem.get("inventec")])
+def test_unsupported_controls_do_not_touch_transports(adapter):
+    node = device(adapter)
+    with pytest.raises(CapUnsupported):
+        power.collect(node, "reseat", None)
+    with pytest.raises(CapUnsupported):
+        bios.collect(node, "bf3", None)
+    if not adapter.vm_write_supported:
+        for action in ("enable", "insert", "mount", "eject", "umount"):
+            with pytest.raises(CapUnsupported):
+                vm.collect(node, action, None)
+    assert not node.redfish.mock_calls and not node.ipmi.mock_calls
+
+
+def test_nvl_aux_requires_exact_advertisement(monkeypatch):
+    node = device(oem.get("gb200"))
+    target = "/redfish/v1/Chassis/Chassis_0/Actions/Oem/NvidiaChassis.AuxPowerReset"
+    aux = {"target": target, "ResetType@Redfish.AllowableValues": ["PowerCycle"]}
+    data = {"Actions": {"Oem": {"#NvidiaChassis.AuxPowerReset": aux}}}
+    monkeypatch.setattr(common, "resource", Mock(return_value=data))
+    post = Mock(return_value=(200, {}))
+    monkeypatch.setattr(common, "post", post)
+    with pytest.raises(CapUnsupported):
+        power.collect(node, "reseat", None)
+    with pytest.raises(CapUnsupported):
+        bios.collect(node, "bf3", None)
+    post.assert_not_called()
+    aux["ResetType@Redfish.AllowableValues"] = ["AuxPowerCycle"]
+    power.collect(node, "reseat", None)
+    post.assert_called_once_with(node, target, {"ResetType": "AuxPowerCycle"})
+    assert not node.ipmi.mock_calls and not node.redfish.mock_calls

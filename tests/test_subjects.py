@@ -795,10 +795,11 @@ def test_vm_base_status_discovers_bmc_and_interface():
     ]
 
 
-def test_vm_base_mount_cifs_payload():
+def test_vm_nvl_mount_cifs_payload():
+    from nodetools_runtime import oem
     rf = FakeRedfish(data=_ami_vm_data())
     path = "/redfish/v1/Managers/BMC_0/VirtualMedia/CD1/Actions/VirtualMedia.InsertMedia"
-    vm.collect(_device(redfish=rf), "mount", Opts(image="smb://h/share/y.iso", vm_user="test-user", vm_password="test-pass"))
+    vm.collect(_device(redfish=rf, odm=oem.get("gb200")), "mount", Opts(image="smb://h/share/y.iso", vm_user="test-user", vm_password="test-pass"))
     assert rf.posts[path] == {
         "Image": "smb://h/share/y.iso",
         "UserName": "test-user",
@@ -809,13 +810,14 @@ def test_vm_base_mount_cifs_payload():
     }
 
 
-def test_vm_base_no_interface_message():
+def test_vm_nvl_no_interface_message():
+    from nodetools_runtime import oem
     rf = FakeRedfish(data=_ami_vm_data())
     rf.data["/redfish/v1/Managers/BMC_0/VirtualMedia"]["Members"] = []
     from nodetools_runtime.errors import CapUnsupported
 
     with pytest.raises(CapUnsupported, match="No Virtual Media Interface found"):
-        vm.collect(_device(redfish=rf), "mount", Opts(image="smb://h/share/x.iso"))
+        vm.collect(_device(redfish=rf, odm=oem.get("gb200")), "mount", Opts(image="smb://h/share/x.iso"))
 
 
 def test_vm_compal_status_single_line():

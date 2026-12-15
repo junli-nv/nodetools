@@ -12,12 +12,10 @@ from . import selection
 from .arguments import add_examples, add_timeout_options
 from .errors import CapUnsupported, NodetoolsError
 from .inventory import Inventory
-import nodetools_runtime.oem.vendors.smc.hgx.firmware as smc_firmware
+from .oem import FIRMWARE_ADAPTERS as ADAPTERS
 from .report import emit_timeout
 from .runtime import build_device
 from .subjects import firmware
-
-ADAPTERS = {smc_firmware.MODEL: smc_firmware}
 
 
 class _FirmwareParser(LocalizedArgumentParser):

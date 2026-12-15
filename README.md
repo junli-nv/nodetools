@@ -332,7 +332,7 @@ NVSwitch 的 `nvswpsu` 和 `nvswtemp` 通过 SSH 从 NVOS 读取。在 inventory
 * **bios** — `nodebios [status|base|pending]`：`status` 读当前 BIOS 设置（过滤掉
   厂商噪声键）；`pending` 读待应用设置，`base` 写入受支持的 BIOS 预设。
 * **vm** — `nodevm [status|enable|mount|umount|insert|eject|stop|media|lic] [image]`：
-  虚拟媒体（挂载/弹出 ISO）。默认 NVIDIA/AMI（动态发现 `BMC_ID`/VMI，走
+  虚拟媒体（挂载/弹出 ISO）。仅显式支持的机型允许写入。NVIDIA NVL/AMI（动态发现 `BMC_ID`/VMI，走
   `AMIVirtualMedia.EnableRMedia` + `VirtualMedia.InsertMedia`）；Compal/Netweb/
   Aivres/SMC/Dell 各自实现（Dell 走 `racadm remoteimage`）。`image` 支持 `smb://`
   （Compal/Netweb/GBXX）、`http://`（SMC/Dell）、`nfs://`（Aivres），`--vm-user`/
@@ -511,6 +511,13 @@ SPEC 来源和未验收范围见 [参考说明](docs/hardware/aivres/hgx/kr9288-
 ./nodenetboot 'HGX[600-602]' list --type cx7
 ./nodenetboot 'HGX[600-602]' prefer --type cx7 --port 2 --dry-run
 ```
+
+### Dell XE9780
+
+先用 `nodenetboot NODE list` 查看实际槽位。例如 `nodenetboot NODE prefer --slot 6 --dry-run` 按物理端口号预览整张卡的 IPv4 优先顺序。去掉 `--dry-run` 暂存单机变更。指定 `--port` 可缩小范围，其他启动项保留原相对顺序。
+
+预览后按需用 `nodebios NODE base` 或 `opt` 暂存 BIOS。用 `nodebios NODE pending` 和 `nodebios NODE apply --dry-run` 复核。仅 BIOS 变更执行 `nodebios NODE apply`。Settings 与 Current 不同时先核实完整顺序，再用 `--boot-order` 提供与 Settings 一致的逗号分隔标识符。旧 Settings 可能覆盖正确的当前顺序。用 `nodebios NODE jobs` 查任务。创建任务依赖 RACADM，不自动重启。另行重启后核对 BIOS、UEFI BootCurrent 和 BootOrder。
+
 
 `list` 显示 BMC 能确认的型号、槽位、端口、PCI 地址和 UEFI 路径。可组合
 `--type`、`--vendor`、`--slot`、`--port`、`--pci`、`--link`、`--mac` 和 `--uefi-path`。

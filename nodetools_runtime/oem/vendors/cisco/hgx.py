@@ -8,6 +8,8 @@ from nodetools_runtime.oem.redfish import ReadOnlyCompute
 
 
 class CiscoHgx(ReadOnlyCompute):
+    discover_without_system_id = True
+
     def __init__(self):
         super().__init__(name="cisco", family="hgx")
 

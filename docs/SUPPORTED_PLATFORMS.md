@@ -131,12 +131,12 @@ DL380 Gen11 RemoteMedia preflight (iLO 6 v1.80): verifies NetworkProtocol.Virtua
 PowerEdge XE9780, iDRAC 1.30.60.52, BIOS 1.9.16. Verified IPMI over LAN
 status, Redfish and IPMI power status, fan, PSU, CPU and air temperature reads
 on one system. The Dell enable operation was exercised via Redfish separately.
-CLI changes and disable use offline tests.
+IPMI enable passed with SOL already enabled. Enabling both from disabled and disabling IPMI have offline coverage.
 
 Mandatory CAP-CONSOLE passed over IPMI. IPMI SOL passed. Temporary serial-getty@ttyS0 produced the expected host login prompt. No login was attempted. Ctrl-] exited with code 0. SOL activation bitmap 0000 → 0100 → 0000 confirms release. Restored inactive/disabled and root:dialout 0660.
 
 One standard capture includes the host and HGX resources. Direct-read certification
-covers fans, PSUs, temperature, inlet, Ethernet MACs and monitoring.
+covers fans, PSUs, temperature, inlet, Ethernet MACs, monitoring, BIOS, boot order, PXE listing and virtual media status.
 See `certified-reads.json` for the exact scope. Tests simulate missing GPU power.
 
 Use `nodemon node01 --gpu-details --json` for per-card GPU temperature, HBM temperature and power when iDRAC exposes HGX sensors. The default CSV reports `NA` for missing GPU power.

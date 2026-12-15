@@ -49,6 +49,7 @@ def _bbs_number(row):
 
 
 class AivresRedfish(Oem):
+    vm_write_supported = True
     name = "aivres"
     family = "hgx"
     bios_base_preset = True
@@ -420,3 +421,5 @@ class AivresRedfish(Oem):
 
 class Aivres(AivresRedfish):
     """Legacy vendor entrypoint; model layouts live in sibling adapters."""
+
+    read_profile_required = True

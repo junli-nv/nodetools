@@ -1,0 +1,180 @@
+"""XE9780 deferred boot settings and BIOS configuration jobs. No power actions."""
+import re
+import time
+
+from nodetools_runtime.errors import CapUnsupported, TransportError
+from nodetools_runtime.subjects import netboot
+from .bios import BIOS, SYSTEM, OPT_INTEL
+from .power_policy import MANAGER
+from .racadm import Racadm
+
+SETTINGS = SYSTEM + "/Settings"
+JOBS = "/redfish/v1/JobService/Jobs"
+CONFIG = "ConfigBIOS:BIOS.Setup.1-1"
+ENDED = {"Completed", "Exception", "Cancelled", "Canceled"}
+
+
+def read(device, path):
+    row = device.redfish.get(path) or {}
+    if row.get("@odata.id") != path.split("?")[0]:
+        raise TransportError("missing or unexpected resource " + path)
+    return row
+
+
+def check_host(device):
+    for field, path in (("system_id", SYSTEM), ("manager_id", MANAGER), ("chassis_id", SYSTEM)):
+        if device.vars.get(field) not in (None, "", path.rsplit("/", 1)[1]):
+            raise CapUnsupported("requires XE9780 host and iDRAC")
+    h = read(device, SYSTEM)
+    if (h.get("Model") != "PowerEdge XE9780" or h.get("Manufacturer") != "Dell Inc."
+            or h.get("BiosVersion") != "1.9.16"
+            or read(device, MANAGER).get("FirmwareVersion") != "1.30.60.52"):
+        raise CapUnsupported("requires XE9780 BIOS 1.9.16 and iDRAC 1.30.60.52")
+    return h
+
+
+def queue(device):
+    data = read(device, JOBS + "?$expand=*($levels=1)")
+    rows = data.get("Members")
+    if (not isinstance(rows, list) or len(rows) != data.get("Members@odata.count")
+            or data.get("Members@odata.nextLink") or data.get("@odata.nextLink")
+            or any(not row.get("Id") or not row.get("JobState") or not row.get("Name") for row in rows)
+            or len({row["Id"] for row in rows}) != len(rows)):
+        raise TransportError("incomplete iDRAC job queue")
+    return rows
+
+
+def idle(device):
+    active = [j["Id"] for j in queue(device) if j["JobState"] not in ENDED]
+    if active:
+        raise CapUnsupported("active iDRAC jobs: " + ", ".join(active))
+
+
+def orders(device, host):
+    link = (host.get("@Redfish.Settings") or {}).get("SettingsObject") or {}
+    settings = read(device, SETTINGS)
+    current, pending = (x.get("Boot") or {} for x in (host, settings))
+    a, b = current.get("BootOrder"), pending.get("BootOrder")
+    if (link.get("@odata.id") != SETTINGS or not isinstance(a, list) or not a
+            or not isinstance(b, list) or len(a) != len(set(a)) or sorted(a) != sorted(b)
+            or any(not re.fullmatch(r"Boot[0-9A-Fa-f]{4}", k) for k in a)
+            or any(x.get("BootSourceOverrideEnabled") != "Disabled" for x in (current, pending))
+            or (settings.get("@Redfish.SettingsApplyTime") or {}).get("ApplyTime") != "Deferred"):
+        raise CapUnsupported("verify persistent order, deferred settings and boot overrides")
+    return a, b
+
+
+def staged(device):
+    host = check_host(device)
+    current, pending = orders(device, host)
+    active = read(device, BIOS).get("Attributes") or {}
+    values = read(device, BIOS + "/Settings").get("Attributes")
+    if active.get("BootMode") != "Uefi" or not isinstance(values, dict):
+        raise CapUnsupported("expected UEFI and readable pending BIOS attributes")
+    if any(k not in OPT_INTEL or v != OPT_INTEL[k] for k, v in values.items()):
+        raise CapUnsupported("unexpected BIOS changes; inspect nodebios NODE pending")
+    return current, pending, values
+
+
+def report(j):
+    state = j.get("Oem", {}).get("Dell", {}).get("OemJobState") or j["JobState"]
+    return f'{j["Id"]} {state} {j.get("PercentComplete", "-")}% {j.get("JobStatus", "-")}'
+
+
+def job(device, action, options):
+    if action == "jobs":
+        check_host(device)
+        rows = [report(j) for j in queue(device) if j["Name"] == CONFIG]
+        return netboot.label(device, rows or ["No BIOS configuration jobs"])
+    if action != "apply":
+        raise CapUnsupported("unknown BIOS job action")
+    before = staged(device)
+    current, pending, attrs = before
+    order = ",".join(pending)
+    lines = ["Current: " + ",".join(current), "Settings: " + order]
+    lines.extend(f"{k}={v}" for k, v in sorted(attrs.items()))
+    if options.bios_dry_run:
+        if pending != current:
+            lines.append("Review pending order before apply --boot-order " + order)
+        idle(device)
+        return netboot.label(device, lines + ["Preview only; no job created"])
+    if options.boot_order != (order if pending != current else None):
+        raise CapUnsupported("boot order differs; review nodebios NODE apply --dry-run")
+    idle(device)
+    if not attrs and current == pending:
+        return netboot.label(device, ["No pending changes; no job created"])
+    if staged(device) != before:
+        raise TransportError("pending settings changed concurrently")
+    client = Racadm(device.address, device.cred("bmc_user"), device.cred("bmc_password"), timeout=36)
+    out = client.run("jobqueue", "create", "BIOS.Setup.1-1", "-s", "TIME_NOW")
+    ids = set(re.findall(r"\bJID_\d+\b", out))
+    if len(ids) != 1:
+        raise TransportError("job ID uncertain; inspect nodebios NODE jobs before retrying")
+    jid = ids.pop()
+    for delay in (0, 1, 2, 4):
+        if delay:
+            time.sleep(delay)
+        j = device.redfish.get(JOBS + "/" + jid) or {}
+        if j.get("Id") != jid or j.get("Name") != CONFIG or j.get("@odata.id") != JOBS + "/" + jid:
+            continue
+        state = j.get("Oem", {}).get("Dell", {}).get("OemJobState") or j.get("JobState")
+        if j.get("JobState") in ENDED:
+            break
+        if state == "Scheduled":
+            return netboot.label(device, lines + [report(j), "No reboot requested; verify after reboot"])
+    raise TransportError(jid + " scheduling unconfirmed; check nodebios NODE jobs")
+
+
+class BootPlan(netboot.Plan):
+    def read_order(self, device):
+        device.redfish.use_identity_encoding()
+        idle(device)
+        current, pending, _ = staged(device)
+        if current != self.active:
+            raise TransportError("active boot order changed after preflight")
+        rf = device.redfish
+        if not rf._etags.get(rf.url(SETTINGS)):
+            raise TransportError("missing ETag for conditional boot settings update")
+        return {"BootOrder": pending}
+
+    def request(self):
+        return {"Boot": self.after, "@Redfish.SettingsApplyTime": {"ApplyTime": "Deferred"}}, SETTINGS
+
+    def describe(self, device, order=None, message=None):
+        if order is not None:
+            message = "Settings verified; no job created. Review nodebios NODE apply --dry-run"
+        return super().describe(device, order, message)
+
+
+def prefer(device, options, filters, family, names, order, pending, preview):
+    rows = [r for r in options if r.matches(filters, family)]
+    if not rows or not filters:
+        raise CapUnsupported("no matching PXE options")
+
+    def port(row):
+        m = re.fullmatch(r"NIC\.Slot\.(\d+)-(\d+)", str(row.fields.get("port")), re.I)
+        if not m or not row.mac or str(row.fields.get("slot")) != m[1]:
+            raise CapUnsupported("unverified physical PXE port")
+        return int(m[1]), int(m[2])
+
+    keys = [r.key for r in sorted(rows, key=port)]
+    if (len(set(keys)) != len(rows) or len({port(r) for r in rows}) != len(rows)
+            or len({r.mac for r in rows}) != len(rows) or not set(keys).issubset(order)):
+        raise CapUnsupported("cannot uniquely map PXE options to BootOrder")
+    after = keys + [k for k in order if k not in keys]
+    if order != pending and after not in (pending, order):
+        raise CapUnsupported("conflicting pending boot order; inspect nodebios NODE apply --dry-run")
+    if preview:
+        lines = ["Preview only", "Current: " + " -> ".join(order), "Proposed: " + " -> ".join(after),
+                 "Settings: " + " -> ".join(pending)]
+        return lines + [f"{k} {names[netboot.reference(k)]}" for k in after]
+    if getattr(device.options, "netboot_count", None) != 1 or family != "ipv4":
+        raise CapUnsupported("XE9780 writes require one node and IPv4")
+    idle(device)
+    if staged(device)[:2] != (order, pending):
+        raise TransportError("boot settings changed during preflight")
+    plan = BootPlan(SETTINGS, SYSTEM, {"BootOrder": pending.copy()}, {"BootOrder": after},
+                    {netboot.reference(r.key): r for r in options},
+                    {netboot.reference(k) for k in keys}, names)
+    plan.active = order.copy()
+    return plan

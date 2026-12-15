@@ -10,6 +10,11 @@ from . import common
 def collect(device, action, options):
     updates = getattr(options, "bios_updates", None)
     dry_run = getattr(options, "bios_dry_run", False)
+    if action in ("apply", "jobs"):
+        handler = getattr(device.odm, "bios_job", None)
+        if not handler or updates or (dry_run and action == "jobs"):
+            raise CapUnsupported("BIOS job operation unavailable")
+        return handler(device, action, options)
     if dry_run and action == "base":
         if updates:
             raise NodetoolsError("BIOS base preview cannot be combined with --set")
@@ -19,6 +24,11 @@ def collect(device, action, options):
         return preview(device)
     if dry_run and action != "opt":
         raise NodetoolsError("--dry-run requires nodebios NODE opt or base")
+    if action == "bf3":
+        handler = getattr(device.odm, "bios_bf3", None)
+        if updates or handler is None:
+            raise CapUnsupported("BF3 preset unavailable for this model or combined with --set")
+        return handler(device)
     if action == "bf3-status":
         if updates:
             raise NodetoolsError("bf3-status is read-only")

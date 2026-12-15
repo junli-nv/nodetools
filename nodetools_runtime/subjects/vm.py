@@ -104,11 +104,10 @@ def status_lines(device, parent_paths):
             members = common.resource(device, media_path, required=True)
         if (members.get("Members") == [] and not members.get("Members@odata.count")
                 and not members.get("Members@odata.nextLink")):
-            ami = (parent.get("Oem") or {}).get("Ami") or {}
-            state = (ami.get("VirtualMedia") or {}).get("RMediaStatus")
             detail = "VirtualMedia collection is empty"
-            if isinstance(state, str) and state:
-                detail += " (RMediaStatus={})".format(state)
+            summary = getattr(getattr(device, "odm", None), "vm_empty_detail", None)
+            if summary:
+                detail += summary(parent)
             empty_collections[media_path] = detail
         for member in members.get("Members") or []:
             path = member.get("@odata.id") if isinstance(member, dict) else None
@@ -123,26 +122,6 @@ def status_lines(device, parent_paths):
     if not lines and not empty_collections:
         raise CapUnsupported("BMC did not return a usable VirtualMedia collection")
     return lines or list(empty_collections.values())
-
-
-def ami_state(device, manager):
-    parent = common.resource(device, manager, required=True)
-    value = ((parent.get("Oem") or {}).get("Ami") or {}).get("VirtualMedia") or {}
-    state = value.get("RMediaStatus")
-    if state not in ("Enabled", "Disabled"):
-        raise CapUnsupported("BMC did not report a known Remote Media state at " + manager)
-    return state
-
-
-def prepare_ami(device, manager, enable):
-    """Only enable a disabled AMI service; require fresh state before mounting."""
-    if ami_state(device, manager) == "Enabled":
-        return []
-    lines = enable()
-    fresh(device)
-    if ami_state(device, manager) != "Enabled":
-        raise TransportError("Remote Media did not become enabled; mount was not attempted")
-    return lines
 
 
 def fresh(device):

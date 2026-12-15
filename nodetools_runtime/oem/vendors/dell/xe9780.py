@@ -1,6 +1,6 @@
 """PowerEdge XE9780 Redfish reads. HGX resources are optional."""
 from .hgx import Dell
-from . import bios as preset, diagnostics, power_policy
+from . import activation, bios as preset, diagnostics, power_policy
 
 SYSTEM = "/redfish/v1/Systems/System.Embedded.1"
 BASE = "/redfish/v1/Chassis/System.Embedded.1/"
@@ -118,6 +118,7 @@ class XE9780(Dell):
                                               item.get("ReadingUnits") or "", health))
         return lines
 
+    bios_job = staticmethod(activation.job)
     bios_base_preset = True
 
     @staticmethod
@@ -133,6 +134,7 @@ class XE9780(Dell):
     def monitor_plan(variables):
         return summary if matches(variables) else None
 
+    info_fixed_caps = ("bios", "netboot")
     inventory_fixed_caps = ("fan", "temp", "inlet", "psu", "monitor")
     inlet_sensor = ("System.Embedded.1", "InletTemp")
     monitor_preferred_chassis = "System.Embedded.1"
@@ -188,14 +190,32 @@ class XE9780(Dell):
             return super().bluefield_status(device)
         return self._label_lines(device, [lines[k] for k in sorted(lines)])
 
+    def bootorder(self, device, action):
+        from nodetools_runtime.errors import CapUnsupported, TransportError
+        if device.vars.get("system_id") not in (None, "", self.read_system_id):
+            raise CapUnsupported("XE9780 boot order requires the host system")
+        path = SYSTEM + "/BootOptions"
+        data = device.redfish.get(path + "?$expand=.") or {}
+        rows = data.get("Members") or []
+        entries = {r.get("Id"): r.get("DisplayName") for r in rows if isinstance(r, dict)}
+        if (data.get("@odata.id") != path or data.get("Members@odata.nextLink") or not rows
+                or len(entries) != len(rows) or len(rows) != data.get("Members@odata.count")
+                or any(not r.get("Id") or r.get("BootOptionReference") != r["Id"]
+                       or r.get("@odata.id") != path + "/" + r["Id"] or not r.get("DisplayName")
+                       for r in rows)):
+            return super().bootorder(device, action)
+        order = self._boot_order(device)
+        if not order or len(set(order)) != len(order) or not set(order).issubset(entries):
+            raise TransportError("incomplete or duplicate UEFI boot order")
+        return [self._label(device, f"{k},{entries[k]}", spaced=True) for k in order]
+
     def netboot_plan(self, device, path, system, fixed, options, adapters, filters, family, action, names):
         if action != "prefer":
             return None
         from nodetools_runtime.errors import CapUnsupported
         from nodetools_runtime.subjects import common, netboot
 
-        if not getattr(getattr(device, "options", None), "netboot_dry_run", False):
-            raise CapUnsupported("XE9780 supports PXE order preview only, use --dry-run")
+        preview = getattr(device.options, "netboot_dry_run", False)
         settings = (system.get("@Redfish.Settings") or {}).get("SettingsObject") or {}
         if path != SYSTEM or settings.get("@odata.id") != SYSTEM + "/Settings":
             raise CapUnsupported("cannot verify XE9780 host boot settings")
@@ -205,17 +225,13 @@ class XE9780(Dell):
         if data.get("@odata.id") != SYSTEM + "/Settings":
             raise CapUnsupported("unexpected boot settings resource")
         pending = data.get("Boot") or {}
-        if (not isinstance(order, list) or not order or order != pending.get("BootOrder")
-                or len(set(order)) != len(order) or any(netboot.reference(k) not in names for k in order)):
+        staged = pending.get("BootOrder")
+        if (not isinstance(order, list) or not order or not isinstance(staged, list)
+                or sorted(order) != sorted(staged) or len(set(order)) != len(order)
+                or any(netboot.reference(k) not in names for k in order)):
             raise CapUnsupported("incomplete, duplicate or conflicting boot order")
-        keys = [row.key for row in options if row.matches(filters, family)]
-        if not keys or len(keys) != len(set(keys)) or not set(keys).issubset(order):
-            raise CapUnsupported("cannot uniquely map PXE options to BootOrder")
-        after = netboot.stable_first(order, {order.index(k) for k in keys})
-        lines = ["Preview only, XE9780 boot order writes unavailable",
-                 "Current: " + " -> ".join(order), "Proposed: " + " -> ".join(after)]
-        lines.extend(f"{k} {names[netboot.reference(k)]}" for k in after)
-        if boot.get("BootSourceOverrideEnabled") in ("Once", "Continuous"):
+        lines = activation.prefer(device, options, filters, family, names, order, staged, preview)
+        if preview and boot.get("BootSourceOverrideEnabled") in ("Once", "Continuous"):
             lines.append("Existing boot override remains active")
         return lines
 
@@ -452,6 +468,8 @@ class XE9780(Dell):
 
     @staticmethod
     def operation_budget(subject, options):
+        if (subject, getattr(options, "action", None)) in (("bios", "apply"), ("netboot", "prefer")):
+            return 180
         if subject in ("bios", "psu") and options.action in ("base", "opt", "max", "nm", "failover"):
             return 180
         if subject == "inventory":

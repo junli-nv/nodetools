@@ -355,7 +355,7 @@ class when an endpoint is absent):
   settings (vendor noise keys filtered out). `pending` reads staged settings.
   `base` writes the BIOS preset on supported models.
 * **vm** — `nodevm [status|enable|mount|umount|insert|eject|stop|media|lic]
-  [image]`: virtual media (mount/eject an ISO). NVIDIA/AMI default (discovers
+  [image]`: virtual media (mount/eject an ISO). Writes require explicit adapter support. NVIDIA NVL/AMI (discovers
   `BMC_ID`/VMI dynamically, uses `AMIVirtualMedia.EnableRMedia` +
   `VirtualMedia.InsertMedia`); Compal/Netweb/Aivres/SMC/Dell implement their
   own (Dell goes through `racadm remoteimage`). `image` accepts `smb://`
@@ -559,6 +559,13 @@ See [sources and gaps](docs/hardware/aivres/hgx/kr9288-x3/bios-profiles/README.m
 ./nodenetboot 'HGX[600-602]' list --type cx7
 ./nodenetboot 'HGX[600-602]' prefer --type cx7 --port 2 --dry-run
 ```
+
+### Dell XE9780
+
+Run `nodenetboot NODE list` first. For example, `nodenetboot NODE prefer --slot 6 --dry-run` previews all matching IPv4 ports in physical order. Use the actual slot. Omit `--dry-run` to stage one node. A port filter narrows the selection. Unselected entries retain their order.
+
+Stage BIOS changes with `nodebios NODE base` or `opt` after previewing them. Review `nodebios NODE pending` and `nodebios NODE apply --dry-run`. For BIOS alone use `nodebios NODE apply`. If Settings differs from Current, verify the entire list before supplying `--boot-order` with the exact comma-separated Settings identifiers. A stale Settings list can undo the working order. Check `nodebios NODE jobs`. Scheduling requires RACADM and never reboots. Verify BIOS, UEFI BootCurrent and BootOrder after a separately planned reboot.
+
 
 `list` shows the available model, slot, port, PCI address, and UEFI path.
 Combine `--type`, `--vendor`, `--slot`, `--port`, `--pci`, `--link`, `--mac`, and

@@ -270,3 +270,11 @@ iDRAC 1.30.60.52，BIOS 1.9.16。标准快照包含 251 个资源记录，22 项
 两台机器各 20 个风扇，分别在 21.8 和 66 秒观察到全部 PWM 达到 100%。恢复 Off 后分别约 34 和 54.5 秒观察到下降。保留原散热配置，未重启。上述时间仅为观测值。认证范围以 certified-reads.json 为准。
 
 [PSU / BIOS / BlueField coverage](DELL-XE9780.md)
+
+### XE9780 追加验收，2026-12-15
+
+明确配置机型的 InfoRunner 实机和回放一致。BIOS 2 GET、89 行，启动顺序 2 GET、3 行，PXE 列表 5 GET、2 行，虚拟介质状态 2 GET、2 行。251 个资源的单份基线保留原 SNC 与启动顺序，增补可见 BIOS 属性和网卡关联。本固件已有 10 项精确读取契约。
+
+base 暂存 SNC Disabled，另用 RACADM 手工建任务。重启后 NUMA 从 4 个变为 2 个。后续网络启动由 BootCurrent 和网络内核路径确认使用 BF3 端口 1。双端口排序用 efibootmgr 设置，iDRAC Settings 仍保留旧顺序。SSH 串口连接与退出通过。新建任务和 PXE 暂存流程已有离线测试，整机认证未完成。
+
+实机补验：新 prefer 命令成功将残留的 Settings 对齐当前双 IPv4 顺序，独立 Redfish 与 OS 回读均为端口 1、端口 2、Ubuntu。BootCurrent 为端口 1。实跑 opt、apply、jobs 分别为 7、9、6 GET，目标已匹配，零写入、零新增任务、未重启。新 CLI 创建任务分支目前仅离线验证。

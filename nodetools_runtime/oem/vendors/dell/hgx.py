@@ -19,6 +19,7 @@ _IFACE = _SYSTEM + "/EthernetInterfaces/"
 
 
 class Dell(Oem):
+    vm_write_supported = True
     diagnostic_read = staticmethod(diagnostics.read)
 
     name = "dell"

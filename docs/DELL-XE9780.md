@@ -6,7 +6,7 @@
 |---|---|---|
 | ins-racadm.sh | `scripts/ins-racadm.sh --check` | 管理端 11.4.0.0 预检通过。Ubuntu 24.04 amd64 可用 `--install [ARCHIVE]`，新装未实测 |
 | nodebf3.dell | `nodebios NODE bf3-status` | 实测两个端口配置为 NIC。旧脚本的模式写入、建任务和开机未执行。其他平台的 `bf3` 可能写 BIOS |
-| nodebios.dell | `nodebios`、`pending`、`base --dry-run`、`opt --dry-run` | 查询和预览实测。base 只关 SNC 和 CPU 虚拟化，opt 增加 PerfOptimized。暂存仅模拟，未验证激活、OS 拓扑和性能 |
+| nodebios.dell | `nodebios`、`pending`、`base --dry-run`、`opt --dry-run` | 查询和预览实测。base 只关 SNC 和 CPU 虚拟化，opt 增加 PerfOptimized。base 已实机暂存 SNC 并验证激活和 OS 拓扑，opt 仅预览 |
 | nodebootorder.dell | `nodebootorder` | 实机和标准样本均为 3 个启动项 |
 | nodeeventlog.dell | `nodeeventlog` | 实机读取 SEL，清空未验证 |
 | nodefan.dell | `nodefan`、`check`、`max`、`auto` | 两台验证 Max 和 Off，仅调偏移，保留排风上限和 ThermalProfile |
@@ -15,7 +15,7 @@
 | nodeipmi.dell | `nodebmc NODE ipmi` | 之前在一台启用并验证，保留原权限，不强制 PrivLimit 4 |
 | nodemacs.dell | `nodemacs` | 回放 4 个以太网地址 |
 | nodemon.dell | `nodemon`、`--psu-policy`、`trace`、`history`、`average` | 保留 GPU_W。trace 实测每台 127 条。history 返回温度统计，不自动导出 CSV。average 依赖 OME-PMP，现场样本未发现报告 |
-| nodenetboot.dell | `nodenetboot` | 旧 mac 动作的 Id、MACAddress 和 UefiDevicePath 由 nodemacs 提供。只读列表有回放，prefer 仅支持 --dry-run。已删除旧固定槽位 net 分支及关联电源动作 |
+| nodenetboot.dell | `nodenetboot` | 旧 mac 动作的 Id、MACAddress 和 UefiDevicePath 由 nodemacs 提供。只读列表有回放，prefer 支持单机 IPv4 暂存、预览与回读。已删除旧固定槽位 net 分支及关联电源动作 |
 | nodepsu.dell | `nodepsu`、`--details`、`policy [MODE]` | `policy` 查询，`policy --help` 列出本机策略。`nm` 为模块冗余，`failover` 为 A/B 电网冗余，`max` 关闭冗余。指定模式即单机写入，预览加 `--dry-run` |
 | nodetemp.dell | `nodetemp`、`nodeinlet` | 进出风和 CPU 温度有回放 |
 | nodeuser.dell | `nodeos NODE bmc listuser` | 账号管理走 OS 入口。没有自动把固定槽位 9 提升为管理员 |
@@ -79,14 +79,14 @@ BIOS SerialComm=Off、SerialPortAddress=Com1、FailSafeBaud=115200。核对 Linu
 | 标准 | 已有证据 | 边界与缺口 |
 | --- | --- | --- |
 | MODEL / ARCH / LAYER / ROUTE | Dell 资源选择、PXE 端口筛选由机型实现。自动识别、显式选择、其他厂商与 NVL 优先级有回归 | 其他厂商本轮仅离线验证 |
-| READ / DATA / EVIDENCE | 251 条资源，22 项只读回放，清单与归档校验通过 | 精确请求认证仅 fan、psu、temp、inlet、monitor、macs。其他动作分别核对默认入口、异常回退和现场请求后再登记 |
-| CAP-MAC / BOOT | 双节点各 4 个 MAC、2 个 PXE 项，分别 4、7 GET。启动顺序回放 3 项 | 换槽仅模拟，未验证改序、一次性覆盖及实际启动 |
+| READ / DATA / EVIDENCE | 251 条资源，22 项只读回放，清单与归档校验通过 | 精确请求认证覆盖 fan、psu、temp、inlet、monitor、macs、bios、bootorder、netboot、vm。其他动作分别核对默认入口、异常回退和现场请求后再登记 |
+| CAP-MAC / BOOT | 双节点各 4 个 MAC、2 个 PXE 项，分别 4、7 GET。启动顺序回放 3 项 | 实机端口 1 网络启动通过。换槽仅模拟，未验证一次性覆盖与端口 2 故障回退 |
 | CAP-FAN / PSU / BULK | 9 台成对读取、两台风扇控制见硬件验证记录。此次 jobs=2 两台均成功，风扇和电源每台分别 4、16 GET | 单台 PSU 策略切换已验证，未做断电或大规模资源压力测试 |
-| CAP-POWER / CONSOLE | IPMI 和 Redfish 状态一致。SOL 交互已通过 | 未操作电源，SSH 串口未验，未验证永久内核串口 |
-| CAP-BIOS / LOG / VM | BIOS 预览、BF3 状态、SEL 查询、HTTP 介质挂载及恢复 | BIOS 与 BF3 控制暂缓。未清日志，HTTPS、服务开启和介质启动未验 |
-| CLI / TRANSPORT / WRITE | 默认 BMC 信息三台、时间一台。单台 IPMI 已开启，真实状态查询成功，启用幂等路径在禁止写入条件下返回 unchanged，零 PATCH | 自动发现后从关闭到开启仍缺本轮实机证据。未改权限，未重置 BMC |
+| CAP-POWER / CONSOLE | IPMI 和 Redfish 状态一致。SOL 交互已通过 | SSH 串口连接退出通过，未验证早期日志和电源控制 |
+| CAP-BIOS / LOG / VM | BIOS 预览、BF3 状态、SEL 查询、HTTP 介质挂载及恢复 | base 已实测，BF3 控制暂缓。未清日志，HTTPS、服务开启和介质启动未验 |
+| CLI / TRANSPORT / WRITE | 默认 BMC 信息三台、时间一台。单台 IPMI 已开启，真实状态查询成功，启用幂等路径在禁止写入条件下返回 unchanged，零 PATCH | IPMI 关闭到开启已验证，SOL 原为开启状态，双关闭联动仅模拟。未改权限，未重置 BMC |
 
-## BIOS 和 UEFI 只读验收
+## BIOS 和 UEFI 初始只读基线（变更前）
 
 2026-12-15，单台 XE9780，Xeon 6767P，BIOS 1.9.16，BiosAttributeRegistry.v1_0_3。
 nodebios 默认显示 SysProfileSettings（保留原 23 项）、ProcSettings（含 SubNumaCluster）、MemSettings 和 BootSettings 的可见直属属性。`#` 表示只读，空的 SetBootOrder 槽位省略。使用原有 BIOS 和 BiosRegistry 两次查询。
@@ -95,7 +95,17 @@ nodebios 默认显示 SysProfileSettings（保留原 23 项）、ProcSettings（
 - `nodebios NODE base --dry-run` 和 `nodebios NODE opt --dry-run` 各 7 GET。两者仅建议将 SubNumaCluster 从 Enabled 调为 Disabled。ProcVirtualization 已关闭，SysProfile 已为 PerfOptimized。
 - ProcPwrPerf 为 MaxPerf，在当前配置下只读。SysDbpm 和 OsDbpm 是另外两个选项。Turbo 开启，C1E 和 C States 关闭。未测试 OS 运行频率或负载性能。
 - `nodebootorder NODE` 与 RACADM UefiBootSeq、当前和待生效 BootOrder 一致。BOSS Ubuntu 首位，随后为 BF3 两个 IPv4 PXE 端口。未启用启动覆盖。
-- `nodenetboot NODE list` 查询端口，使用返回的实际值执行 `nodenetboot NODE prefer --slot SLOT --port PORT --dry-run`。两个端口分别预览各 12 GET。匹配项移到首位，未选项相对顺序不变。XE9780 拒绝实际写入。
-- 预览前后当前和暂存的 BIOS 属性、Boot 对象均未改变。未暂存、创建任务、改序或重启，实际激活及启动结果未验证。
+- `nodenetboot NODE list` 查询端口，使用返回的实际值执行 `nodenetboot NODE prefer --slot SLOT --port PORT --dry-run`。两个端口分别预览各 12 GET。匹配项移到首位，未选项相对顺序不变。此阶段尚未开放写入。
+- 预览前后当前和暂存的 BIOS 属性、Boot 对象均未改变。未暂存、创建任务、改序或重启，后续实测见下节。
 
 `nodebmc NODE ipmi --set enable` 同时开启 IPMI over LAN 和 SOL。即使 IPMI 已开启也会补开 SOL，分别报告结果，保留权限和波特率。`--set disable` 仅关闭 IPMI over LAN。
+
+## 2026-12-15 追加验收
+
+- CAP-BIOS：实际执行 base，仅变更 SubNumaCluster。RACADM 单独创建任务后正常重启，任务完成 100%，Disabled、无待生效 BIOS 属性，双路 CPU 的 NUMA 节点从 4 个减为 2 个。未执行 opt 写入。
+- CAP-BOOT：单端口 Redfish 暂存和恢复通过。撤销旧任务后再改双端口时，HTTP 200 却仍回读旧值。最终通过 efibootmgr 设置双端口优先。BootCurrent、BOOTIF 和网络内核路径共同确认从端口 1 启动。安装器写入引导记录后观察到硬盘优先，已用 efibootmgr 恢复双端口优先。未证明跨下一轮装机保持。
+- 新 CLI：单机 prefer 按实际槽位和物理端口号排序，未选项保持相对顺序。apply 仅接收预设目标和明确确认的完整启动顺序。未配置机型的 jobs、apply --dry-run 和双端口预览分别为 6、9、12 GET，无写入。当前顺序与 Settings 有差异时不可盲目提交。控制链离线覆盖，实际任务由历史手动命令完成。
+- CAP-CONSOLE：IPMI SOL 登录提示已验证。SSH 通过 console com2 收到串口连接提示，Ctrl-] 正常退出。网络内核 ttyS0 和 getty 已启用，earlyprintk 仍指向 ttyS1。
+- 整机状态：分项验收。其余控制、激活后保持及物理批量的边界见上表。不得以本次只读复测代替新命令的控制认证。
+
+实机补验：新 prefer 命令成功将残留的 Settings 对齐当前双 IPv4 顺序，独立 Redfish 与 OS 回读均为端口 1、端口 2、Ubuntu。BootCurrent 为端口 1。实跑 opt、apply、jobs 分别为 7、9、6 GET，目标已匹配，零写入、零新增任务、未重启。新 CLI 创建任务分支目前仅离线验证。

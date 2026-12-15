@@ -97,6 +97,8 @@ _COMMAND_HELP = {
     "macs": "Read compute tray MAC addresses from the BMC.",
     "bios": """Read or change BIOS settings.
   status   Read active settings (default).
+  jobs     List BIOS configuration jobs (XE9780).
+  apply    Schedule pending BIOS settings without reboot (XE9780).
   bf3-status  Read BlueField NIC/DPU mode configuration (Dell, read-only).
   pending  Read staged settings, where supported.
   base     Write the nodetools OEM preset with SNC and CPU virtualization
@@ -130,14 +132,15 @@ _COMMAND_HELP_EPILOG = {
     "netboot": """Examples
   nodenetboot 'HGX[600-602]' list
   nodenetboot HGX600 status
+  nodenetboot xe9780-01 prefer --slot 6 --dry-run
   nodenetboot 'HGX[600-602]' prefer --type cx7 --dry-run
   nodenetboot 'HGX[600-602]' prefer --type bf3 --slot 3 --port 1 --dry-run
   nodenetboot HGX601 prefer --uefi-path 'Acpi(0x168E09,0x133)/Pci(0x2,0x0)' --port 2 --dry-run
 
 Run list first to see available types and positions. An unknown value is shown
 as -. Use a UEFI path from the list when the slot or PCI address is unavailable.
-Prefer keeps the relative order of matched entries. On write-capable models, remove
---dry-run to write the persistent priority, then reboot separately.""",
+XE9780 stages IPv4 ports in slot/port order on one node. Review nodebios NODE apply --dry-run.
+Other supported models keep matched entries in relative order. Reboot separately.""",
     "vm": """Examples
   nodevm HGX390 status
   nodevm dl380 status
@@ -313,8 +316,9 @@ def _add_info_opts(parser, subject, role):
             "--vm-password", default=None, help="virtual-media password"
         )
     if subject == "bios":
+        parser.add_argument("--boot-order", help="confirm exact pending BootOrder for apply (comma-separated)")
         parser.add_argument("--dry-run", action="store_true",
-                            help="preview opt or supported base presets without writing")
+                            help="preview opt, base or apply without writing")
         parser.add_argument(
             "--set", dest="bios_updates", action="append", metavar="KEY=VALUE",
             help="stage a BIOS attribute on supported OEMs without rebooting (repeatable)",
@@ -592,6 +596,7 @@ def build_parser():
             examples = [f"{name} {hosts}", f"{name} {hosts} --details"]
         elif subject == "bios":
             examples = [f"{name} {hosts} status", "nodebios HGX390 pending", "nodebios node01 bf3-status", "nodebios HGX504 base", "nodebios xe9780-01 base --dry-run",
+                        "nodebios xe9780-01 apply --dry-run", "nodebios xe9780-01 apply", "nodebios xe9780-01 jobs",
                         "nodebios HGX002 opt --dry-run", "nodebios HGX002 opt",
                         "nodebios HGX390 opt --dry-run", "nodebios HGX390 opt",
                         "nodebios 'HGX[002-003]' opt --dry-run"]

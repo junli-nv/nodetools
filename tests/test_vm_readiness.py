@@ -9,7 +9,7 @@ from nodetools_runtime.subjects import vm
 from test_subjects import FakeRedfish, Opts, _ami_vm_data, _device
 
 
-@pytest.mark.parametrize("vendor,manager", [(None,"BMC_0"),("compal","BMC"),("netweb","BMC_0")])
+@pytest.mark.parametrize("vendor,manager", [("gb200","BMC_0"),("compal","BMC"),("netweb","BMC_0")])
 @pytest.mark.parametrize("action", ["mount","insert"])
 @pytest.mark.parametrize("initial,confirmed", [("Enabled",True),("Disabled",True),("Disabled",False),("Unknown",False)])
 def test_ami_prepare_gates_mount(vendor, manager, action, initial, confirmed, monkeypatch):

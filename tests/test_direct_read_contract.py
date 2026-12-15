@@ -280,7 +280,8 @@ def test_new_fixed_capabilities_require_executable_certification():
     for registry in (oem._MODULES, oem._PLATFORM_MODULES, oem._ROLE_MODULES, oem._HGX_READ_MODELS, oem._GENERIC_READ_MODELS):
         for adapter in registry.values():
             name = type(adapter).__module__ + "." + type(adapter).__name__
-            declared.update((name, cap) for cap in (*getattr(adapter, "inventory_fixed_caps", ()),
+            declared.update((name, cap) for cap in (*getattr(adapter, "info_fixed_caps", ()),
+                                                     *getattr(adapter, "inventory_fixed_caps", ()),
                                                      *getattr(adapter, "nvos_fixed_caps", ())))
     assert not legacy & certified
     assert declared == legacy | certified
@@ -477,3 +478,14 @@ def test_mixed_nvl_shelf_inventory_selects_direct_reads():
         for command, cap in (("psfan", "fan"), ("pspsu", "psu")):
             options = cli.Options(parse_args([command, host.name]))
             assert not runtime.Runner(cap, options)._needs_profile(host)
+
+
+@pytest.mark.parametrize("vendor,selected,expected", [
+    ("hpe", None, True), ("hpe", "1", False), ("cisco", None, True),
+    ("cisco", "DGX", False), ("aivres", None, True), ("kaytus", None, True)])
+def test_hgx_profile_selection(vendor, selected, expected):
+    host = Host("test", "192.0.2.1", dict(platform="hgx", generation="b300",
+                oem=vendor, role="compute", system_id=selected), ["compute"])
+    opts = cli.Options(parse_args(["nodebios", "test"]))
+    opts.action = None
+    assert runtime.InfoRunner("bios", opts)._needs_profile(host) is expected

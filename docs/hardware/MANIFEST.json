@@ -183,6 +183,6 @@
     "wistron/nvl/gb300/compute_tray/read-exceptions/individual-temp.redfish.json.gz": "86719984ed80d39ee448157e06566c1331e5ee4832629e00eee223c18833a68b",
     "nvidia/nvl/gb300/nvswitch_tray/read-exceptions/switch-temp.redfish.json.gz": "1c61cfc2981a8ea7b56ac1f9d9f0d720b12d44399310c4db143167bac47ff21a",
     "nvidia/nvl/gb300/nvswitch_tray/nvos/n5500-ld-25.02.4347.json": "f8c79d89836905c9bd358498a9d3d0b20a54436ef602a00fdf4a7f196a205926",
-    "dell/hgx/poweredge-xe9780/redfish-archives/xe9780-1.30.60.52.redfish.json.gz": "e1138a19b4f4d647ab5af1f992e450026b3bd5e77ea8ce40bcd3104ca11f3ca0"
+    "dell/hgx/poweredge-xe9780/redfish-archives/xe9780-1.30.60.52.redfish.json.gz": "3e76dfdfbdc080b02a8a1215d79f13e032bea5334931909c518f11b6288a7f0b"
   }
 }

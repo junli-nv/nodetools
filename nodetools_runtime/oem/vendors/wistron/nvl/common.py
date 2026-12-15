@@ -17,6 +17,7 @@ from nodetools_runtime.oem.reading_layouts import WISTRON_GB300_TEMP
 
 
 class WistronRedfish(Oem):
+    vm_write_supported = True
     name = "wistron"
     family = "nvl"
     fan_profile = "wistron-nvl"

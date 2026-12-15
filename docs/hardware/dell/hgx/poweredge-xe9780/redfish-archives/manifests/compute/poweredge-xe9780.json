@@ -14,7 +14,7 @@
       "bmc_version": "1.30.60.52",
       "bios_version": "1.9.16",
       "cpu": "Intel Xeon 6767P",
-      "scope": "Healthy host and HGX. Read-only Redfish dependencies including GPU telemetry, PSU policy, sensors, BlueField configuration and BIOS PXE attributes. Excludes logs, tasks and writes.",
+      "scope": "Healthy host and HGX. Read-only Redfish dependencies including GPU telemetry, PSU policy, sensors, BlueField configuration and BIOS PXE attributes. Excludes logs, tasks and writes. Supplemental 2026-12-15 visible BIOS fields, boot links and override state, retaining original baseline order and SNC.",
       "failed_gets": {
         "/redfish/v1/Managers/iDRAC.Embedded.1/VirtualMedia?$expand=.": 404
       },
@@ -36,7 +36,7 @@
           "nodebootorder": 3,
           "nodenetboot": 2,
           "nodemacs": 4,
-          "nodebios": 30,
+          "nodebios": 89,
           "nodebios/pending": 1,
           "nodevm": 2,
           "nodebmc/info": 4,
@@ -116,6 +116,45 @@
             "/redfish/v1/Systems/System.Embedded.1/EthernetInterfaces?$expand=*($levels=1)"
           ],
           "system_model": "PowerEdge XE9780"
+        },
+        {
+          "capability": "bios",
+          "readings": 89,
+          "exact_get_paths": [
+            "/redfish/v1/Systems/System.Embedded.1/Bios",
+            "/redfish/v1/Systems/System.Embedded.1/Bios/BiosRegistry"
+          ],
+          "system_model": "PowerEdge XE9780"
+        },
+        {
+          "capability": "bootorder",
+          "readings": 3,
+          "exact_get_paths": [
+            "/redfish/v1/Systems/System.Embedded.1/BootOptions?$expand=.",
+            "/redfish/v1/Systems/System.Embedded.1?$select=Boot/BootOrder"
+          ],
+          "system_model": "PowerEdge XE9780"
+        },
+        {
+          "capability": "netboot",
+          "readings": 2,
+          "exact_get_paths": [
+            "/redfish/v1/Systems/System.Embedded.1",
+            "/redfish/v1/Systems/System.Embedded.1/BootOptions?$expand=.",
+            "/redfish/v1/Chassis/System.Embedded.1/NetworkAdapters?$expand=.",
+            "/redfish/v1/Chassis/System.Embedded.1/NetworkAdapters/NIC.Slot.6/Ports?$expand=.",
+            "/redfish/v1/Systems/System.Embedded.1/Settings"
+          ],
+          "system_model": "PowerEdge XE9780"
+        },
+        {
+          "capability": "vm",
+          "readings": 2,
+          "exact_get_paths": [
+            "/redfish/v1/Systems/System.Embedded.1",
+            "/redfish/v1/Systems/System.Embedded.1/VirtualMedia?$expand=."
+          ],
+          "system_model": "PowerEdge XE9780"
         }
       ],
       "read_audit": {
@@ -170,7 +209,7 @@
           },
           "nodebios": {
             "case": "nodebios",
-            "rows": 30
+            "rows": 89
           },
           "nodebios/pending": {
             "case": "nodebios/pending",
@@ -202,6 +241,11 @@
         "commit": "dea4f09a5c8de04f3b9b95eccf044fa0340a8521",
         "file": "xe9780-1.30.60.52-hgx.redfish.json.gz",
         "sha256": "287475c33fad265e5d3a4653498706a2d06795a10219c885129ee578413cac10"
+      },
+      "supplement_base": {
+        "commit": "4261e44e45646ba83e7440d018d71e08bea8516a",
+        "file": "xe9780-1.30.60.52.redfish.json.gz",
+        "sha256": "e1138a19b4f4d647ab5af1f992e450026b3bd5e77ea8ce40bcd3104ca11f3ca0"
       }
     }
   ]

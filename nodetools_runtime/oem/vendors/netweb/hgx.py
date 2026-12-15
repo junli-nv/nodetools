@@ -34,6 +34,7 @@ _BIOS_EXCLUDES = ("MAPIDS", "SETUP")
 
 
 class Netweb(Oem):
+    vm_write_supported = True
     name = "netweb"
     family = "hgx"
     fan_profile = "netweb-hgx"

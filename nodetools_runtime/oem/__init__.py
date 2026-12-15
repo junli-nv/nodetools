@@ -1,6 +1,10 @@
 """ODM module registry."""
 
+from functools import partial
 from .. import model
+from .vendors.kaytus import monitor as kaytus_monitor
+from .vendors.smc import monitor as smc_monitor
+from .vendors.smc.hgx import firmware as smc_firmware
 from nodetools_runtime.oem.vendors.hpe.generic.models import HpeDl325
 from nodetools_runtime.oem.vendors.hpe.generic.models import HpeDl380Gen11
 from ..inventory import RESOURCE_ID_KEYS
@@ -228,10 +232,23 @@ from .vendors.nvidia.nvl import nvos as _nvos_backend
 CAPABILITY_BACKENDS = {"nvos": _nvos_backend}
 
 
+MONITOR_READERS = {
+    "smc200": partial(smc_monitor.hgx, gpu_sensor=False),
+    "smc300": partial(smc_monitor.hgx, gpu_sensor=True),
+    "nvl": smc_monitor.nvl,
+    "kaytus": kaytus_monitor.summary,
+}
+MONITOR_PATHS = {"smc300": (smc_monitor.GPU_PATH,), "nvl": (smc_monitor.GPU_PATH,),
+                 "kaytus": (kaytus_monitor.PATH,)}
+
+
+FIRMWARE_ADAPTERS = {smc_firmware.MODEL: smc_firmware}
+
+
 def monitor_plan(variables):
     """Return an optional model-specific summary reader."""
     key = (str(variables.get("oem", "")).lower(),
            str(variables.get("system_model", "")).strip().upper())
     adapter = _HGX_READ_MODELS.get(key)
     choose = getattr(adapter, "monitor_plan", None)
-    return choose(variables) if choose else None
+    return (choose(variables) if choose else None) or kaytus_monitor.layout(variables) or smc_monitor.layout(variables)

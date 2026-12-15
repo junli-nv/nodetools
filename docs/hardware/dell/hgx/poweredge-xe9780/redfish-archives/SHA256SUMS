@@ -1,3 +1,3 @@
 80b245e69bfbd54a8d8045657c6fe4e1c1197ae179775aead28450916e3ebd13  MANIFEST.json
-a9a43ef6d6298afda1ad9a3d68015b3eaf6d3b896d9301b24a36791ab2abfbef  manifests/compute/poweredge-xe9780.json
-e1138a19b4f4d647ab5af1f992e450026b3bd5e77ea8ce40bcd3104ca11f3ca0  xe9780-1.30.60.52.redfish.json.gz
+db5b2b0581a457c76f02b16662285cb72f2a3b61edd74f49d2d6fa19aea0a1d9  manifests/compute/poweredge-xe9780.json
+3e76dfdfbdc080b02a8a1215d79f13e032bea5334931909c518f11b6288a7f0b  xe9780-1.30.60.52.redfish.json.gz

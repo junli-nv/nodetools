@@ -95,7 +95,7 @@ def one(host, args, password, os_password):
     if payload["defer_name_clear"]:
         admin = host.get("bmc_user") or host.get("bmc_username")
         if not admin or args.name == admin:
-            raise ValueError("HPE deletion needs a separate BMC administrator account")
+            raise ValueError("Account deletion needs a separate BMC administrator account")
     path = verify_path(host, args.verify_path)
     agent.validate(payload)
     source = Path(agent.__file__).read_text()
@@ -130,7 +130,7 @@ def one(host, args, password, os_password):
             result["account_cleanup"] = cleanup(host, args.name, deadline)
         except ValueError as exc:
             raise ValueError("{}; completed={}".format(exc, result["completed"])) from None
-        result["completed"].append("delete iLO account and verify absence")
+        result["completed"].append("delete BMC account and verify absence")
         result["deleted"] = True
     result["host"] = host.name
     if "sol" in result:

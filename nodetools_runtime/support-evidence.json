@@ -1055,5 +1055,53 @@
     "model": "PowerEdge XE9780",
     "bmc_firmware": "1.30.60.52",
     "capability": "macs"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "dell",
+      "generation": "b300",
+      "role": "compute",
+      "system_model": "PowerEdge XE9780"
+    },
+    "model": "PowerEdge XE9780",
+    "bmc_firmware": "1.30.60.52",
+    "capability": "bios"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "dell",
+      "generation": "b300",
+      "role": "compute",
+      "system_model": "PowerEdge XE9780"
+    },
+    "model": "PowerEdge XE9780",
+    "bmc_firmware": "1.30.60.52",
+    "capability": "bootorder"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "dell",
+      "generation": "b300",
+      "role": "compute",
+      "system_model": "PowerEdge XE9780"
+    },
+    "model": "PowerEdge XE9780",
+    "bmc_firmware": "1.30.60.52",
+    "capability": "netboot"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "dell",
+      "generation": "b300",
+      "role": "compute",
+      "system_model": "PowerEdge XE9780"
+    },
+    "model": "PowerEdge XE9780",
+    "bmc_firmware": "1.30.60.52",
+    "capability": "vm"
   }
 ]

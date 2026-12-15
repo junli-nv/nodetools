@@ -599,8 +599,13 @@ def _cmd_info(args):
     if options.bios_updates and (action or not explicit_targets):
         raise NodetoolsError("nodebios --set requires explicit targets and cannot be combined with an action")
     if subject == "bios":
-        if options.bios_dry_run and action not in ("opt", "base"):
-            raise NodetoolsError("--dry-run requires nodebios NODE opt or base")
+        options.boot_order = args.boot_order
+        if args.boot_order is not None and action != "apply":
+            raise NodetoolsError("--boot-order requires nodebios NODE apply")
+        if action == "apply" and not args.noderange:
+            raise NodetoolsError("nodebios apply requires one explicit node")
+        if options.bios_dry_run and action not in ("opt", "base", "apply"):
+            raise NodetoolsError("--dry-run requires nodebios NODE opt or base or apply")
         if options.bios_dry_run and action == "base" and not explicit_targets:
             raise NodetoolsError("nodebios base --dry-run requires explicit targets")
         if action == "opt" and not explicit_targets:
@@ -631,6 +636,10 @@ def _cmd_info(args):
         print("nodetools: no {} hosts selected".format(role), file=sys.stderr)
         return 1
 
+    if subject == "bios" and action == "apply" and len(hosts) != 1:
+        raise NodetoolsError("nodebios apply requires exactly one node")
+    if subject == "netboot":
+        options.netboot_count = len(hosts)
     exit_code = 0
     if role == "compute" and subject in ("power", "boot"):
         if subject == "power" and action == "reseat":

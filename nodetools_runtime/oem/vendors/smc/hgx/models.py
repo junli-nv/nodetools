@@ -41,6 +41,7 @@ _MAC_FIELDS = (
 
 
 class SmcRedfish(Oem):
+    vm_write_supported = True
     name = "smc"
     family = "hgx"
     bios_base_preset = True

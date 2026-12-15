@@ -11,6 +11,7 @@ _EVENT_TYPE = re.compile(r"Event.*Event_Type")
 
 
 class Ami(Oem):
+    vm_write_supported = True
     name = "ami"
     family = "hgx"
     fan_profile = "ami-hgx"

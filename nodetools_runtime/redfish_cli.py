@@ -45,12 +45,9 @@ def dump(args):
     metadata["role"] = host.role
     extra_paths = list(args.path)
     plan = tray_monitor.layout(metadata)
-    if plan in ("smc300", "nvl"):
-        extra_paths.append(tray_monitor.GPU_PATH)
-    elif plan == "kaytus":
-        extra_paths.append(tray_monitor.BASE + "1/ThresholdSensors")
+    from . import oem
+    extra_paths.extend(oem.MONITOR_PATHS.get(plan, ()))
     if metadata.get("role") == "compute" and not metadata.get("chassis_id"):
-        from . import oem
         adapter = oem.for_device(model.Device(host))
         extra_paths.extend(getattr(adapter, "monitor_snapshot_paths", ()))
     extra_paths = list(dict.fromkeys(extra_paths))
@@ -113,8 +110,6 @@ def replay(args):
     if strict:
         if expected_rows is None or expected_rows < 1 or not expected_paths:
             raise NodetoolsError("strict replay requires positive --expect-rows and at least one --expect-path")
-        if runner_kind is not runtime.Runner and subject not in {"macs", "inventory", "power", "vm", "bootorder"}:
-            raise NodetoolsError("strict replay is only available for Redfish sensor, MAC, inventory, power, virtual-media status and boot-order reads")
         if not all(metadata.get(field) for field in ("platform", "oem", "generation")):
             raise NodetoolsError("strict replay needs snapshot platform, oem and generation")
         expected_paths = [redfish_snapshot.resource_path(path) for path in expected_paths]

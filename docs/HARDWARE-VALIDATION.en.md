@@ -209,3 +209,11 @@ Ten-node nodemon fell from 15.43 s to 5.78–6.22 s with GPU power on nine nodes
 On two systems all 20 fans reached 100% PWM after 21.8 and 66 s respectively. PWM dropped about 34 and 54.5 s after restoring Off. Both retained their thermal profiles without reboot. These observations are sample timings. See certified-reads.json for certification scope.
 
 [PSU / BIOS / BlueField coverage](DELL-XE9780.md)
+
+### XE9780 additional evidence, 2026-12-15
+
+Configured InfoRunner hardware and replay matched for BIOS (2 GETs, 89 lines), BootOrder (2, 3), PXE listing (5, 2) and VirtualMedia status (2, 2). The single 251-resource baseline retains the original SNC and boot order. Its supplement adds visible BIOS metadata and port associations. Ten exact read contracts now cover this firmware.
+
+Base staged SNC Disabled. A separate manual RACADM job completed after reboot, with NUMA domains changing from four to two. A later network boot used BF3 port 1, verified with BootCurrent and the kernel network path. The dual-port order was set through efibootmgr. A stale iDRAC Settings order persisted. SSH serial connected and detached. New job scheduling and deferred PXE writes have offline tests. Full model certification remains open.
+
+On the reserved node, the new prefer command reconciled the stale Settings order to the active dual IPv4 order. Independent Redfish and OS checks confirmed port 1, port 2, Ubuntu. BootCurrent remained port 1. The opt, apply and jobs commands issued 7, 9 and 6 GETs respectively with no changes, no new job and no reboot. Job creation through the new CLI remains an offline result.

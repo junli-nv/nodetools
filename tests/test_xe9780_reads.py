@@ -26,7 +26,7 @@ def replay(record, monkeypatch):
     monkeypatch.setattr(scan, "load", lambda *a: pytest.fail("unexpected discovery"))
     opts = cli.Options(parse_args([record["command"], "snapshot"]))
     opts.action = None
-    runner = runtime.InfoRunner if record["capability"] == "macs" else runtime.Runner
+    runner = runtime.InfoRunner if record["capability"] in {"macs", "bios", "vm", "bootorder", "netboot"} else runtime.Runner
     return runner(record["capability"], opts), host, transport
 
 
@@ -39,7 +39,7 @@ def test_direct(record, monkeypatch):
     assert len(rows) == record["expected_rows"]
     assert t.requests == [(p, 200) for p in record["direct_requests"]]
     if runner.__class__ is runtime.InfoRunner:
-        assert len(set(rows)) == 4
+        assert len(set(rows)) == record["expected_rows"]
     elif runner.capability == "psu":
         assert len({r["id"] for r in rows}) == 12
         assert all(r["input_watts"] >= 0 and r["output_watts"] >= 0 for r in rows)
@@ -197,12 +197,6 @@ def test_policy_missing_member(policy_device):
 
 
 def test_bios_groups(policy_device):
-    get = policy_device.redfish.get.side_effect
-    attrs = get(dell.BIOS)["Attributes"]
-    registry = get(dell.BIOS + "/BiosRegistry")["RegistryEntries"]["Attributes"]
-    for key, value in (("BootMode", "Uefi"), ("SetBootOrderFqdd1", "")):
-        attrs[key] = value
-        registry.append(dict(AttributeName=key, MenuPath="./BootSettingsRef", Hidden=False, ReadOnly=True))
     rows = dell.XE9780().bios(policy_device, None)
     assert policy_device.redfish.get.call_count == 2
     for group, key in (("SysProfileSettings", "SysProfile"), ("ProcSettings", "SubNumaCluster"),
@@ -370,6 +364,8 @@ def test_network_card_moved(monkeypatch, linked_slot):
     assert sum("NIC.Slot.9-" in row for row in result["lines"]) == 2
     assert len(t.requests) == 1
     items = t.records[dell.SYSTEM + "/BootOptions?$expand=."]["body"]["Members"]
+    for item in items:
+        item.pop("RelatedItem", None)
     if linked_slot:
         adapter = "NIC.Slot." + ("9" if linked_slot == "swapped" else linked_slot)
         for item in items:
@@ -483,7 +479,7 @@ def test_bios_preview_cli(policy_device, tmp_path, monkeypatch, capsys):
     d.redfish.post.assert_not_called()
 
 
-def test_xe9780_pxe_preview_only(monkeypatch):
+def test_xe9780_pxe_preview(monkeypatch):
     from nodetools_runtime.errors import CapUnsupported
     from nodetools_runtime.subjects import netboot
     _, host, rf = replay(CASES[0], monkeypatch)
@@ -494,10 +490,159 @@ def test_xe9780_pxe_preview_only(monkeypatch):
         opts.netboot_filters = {"slot": "6", "port": f"nic.slot.6-{port}"}
         rows = netboot.collect(d, "prefer", opts)
         assert isinstance(rows, list) and rows[2].endswith(order)
+    opts.netboot_filters = {"slot": "6"}
+    assert netboot.collect(d, "prefer", opts)[2].endswith("Boot0004 -> Boot0000 -> Boot0001")
     opts.netboot_dry_run = False
-    with pytest.raises(CapUnsupported, match="preview only"):
+    opts.netboot_count = 2
+    with pytest.raises(CapUnsupported, match="one node"):
         netboot.collect(d, "prefer", opts)
     opts.netboot_dry_run = True
     rf.records[dell.SYSTEM + "/Settings"]["body"]["Boot"]["BootOrder"].reverse()
     with pytest.raises(CapUnsupported, match="conflicting"):
         netboot.collect(d, "prefer", opts)
+
+
+@pytest.fixture
+def activation_device(policy_device, monkeypatch):
+    from nodetools_runtime.oem.vendors.dell import activation as a
+    d = policy_device
+    d.odm = dell.XE9780()
+    d.role = "compute"
+    d.address = "192.0.2.1"
+    d.cred = Mock(return_value="fixture")
+    d.options = SimpleNamespace(netboot_count=1, netboot_filters={"slot": "6"},
+                                bios_dry_run=False, boot_order=None)
+    data = d.redfish.get.side_effect.__self__
+    data[a.JOBS + "?$expand=*($levels=1)"] = {
+        "@odata.id": a.JOBS, "Members": [], "Members@odata.count": 0}
+    d.redfish.url.side_effect = lambda p: p
+    d.redfish._etags = {a.SETTINGS: '"test"'}
+    rac = Mock()
+    rac.run.return_value = "Job created: JID_123"
+    monkeypatch.setattr(a, "Racadm", Mock(return_value=rac))
+    monkeypatch.setattr(a.time, "sleep", lambda _: None)
+    jid = a.JOBS + "/JID_123"
+    data[jid] = {"@odata.id": jid, "Name": a.CONFIG, "Id": "JID_123", "JobState": "Starting",
+                 "Oem": {"Dell": {"OemJobState": "Scheduled"}}}
+    return d, data, rac
+
+
+def test_dual_pxe_stage_and_schedule(activation_device):
+    from nodetools_runtime.oem.vendors.dell import activation as a
+    from nodetools_runtime.subjects import netboot, bios
+    from nodetools_runtime.errors import CapUnsupported
+    d, data, rac = activation_device
+    order = ["Boot0004", "Boot0000", "Boot0001"]
+    plan = netboot.collect(d, "prefer", d.options)
+    d.redfish.patch.return_value = (200, {})
+    d.redfish.patch.side_effect = None
+    with pytest.raises(TransportError, match="readback"):
+        netboot.apply(d, plan)
+    d.redfish.patch.assert_called_once_with(a.SETTINGS, {
+        "Boot": {"BootOrder": order}, "@Redfish.SettingsApplyTime": {"ApplyTime": "Deferred"}},
+        etag_source=a.SETTINGS)
+
+    def patch(path, body, **kw):
+        data[path]["Boot"].update(body["Boot"])
+        return 200, {}
+
+    d.redfish.patch.side_effect = patch
+    netboot.apply(d, plan)
+    netboot.apply(d, netboot.collect(d, "prefer", d.options))
+    assert d.redfish.patch.call_count == 2
+    data[a.BIOS + "/Settings"]["Attributes"] = {"SubNumaCluster": "Disabled"}
+    with pytest.raises(CapUnsupported, match="boot order"):
+        bios.collect(d, "apply", d.options)
+    d.options.bios_dry_run = True
+    assert "Preview" in bios.collect(d, "apply", d.options)[-1]
+    rac.run.assert_not_called()
+    d.options.bios_dry_run = False
+    d.options.boot_order = ",".join(order)
+    assert "JID_123 Scheduled" in bios.collect(d, "apply", d.options)[-2]
+    rac.run.assert_called_once_with("jobqueue", "create", "BIOS.Setup.1-1", "-s", "TIME_NOW")
+    d.redfish.post.assert_not_called()
+
+
+@pytest.mark.parametrize("case", ["busy", "partial", "override", "etag", "foreign", "changed"])
+def test_activation_guards(activation_device, case):
+    from nodetools_runtime.oem.vendors.dell import activation as a
+    from nodetools_runtime.errors import CapUnsupported
+    from nodetools_runtime.subjects import netboot
+    d, data, rac = activation_device
+    q = data[a.JOBS + "?$expand=*($levels=1)"]
+    plan = netboot.collect(d, "prefer", d.options)
+    if case == "busy":
+        q["Members"] = [data[a.JOBS + "/JID_123"]]
+        q["Members@odata.count"] = 1
+        assert "Scheduled" in a.job(d, "jobs", d.options)[0]
+    elif case == "partial":
+        q["Members@odata.nextLink"] = "more"
+    elif case == "override":
+        data[a.SYSTEM]["Boot"]["BootSourceOverrideEnabled"] = "Once"
+    elif case == "etag":
+        d.redfish._etags.clear()
+    elif case == "foreign":
+        data[a.BIOS + "/Settings"]["Attributes"] = {"Other": "Enabled"}
+    else:
+        data[a.SETTINGS]["Boot"]["BootOrder"].reverse()
+    with pytest.raises((TransportError, CapUnsupported)):
+        netboot.apply(d, plan)
+    if case != "etag":
+        with pytest.raises((TransportError, CapUnsupported)):
+            a.job(d, "apply", d.options)
+    d.redfish.patch.assert_not_called()
+    rac.run.assert_not_called()
+
+
+def test_bootorder_fallback_and_override(policy_device):
+    from nodetools_runtime.errors import CapUnsupported
+    d = policy_device
+    d.redfish.get.side_effect(dell.SYSTEM + "/BootOptions?$expand=.")["Members"].pop()
+    assert len(dell.XE9780().bootorder(d, None)) == 3
+    d.vars["system_id"] = "HGX_Baseboard_0"
+    with pytest.raises(CapUnsupported):
+        dell.XE9780().bootorder(d, None)
+
+
+def test_activation_noop_and_failures(activation_device):
+    from nodetools_runtime.oem.vendors.dell import activation as a
+    from nodetools_runtime.subjects import bios
+    from nodetools_runtime.errors import CapUnsupported
+    d, data, rac = activation_device
+    assert "No pending" in bios.collect(d, "apply", d.options)[0]
+    rac.run.assert_not_called()
+    data[a.BIOS + "/Settings"]["Attributes"] = {"SubNumaCluster": "Disabled"}
+    data[a.JOBS + "/JID_123"]["JobState"] = "Exception"
+    with pytest.raises(TransportError, match="unconfirmed"):
+        bios.collect(d, "apply", d.options)
+    rac.run.return_value = "no ID"
+    with pytest.raises(TransportError, match="uncertain"):
+        bios.collect(d, "apply", d.options)
+    d.odm = SimpleNamespace()
+    with pytest.raises(CapUnsupported):
+        bios.collect(d, "apply", d.options)
+    assert rac.run.call_count == 2
+
+
+def test_apply_cli_guards(tmp_path, monkeypatch, capsys):
+    inv = tmp_path / "hosts.ini"
+    inv.write_text("[compute]\nx1 host=192.0.2.1\nx2 host=192.0.2.2\n")
+    monkeypatch.setattr(runtime, "build_device", lambda *a, **kw: pytest.fail("unexpected device access"))
+    assert cli.main(["nodebios", "-i", str(inv), "x[1-2]", "apply"]) == 1
+    assert "exactly one" in capsys.readouterr().err
+    assert cli.main(["nodebios", "-i", str(inv), "x1", "jobs", "--boot-order", "Boot0000"]) == 1
+    assert "--boot-order requires" in capsys.readouterr().err
+
+
+def test_bios_registry_fallback_and_selection(policy_device, monkeypatch):
+    from nodetools_runtime.errors import CapUnsupported
+    d = policy_device
+    adapter = dell.XE9780()
+    d.redfish.get.side_effect(dell.BIOS + "/BiosRegistry")["Id"] = "other"
+    fallback = Mock(return_value=["fallback"])
+    monkeypatch.setattr(dell.Dell, "bios", fallback)
+    assert adapter.bios(d, None) == ["fallback"]
+    d.vars["system_id"] = "other"
+    with pytest.raises(CapUnsupported):
+        adapter.bios(d, None)
+    fallback.assert_called_once()

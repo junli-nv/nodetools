@@ -2926,6 +2926,137 @@
         "other layouts"
       ],
       "adapter": "nodetools_runtime.oem.vendors.dell.xe9780.XE9780"
+    },
+    {
+      "id": "xe9780_hgx_bios",
+      "status": "verified",
+      "model": "PowerEdge XE9780",
+      "bmc_firmware": "1.30.60.52",
+      "configuration": {
+        "platform": "hgx",
+        "oem": "dell",
+        "generation": "b300",
+        "role": "compute",
+        "system_model": "PowerEdge XE9780"
+      },
+      "command": "nodebios",
+      "capability": "bios",
+      "direct_requests": [
+        "/redfish/v1/Systems/System.Embedded.1/Bios",
+        "/redfish/v1/Systems/System.Embedded.1/Bios/BiosRegistry"
+      ],
+      "request_count": 2,
+      "expected_rows": 89,
+      "interpretation": "Four visible BIOS groups including headers",
+      "fixture": "xe9780-1.30.60.52.redfish.json.gz",
+      "test": "tests/test_xe9780_reads.py",
+      "fallback": "Mismatched registry or profile falls back to RACADM.",
+      "live_validation": "2026-12-15 InfoRunner, configured XE9780, BIOS 1.9.16, matching replay paths and rows",
+      "unverified_scope": [
+        "other firmware",
+        "writes",
+        "other layouts"
+      ],
+      "adapter": "nodetools_runtime.oem.vendors.dell.xe9780.XE9780"
+    },
+    {
+      "id": "xe9780_hgx_bootorder",
+      "status": "verified",
+      "model": "PowerEdge XE9780",
+      "bmc_firmware": "1.30.60.52",
+      "configuration": {
+        "platform": "hgx",
+        "oem": "dell",
+        "generation": "b300",
+        "role": "compute",
+        "system_model": "PowerEdge XE9780"
+      },
+      "command": "nodebootorder",
+      "capability": "bootorder",
+      "direct_requests": [
+        "/redfish/v1/Systems/System.Embedded.1/BootOptions?$expand=.",
+        "/redfish/v1/Systems/System.Embedded.1?$select=Boot/BootOrder"
+      ],
+      "request_count": 2,
+      "expected_rows": 3,
+      "interpretation": "Active UEFI order, excluding pending settings",
+      "fixture": "xe9780-1.30.60.52.redfish.json.gz",
+      "test": "tests/test_xe9780_reads.py",
+      "fallback": "Incomplete expansion uses member reads. Reject ambiguous active order.",
+      "live_validation": "2026-12-15 InfoRunner, configured XE9780, BIOS 1.9.16, matching replay paths and rows",
+      "unverified_scope": [
+        "other firmware",
+        "writes",
+        "other layouts"
+      ],
+      "adapter": "nodetools_runtime.oem.vendors.dell.xe9780.XE9780"
+    },
+    {
+      "id": "xe9780_hgx_netboot",
+      "status": "verified",
+      "model": "PowerEdge XE9780",
+      "bmc_firmware": "1.30.60.52",
+      "configuration": {
+        "platform": "hgx",
+        "oem": "dell",
+        "generation": "b300",
+        "role": "compute",
+        "system_model": "PowerEdge XE9780"
+      },
+      "command": "nodenetboot",
+      "capability": "netboot",
+      "direct_requests": [
+        "/redfish/v1/Systems/System.Embedded.1",
+        "/redfish/v1/Systems/System.Embedded.1/BootOptions?$expand=.",
+        "/redfish/v1/Chassis/System.Embedded.1/NetworkAdapters?$expand=.",
+        "/redfish/v1/Chassis/System.Embedded.1/NetworkAdapters/NIC.Slot.6/Ports?$expand=.",
+        "/redfish/v1/Systems/System.Embedded.1/Settings"
+      ],
+      "request_count": 5,
+      "expected_rows": 2,
+      "interpretation": "Enabled IPv4 PXE ports in the reference layout",
+      "fixture": "xe9780-1.30.60.52.redfish.json.gz",
+      "test": "tests/test_xe9780_reads.py",
+      "fallback": "Missing or mismatched port links trigger NIC enumeration.",
+      "live_validation": "2026-12-15 InfoRunner, configured XE9780, BIOS 1.9.16, matching replay paths and rows",
+      "unverified_scope": [
+        "other firmware",
+        "writes",
+        "other layouts"
+      ],
+      "adapter": "nodetools_runtime.oem.vendors.dell.xe9780.XE9780"
+    },
+    {
+      "id": "xe9780_hgx_vm",
+      "status": "verified",
+      "model": "PowerEdge XE9780",
+      "bmc_firmware": "1.30.60.52",
+      "configuration": {
+        "platform": "hgx",
+        "oem": "dell",
+        "generation": "b300",
+        "role": "compute",
+        "system_model": "PowerEdge XE9780"
+      },
+      "command": "nodevm",
+      "capability": "vm",
+      "direct_requests": [
+        "/redfish/v1/Systems/System.Embedded.1",
+        "/redfish/v1/Systems/System.Embedded.1/VirtualMedia?$expand=."
+      ],
+      "request_count": 2,
+      "expected_rows": 2,
+      "interpretation": "Host virtual media slots",
+      "fixture": "xe9780-1.30.60.52.redfish.json.gz",
+      "test": "tests/test_xe9780_reads.py",
+      "fallback": "Read the linked collection when expansion is unavailable.",
+      "live_validation": "2026-12-15 InfoRunner, configured XE9780, BIOS 1.9.16, matching replay paths and rows",
+      "unverified_scope": [
+        "other firmware",
+        "writes",
+        "other layouts"
+      ],
+      "adapter": "nodetools_runtime.oem.vendors.dell.xe9780.XE9780"
     }
   ],
   "legacy_baseline_commit": "f6373fe63f6ea7b162b13d82f2699c0aaa9968ec",

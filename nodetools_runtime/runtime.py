@@ -28,7 +28,7 @@ _CRED_KEYS = {
 _PROFILELESS_CAPS = ("inlet",)
 
 _INFO_READ_ACTIONS = {
-    "bios": (None, "pending", "bf3-status"),
+    "bios": (None, "pending", "bf3-status", "jobs"),
     "bootorder": (None,),
     "eventlog": (None, "bmc", "hmc"),
     "inventory": (None,),
@@ -402,15 +402,11 @@ class InfoRunner:
         platform = model.platform_for(device)
         if platform == "unknown" or model.generation_for(device) == "unknown":
             return True
-        if platform == "hgx":
-            if oem.hgx_read_adapter(device) is not None:
-                return False
-            vendor = model.odm_for(device)
-            if vendor in ("aivres", "kaytus"):
-                return True
-            if vendor in ("hpe", "cisco") and not host.vars.get("system_id"):
-                return True
+        if platform == "hgx" and oem.hgx_read_adapter(device) is not None:
+            return False
         adapter = oem.for_device(device)
+        if platform == "hgx" and getattr(adapter, "discover_without_system_id", False):
+            return not host.vars.get("system_id")
         return adapter.name == "generic" or (
             getattr(adapter, "read_profile_required", False)
             and not getattr(adapter, "read_management_fixed", False)
