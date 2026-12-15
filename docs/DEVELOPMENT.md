@@ -271,7 +271,7 @@ eventlog 的 BMC/HMC 带 `[BMC]`/`[HMC]` 前缀），`report.render` 检测到�
 - NVL 按整机厂商、机型、角色组织，如 smc/nvl/gb300/powershelf.py。GB200 和 GB300 分别维护 Compute Tray、NVSwitch 和 PowerShelf。组件供应商在机型内处理，禁止仅凭代际猜测。
 - Generic 与 HGX 按厂商和平台直接选择实现，默认 compute。同组可以有多种型号。通用操作不预查服务器、CPU 或 GPU 身份，不新增身份缓存或批量发现命令。用空缓存的请求序列验证没有多余探测。
 - BIOS 优先复用本次读取的属性，核对语义、可写性、允许值及依赖，跳过已符合项。仅在操作需要时补查必要信息。保留专用预设和危险操作的身份与适用范围检查。
-- 一份 `inventory.example.ini` 同时展示 Generic、HGX 和 NVL 多厂商分组。NVL 使用 `platform=gb200` 或 `platform=gb300` 加 `role`。分组名无需包含代际。验证完整示例与单厂商裁剪后的分派。
+- 一份 `inventory.example.ini` 同时展示 Generic、HGX 和 NVL 多厂商分组。NVL 使用 `platform=nvl gpu=gb200` 或 `platform=nvl gpu=gb300` 加 `role`。分组名无需包含代际。验证完整示例与单厂商裁剪后的分派。
 - 迁移后每台设备必须有 `oem` 和 `platform`，允许全局或分组继承。移除 inventory 字段 `generation` 和 `product_vendor`，不保留别名。`oem` 表示整机厂商。
 - 导入必须指定 `--oem` 和 `--platform`。按厂商和平台分批使用三列 hosts.list，校验标签、厂商和角色冲突。只读取 passwd.sh 四项赋值，不执行脚本、不访问 BMC。保留人工设置，重复导入不增加记录。
 - PowerShelf 按整机厂商、机型和角色直达认证实现，正常查询不额外识别供应商。记录组件型号、供应商、固件和接口。证据不足时禁止专用控制。
@@ -300,7 +300,13 @@ eventlog 的 BMC/HMC 带 `[BMC]`/`[HMC]` 前缀），`report.render` 检测到�
 
 ### inventory 语法与优先级
 
-每台 BMC 设备都要指定整机厂商 `oem` 和 `platform`。平台可选 `generic`、`hgx`、`gb200`、`gb300`。Generic 和 HGX 默认 compute。NVL 须指定 `role=compute`、`role=nvswitch` 或 `role=powershelf`。组名和主机名自定。单机设置优先于组设置，组设置优先于 `[all:vars]`。
+每台 BMC 设备都要指定整机厂商 `oem` 和 `platform`。平台可选 `generic`、`hgx`、`nvl`。Generic 和 HGX 默认 compute。NVL 须指定 `role=compute`、`role=nvswitch` 或 `role=powershelf`。组名和主机名自定。单机设置优先于组设置，组设置优先于 `[all:vars]`。
+
+建议填写可选字段 `gpu`，例如 `b300`、`l20`、`rtx` 或自定义名称。`platform` 单独决定架构。按 `oem + platform + gpu` 匹配登记的实现，未匹配时走该架构的通用路径。Dell XE9780 使用 `oem=dell`、`platform=hgx`、`gpu=b300`。导入时可传 `--gpu b300`。不要在清单中填写 `system_model`、`generation` 或 `product_vendor`。
+
+**HGX 机型差异处理。** `oem` 和 `platform` 对应 `oem/vendors/<oem>/hgx/`。同厂商、同架构的机型优先复用该目录下的 BMC 实现，`models/` 只维护已确认的机型差异。即使同一 GPU 对应多个整机型号，只要 BMC 行为一致，就继续共用实现和 inventory 配置。
+
+当前 inventory 不接受 `model`。只有实测确认同一 `oem + platform + gpu` 下的机型需要不同处理时，才考虑新增可选的 `model`。届时可用 `model=xe9780` 对应 `dell/hgx/models/xe9780.py`。按能力优先选择机型覆盖，其次是 GPU 对应的已认证实现、厂商 HGX 通用实现、标准协议实现。保留写操作的实机身份校验。
 
 即使两套凭据相同也要显式填写四项。旧文件将 `bmc_user` 改为 `bmc_username`，去掉 `generation` 和 `product_vendor`，将 `platform=nvl` 改为实际机型，整机厂商填入 `oem`。请先生成独立文件，校验后再切换。
 
@@ -483,7 +489,7 @@ NVSwitch、power shelf 的 Redfish、IPMI 和 OS 接口按同一原则选路。
 对确实随设备变化的资源，仅发现本次命令需要的子集合。提交前记录请求数，
 并测试直读失败时的回退及输出是否完整。
 
-Lenovo GB300 的 `nodefan` 是已落地的只读示例。inventory 指定 `platform=gb300`、
+Lenovo GB300 的 `nodefan` 是已落地的只读示例。inventory 指定 `platform=nvl gpu=gb300`、
 `oem=lenovo`、`role=compute` 时，适配器通过 `inventory_fixed_caps` 声明
 `fan` 可以跳过启动探测，一次 GET 读取 `/redfish/v1/Chassis/<chassis_id>/Thermal`。
 默认机箱为 `Chassis_0`，同一次响应提供 8 路 PWM 和 16 路 RPM。
@@ -883,7 +889,7 @@ NVSwitch 和 Power Shelf 选至少一台代表设备，各跑一遍适用的只�
 
 Supermicro 使用系统 EthernetInterfaces，Aivres/KAYTUS 使用机箱 NetworkAdapters 的端口及设备功能。
 每个固件组合的 GET 顺序、读数和脱敏 fixture 见 `certified-reads.json`。这三款 B300 可以用
-inventory 中经 BMC 核对的 `system_model` 启用机型直读，参见 `inventory.example.ini`。
+inventory 中的 `oem`、`platform=hgx` 和 `gpu=b300` 启用机型直读，参见 `inventory.example.ini`。
 Dell 从接口 ID 识别任意两个槽位的双口卡。其他布局交叉核对物理端口，拒绝无效或重复 MAC。SEL 必须读完所有分页。BIOS 和 PSU 写入仅提交一次，检查异步任务并回读目标值。
 
 BCM 实际库存覆盖 254 台已识别节点。批量风扇与 PSU 各有 253 台通过完整性检查。
@@ -1166,7 +1172,7 @@ XE9780 默认四次 GET，输出八列 CSV。`--psu-policy` 增加两次 GET，�
 
 所有厂商统一使用八列 CSV。修改采集或输出后，必须通过 tests/test_published_redfish_archives.py 对每份 compute 快照运行 nodemon CLI，核对表头、五项整数或 NA、退出码和错误输出。不得按 layout 或已有认证过滤。Wistron GB300 固件 01.05.26.0305 使用四次 GET，依次读取进风、整机、GPU 总功耗和展开的 16 路风扇。JSON 和严格回放保留 HSC 分路数据。
 
-入口沿用 `nodemon`。采集逻辑见 `nodetools_runtime/caps/tray_monitor.py`，CSV 见 `TrayCSV`。按清单 `system_model` 匹配 HGX，按 `platform=gb300 oem=smc role=compute` 匹配 NVL。每个采样周期只读下列固定资源，前缀为 `/redfish/v1/Chassis/`。不遍历、不运行时切换功率来源。
+入口沿用 `nodemon`。采集逻辑见 `nodetools_runtime/caps/tray_monitor.py`，CSV 见 `TrayCSV`。按清单 `oem`、`platform`、`gpu` 匹配 HGX，按 `platform=nvl gpu=gb300 oem=smc role=compute` 匹配 NVL。每个采样周期只读下列固定资源，前缀为 `/redfish/v1/Chassis/`。不遍历、不运行时切换功率来源。
 
 | 机型 | 相对路径 | 指标来源 |
 |---|---|---|

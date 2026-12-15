@@ -299,7 +299,7 @@ The [refactoring plan](REFACTOR-PLAN.md) tracks migration. Apply these principle
 - Organize NVL by system vendor, model and role, for example smc/nvl/gb300/powershelf.py. Maintain Compute Tray, NVSwitch and PowerShelf independently for GB200 and GB300. Resolve component suppliers inside the model. Never infer suppliers from generation alone.
 - Route Generic and HGX by vendor and platform with compute as the default role. Allow mixed models per group. Common operations need no server, CPU or GPU identity probe. Add no identity cache or bulk discovery command. Test the request sequence with an empty cache.
 - Reuse BIOS attributes read by the operation. Check semantics, writability, allowed values and dependencies. Skip matching values. Fetch additional data only when required. Preserve identity and applicability checks for specialized presets and hazardous operations.
-- Keep multi-vendor Generic, HGX and NVL groups active together in one `inventory.example.ini`. Use `platform=gb200` or `platform=gb300` with `role` for NVL. Group names need no generation. Test routing for the full example and single-vendor subsets.
+- Keep multi-vendor Generic, HGX and NVL groups active together in one `inventory.example.ini`. Use `platform=nvl gpu=gb200` or `platform=nvl gpu=gb300` with `role` for NVL. Group names need no generation. Test routing for the full example and single-vendor subsets.
 - Require effective `oem` and `platform` values for every device. Allow group and global defaults. Use the system vendor as `oem`. Remove `generation` and `product_vendor` from inventory without aliases.
 - Require `--oem` and `--platform` for import. Process three-column hosts.list files in separate vendor and platform batches. Reject unknown labels and vendor or role conflicts. Parse the four passwd.sh assignments without executing the script or contacting BMCs. Preserve manual edits and make imports idempotent.
 - Route PowerShelf requests directly to the certified system vendor, model and role implementation. Skip supplier probes for routine reads. Record supplier, component model, firmware and interfaces. Block specialized controls without sufficient evidence.
@@ -334,7 +334,13 @@ Follow standard v1.5 LAYER-01, DATA-01 and INVENTORY-01. Keep vendor implementat
 
 ### inventory syntax and precedence
 
-Set `oem` to the system vendor. Set `platform` to `generic`, `hgx`, `gb200` or `gb300`. Generic and HGX default to compute. NVL requires `role=compute`, `role=nvswitch` or `role=powershelf`. Names are arbitrary. Host settings override group settings, which override `[all:vars]`.
+Set `oem` to the system vendor. Set `platform` to `generic`, `hgx` or `nvl`. Generic and HGX default to compute. NVL requires `role=compute`, `role=nvswitch` or `role=powershelf`. Names are arbitrary. Host settings override group settings, which override `[all:vars]`.
+
+The optional `gpu` field is recommended. It accepts `b300`, `l20`, `rtx` or a custom label. Only `platform` sets the architecture. A registered `oem + platform + gpu` combination selects a dedicated implementation. Other combinations use the family fallback. For Dell XE9780 use `oem=dell`, `platform=hgx`, `gpu=b300`. Import accepts `--gpu b300`. Omit `system_model`, `generation` and `product_vendor` from inventory.
+
+**HGX model differences.** `oem` and `platform` select `oem/vendors/<oem>/hgx/`. Share BMC behavior across that vendor’s HGX systems. Keep only verified differences in `models/`. Multiple server models with the same GPU can share one implementation and inventory configuration when their BMC behavior agrees.
+
+Inventory currently rejects `model`. Consider adding it as an optional field only when tests show that systems with the same `oem + platform + gpu` require different handling. For example, a future `model=xe9780` would map to `dell/hgx/models/xe9780.py`. Resolve each capability in order of precedence from the model override to the certified GPU implementation, the vendor’s shared HGX implementation and the standard protocol implementation. Retain hardware identity checks for writes.
 
 Provide all four credentials even when identical. Rename `bmc_user` to `bmc_username`. Remove `generation` and `product_vendor`. Replace `platform=nvl` with the actual model and put the system vendor in `oem`. Validate a separate file before switching.
 
@@ -540,7 +546,7 @@ Implement direct access for verified fixed endpoints and document the matching
 resources vary by device, discover only the collections the command needs.
 Record request counts and test fallback and output completeness before merging.
 
-Lenovo GB300 `nodefan` is an implemented read-only example. With `platform=gb300`,
+Lenovo GB300 `nodefan` is an implemented read-only example. With `platform=nvl gpu=gb300`,
 `oem=lenovo`, and `role=compute` in inventory, the adapter uses
 `inventory_fixed_caps` to skip startup discovery for `fan` and sends one GET
 to `/redfish/v1/Chassis/<chassis_id>/Thermal`. The default is `Chassis_0`.
@@ -1001,9 +1007,7 @@ Only BMC access is required, so run this check before OS deployment.
 
 Supermicro reads system EthernetInterfaces. Aivres/KAYTUS reads ports and
 device functions from chassis NetworkAdapters. See `certified-reads.json` for
-per-firmware request sequences, row counts and sanitized fixtures. Set the
-BMC-verified `system_model` in inventory for direct reads on these three
-models. See `inventory.example.ini`. Dell identifies two dual-port cards in any slots by interface ID. Cross-check physical ports for other layouts and reject invalid or duplicate MACs. Follow all SEL pages. Submit BIOS and PSU changes once, check asynchronous tasks and read back the target values.
+per-firmware request sequences, row counts and sanitized fixtures. Use the system vendor, `platform=hgx` and `gpu=b300` for these three models. See `inventory.example.ini`. Dell identifies two dual-port cards in any slots by interface ID. Cross-check physical ports for other layouts and reject invalid or duplicate MACs. Follow all SEL pages. Submit BIOS and PSU changes once, check asynchronous tasks and read back the target values.
 
 The BCM inventory contains 254 confirmed nodes. Fan and PSU completeness
 checks each passed on 253 nodes. HGX169 reported Absent for all six fan
@@ -1345,7 +1349,7 @@ XE9780 uses four GETs under `/redfish/v1/Chassis/` for eight CSV columns. `--psu
 
 All vendors use eight CSV columns. After collector or output changes, run the nodemon CLI on every compute snapshot via tests/test_published_redfish_archives.py. Check the header, five rounded values or NA, exit status and stderr. Never filter by layout or existing certifications. Wistron GB300 firmware 01.05.26.0305 uses four GETs for inlet, node power, total GPU power and 16 expanded fans in order. JSON and strict replay retain individual HSC readings.
 
-See `caps/tray_monitor.py`. Match HGX by inventory system_model. Kaytus KR9288 uses ThresholdSensors once. SMC SYS-822GS-NBRT and NB3RT use Thermal and Power. SMC NVL GB300 uses expanded chassis sensors and the HMC TotalGPU sensor. Keep zero RPM and exclude percent. Never change power sources between samples.
+See `caps/tray_monitor.py`. Match HGX by `oem`, `platform` and `gpu`. Kaytus KR9288 uses ThresholdSensors once. SMC SYS-822GS-NBRT and NB3RT use Thermal and Power. SMC NVL GB300 uses expanded chassis sensors and the HMC TotalGPU sensor. Keep zero RPM and exclude percent. Never change power sources between samples.
 
 SMC B300 GPU power is verified on four representative firmware/BIOS combinations. For B200, leave GPU_W null until independently verified. Capture BMC/HMC versions and idle/load samples. Check existing responses first, then one aggregate HMC, OEM or telemetry GET. Compare with all GPU board watts in the same time window. Exclude limits and duplicate memory power. Validate B200 and B300 separately. Update fixtures, request budgets and replay tests before enabling.
 

@@ -119,6 +119,7 @@ class XE9780(Dell):
         return preset.apply(device, dry_run=True, base=True)
 
     bios_opt = staticmethod(preset.apply)
+    product_name = "PowerEdge XE9780"
     psu_modes = power_policy.MODES
     psu_policy = staticmethod(power_policy.read)
     psu_control = staticmethod(power_policy.control)

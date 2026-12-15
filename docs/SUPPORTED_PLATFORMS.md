@@ -6,7 +6,7 @@ configuration sections and `--json` for structured records.
 
 [Documentation index](README.md) · [Inventory example](../inventory.example.ini) · [GB300 validation history](NVL-VALIDATION.md)
 
-Component supplier rows are not standalone NVL system products. Product ownership and earlier role validation are recorded separately. The catalog uses generation as evidence metadata. In inventory set oem to the system vendor and platform to generic, hgx, gb200 or gb300. For NVL also specify role. See [routing and fallback coverage](NVL-VALIDATION.en.md).
+Component supplier rows are not standalone NVL system products. Product ownership and earlier role validation are recorded separately. The catalog uses generation as evidence metadata. In inventory set oem to the system vendor and platform to generic, hgx or nvl. For NVL also specify role. See [routing and fallback coverage](NVL-VALIDATION.en.md).
 `unknown` means discovery. `adapter_only` means code exists, without model certification.
 `hardware_verified` covers only the listed model, firmware and read capabilities, not writes.
 

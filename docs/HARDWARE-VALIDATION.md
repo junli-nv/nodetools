@@ -19,7 +19,7 @@ Wistron `GB300 Bianca PDB`（BMC `01.05.26.0305`）的主系统是 `Systems/syst
 
 #### Wistron GB300 默认直读验收
 
-计算托盘 inventory 配置 platform=gb300、oem=wistron、role=compute 后，默认主系统使用 Systems/system。显式 system_id 仍优先。MAC 正常路径只需 1 次 GET、7 条 PXE IPv4 记录。展开不可用时只回退到同一系统的 BootOptions 集合。
+计算托盘 inventory 配置 platform=nvl gpu=gb300、oem=wistron、role=compute 后，默认主系统使用 Systems/system。显式 system_id 仍优先。MAC 正常路径只需 1 次 GET、7 条 PXE IPv4 记录。展开不可用时只回退到同一系统的 BootOptions 集合。
 
 | 设备与 BMC 固件 | 命令 | GET / NVOS 查询 | 读数 |
 | --- | --- | ---: | ---: |

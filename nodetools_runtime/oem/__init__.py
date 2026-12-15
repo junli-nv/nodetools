@@ -6,7 +6,7 @@ from ..errors import CapUnsupported
 from .vendors.kaytus.hgx import monitor as kaytus_monitor
 from .vendors.smc import monitor as smc_monitor
 from .vendors.smc.hgx import firmware as smc_firmware
-from nodetools_runtime.oem.vendors.hpe.generic.models import HpeDl325
+from nodetools_runtime.oem.vendors.hpe.generic.models import HpeDl325, HpeGeneric
 from nodetools_runtime.oem.vendors.hpe.generic.models import HpeDl380Gen11
 from ..inventory import RESOURCE_ID_KEYS
 from nodetools_runtime.oem.vendors.aivres.hgx.models import Aivres
@@ -65,6 +65,7 @@ _MODULES = {
 }
 
 _NVL_COMPUTE = ReadOnlyCompute()
+_GENERIC_FALLBACKS = {"hpe": HpeGeneric(name="generic", family="generic")}
 _GENERIC_COMPUTE = ReadOnlyCompute(name="generic", family="generic")
 _GENERIC_READ_MODELS = {
     ("hpe", "PROLIANT DL325 GEN10 PLUS"): HpeDl325(),
@@ -154,10 +155,24 @@ def compute_host(systems):
     return matches[0] if len(matches) == 1 else None
 
 
+def configured_product(variables):
+    """Use the registered product only as a routing hint."""
+    if variables.get("system_model"):
+        return variables["system_model"]
+    gpu = variables.get("gpu")
+    if not gpu or variables.get("platform") != "hgx":
+        return ""
+    matches = [product for (vendor, product), generation in model._MODEL_GENERATIONS.items()
+               if vendor == variables.get("oem") and generation == gpu.lower()
+               and ((vendor, product) in _HGX_READ_MODELS or
+                    model._MODEL_PLATFORMS.get((vendor, product)) == "hgx")]
+    return matches[0] if len(matches) == 1 else ""
+
+
 def hgx_read_adapter(device):
     if device.role != "compute" or model.platform_for(device) != "hgx":
         return None
-    product = (model.hardware_identity(device).get("model") or device.vars.get("system_model") or "")
+    product = model.hardware_identity(device).get("model") or configured_product(device.vars)
     key = (model.odm_for(device), str(product).strip().upper())
     if key not in _HGX_READ_MODELS:
         return None
@@ -188,10 +203,13 @@ def for_device(device, capability=None, *, configured_read=False):
     platform = model.platform_for(device)
     odm = model.odm_for(device)
     configured = device.vars.get("platform")
-    if configured in ("gb200", "gb300"):
+    if configured in ("gb200", "gb300") or (configured == "nvl" and not device.vars.get("generation")):
+        if configured == "nvl":
+            configured = device.vars.get("gpu") or "unknown"
         if device.role == "compute" and nvl_registration(VENDORS, odm, configured, device.role)[0] is None:
             return _NVL_COMPUTE
-        check_nvl_identity(device, odm, configured)
+        if configured in VENDORS.get(odm, {}).get("nvl", {}):
+            check_nvl_identity(device, odm, configured)
         if device.role in ("nvswitch", "powershelf"):
             return select_component(VENDORS, device, odm, configured, _DISCOVERED_INFRA)
     product_vendor = device.vars.get("product_vendor")
@@ -204,7 +222,7 @@ def for_device(device, capability=None, *, configured_read=False):
         adapter = _GENERIC_READ_MODELS.get((odm, product))
         if adapter is not None and model.generation_for(device) == model._MODEL_GENERATIONS.get((odm, product)):
             return adapter
-        return _GENERIC_COMPUTE
+        return _GENERIC_FALLBACKS.get(odm, _GENERIC_COMPUTE)
     key = (platform, odm, device.role)
     generation = model.generation_for(device)
     for variant in (generation, None):
@@ -237,7 +255,7 @@ def for_device(device, capability=None, *, configured_read=False):
 
 
 def powershelf_psu_fallback(device):
-    if device.vars.get("product_vendor") or device.vars.get("platform") in ("gb200", "gb300"):
+    if device.vars.get("product_vendor") or device.vars.get("platform") in ("gb200", "gb300", "nvl"):
         reader = getattr(device.odm, "legacy_psu_reader", None)
         return reader(device) if reader else []
     reader = _POWER_SHELF_PSU_FALLBACKS.get(model.odm_for(device))
@@ -266,6 +284,8 @@ FIRMWARE_ADAPTERS = {smc_firmware.MODEL: smc_firmware}
 
 def monitor_plan(variables):
     """Return an optional model-specific summary reader."""
+    if variables.get("gpu") and variables.get("platform") == "hgx":
+        variables = dict(variables, system_model=configured_product(variables))
     key = (str(variables.get("oem", "")).lower(),
            str(variables.get("system_model", "")).strip().upper())
     if variables.get("role", "compute") != "compute":

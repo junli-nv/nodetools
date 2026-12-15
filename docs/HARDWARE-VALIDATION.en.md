@@ -23,7 +23,7 @@ existing boot override retained its original value.
 
 #### Wistron GB300 default direct reads
 
-Set platform=gb300, oem=wistron and role=compute for the compute tray. The default host system is Systems/system. An explicit system_id takes precedence. MAC collection uses one GET for seven IPv4 PXE records and falls back to the plain BootOptions collection on the same system if expansion is unavailable.
+Set platform=nvl gpu=gb300, oem=wistron and role=compute for the compute tray. The default host system is Systems/system. An explicit system_id takes precedence. MAC collection uses one GET for seven IPv4 PXE records and falls back to the plain BootOptions collection on the same system if expansion is unavailable.
 
 Verified normal request counts and rows are 1/16 for Wistron fans, 2/2 for HSC input power, 1/1 for inlet, and 4/4 for monitoring. The Delta 3.1.6 shelf uses 1/12 for fans and 13/6 for PSUs. NVIDIA N5500_LD 88.0002.1961 uses one NVOS query each for HSC power and temperature. Wistron nodepsu --details retains the extended HSC telemetry.
 

@@ -91,12 +91,13 @@ def test_custom_role_group_and_inline_overrides():
 
     [dell_nvl:vars]
     role=compute
-    platform=gb300
+    platform=nvl
+    gpu=gb300
 
     [rack]
     tray-02
     """)
-    assert inv.get("tray-01").get("platform") == "gb300"
+    assert inv.get("tray-01").get("platform") == "nvl"
     assert inv.get("tray-02").get("platform") == "hgx"
     assert inv.get("tray-02").get("oem") == "lenovo"
     assert [host.name for host in _role_hosts(SimpleNamespace(), inv, "compute")] == [

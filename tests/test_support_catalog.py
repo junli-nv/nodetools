@@ -25,7 +25,7 @@ def test_hpe_catalog_and_example_do_not_need_inventory_or_network(monkeypatch, c
     inv = Inventory.from_text(text)
     host = next(iter(inv.hosts.values()))
     assert host.get("platform") == "generic"
-    assert host.get("system_model") == "ProLiant DL325 Gen10 Plus"
+    assert not host.get("system_model")
 
 
 def test_packaged_validation_catalog_matches_certificates():
@@ -57,4 +57,4 @@ def test_nvl_examples_use_system_owners(capsys):
         assert oem.for_device(model.Device(host)) is not None
     for vendor in ("smc", "lenovo", "wistron"):
         assert {h.role for h in inv.hosts.values() if h.get("oem") == vendor
-                and h.get("platform") == "gb300"} == {"compute", "nvswitch", "powershelf"}
+                and h.get("platform") == "nvl" and h.get("gpu") == "gb300"} == {"compute", "nvswitch", "powershelf"}

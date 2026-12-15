@@ -20,7 +20,7 @@ model/firmware/action/backend evidence.
 
 ## Inventory routing
 
-Use the system owner in `oem`, `platform=gb200` or `platform=gb300` and an explicit `role`. The parser rejects `generation` and `product_vendor`. The table shows default Redfish selection without detected identity. RedfishDiscovery and ReadOnlyCompute indicate read-only fallback with no dedicated product implementation selected. NVOS uses a separate backend.
+Use the system owner in `oem`, `platform=nvl gpu=gb200` or `platform=nvl gpu=gb300` and an explicit `role`. The parser rejects `generation` and `product_vendor`. The table shows default Redfish selection without detected identity. RedfishDiscovery and ReadOnlyCompute indicate read-only fallback with no dedicated product implementation selected. NVOS uses a separate backend.
 
 Wistron GB300 selects Delta and N5500 directly. SMC and Lenovo GB300 use available component evidence within their own product. Supported shelf implementations include Delta, LiteOn, Flex and Megmeet. An NVIDIA vendor string alone cannot establish N5500. Conflicting evidence blocks dedicated routing. The selector makes no requests. These offline results do not extend hardware certification.
 

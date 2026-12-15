@@ -340,7 +340,7 @@ def test_saved_kaytus_layout_through_full_cli_without_live_transport(tmp_path, m
     inventory = tmp_path / "inventory.ini"
     inventory.write_text(DEFAULTS + "[compute]\nnode host=192.0.2.1\n[compute:vars]\n"
                          "platform=hgx\noem=kaytus\n"
-                         "system_model=KR9288-X3-A0-F0-01\n")
+                         "gpu=b300\n")
     assert cli.main(["nodebios", "node", "opt", "--dry-run", "-i", str(inventory)]) == 0
     output = capsys.readouterr()
     assert output.out.count(": active=") == 7

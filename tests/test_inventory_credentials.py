@@ -37,7 +37,7 @@ def test_manual_workflow_and_template_do_not_require_bcm(tmp_path, monkeypatch, 
     def no_external_commands(*args, **kwargs):
         raise AssertionError("manual inventory must not execute shell or BCM")
     monkeypatch.setattr(subprocess, "run", no_external_commands)
-    assert cli.main(["inventory", "import", "--oem", "smc", "--platform", "gb300", str(hosts), str(credentials), str(target)]) == 0
+    assert cli.main(["inventory", "import", "--oem", "smc", "--platform", "nvl", "--gpu", "gb300", str(hosts), str(credentials), str(target)]) == 0
     inv = Inventory.from_file(target)
     assert inv.get("cp01").get("bmc_username") == "root"
     for host in inv.hosts.values():
@@ -71,6 +71,6 @@ def test_invalid_credentials_do_not_replace_inventory(tmp_path, assignment, caps
     credentials.write_text(assignment + "\n")
     target = tmp_path / "inventory.ini"
     target.write_text("[compute]\nold host=192.0.2.99\n")
-    assert cli.main(["inventory", "import", "--oem", "smc", "--platform", "gb300", str(hosts), str(credentials), str(target)]) == 1
+    assert cli.main(["inventory", "import", "--oem", "smc", "--platform", "nvl", "--gpu", "gb300", str(hosts), str(credentials), str(target)]) == 1
     assert target.read_text() == "[compute]\nold host=192.0.2.99\n"
     assert assignment not in capsys.readouterr().err

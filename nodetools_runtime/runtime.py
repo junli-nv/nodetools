@@ -164,7 +164,11 @@ class Runner:
             result["fan_display_unit"] = getattr(adapter, "fan_display_unit", "RPM")
         if self.capability == "monitor":
             identity = model.hardware_identity(device)
-            result["model"] = str(identity.get("model") or host.get("system_model") or "").strip() or None
+            product = identity.get("model") or oem.configured_product(host.vars)
+            if product and not identity.get("model") and host.get("gpu"):
+                adapter = oem.hgx_read_adapter(model.Device(host))
+                product = getattr(adapter, "product_name", product)
+            result["model"] = str(product or "").strip() or None
             if not result["model"] and host.get("generation"):
                 result["model"] = " ".join(filter(None, (host.get("oem"), host.get("generation")))).upper()
         return result

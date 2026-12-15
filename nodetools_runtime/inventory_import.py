@@ -16,8 +16,11 @@ _NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*")
 _ADDRESS = re.compile(r"[A-Za-z0-9_.:%\[\]-]+")
 
 
-def plan_import(text, source, *, oem, platform, credentials):
+def plan_import(text, source, *, oem, platform, credentials, gpu=""):
     validate_target(oem, platform)
+    gpu = (gpu or "").strip().lower()
+    if any(c in gpu for c in "\r\n#;"):
+        raise InventoryError("gpu must be a single inventory value")
     inventory = Inventory.from_text(text)
     existing = defaultdict(list)
     for host in inventory.hosts.values():
@@ -49,12 +52,18 @@ def plan_import(text, source, *, oem, platform, credentials):
             if sep:
                 pod = label.upper()
             role = "compute"
-        nvl = platform.startswith("gb")
+        nvl = platform == "nvl"
         if role != "compute" and not nvl:
-            raise InventoryError(f"hosts.list line {number}: {role} requires gb200 or gb300")
+            raise InventoryError(f"hosts.list line {number}: {role} requires platform=nvl")
         group = f"{oem}_nvl_{role}" if nvl else f"{oem}_{platform}"
-        if nvl and inventory.group_vars.get(group, {}).get("platform", platform) != platform:
-            group = f"{oem}_{platform}_{role}"
+        base = group
+        index = 1
+        while group in inventory.groups or group in inventory.group_vars:
+            current = inventory.group_vars.get(group, {}).get("gpu", inventory.all_vars.get("gpu", ""))
+            if current.lower() == gpu:
+                break
+            index += 1
+            group = f"{base}_{index}"
         key = name.casefold()
         record = (role, pod, address.casefold())
         if key in records:
@@ -69,6 +78,8 @@ def plan_import(text, source, *, oem, platform, credentials):
             host = matches[0]
             if (host.get("oem"), host.get("platform"), host.role) != (oem, platform, role):
                 raise InventoryError(f"{name}: conflicting OEM, platform or role")
+            if gpu and host.get("gpu", "") != gpu:
+                raise InventoryError(f"{name}: conflicting GPU")
             if (host.address or "").casefold() != address.casefold():
                 conflicts.append(f"{name}: BMC address differs")
                 continue
@@ -79,6 +90,8 @@ def plan_import(text, source, *, oem, platform, credentials):
         else:
             additions[group].append((name, address))
             settings[group] = dict(oem=oem, platform=platform, **credentials)
+            if gpu:
+                settings[group]["gpu"] = gpu
             if nvl:
                 settings[group]["role"] = role
         if pod and (not matches or pod not in matches[0].groups):
@@ -137,14 +150,14 @@ def plan_import(text, source, *, oem, platform, credentials):
     return candidate, additions, registered, conflicts
 
 
-def import_hostslist(source, target, *, oem, platform, passwd_file, apply=False):
+def import_hostslist(source, target, *, oem, platform, passwd_file, gpu="", apply=False):
     """Validate the full batch before replacing the private inventory."""
     from .inventory_credentials import read_credentials
     credentials = read_credentials(passwd_file)
 
     def prepare(original):
         return plan_import(original.decode() if original is not None else "", source,
-                           oem=oem, platform=platform, credentials=credentials)
+                           oem=oem, platform=platform, gpu=gpu, credentials=credentials)
 
     try:
         path = Path(target).resolve()

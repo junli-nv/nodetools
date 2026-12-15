@@ -125,7 +125,7 @@ def test_cli_power_failure_isolated_and_transports_closed(monkeypatch,tmp_path,c
     monkeypatch.setattr(runtime.scan,"load",lambda *a,**k:None)
     inventory=tmp_path/"nodes.ini"
     inventory.write_text(DEFAULTS + "[compute]\nfixture1 host=192.0.2.1\nfixture2 host=192.0.2.2\n"
-        "[compute:vars]\nplatform=gb200\nrole=compute\noem=nvidia\n"
+        "[compute:vars]\nplatform=nvl\ngpu=gb200\nrole=compute\noem=nvidia\n"
         "bmc_username=example\nbmc_password=not-a-secret\n")
     assert cli.main(["nodepower","fixture[1-2]","status","-i",str(inventory),"--jobs","2"])==1
     output=capsys.readouterr().out

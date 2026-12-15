@@ -62,11 +62,8 @@ def show(args):
             vendor, platform, role = row["oem"], row["platform"], row["role"]
             if vendor in COMPONENT_SUPPLIERS:
                 continue
-            if platform == "nvl":
-                platform = row["generation"]
-                if platform not in ("gb200", "gb300"):
-                    continue
-            key = (vendor, platform, role, row["model"])
+            gpu = row["generation"] if platform != "generic" else "unknown"
+            key = (vendor, platform, role, gpu)
             if key in seen:
                 continue
             seen.add(key)
@@ -74,8 +71,8 @@ def show(args):
             print(f"\n# {row['model']} ({row['status']})")
             print(f"[{label}]\n{label}-01 host=192.0.2.{len(seen)}")
             print(f"[{label}:vars]\noem={vendor}\nplatform={platform}\nrole={role}")
-            if row["model"] != "*":
-                print("system_model=" + row["model"])
+            if gpu != "unknown":
+                print("gpu=" + gpu)
     else:
         print("PLATFORM OEM ROLE GENERATION MODEL | FIRMWARE | STATUS | VERIFIED CAPABILITIES")
         for row in rows:

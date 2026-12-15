@@ -27,7 +27,7 @@ HGX 从厂商通用实现开始，仅覆盖型号差异。NVL 先选整机厂商
 
 ## HGX 通用操作与性能验收
 
-给定 `oem=dell` 和 `platform=hgx`，直接选择 Dell HGX 实现。同组允许不同型号。日常操作无需填写 `system_model`，也无需预先查询服务器型号、CPU 或 GPU 代际。仅在确有差异时采用型号覆盖，显式禁用的动作不得退回通用实现。
+给定 `oem=dell` 和 `platform=hgx`，直接选择 Dell HGX 实现。同组允许不同型号。配置 `gpu=b300` 可直接匹配 XE9780。仅在确有差异时采用型号覆盖，显式禁用的动作不得退回通用实现。
 
 - 不新增硬件身份缓存、批量 discover 命令或预热步骤。已有缓存与 `--no-cache` 保持原有语义。正常路径在空缓存下也能工作。
 - 读取优先使用已验证的厂商端点。只有请求所需的资源缺失或校验失败时才在该能力范围内发现资源。尊重用户显式选择的资源 ID。
@@ -96,9 +96,9 @@ GB 托盘行为移至 NVIDIA NVL，基础设施固定写路径限定在 NVIDIA �
 
 以下为迁移后的命令格式。每批必须提供 --oem 和 --platform，混合环境分批导入。
 
-    ./nodetools inventory import hosts.list passwd.sh --oem dell --platform hgx
+    ./nodetools inventory import hosts.list passwd.sh --oem dell --platform hgx --gpu b300
     ./nodetools inventory import hosts.list passwd.sh --oem hpe --platform generic
-    ./nodetools inventory import hosts.list passwd.sh --oem smc --platform gb300
+    ./nodetools inventory import hosts.list passwd.sh --oem smc --platform nvl --gpu gb300
 
 - hosts.list 仅接受三列，依次为设备标签、主机名、BMC 地址。已知厂商标签对应 compute，须与指定 OEM 一致。PhysicalNode、Switch、PowerShelf 分别映射 compute、nvswitch、powershelf。
 - 缺少必填参数、标签未知、厂商冲突、角色与平台不匹配或列数错误时明确报错。不从主机名猜测，不访问 BMC。
@@ -112,8 +112,14 @@ GB 托盘行为移至 NVIDIA NVL，基础设施固定写路径限定在 NVIDIA �
 | --- | --- | --- |
 | `generic` | HPE DL380 Gen11、DL325 Gen10 Plus | 默认 compute，按厂商实现，型号按需覆盖 |
 | `hgx` | Dell XE9780、SMC SYS-822GS-NBRT 和 NB3RT、Aivres 与 KAYTUS KR9288-X3 | 默认 compute，同厂不同型号可同组 |
-| `gb200`、`gb300` | 已有三角色历史记录的 SMC、Wistron、Lenovo GB300 | 每家分别指定 compute、nvswitch、powershelf。GB200 单独测试，不借用 GB300 认证 |
+| `nvl` | 已有三角色历史记录的 SMC、Wistron、Lenovo GB300 | 每家分别指定 compute、nvswitch、powershelf。GB200 单独测试，不借用 GB300 认证 |
 
 NVL 示例按 `smc_nvl_compute`、`smc_nvl_nvswitch`、`smc_nvl_powershelf` 命名。简写由 `oem` 表示整机，`platform` 指定机型，`role` 指定角色。示例须在每组或其继承范围内明确填写整机厂商和平台。
-每台设备必须有生效的 `oem` 和 `platform`，允许从全局或分组继承。平台取 `generic`、`hgx`、`gb200`、`gb300`。NVL 须明确 `role`。
+每台设备必须有生效的 `oem` 和 `platform`，允许从全局或分组继承。平台取 `generic`、`hgx`、`nvl`。NVL 须明确 `role`。
+
+建议填写可选字段 `gpu`，例如 `b300`、`l20`、`rtx` 或自定义名称。`platform` 单独决定架构。按 `oem + platform + gpu` 匹配登记的实现，未匹配时走该架构的通用路径。Dell XE9780 使用 `oem=dell`、`platform=hgx`、`gpu=b300`。导入时可传 `--gpu b300`。不要在清单中填写 `system_model`、`generation` 或 `product_vendor`。
+
+**HGX 机型差异处理。** `oem` 和 `platform` 对应 `oem/vendors/<oem>/hgx/`。同厂商、同架构的机型优先复用该目录下的 BMC 实现，`models/` 只维护已确认的机型差异。即使同一 GPU 对应多个整机型号，只要 BMC 行为一致，就继续共用实现和 inventory 配置。
+
+当前 inventory 不接受 `model`。只有实测确认同一 `oem + platform + gpu` 下的机型需要不同处理时，才考虑新增可选的 `model`。届时可用 `model=xe9780` 对应 `dell/hgx/models/xe9780.py`。按能力优先选择机型覆盖，其次是 GPU 对应的已认证实现、厂商 HGX 通用实现、标准协议实现。保留写操作的实机身份校验。
 移除 inventory 的 `generation` 和 `product_vendor`，不保留兼容分支。旧 `platform=nvl` 须改为实际机型，原整机厂商填入 `oem`。内部认证记录仍保留代际与组件信息。测试缺失字段、旧键拒绝和各厂商的目标选择。

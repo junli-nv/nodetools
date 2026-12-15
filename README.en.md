@@ -52,7 +52,7 @@ Recommended order (step 0 once; step 2 optional):
 
 ```sh
 # 0) generate the inventory (once). Each hosts.list line is `DeviceType Hostname BMC_IP`
-./nodetools inventory import hosts.list passwd.sh --oem smc --platform gb300
+./nodetools inventory import hosts.list passwd.sh --oem smc --platform nvl --gpu gb300
 
 # 1) see what exists and which BMCs are reachable (no scan needed)
 ./nodelist                      # aggregated node list by role
@@ -69,11 +69,11 @@ Recommended order (step 0 once; step 2 optional):
 ./nodetools nodefan cp01 check  # read fan health
 ```
 
-Use `inventory import hosts.list passwd.sh --oem smc --platform gb300` to create or merge `inventory.ini` in one step.
+Use `inventory import hosts.list passwd.sh --oem smc --platform nvl --gpu gb300` to create or merge `inventory.ini` in one step.
 The target need not exist. Existing host settings and conflicting addresses are preserved. Credentials remain protocol-specific; output mode is 0600.
 
 ```sh
-./nodetools inventory import hosts.list passwd.sh --oem smc --platform gb300
+./nodetools inventory import hosts.list passwd.sh --oem smc --platform nvl --gpu gb300
 ```
 
 ### Inventory sources and credentials
@@ -89,7 +89,7 @@ PowerShelf ps01 192.0.2.51
 ```bash
 ./gen_passwd.sh -o passwd.sh
 # Replace placeholders in passwd.sh before importing.
-./nodetools inventory import hosts.list passwd.sh inventory.generated.ini --oem smc --platform gb300
+./nodetools inventory import hosts.list passwd.sh inventory.generated.ini --oem smc --platform nvl --gpu gb300
 ./nodetools inventory show inventory.generated.ini
 ```
 
@@ -102,7 +102,7 @@ Import the host list and credentials together. Legacy SMC/AVR labels become sele
 Use bare ranges such as HGX[531-602] in group sections to reference hosts already defined in the inventory.
 
 ```bash
-./nodetools inventory import /path/to/hosts.list /path/to/passwd.sh --oem smc --platform gb300
+./nodetools inventory import /path/to/hosts.list /path/to/passwd.sh --oem smc --platform nvl --gpu gb300
 ./nodelist --by-group
 ./nodelist --by-group --group SMC-L1POD2
 ./nodebios --help       # English (default)
@@ -396,7 +396,10 @@ reachable=$(./nodeping --long cp[01-18] \
 
 ## Inventory
 
-Set `oem` to the system vendor. Set `platform` to `generic`, `hgx`, `gb200` or `gb300`. Generic and HGX default to compute. NVL requires `role=compute`, `role=nvswitch` or `role=powershelf`. Names are arbitrary. Host settings override group settings, which override `[all:vars]`.
+Set `oem` to the system vendor. Set `platform` to `generic`, `hgx` or `nvl`. Generic and HGX default to compute. NVL requires `role=compute`, `role=nvswitch` or `role=powershelf`. Names are arbitrary. Host settings override group settings, which override `[all:vars]`.
+
+The optional `gpu` field is recommended. It accepts `b300`, `l20`, `rtx` or a custom label. Only `platform` sets the architecture. A registered `oem + platform + gpu` combination selects a dedicated implementation. Other combinations use the family fallback. For Dell XE9780 use `oem=dell`, `platform=hgx`, `gpu=b300`. Import accepts `--gpu b300`. Omit `system_model`, `generation` and `product_vendor` from inventory.
+
 
 Provide all four credentials even when identical. Rename `bmc_user` to `bmc_username`. Remove `generation` and `product_vendor`. Replace `platform=nvl` with the actual model and put the system vendor in `oem`. Validate a separate file before switching.
 
@@ -436,7 +439,7 @@ An explicit `--timeout` overrides `redfish_timeout`. `node_timeout` still limits
 Generate a starter file from a `DeviceType Hostname BMC_IP` hosts.list:
 
 ```sh
-./nodetools inventory import hosts.list passwd.sh --oem smc --platform gb300
+./nodetools inventory import hosts.list passwd.sh --oem smc --platform nvl --gpu gb300
 ```
 
 `inventory.ini` contains real addresses/credentials and is git-ignored.
@@ -679,7 +682,7 @@ Future Bash login shells load it from `~/.profile`. Tab completes subcommands,
 actions, options, inventory nodes/groups and file paths. No device is queried.
 
 ```bash
-./nodetools inventory import hosts.list passwd.sh --oem smc --platform gb300
+./nodetools inventory import hosts.list passwd.sh --oem smc --platform nvl --gpu gb300
 ./nodetools inventory show
 ./nodepower HGX001
 ./nodefan HGX001

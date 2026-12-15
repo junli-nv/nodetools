@@ -60,12 +60,12 @@ def _as_bool(value, default=False):
     return str(value).strip().lower() in ("1", "true", "yes", "on")
 
 
-PLATFORMS = ("generic", "hgx", "gb200", "gb300")
+PLATFORMS = ("generic", "hgx", "nvl")
 CREDENTIALS = ("bmc_username", "bmc_password", "ipmi_bmc_username", "ipmi_bmc_password")
 
 
 def check_key(key):
-    replacements = {"bmc_user": "bmc_username", "generation": "platform",
+    replacements = {"bmc_user": "bmc_username", "generation": "gpu", "system_model": "gpu", "model": "gpu",
                     "product_vendor": "oem"}
     if key in replacements:
         raise InventoryError(f"removed inventory field {key}, use {replacements[key]}")
@@ -75,7 +75,7 @@ def validate_target(oem, platform):
     from .model import SIGNATURES
     from .oem.catalog import COMPONENT_SUPPLIERS
     if platform not in PLATFORMS:
-        raise InventoryError("platform must be generic, hgx, gb200 or gb300")
+        raise InventoryError("platform must be generic, hgx or nvl")
     if oem in COMPONENT_SUPPLIERS or not any(oem == name for name, _ in SIGNATURES):
         raise InventoryError("oem must name a supported system vendor")
 
@@ -90,6 +90,8 @@ def validate_host(host):
         raise InventoryError(f"{host.name}: missing " + ", ".join(missing))
     for k in ("oem", "platform"):
         host.vars[k] = host.vars[k].lower()
+    if host.get("gpu"):
+        host.vars["gpu"] = host.get("gpu").strip().lower()
     platform = host.get("platform")
     validate_target(host.get("oem"), platform)
     if platform in ("generic", "hgx"):

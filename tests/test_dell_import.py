@@ -5,7 +5,7 @@ from nodetools_runtime.inventory_import import plan_import
 def test_dell_bom_and_role(tmp_path):
     path = tmp_path / "hosts.list"
     path.write_text("\ufeffdell gpu01 192.0.2.1\nDELL gpu02 192.0.2.2\nSwitch sw 192.0.2.3\n")
-    opts = dict(oem="dell", platform="gb300", credentials=dict.fromkeys(CREDENTIALS, "fixture"))
+    opts = dict(oem="dell", platform="nvl", gpu="gb300", credentials=dict.fromkeys(CREDENTIALS, "fixture"))
     text = plan_import("", path, **opts)[0]
     inv = Inventory.from_text(text)
     for name in ("gpu01", "gpu02"):

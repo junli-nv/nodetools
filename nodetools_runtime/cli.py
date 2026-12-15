@@ -126,7 +126,8 @@ def _cmd_inventory(args):
         path = args.output
         source = args.source
         additions, registered, conflicts = import_hostslist(
-            source, path, apply=True, passwd_file=args.passwd_file, oem=args.oem, platform=args.platform)
+            source, path, apply=True, passwd_file=args.passwd_file, oem=args.oem,
+            platform=args.platform, gpu=args.gpu)
         for group, entries in additions.items():
             for name, address in entries:
                 suffix = f" host={address}" if address is not None else ""

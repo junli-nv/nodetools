@@ -13,7 +13,7 @@ from .errors import NodetoolsError
 from .inventory import Host, Inventory, RESOURCE_ID_KEYS
 from .report import render
 
-_METADATA = ("role", "platform", "oem", "generation", "system_model", *RESOURCE_ID_KEYS)
+_METADATA = ("role", "platform", "oem", "gpu", "generation", "system_model", *RESOURCE_ID_KEYS)
 _INFO_READS = {"power", "inventory", "bootorder", "netboot", "macs", "bios", "vm"}
 
 

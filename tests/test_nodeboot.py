@@ -244,7 +244,7 @@ def test_cli_supermicro_b300_bios_checks_once_uefi_flags(flags, tmp_path, monkey
     from nodetools_runtime.transport.redfish import Redfish
 
     path = tmp_path / "inventory.ini"
-    path.write_text(DEFAULTS + "[compute]\nnode1 host=192.0.2.1 platform=hgx oem=smc system_model=SYS-822GS-NB3RT\n")
+    path.write_text(DEFAULTS + "[compute]\nnode1 host=192.0.2.1 platform=hgx oem=smc gpu=b300\n")
     requests = []
 
     def ipmi_run(self, argv):

@@ -59,11 +59,11 @@ def control(monkeypatch, tmp_path):
         return rf
     monkeypatch.setattr(runtime, "Redfish", factory)
     monkeypatch.setattr(runtime, "Ipmi", lambda *a, **k: SimpleNamespace(set_deadline=lambda x: None))
-    monkeypatch.setattr(runtime.scan, "load", lambda *a, **k: None)
+    monkeypatch.setattr(runtime.scan, "_read", lambda *a, **k: None)
     inv = tmp_path/"inventory.ini"
     config = snapshot["device"]
     inv.write_text(DEFAULTS + "[compute]\nfixture host=192.0.2.1\n[compute:vars]\n" +
-                   "\n".join(k+"="+str(v) for k,v in config.items() if k != "generation")+"\n")
+                   "\n".join(k+"="+str(v) for k,v in config.items() if k not in ("generation", "system_model", "model"))+"\n")
     def run(command, *args):
         budget = ["--node-timeout","210"] if command=="nodefan" and "--node-timeout" not in args else []
         return cli.main([command,"fixture",*args,"-i",str(inv),*budget])
@@ -391,7 +391,7 @@ def test_media_cli_partial_failure_does_not_suppress_ready_node(control, monkeyp
     snapshot=redfish_snapshot.load(ARCHIVE)
     inv=tmp_path/"bulk.ini"
     inv.write_text(DEFAULTS + "[compute]\nfixture1 host=192.0.2.1\nfixture2 host=192.0.2.2\n[compute:vars]\n"+
-                   "\n".join(k+"="+str(v) for k,v in snapshot["device"].items() if k != "generation")+"\n")
+                   "\n".join(k+"="+str(v) for k,v in snapshot["device"].items() if k not in ("generation", "system_model", "model"))+"\n")
     assert cli.main(["nodevm","fixture[1-2]","mount",IMAGE,"-i",str(inv),"--jobs","2"])==1
     text=capsys.readouterr().out
     assert "fixture1:" in text and "fixture2: ERROR" in text
@@ -467,7 +467,8 @@ def test_actual_active_service_mount_request_contract(protocol,control,monkeypat
         return expected["status"],copy.deepcopy(expected["body"])
     rf.post=post
     assert run("nodevm","mount",row["url"])==0
-    assert calls==[r["path"] for r in row["mount_requests"] if r["method"]=="GET"]
+    identity = ["/redfish/v1", "/redfish/v1/Managers/1", SYSTEM]
+    assert calls == identity + [r["path"] for r in row["mount_requests"] if r["method"]=="GET"]
     assert not rf.writes
     assert run("nodevm","eject",row["url"])==0
     assert len(writes)==2 and row["host_boot_power_preserved"]

@@ -12,7 +12,7 @@ def layout(variables):
     if platform == "hgx":
         model = str(variables.get("system_model") or "").strip().upper()
         plan = {"SYS-822GS-NB3RT": "smc300", "SYS-822GS-NBRT": "smc200"}.get(model)
-    elif platform == "gb300" or (platform == "nvl" and variables.get("generation") == "gb300"):
+    elif platform == "gb300" or (platform == "nvl" and variables.get("gpu", variables.get("generation")) == "gb300"):
         if not variables.get("oem"):
             return None
         plan = "nvl"

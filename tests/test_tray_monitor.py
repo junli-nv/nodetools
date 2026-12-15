@@ -125,7 +125,7 @@ def test_cli_resolved_monitor_schema_and_optional_gpu(tmp_path, monkeypatch, cap
     inventory = tmp_path / "inventory.ini"
     text = DEFAULTS + "oem=smc\n[compute]\nnode host=192.0.2.1\n"
     if configured:
-        text += "[compute:vars]\nplatform=hgx\noem=smc\nsystem_model=SYS-822GS-NB3RT\ntemp_chassis_id=1\n"
+        text += "[compute:vars]\nplatform=hgx\noem=smc\ngpu=b300\ntemp_chassis_id=1\n"
     inventory.write_text(text)
     assert cli.main(["nodemon", "node", "-i", str(inventory), "--count", "1"]) == 0
     output = capsys.readouterr()
@@ -146,9 +146,9 @@ def test_machine_export_prioritizes_known_monitor_resource(tmp_path, monkeypatch
     from nodetools_runtime import redfish_cli, redfish_snapshot
     inventory = tmp_path / "inventory.ini"
     inventory.write_text(DEFAULTS + "[compute]\nnode host=192.0.2.1 platform=hgx oem=" + oem +
-                         " system_model=" + product + " temp_chassis_id=1\n")
+                         " gpu=b300 temp_chassis_id=1\n")
     if oem == "wistron":
-        inventory.write_text(DEFAULTS + "[compute]\nnode host=192.0.2.1 platform=gb300 oem=wistron role=compute\n")
+        inventory.write_text(DEFAULTS + "[compute]\nnode host=192.0.2.1 platform=nvl gpu=gb300 oem=wistron role=compute\n")
     args = SimpleNamespace(workers=2, seconds=10, max_requests=100,
                            output=str(tmp_path / "machine.json"), inventory=str(inventory),
                            host="node", timeout=None, debug=False, path=[])
@@ -207,7 +207,7 @@ def test_cli_all_unavailable_fields_are_one_na_row(tmp_path, monkeypatch, capsys
     monkeypatch.setattr(runtime, "build_device", build)
     inventory = tmp_path / "inventory.ini"
     inventory.write_text(DEFAULTS + "[compute]\nnode host=192.0.2.1\n[compute:vars]\n"
-                         "platform=hgx\noem=smc\nsystem_model=SYS-822GS-NB3RT\n")
+                         "platform=hgx\noem=smc\ngpu=b300\n")
     assert cli.main(["nodemon", "node", "-i", str(inventory)]) == 0
     output = capsys.readouterr()
     assert output.err == ""

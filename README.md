@@ -48,7 +48,7 @@ cp inventory.example.ini inventory.ini
 
 ```sh
 # 0) 生成 inventory（一次性）。hosts.list 每行是 `DeviceType Hostname BMC_IP`
-./nodetools inventory import hosts.list passwd.sh --oem smc --platform gb300
+./nodetools inventory import hosts.list passwd.sh --oem smc --platform nvl --gpu gb300
 
 # 1) 先看有什么、哪些 BMC 可达（无需先 scan）
 ./nodelist                      # 按角色聚合的节点列表
@@ -65,11 +65,11 @@ cp inventory.example.ini inventory.ini
 ./nodetools nodefan cp01 check  # 读取风扇健康状态
 ```
 
-用 `inventory import hosts.list passwd.sh --oem smc --platform gb300` 创建或合并 `inventory.ini`，一次导入节点和凭据。
+用 `inventory import hosts.list passwd.sh --oem smc --platform nvl --gpu gb300` 创建或合并 `inventory.ini`，一次导入节点和凭据。
 无需预先创建目标文件。地址冲突和已有节点设置保留；凭据按协议独立导入，文件权限为 0600。
 
 ```sh
-./nodetools inventory import hosts.list passwd.sh --oem smc --platform gb300
+./nodetools inventory import hosts.list passwd.sh --oem smc --platform nvl --gpu gb300
 ```
 
 ### 清单来源与凭据
@@ -85,7 +85,7 @@ PowerShelf ps01 192.0.2.51
 ```bash
 ./gen_passwd.sh -o passwd.sh
 # Replace placeholders in passwd.sh before importing.
-./nodetools inventory import hosts.list passwd.sh inventory.generated.ini --oem smc --platform gb300
+./nodetools inventory import hosts.list passwd.sh inventory.generated.ini --oem smc --platform nvl --gpu gb300
 ./nodetools inventory show inventory.generated.ini
 ```
 
@@ -98,7 +98,7 @@ BCM → hosts.list (`cmsh`) → `./gen_hosts.sh -o hosts.bcm.list`
 纯分组可用 HGX[531-602] 这样的范围引用库存中已定义的节点。
 
 ```bash
-./nodetools inventory import /path/to/hosts.list /path/to/passwd.sh --oem smc --platform gb300
+./nodetools inventory import /path/to/hosts.list /path/to/passwd.sh --oem smc --platform nvl --gpu gb300
 ./nodelist --by-group
 ./nodelist --by-group --group SMC-L1POD2
 ./nodepsu --group AVR-L5POD4
@@ -363,7 +363,10 @@ reachable=$(./nodeping --long cp[01-18] \
 
 ## Inventory
 
-每台 BMC 设备都要指定整机厂商 `oem` 和 `platform`。平台可选 `generic`、`hgx`、`gb200`、`gb300`。Generic 和 HGX 默认 compute。NVL 须指定 `role=compute`、`role=nvswitch` 或 `role=powershelf`。组名和主机名自定。单机设置优先于组设置，组设置优先于 `[all:vars]`。
+每台 BMC 设备都要指定整机厂商 `oem` 和 `platform`。平台可选 `generic`、`hgx`、`nvl`。Generic 和 HGX 默认 compute。NVL 须指定 `role=compute`、`role=nvswitch` 或 `role=powershelf`。组名和主机名自定。单机设置优先于组设置，组设置优先于 `[all:vars]`。
+
+建议填写可选字段 `gpu`，例如 `b300`、`l20`、`rtx` 或自定义名称。`platform` 单独决定架构。按 `oem + platform + gpu` 匹配登记的实现，未匹配时走该架构的通用路径。Dell XE9780 使用 `oem=dell`、`platform=hgx`、`gpu=b300`。导入时可传 `--gpu b300`。不要在清单中填写 `system_model`、`generation` 或 `product_vendor`。
+
 
 即使两套凭据相同也要显式填写四项。旧文件将 `bmc_user` 改为 `bmc_username`，去掉 `generation` 和 `product_vendor`，将 `platform=nvl` 改为实际机型，整机厂商填入 `oem`。请先生成独立文件，校验后再切换。
 
@@ -398,7 +401,7 @@ Redfish 读响应设 `redfish_timeout`（秒），建连设 `redfish_connect_tim
 从 `DeviceType Hostname BMC_IP` 的 hosts.list 生成初始文件：
 
 ```sh
-./nodetools inventory import hosts.list passwd.sh --oem smc --platform gb300
+./nodetools inventory import hosts.list passwd.sh --oem smc --platform nvl --gpu gb300
 ```
 
 `inventory.ini` 含真实地址/凭据，已被 git 忽略。
@@ -619,7 +622,7 @@ source ~/.local/share/nodetools/completion.bash
 库存节点与分组、文件路径；补全过程不访问设备。
 
 ```bash
-./nodetools inventory import hosts.list passwd.sh --oem smc --platform gb300
+./nodetools inventory import hosts.list passwd.sh --oem smc --platform nvl --gpu gb300
 ./nodetools inventory show
 ./nodepower HGX001
 ./nodefan HGX001
@@ -629,7 +632,7 @@ source ~/.local/share/nodetools/completion.bash
 ```
 
 凭据文件也可以叫 `password.sh`，文件名不限。需要其他输出文件时添加第三个
-位置参数，例如 `inventory import hosts.list password.sh lab.ini --oem smc --platform gb300`。
+位置参数，例如 `inventory import hosts.list password.sh lab.ini --oem smc --platform nvl --gpu gb300`。
 导入会同时写入主机和独立的 Redfish/IPMI 凭据，缺少目标文件时直接创建。
 
 ## Supported inventory platforms

@@ -21,7 +21,7 @@ def test_one_example_parses_every_vendor_and_retains_nvl_roles():
             assert model.generation_for(device) == "gb300"
     for vendor in ("smc", "wistron", "lenovo"):
         for role in ("compute", "nvswitch", "powershelf"):
-            assert (vendor, "gb300", role) in supplied
+            assert (vendor, "nvl", role) in supplied
     for vendor in ("dell", "smc", "aivres", "kaytus"):
         assert (vendor, "hgx", "compute") in supplied
     assert ("hpe", "generic", "compute") in supplied
@@ -49,3 +49,32 @@ def test_dell_only_subset():
     for host in inv.hosts.values():
         assert host.role == "compute" and host.get("oem") == "dell"
         assert model.platform_for(model.Device(host)) == "hgx"
+
+
+def test_gpu_does_not_select_architecture():
+    from inventory_fixtures import DEFAULTS
+    for platform in ("hgx", "nvl", "generic"):
+        for gpu in ("", "L20", "rtx", "my-own-label", "gb300", "B300"):
+            text = DEFAULTS + f"[lab]\nunit host=192.0.2.1 platform={platform} role=compute\n"
+            if gpu:
+                text += f"[lab:vars]\ngpu={gpu}\n"
+            device = model.Device(Inventory.from_text(text).get("unit"))
+            assert model.platform_for(device) == platform
+            assert hasattr(oem.for_device(device), "psu_policy") == (platform == "hgx" and gpu == "B300")
+
+
+def test_dell_b300_direct_policy():
+    from nodetools_runtime import runtime
+    from types import SimpleNamespace
+    host = Inventory.from_file(ROOT / "inventory.example.ini").get("dell-gpu01")
+    assert host.get("gpu") == "b300" and not host.get("system_model")
+    for policy in (False, True):
+        options = SimpleNamespace(action=None, psu_mode=policy)
+        assert not runtime.Runner("psu", options)._needs_profile(host)
+    device = model.Device(host)
+    assert hasattr(oem.for_device(device), "psu_policy")
+    monitor = runtime.Runner("monitor", options)
+    assert monitor._result(host, device=device)["model"] == "PowerEdge XE9780"
+    device.identity = {"model": "Other system"}
+    assert monitor._result(host, device=device)["model"] == "Other system"
+    assert not hasattr(oem.for_device(device), "psu_policy")

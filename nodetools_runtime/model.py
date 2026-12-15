@@ -122,11 +122,14 @@ _MODEL_GENERATIONS = {
     ("aivres", "KRS8000"): "gb200",
     ("aivres", "KRS8000V3"): "gb200",
     ("aivres", "KRS8500V3"): "gb300",
+    ("smc", "SYS-822GS-NBRT"): "b200",
     ("smc", "SYS-822GS-NB3RT"): "b300",
 }
 
 
 def generation_for(device):
+    if device.vars.get("gpu") and device.vars.get("platform") in ("hgx", "nvl"):
+        return device.vars["gpu"].lower()
     override = device.vars.get("generation", "").strip().lower()
     if override == "unknown":
         return override
@@ -149,6 +152,7 @@ def generation_for(device):
 
 # Platform-only aliases for product names that omit the accelerator generation.
 _MODEL_PLATFORMS = {
+    ("smc", "SYS-822GS-NBRT"): "hgx",
     ("hpe", "PROLIANT DL380 GEN11"): "generic",
     ("hpe", "PROLIANT DL325 GEN10 PLUS"): "generic",
     ("hpe", "XD685"): "hgx",

@@ -76,7 +76,7 @@ def test_powershelf_implementations_and_layouts_are_independent():
 def configured_host(owner, generation, role, **options):
     from inventory_fixtures import DEFAULTS
     from nodetools_runtime.inventory import Inventory
-    settings = dict(oem=owner, platform=generation, role=role, **options)
+    settings = dict(oem=owner, platform="nvl", gpu=generation, role=role, **options)
     text = DEFAULTS + "[rack]\nfixture-01 host=192.0.2.1\n[rack:vars]\n"
     return Inventory.from_text(text + "".join(f"{k}={v}\n" for k, v in settings.items())).get("fixture-01")
 

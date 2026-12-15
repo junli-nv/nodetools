@@ -183,7 +183,8 @@ def verify_firmware_redfish(snapshot, record, tmp_path, monkeypatch, capsys):
     config = dict(record["configuration"])
     generation = config.pop("generation", None)
     if config["platform"] == "nvl":
-        config.update(platform=generation, role="compute")
+        config.update(gpu=generation, role="compute")
+    config.pop("system_model", None)
     inventory = tmp_path / "firmware.ini"
     inventory.write_text(DEFAULTS + "[compute]\nsnapshot host=192.0.2.1\n[compute:vars]\n" +
                          "".join(f"{k}={v}\n" for k, v in config.items()))

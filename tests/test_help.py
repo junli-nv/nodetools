@@ -91,8 +91,8 @@ def test_scan_accepts_three_roles_and_reports_cache_paths(tmp_path, monkeypatch,
     inventory = tmp_path / "inventory.ini"
     inventory.write_text(
         DEFAULTS + "[compute]\ncp01 ansible_host=192.0.2.1\n"
-        "[nvswitch:vars]\nplatform=gb300\noem=smc\nrole=nvswitch\n[nvswitch]\nnvl01 ansible_host=192.0.2.2\n"
-        "[powershelf:vars]\nplatform=gb300\noem=smc\nrole=powershelf\n[powershelf]\npwr01 ansible_host=192.0.2.3\n"
+        "[nvswitch:vars]\nplatform=nvl\ngpu=gb300\noem=smc\nrole=nvswitch\n[nvswitch]\nnvl01 ansible_host=192.0.2.2\n"
+        "[powershelf:vars]\nplatform=nvl\ngpu=gb300\noem=smc\nrole=powershelf\n[powershelf]\npwr01 ansible_host=192.0.2.3\n"
     )
     cache = tmp_path / "scan cache"
     monkeypatch.setattr(scan, "SCAN_CACHE_DIR", str(cache))
@@ -134,14 +134,14 @@ def test_scan_rejects_removed_one_per_type_option():
 
 
 def test_inventory_import_uses_only_positional_files(capsys):
-    args = parse_args(["inventory", "import", "--oem", "smc", "--platform", "gb300", "/tmp/hosts.list", "/tmp/passwd.sh"])
+    args = parse_args(["inventory", "import", "--oem", "smc", "--platform", "nvl", "--gpu", "gb300", "/tmp/hosts.list", "/tmp/passwd.sh"])
     assert args.source == "/tmp/hosts.list"
     assert args.passwd_file == "/tmp/passwd.sh"
     assert args.output == "inventory.ini"
-    assert parse_args(["inventory", "import", "--oem", "smc", "--platform", "gb300", "hosts.list", "passwd.sh", "lab.ini"]).output == "lab.ini"
+    assert parse_args(["inventory", "import", "--oem", "smc", "--platform", "nvl", "--gpu", "gb300", "hosts.list", "passwd.sh", "lab.ini"]).output == "lab.ini"
     for extra in (["-i", "lab.ini"], ["--apply"], ["--from", "hosts.list"]):
         with pytest.raises(SystemExit) as exc:
-            parse_args(["inventory", "import", "--oem", "smc", "--platform", "gb300", "hosts.list", "passwd.sh", *extra])
+            parse_args(["inventory", "import", "--oem", "smc", "--platform", "nvl", "--gpu", "gb300", "hosts.list", "passwd.sh", *extra])
         assert exc.value.code == 2
     assert "unrecognized arguments" in capsys.readouterr().err
 
@@ -178,7 +178,7 @@ def test_technical_settings_are_in_full_help(command, flags, capsys):
         assert flag in full
 
 
-@pytest.mark.parametrize("flags", [[], ["--oem", "smc"], ["--platform", "gb200"]])
+@pytest.mark.parametrize("flags", [[], ["--oem", "smc"], ["--platform", "nvl", "--gpu", "gb200"]])
 def test_import_requires_batch_identity(flags):
     with pytest.raises(SystemExit) as exc:
         parse_args(["inventory", "import", "hosts.list", "passwd.sh", *flags])

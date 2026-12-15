@@ -6,6 +6,10 @@ from nodetools_runtime.oem.redfish import ReadOnlyCompute
 _THERMAL = "/redfish/v1/Chassis/1/Thermal"
 
 
+class HpeGeneric(ReadOnlyCompute):
+    bmc_user_auto_sol = False
+
+
 class HpeIlo(FixedManagementReads, ReadOnlyCompute):
     """Shared iLO mechanisms; concrete models declare their own layouts."""
 
