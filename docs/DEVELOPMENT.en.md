@@ -151,6 +151,10 @@ argv
 | `runtime.py` | `build_device` (+ scan profile), parallel `Runner`/`InfoRunner`, `Scanner`, error isolation | per-host try/except |
 | `report.py` | sensor lines/summary (field order per subject) + info lines (`format_lines`) | keeps `grep -v ,OK` working |
 
+### OEM tools
+
+Keep vendor installers, dependency checks and wrappers beside the consuming platform adapter. Dell HGX owns RACADM and Lenovo HGX owns OneCLI. NVL must not inherit HGX controls. Test missing tools, single invocation, failure and timeout without touching hardware.
+
 ## 4. Collection ladders (fallback order)
 
 Each capability "tries in turn and returns the first backend that has data",
@@ -291,7 +295,7 @@ Follow [ARCH-01](BMC-ADAPTATION-STANDARD.en.md#ARCH-01), [LAYER-01](BMC-ADAPTATI
 
 #### OEM ownership and inventory design
 
-The [refactoring plan](REFACTOR-PLAN.md) tracks migration. Apply these principles to new and migrated code. Existing paths and inventory semantics remain valid during migration.
+The [refactoring record](REFACTOR-PLAN.md) documents the completed migration. Apply these principles to new and migrated code. Existing paths and inventory semantics remain valid during migration.
 
 - Share CLI handling, selection, concurrency, deadlines, output, credentials and protocol primitives. Keep endpoints, field interpretation, controls and restrictions in adapters. Allow local duplication. Extract stable behavior only where multiple implementations use it.
 - Organize HGX by vendor and function. Override or disable individual operations by model. Never fall back after an explicit denial. A GPU generation change alone does not require a new stack. Keep Dell RACADM installation notes, dependency checks and calls under dell/hgx/ and independent of NVL.
@@ -342,7 +346,7 @@ The optional `gpu` field is recommended. It accepts `b300`, `l20`, `rtx` or a cu
 
 Inventory currently rejects `model`. Consider adding it as an optional field only when tests show that systems with the same `oem + platform + gpu` require different handling. For example, a future `model=xe9780` would map to `dell/hgx/models/xe9780.py`. Resolve each capability in order of precedence from the model override to the certified GPU implementation, the vendor’s shared HGX implementation and the standard protocol implementation. Retain hardware identity checks for writes.
 
-Provide all four credentials even when identical. Rename `bmc_user` to `bmc_username`. Remove `generation` and `product_vendor`. Replace `platform=nvl` with the actual model and put the system vendor in `oem`. Validate a separate file before switching.
+Provide all four credentials even when identical. Rename `bmc_user` to `bmc_username`. Remove `generation` and `product_vendor`. For NVL keep `platform=nvl`, set `oem` to the system vendor and specify `role`. Use `gpu=gb300` for GB300. Validate a separate file before switching.
 
 ```ini
 [all:vars]
@@ -407,9 +411,9 @@ reachable=$(./nodeping --long vdc1-pro2-t10-gpu-cp-[01-18] \
 
 ### Platform, OEM, role and cache
 
-`runtime.build_device` selects using product ownership, component OEM, platform (generic/hgx/nvl), role, generation and model. Verified inventory-fixed capabilities access known resources directly. Discover identity/resources only when configuration or a valid template is insufficient. Explicit resource IDs retain priority. product_vendor names the NVL system product; oem identifies its managed component.
+`oem.for_device` selects an adapter using the system OEM, platform and role. For HGX, `gpu` can identify a unique registered model when hardware identity is absent. For NVL, register each product and role under the system OEM. Select component implementations within that product. Internal evidence fields do not belong in inventory.
 
-When an OEM spans multiple platforms, register a specific adapter by `(platform, oem, role, generation)` in `oem/__init__.py`. Dell NVL compute nodes use `oem/vendors/dell/nvl/common.py` for Redfish virtual media status. Enable writes after validating the firmware workflow. Use `None` for an adapter shared across generations. Review the [NVIDIA RMS hardware list](https://docs.nvidia.com/rms/documentation/reference/hardware-compatibility-list/) for device identities and interfaces. Qualify each write against the specific device and firmware before registering it.
+Use verified direct reads first. Respect explicit resource IDs and limit discovery to missing information. Review the [NVIDIA RMS hardware list](https://docs.nvidia.com/rms/documentation/reference/hardware-compatibility-list/) for device identities and interfaces. Qualify each write against the specific device and firmware before registering it.
 
 Public BMC interface references
 
@@ -521,7 +525,7 @@ queries and control actions. It covers compute trays, NVSwitch trays, and
 power shelves through Redfish, IPMI, or OS interfaces.
 
 1. **Use the configured endpoint directly.** Select an adapter from the
-   vendor, platform, generation, and role in inventory. Keep fixed interfaces
+   system OEM, platform, optional GPU and role in inventory. Keep fixed interfaces
    in the adapter for the model and validated firmware. Inventory may specify
    the resource instance with `system_id`, `manager_id`, or `chassis_id`.
    Once the target is known, read or act directly through the known interface
@@ -542,7 +546,7 @@ power shelves through Redfish, IPMI, or OS interfaces.
 
 For each new model, review every applicable command and action by role.
 Implement direct access for verified fixed endpoints and document the matching
-`platform`, `oem`, and `generation` values in the inventory template. When
+`platform` and `oem` values in the inventory template. Include `gpu` for model selection and `role` for NVL. When
 resources vary by device, discover only the collections the command needs.
 Record request counts and test fallback and output completeness before merging.
 
@@ -891,7 +895,7 @@ git check-ignore -v inventory.ini
 ./nodetemp dl380 --summary
 ```
 
-**Note**: `--action` (fan `auto/max`) really changes device
+**Note**: `nodefan NODE auto` or `nodefan NODE max` really changes device
 state; test on a single, known-reversible machine first, never the whole batch.
 
 ### Fan telemetry
@@ -1189,10 +1193,7 @@ Writes and bulk certification remain separate acceptance work.
   BBS entries were exchanged and checked in both the pending settings and the
   active BIOS after power-on. Boot group priorities were preserved.
   The KR9288 adapter rejects AUX reseat pending a confirmed model-specific interface.
-- Non-`-gpu-nvl-` switches in the `Switch` group are classified as `switch` for
-  now, with no matching capability (no `nvsw*` command hits them).
-- Control actions (`--action`) cover only the confirmed IPMI raw / Redfish PATCH
-  / racadm commands; read the matching OEM script before adding more bytes.
+- Import maps `Switch`, `NVSwitch` and `NVLSwitch` to `nvswitch` on NVL. Hostnames do not determine roles.
 - Role commands filter out cross-role selections with an stderr notice;
   `nodelist`/`nodeping` are role-agnostic and cover everything. `nodeping`
   matches the legacy script and uses a single flood probe
@@ -1374,7 +1375,3 @@ Keep bf3-status read-only and separate from the bf3 preset. Optional PSU policy 
 Keep CLI argument validation and the two-pass Plan executor generic. The OEM registry dispatches discovery policy, monitor readers and snapshot paths. KAYTUS and Supermicro own layout and sensor parsing. Shared AMI media readiness and enable operations live in the AMI driver. Verify offline paths with test_tray_monitor, test_direct_read_contract and test_published_redfish_archives after routing changes.
 
 XE9780 uses Deferred plus an ETag for boot priority. Reject mismatched readback even after HTTP 200. Only the separate apply operation schedules BIOS.Setup.1-1 without reset. Reject active jobs, unconfirmed order differences and changes outside the preset values. Job creation and activation are separate evidence.
-
-## OEM tools
-
-Keep vendor installers, dependency checks and wrappers beside the consuming platform adapter. Dell HGX owns RACADM and Lenovo HGX owns OneCLI. NVL must not inherit HGX controls. Test missing tools, single invocation, failure and timeout without touching hardware.

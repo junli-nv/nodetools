@@ -134,6 +134,10 @@ argv
 | `runtime.py` | `build_device`（附 scan profile）、`Runner`/`InfoRunner` 并行、`Scanner`、错误隔离 | 每台独立 try/except |
 | `report.py` | 传感器行/汇总（按对象选字段顺序）+ 信息逐行（`format_lines`） | 兼容 `grep -v ,OK` |
 
+### 厂商工具
+
+厂商工具的安装脚本、依赖检查和调用代码放在使用它的平台目录。RACADM 归 Dell HGX，OneCLI 归 Lenovo HGX。NVL 不继承 HGX 控制能力。离线测试须覆盖缺少依赖、只调用一次、失败和超时。
+
 ## 4. 收集阶梯（回退顺序）
 
 每个能力都是"依次尝试，返回第一个有数据的后端"，用 `caps.common.first` 实现。
@@ -263,7 +267,7 @@ eventlog 的 BMC/HMC 带 `[BMC]`/`[HMC]` 前缀），`report.render` 检测到�
 
 #### OEM 代码归属与配置原则
 
-[架构整改计划](REFACTOR-PLAN.md)记录迁移状态。以下为新增和迁移代码的设计原则，现有路径与配置在迁移前继续有效。
+[架构整改记录](REFACTOR-PLAN.md)记录迁移状态。以下为新增和迁移代码的设计原则，现有路径与配置在迁移前继续有效。
 
 - 公共层负责命令、选择、并发、超时、输出、凭据和协议原语。厂商负责端点、字段解释、控制流程及限制。允许局部重复，只有稳定且实际共用的行为才上移。
 - HGX 在厂商目录下按功能组织。具体型号按需覆盖或禁用单项功能，显式禁用后不得回退。GPU 代际变化本身无需复制整套实现。Dell RACADM 的依赖检查、安装说明和调用归入 dell/hgx/，NVL 不依赖它。
@@ -308,7 +312,7 @@ eventlog 的 BMC/HMC 带 `[BMC]`/`[HMC]` 前缀），`report.render` 检测到�
 
 当前 inventory 不接受 `model`。只有实测确认同一 `oem + platform + gpu` 下的机型需要不同处理时，才考虑新增可选的 `model`。届时可用 `model=xe9780` 对应 `dell/hgx/models/xe9780.py`。按能力优先选择机型覆盖，其次是 GPU 对应的已认证实现、厂商 HGX 通用实现、标准协议实现。保留写操作的实机身份校验。
 
-即使两套凭据相同也要显式填写四项。旧文件将 `bmc_user` 改为 `bmc_username`，去掉 `generation` 和 `product_vendor`，将 `platform=nvl` 改为实际机型，整机厂商填入 `oem`。请先生成独立文件，校验后再切换。
+即使两套凭据相同也要显式填写四项。旧文件将 `bmc_user` 改为 `bmc_username`，去掉 `generation` 和 `product_vendor`，NVL 保留 `platform=nvl`，`oem` 填整机厂商，明确填写 `role`。GB300 建议填 `gpu=gb300`。请先生成独立文件，校验后再切换。
 
 ```ini
 [all:vars]
@@ -367,9 +371,9 @@ reachable=$(./nodeping --long vdc1-pro2-t10-gpu-cp-[01-18] \
 
 ### 平台、OEM、角色与缓存
 
-`runtime.build_device` 按产品归属、组件 OEM、平台（generic/hgx/nvl）、角色、代际和具体机型选路。已验证 inventory-fixed 能力直达已知资源；配置或有效模板不足时才发现必要身份/资源。显式资源 ID 优先。product_vendor 表示 NVL 整机产品，oem 表示实际被管理组件。
+`oem.for_device` 按整机厂商、平台和角色分派。HGX 缺少硬件身份时，`gpu` 可提示唯一匹配的已登记机型。NVL 在整机厂商下按机型和角色登记，在机型内部选择组件实现。不要把内部证据字段写入 inventory。
 
-同一厂商有多种平台时，可以在 `oem/__init__.py` 中用 `(platform, oem, role, generation)` 注册专用适配器。Dell NVL 计算节点由 `oem/vendors/dell/nvl/common.py` 提供 Redfish 虚拟介质状态查询，写操作需验证后再启用。 跨代共用的适配器把 `generation` 设为 `None`。设备身份与接口可参考 [NVIDIA RMS 硬件兼容表](https://docs.nvidia.com/rms/documentation/reference/hardware-compatibility-list/)。写操作需要按设备和固件版本验证后再注册。
+已验证的能力优先直读，显式资源 ID 优先，仅在信息不足时发现所需资源。设备身份与接口可参考 [NVIDIA RMS 硬件兼容表](https://docs.nvidia.com/rms/documentation/reference/hardware-compatibility-list/)。写操作需要按设备和固件版本验证后再注册。
 
 公开的 BMC 接口参考
 
@@ -471,7 +475,7 @@ chassis（无缓存则回退到实时发现，行为不变）：`Fans`/`PowerSup
 这条规则适用于所有访问设备的命令，包括读取状态和执行控制动作。compute tray、
 NVSwitch、power shelf 的 Redfish、IPMI 和 OS 接口按同一原则选路。
 
-1. **配置明确时直达。** 用 inventory 中的厂商、平台、代际和角色选适配器。
+1. **配置明确时直达。** 用 inventory 中的整机厂商、平台、可选 GPU 和角色选适配器。
    由适配器定义该机型和已验证固件的固定接口，inventory 可用 `system_id`、
    `manager_id`、`chassis_id` 指定资源实例。目标明确后，直接读取或操作已知接口，
    省掉与本次操作无关的身份和集合探测。
@@ -485,7 +489,7 @@ NVSwitch、power shelf 的 Redfish、IPMI 和 OS 接口按同一原则选路。
    配置缺失或端点失效时的回退，以及写后的状态验证。端点差异由厂商适配器处理。
 
 每接入一个新机型，按角色逐条检查命令和动作。已验证的固定端点应接入直读，
-并在 inventory 模板中给出可用的 `platform`、`oem`、`generation` 配置。
+并在 inventory 示例中填写 `platform` 和 `oem`，建议用 `gpu` 指示机型。NVL 必须填写 `role`。
 对确实随设备变化的资源，仅发现本次命令需要的子集合。提交前记录请求数，
 并测试直读失败时的回退及输出是否完整。
 
@@ -794,7 +798,7 @@ git check-ignore -v inventory.ini
 ./nodetemp dl380 --summary
 ```
 
-**注意**：`--action`（fan `auto/max`）会真正改动设备状态，
+**注意**：`nodefan NODE auto` 和 `nodefan NODE max`会真正改动设备状态，
 测试时先在单台、且确认可回退的机器上做，不要整批跑。
 
 ### 风扇读数
@@ -1032,10 +1036,7 @@ GB NVL / 70.02.02.01 已实测：3 GET，31 固件组件加 BIOS/BMC 共 33 行�
 - KR9288（BMC 2.03.ef）已验证持久 PXE 顺序。交换两个网络 BBS 项后，
   待生效设置和上电后的当前 BIOS 顺序均匹配，启动组优先级未变。
   KR9288 适配器仍拒绝 AUX reseat，等待厂商确认该机型的 AUX 接口。
-- `Switch` 组里非 `-gpu-nvl-` 的交换机暂归 `switch` 组，尚无对应能力（无 `nvsw*`
-  命令命中）。
-- 控制动作（`--action`）只覆盖已确证的几条 IPMI raw / Redfish PATCH / racadm；
-  新增前请回读对应 OEM 脚本确认字节。
+- NVL 导入时 `Switch`、`NVSwitch`、`NVLSwitch` 均映射为 `nvswitch`，不根据主机名推断角色。
 - 角色命令会把跨角色的选择结果过滤掉并在 stderr 提示；`nodelist`/`nodeping` 不限定
   角色，覆盖全部。`nodeping` 与旧脚本一致，用单包 flood 探测
   （`ping -M do -f -c 1 -W <t> -w <t>`），需要与旧脚本相同的权限（root），因此会
@@ -1211,7 +1212,3 @@ bf3-status 是独立只读动作，保留 bf3 预设原语义。PSU 策略由适
 公共 CLI 只校验参数并沿用两阶段 Plan 执行器。OEM 注册表负责分派发现策略、监控读取器和快照补采路径。KAYTUS 与 Supermicro 各自解析布局和传感器。多家共用的 AMI 介质就绪和启用逻辑由 AMI 模块维护。改变选路后运行 test_tray_monitor、test_direct_read_contract 和 test_published_redfish_archives。
 
 XE9780 使用 Deferred 和 ETag 暂存顺序，即使 HTTP 200 也必须核对完整回读。只有独立 apply 动作通过 BIOS.Setup.1-1 创建任务，不发重启。遇到活动任务、未确认的顺序差异或预设以外的属性值时停止。创建任务和重启生效分别取证。
-
-## OEM tools
-
-厂商工具的安装脚本、依赖检查和调用代码放在使用它的平台目录。RACADM 归 Dell HGX，OneCLI 归 Lenovo HGX。NVL 不继承 HGX 控制能力。离线测试须覆盖缺少依赖、只调用一次、失败和超时。

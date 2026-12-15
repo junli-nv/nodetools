@@ -13,10 +13,12 @@ import shutil
 import subprocess
 import tempfile
 
-parser = argparse.ArgumentParser(prog='gen_hosts.sh', description="Export BCM devices to a generic hosts.list; requires cmsh only when run.")
+parser = argparse.ArgumentParser(prog='gen_hosts.sh', description="Export BCM devices to a three-column hosts.list. Success replaces the output. Split by OEM and platform before import.")
 parser.formatter_class = argparse.RawDescriptionHelpFormatter
 parser.epilog = 'Examples\n  ./gen_hosts.sh\n  ./gen_hosts.sh -o /tmp/hosts.list --timeout 30'
 parser.add_argument("-o", "--output", default="hosts.list")
+parser.add_argument("--compute-only", action="store_true",
+                    help="query only PhysicalNode for HGX or generic imports")
 parser.add_argument("--timeout", type=float, default=30, help="seconds per cmsh query")
 parser.add_argument("-x", "--debug", action="store_true", help="show diagnostics on stderr")
 parser.epilog += '\n  ./gen_hosts.sh -x -o /tmp/hosts-debug.list'
@@ -61,6 +63,8 @@ queries = (
     ("NVSwitch", "Switch", "bmc"),
     ("PowerShelf", "PowerShelf", "physical"),
 )
+if args.compute_only:
+    queries = queries[:1]
 temporary = None
 try:
     records, names = [], set()

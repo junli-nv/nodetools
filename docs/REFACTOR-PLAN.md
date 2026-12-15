@@ -1,7 +1,9 @@
-# nodetools 架构整改计划
+# nodetools 架构整改记录
 
 基线为 1e3c0ce。本页跟踪迁移，第一阶段已建立静态对照和离线基线。运行行为以已发布的代码和示例为准。
 [开发指南](DEVELOPMENT.md) · [English guide](DEVELOPMENT.en.md) · [BMC 适配计划](BMC-ADAPTATION-PLAN.md) · [适配标准](BMC-ADAPTATION-STANDARD.md)
+
+以下七阶段已完成。各阶段的现场状态、测试规模和覆盖范围仅代表当时结果。现行规则见[适配标准](BMC-ADAPTATION-STANDARD.md)。
 
 ## 为什么调整
 
@@ -15,7 +17,7 @@
 
     hpe/generic/
     dell/hgx/
-      bios.py  boot.py  fan.py  power.py  racadm.py
+      bios.py  activation.py  power_policy.py  racadm.py  ins-racadm.sh
       models/xe9780.py
     smc/nvl/
       gb200/compute_tray.py  gb200/nvswitch_tray.py  gb200/powershelf.py
@@ -40,7 +42,7 @@ HGX 从厂商通用实现开始，仅覆盖型号差异。NVL 先选整机厂商
 每项完成后记录提交号、测试结果与未覆盖范围。有实机证据时链接对应记录。每阶段独立提交，保留可回退边界。
 
 - [x] 1. 新旧功能对照。见[逐项对照](OEM-CROSSWALK.md)和[整改前基线](REFACTOR-BASELINE.md)。逐项核对旧 tools/hc/nodetools 顶层入口、oem/ 下脚本、公共函数和新版实际调用链，包含依赖安装。每个动作分别标记等价、差异、缺失、明确不支持或待验证。先核对样本，再核对实现。
-- [x] 2. Inventory。实现下方导入与示例计划。解析完整示例及裁剪后的单厂商配置，检查分组选择、凭据继承、角色和最终适配器。重复导入应无变化。
+- [x] 2. Inventory。见[导入说明](COMMANDS.md#清单导入与节点选择)与[现行示例](../inventory.example.ini)。解析完整示例及裁剪后的单厂商配置，检查分组选择、凭据继承、角色和最终适配器。重复导入应无变化。
 - [x] 3. 分派。验证空缓存下的厂商直达路径和必要的安全检查。覆盖 HGX 无代际、精确型号、显式禁用、NVL 两代三角色和未知设备。核对正常读取的请求路径、次数与回退。
 - [x] 4. Generic 与 HGX。按第一阶段清单逐厂商整理，包括 Dell RACADM。验证型号覆盖、同厂其他型号和其他厂商，确认 Dell NVL 无 RACADM 依赖。
 - [x] 5. NVL。逐整机厂商和机型核对三角色，标明未支持项。测试不同组件供应商、身份冲突和跨代隔离。验证迁移后的实际目标，旧字段必须报错。
@@ -65,7 +67,7 @@ HGX 从厂商通用实现开始，仅覆盖型号差异。NVL 先选整机厂商
 
 - Dell HGX 的 BIOS、作业、诊断、电源策略和 RACADM 位于 dell/hgx，XE9780 覆盖位于 hgx/models。RACADM 按需加载，独立进程验证 Dell GB200、GB300 三角色均不加载该模块。管理节点安装入口仍为 scripts/ins-racadm.sh。
 - HPE 账户删除归 generic，Aivres 网络启动归 hgx，KAYTUS 监控归 hgx。SMC 网络启动与监控在同厂 HGX 和 NVL 共用。KAYTUS 仅按已登记型号选择专用监控，未登记型号不借用 KR9288 实现。
-- tests/test_vendor_layout.py 覆盖 Dell、HPE、Aivres、AMI、BYD、Cisco、Compal、DGX、Gigabyte、Lenovo、Netweb、SMC 的默认与未列型号，另测六种精确组合。tests/test_tray_monitor.py 核对厂商、平台、角色隔离。测试不证明旧脚本全部等价，Dell BF3 模式写入、DGX 固件升级和 Lenovo OneCLI reseat 仍未补齐。未恢复旧脚本隐式重启。
+- tests/test_vendor_layout.py 覆盖 Dell、HPE、Aivres、AMI、BYD、Cisco、Compal、DGX、Gigabyte、Lenovo、Netweb、SMC 的默认与未列型号，另测六种精确组合。tests/test_tray_monitor.py 核对厂商、平台、角色隔离。测试不证明旧脚本全部等价，当时未补齐 Dell BF3 模式写入、DGX 固件升级和 Lenovo OneCLI reseat。后续提交 `e102b8b` 已补 Lenovo HGX reseat 和安装脚本，仅完成离线验证。未恢复旧脚本隐式重启。
 
 ## 第五阶段结果
 
@@ -80,46 +82,3 @@ GB 托盘行为移至 NVIDIA NVL，基础设施固定写路径限定在 NVIDIA �
 ## 第七阶段结果
 
 离线核对 40 项校验和、两套示例和 1008 台主机的重复导入。现场 inventory 未切换。[逐机型证据与未通过项](SUPPORTED_PLATFORMS.md#refactor-acceptance)单列，未新增实机认证。
-
-## Inventory 迁移目标
-
-主机行只需名称和 `host=` 地址。参数优先级为单机、分组、全局。分组和主机名用于组织与选择，不能要求名称中包含厂商、角色或代际。无需重复列出角色清单，保留业务组和 POD 选择。
-
-    [all:vars]
-    bmc_username=root
-    bmc_password=CHANGE_ME
-    ipmi_bmc_username=root
-    ipmi_bmc_password=CHANGE_ME
-
-即使两套凭据相同也显式提供四项。统一解析、生成、导入、认证调用、帮助和测试，不保留 `bmc_user` 别名。切换前检查旧键并提示人工改名，禁止静默忽略或自动改写现场配置。
-### 导入规则
-
-以下为迁移后的命令格式。每批必须提供 --oem 和 --platform，混合环境分批导入。
-
-    ./nodetools inventory import hosts.list passwd.sh --oem dell --platform hgx --gpu b300
-    ./nodetools inventory import hosts.list passwd.sh --oem hpe --platform generic
-    ./nodetools inventory import hosts.list passwd.sh --oem smc --platform nvl --gpu gb300
-
-- hosts.list 仅接受三列，依次为设备标签、主机名、BMC 地址。已知厂商标签对应 compute，须与指定 OEM 一致。PhysicalNode、Switch、PowerShelf 分别映射 compute、nvswitch、powershelf。
-- 缺少必填参数、标签未知、厂商冲突、角色与平台不匹配或列数错误时明确报错。不从主机名猜测，不访问 BMC。
-- 只解析 passwd.sh 的四个认证赋值，原样导入，不执行脚本。保留人工设置，报告已有地址或配置冲突。测试重复导入无变化，错误信息不输出密码。
-
-### 单一示例
-
-只维护 [inventory.example.ini](../inventory.example.ini)。三类分组同时生效，单厂商环境直接裁剪。使用文档地址和占位密码，高级资源覆盖放入 README。区分样本、历史验证和逐能力认证。
-
-| 平台 | 示例范围 | 选择规则 |
-| --- | --- | --- |
-| `generic` | HPE DL380 Gen11、DL325 Gen10 Plus | 默认 compute，按厂商实现，型号按需覆盖 |
-| `hgx` | Dell XE9780、SMC SYS-822GS-NBRT 和 NB3RT、Aivres 与 KAYTUS KR9288-X3 | 默认 compute，同厂不同型号可同组 |
-| `nvl` | 已有三角色历史记录的 SMC、Wistron、Lenovo GB300 | 每家分别指定 compute、nvswitch、powershelf。GB200 单独测试，不借用 GB300 认证 |
-
-NVL 示例按 `smc_nvl_compute`、`smc_nvl_nvswitch`、`smc_nvl_powershelf` 命名。简写由 `oem` 表示整机，`platform` 指定机型，`role` 指定角色。示例须在每组或其继承范围内明确填写整机厂商和平台。
-每台设备必须有生效的 `oem` 和 `platform`，允许从全局或分组继承。平台取 `generic`、`hgx`、`nvl`。NVL 须明确 `role`。
-
-建议填写可选字段 `gpu`，例如 `b300`、`l20`、`rtx` 或自定义名称。`platform` 单独决定架构。按 `oem + platform + gpu` 匹配登记的实现，未匹配时走该架构的通用路径。Dell XE9780 使用 `oem=dell`、`platform=hgx`、`gpu=b300`。导入时可传 `--gpu b300`。不要在清单中填写 `system_model`、`generation` 或 `product_vendor`。
-
-**HGX 机型差异处理。** `oem` 和 `platform` 对应 `oem/vendors/<oem>/hgx/`。同厂商、同架构的机型优先复用该目录下的 BMC 实现，`models/` 只维护已确认的机型差异。即使同一 GPU 对应多个整机型号，只要 BMC 行为一致，就继续共用实现和 inventory 配置。
-
-当前 inventory 不接受 `model`。只有实测确认同一 `oem + platform + gpu` 下的机型需要不同处理时，才考虑新增可选的 `model`。届时可用 `model=xe9780` 对应 `dell/hgx/models/xe9780.py`。按能力优先选择机型覆盖，其次是 GPU 对应的已认证实现、厂商 HGX 通用实现、标准协议实现。保留写操作的实机身份校验。
-移除 inventory 的 `generation` 和 `product_vendor`，不保留兼容分支。旧 `platform=nvl` 须改为实际机型，原整机厂商填入 `oem`。内部认证记录仍保留代际与组件信息。测试缺失字段、旧键拒绝和各厂商的目标选择。

@@ -100,8 +100,8 @@ Single-sample nodemon also passed: whole-node watts and inlet are reported; PSU 
 ### HPE ProLiant DL380 Gen11 — independently accepted capabilities
 
 Independently sampled on iLO 6 v1.80 / U54 v3.00. Configure
-`platform=generic`, `oem=hpe`,
-`system_model=ProLiant DL380 Gen11`; see `inventory.example.ini`.
+`platform=generic` and `oem=hpe` as in [inventory.example.ini](../inventory.example.ini).
+The model comes from device identity. Do not set `system_model` in inventory.
 Default system, manager and chassis IDs are 1.
 
 Verified reads: fan (6 Percent), PSU and PSU details (2 output-watt readings;

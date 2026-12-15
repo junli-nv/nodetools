@@ -7,7 +7,7 @@ import sys
 import os
 from pathlib import Path
 
-parser = argparse.ArgumentParser(prog='gen_passwd.sh', description="Create an editable passwd.sh template without querying BCM.")
+parser = argparse.ArgumentParser(prog='gen_passwd.sh', description="Create an editable passwd.sh template (0600, never overwrites). No BCM query.")
 parser.formatter_class = argparse.RawDescriptionHelpFormatter
 parser.epilog = 'Examples\n  ./gen_passwd.sh\n  ./gen_passwd.sh -o /tmp/new-passwd.sh'
 parser.add_argument("-o", "--output", default="passwd.sh")
@@ -19,11 +19,12 @@ def trace(message):
         print("[gen_passwd] " + message, file=sys.stderr, flush=True)
 
 template = """#!/bin/bash
-# Fill from your own records, or use the optional BCM lookup paths below.
+# Replace the placeholder before import. Use one file per credential set.
 # This file can be written manually. nodetools imports assignments without running it.
 
-# cmsh -> category gb200 -> bmcsettings (compute Redfish BMC)
-# Substitute the actual compute category name for your site.
+# Optional BCM lookup: cmsh -> category -> select the site category -> bmcsettings.
+# Use the BMC account for this batch. Quote literal values with single quotes.
+# The inventory importer rejects # characters and leading/trailing whitespace.
 export bmc_username=root
 export bmc_password='CHANGE_ME_COMPUTE'
 # IPMI may use different credentials; replace these defaults independently.

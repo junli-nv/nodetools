@@ -24,7 +24,7 @@ Use the system owner in `oem`, `platform=nvl gpu=gb200` or `platform=nvl gpu=gb3
 
 Wistron GB300 selects Delta and N5500 directly. SMC and Lenovo GB300 use available component evidence within their own product. Supported shelf implementations include Delta, LiteOn, Flex and Megmeet. An NVIDIA vendor string alone cannot establish N5500. Conflicting evidence blocks dedicated routing. The selector makes no requests. These offline results do not extend hardware certification.
 
-| OEM | Platform | Compute | NVSwitch | PowerShelf |
+| OEM | GPU | Compute | NVSwitch | PowerShelf |
 |---|---|---|---|---|
 | aivres | gb200 | AivresNvl | RedfishDiscovery | RedfishDiscovery |
 | aivres | gb300 | AivresNvl | RedfishDiscovery | RedfishDiscovery |

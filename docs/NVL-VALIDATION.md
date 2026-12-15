@@ -17,11 +17,11 @@ NVIDIA N5500_LD 88.0002.1961 的配套关系。SMC、Lenovo 的未恢复明细�
 
 ## 清单分派
 
-`oem` 填整机厂商，`platform` 选 `gb200` 或 `gb300`，显式填写 `role`。拒绝 `generation` 和 `product_vendor`。下表记录未取得硬件身份时的默认 Redfish 分派。RedfishDiscovery 和 ReadOnlyCompute 表示只读回退，未选用专用实现。NVOS 使用独立后端。
+`oem` 填整机厂商，`platform=nvl`，建议填写 `gpu=gb200` 或 `gpu=gb300`，显式填写 `role`。拒绝 `generation` 和 `product_vendor`。下表记录未取得硬件身份时的默认 Redfish 分派。RedfishDiscovery 和 ReadOnlyCompute 表示只读回退，未选用专用实现。NVOS 使用独立后端。
 
 Wistron GB300 直接选 Delta 和 N5500。SMC、Lenovo GB300 按已有组件证据在本机型内选择，电源架实现包括 Delta、LiteOn、Flex 和 Megmeet。仅有 NVIDIA 厂商名不足以确认 N5500。身份冲突时停止专用分派。选择器本身不增加请求。表中结果来自离线验证，不扩大实机认证范围。
 
-| OEM | Platform | Compute | NVSwitch | PowerShelf |
+| OEM | GPU | Compute | NVSwitch | PowerShelf |
 |---|---|---|---|---|
 | aivres | gb200 | AivresNvl | RedfishDiscovery | RedfishDiscovery |
 | aivres | gb300 | AivresNvl | RedfishDiscovery | RedfishDiscovery |

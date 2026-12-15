@@ -41,9 +41,9 @@ else:
     fake.chmod(0o700)
     target = tmp_path / "hosts.list"
     env = dict(os.environ, PATH=str(bindir))
-    def run(mode="ok", debug=False):
+    def run(mode="ok", debug=False, extra=()):
         return subprocess.run(
-            ["/bin/bash", str(SCRIPT), "-o", str(target), *(["-x"] if debug else [])],
+            ["/bin/bash", str(SCRIPT), "-o", str(target), *extra, *(["-x"] if debug else [])],
             env=dict(env, BCM_TEST_MODE=mode), capture_output=True, text=True, timeout=10,
         )
     return run, target, fake
@@ -91,3 +91,15 @@ def test_export_debug_reports_each_query_without_changing_data(exporter):
     assert "validated devices=3" in result.stderr
     assert "wrote" in result.stdout
     assert len(Inventory.from_text(plan_import("", target, oem="smc", platform="nvl", gpu="gb300", credentials=dict.fromkeys(CREDENTIALS, "fixture"))[0]).hosts) == 3
+
+
+@pytest.mark.parametrize("oem, platform", [("dell", "hgx"), ("hpe", "generic")])
+def test_compute_only_export(exporter, oem, platform):
+    run, target, _ = exporter
+    result = run(debug=True, extra=("--compute-only",))
+    assert result.returncode == 0, result.stderr
+    assert result.stderr.count("cmsh exit=0") == 1
+    assert target.read_text() == "PhysicalNode cp01 192.0.2.1\n"
+    text, *_ = plan_import("", target, oem=oem, platform=platform,
+                           credentials=dict.fromkeys(CREDENTIALS, "fixture"))
+    assert Inventory.from_text(text).get("cp01").role == "compute"

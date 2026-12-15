@@ -5,6 +5,7 @@
 | 用途 / Purpose | 文档 / Document | 维护职责 / Ownership |
 | --- | --- | --- |
 | 使用与安装 / Usage | [中文 README](../README.md) · [English README](../README.en.md) | 安装、命令、日常操作 |
+| 命令 / Commands | [命令参考](COMMANDS.md) · [English](COMMANDS.en.md) | 导入、查询、控制、回放及操作注意事项 |
 | 库存示例 / Inventory | [唯一示例](../inventory.example.ini) | 按厂商/机型及 NVL 三角色照改；占位符须替换 |
 | 支持范围 / Support | [支持目录](SUPPORTED_PLATFORMS.md) | 区分适配代码、逐能力实测与未覆盖范围 |
 | 规范 / Requirements | [中文标准](BMC-ADAPTATION-STANDARD.md) · [English](BMC-ADAPTATION-STANDARD.en.md) | 唯一规范来源；条目、门槛、版本与例外 |
@@ -12,8 +13,9 @@
 | 代理执行 / Agent execution | [AGENTS.md](../AGENTS.md) | 改动前阅读、执行约束、完成检查；引用规范而非另建标准 |
 | 核查 / Checklist | [检查表](NEW-MODEL-CHECKLIST.md) · [English](NEW-MODEL-CHECKLIST.en.md) | 按规范条目执行，不额外定义门槛 |
 | 报告模板 / Optional template | [空白模板](templates/new-model-onboarding.md) · [English](templates/new-model-onboarding.en.md) | 仅在任务需要报告时复制，不自动产生实机报告 |
-| 架构整改 / Architecture | [整改清单](REFACTOR-PLAN.md) | OEM 归属、库存简化、迁移顺序与验收进度 |
-| 当前整改 / Current work | [整改计划](BMC-ADAPTATION-PLAN.md) · [English](BMC-ADAPTATION-PLAN.en.md) | 阶段、退出条件、落实范围；不代替支持证据 |
+| 迁移记录 / Refactoring | [七阶段结果](REFACTOR-PLAN.md) · [整改前基线](REFACTOR-BASELINE.md) · [旧脚本对照](OEM-CROSSWALK.md) | 追溯迁移范围与遗留差异 |
+| Dell HGX / XE9780 | [实机与离线验证](DELL-XE9780.md) | 操作范围、实机结果及未验证项 |
+| 适配流程 / Adaptation workflow | [整改计划](BMC-ADAPTATION-PLAN.md) · [English](BMC-ADAPTATION-PLAN.en.md) | 阶段、退出条件、落实范围；不代替支持证据 |
 | 原始资料 / Evidence | [资料布局](hardware/README.md) · [总索引](hardware/MANIFEST.json) | 按厂商/机型集中 BIOS 与 Redfish；保留原始内容、范围及校验和 |
 | 精确请求 / Read certification | [certified-reads.json](certified-reads.json) | 逐能力、机型、固件的正常请求和回放契约 |
 | 支持元数据 / Packaged support | [support-evidence.json](../nodetools_runtime/support-evidence.json) | CLI 发布的实测能力范围，与认证记录同步 |
@@ -35,7 +37,7 @@ The Chinese standard is canonical; English requirements keep the same version an
 
 ## 同次更新 / Update together
 
-改变命令时更新帮助、README、示例和相关操作说明；改变接口时更新开发方法及回归；
+根 README 保持简短，只放快速开始、常用查询、代表机型简表和文档入口。新增机型更新支持目录和验收记录，不在首页追加机型章节。命令变更同步更新帮助、中英文命令参考和示例。快速开始受影响时再更新根 README。
 改变门槛时更新双语标准版本/条目、检查表、模板和 AGENTS 引用；
 改变支持范围时更新认证/发布元数据、资料清单与严格回放。
 移动资料须保持原始响应、BIOS JSON 和校验值；历史失败及证据缺口不能消失。
