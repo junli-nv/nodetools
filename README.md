@@ -722,3 +722,12 @@ Aivres/KAYTUS `nodebios NODE opt --dry-run` 会列出逐项采用和未采用的
 UPHY 按端口读取，默认节点时限至少 300 秒，可用 `--node-timeout` 覆盖。`--timeout` 控制单次命令。未知项不计入关闭数量。异常、未知或失败时退出码为 1。
 
 去掉 `--dry-run` 会对已确认关闭的端口执行配置、应用、保存和回读。预览只列出目标。写入前检查待应用差异，操作期间请避免其他人同时修改配置。失败后先检查设备状态，工具不会自动回滚、重置 GPU 或重启计算托盘。请核对对应固件的后续要求。
+
+## IPMI over LAN 管理
+
+`./nodebmc HOSTS ipmi` 用 Redfish 查询协议状态，支持分组和范围。
+Dell PowerEdge XE9780 单机可用 `./nodebmc HOST ipmi --set enable` 或
+`./nodebmc HOST ipmi --set disable`。开启前确认管理网络访问范围。
+仅修改协议开关，保留权限上限，不重启。关闭后 IPMI 命令将无法连接。
+开启后会查询电源状态，若验证失败，先回读开关，变更可能已经生效。
+单节点默认 `nodepower` 查询失败后会尝试通过 Redfish 判断协议是否关闭。

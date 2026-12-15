@@ -1,6 +1,6 @@
 """BMC controls and serial number queries."""
 
-from ..errors import CapUnsupported
+from ..errors import CapUnsupported, TransportError
 from . import boot_nics, common, firmware
 
 
@@ -44,7 +44,60 @@ def manager(device):
     return None, {}
 
 
+def ipmi_state(device):
+    selected = device.vars.get("manager_id")
+    if selected:
+        prefix = "/redfish/v1/Managers/"
+        path = boot_nics.local_link(prefix + selected)
+        if not path or path.rsplit("/", 1)[0] + "/" != prefix:
+            raise CapUnsupported("invalid manager_id")
+    else:
+        path, _ = manager(device)
+    if not path:
+        raise CapUnsupported("no Redfish manager")
+    data = common.resource(device, path + "/NetworkProtocol", required=True)
+    ipmi = data.get("IPMI")
+    state = ipmi.get("ProtocolEnabled") if isinstance(ipmi, dict) else None
+    if not isinstance(state, bool):
+        raise CapUnsupported("IPMI over LAN state unavailable")
+    return path, state
+
+
+def ipmi_lan(device, value):
+    from .. import oem
+    path, current = ipmi_state(device)
+    if value is None:
+        return ["IPMI over LAN " + ("Enabled" if current else "Disabled")]
+    if value not in ("enable", "disable") or device.role != "compute":
+        raise CapUnsupported("expected enable or disable for a compute node")
+    manager_data = common.resource(device, path, required=True)
+    links = manager_data.get("Links") or {}
+    servers = links.get("ManagerForServers") or []
+    if manager_data.get("ManagerType") != "BMC" or len(servers) != 1:
+        raise CapUnsupported("expected a dedicated host BMC")
+    system = boot_nics.local_link(servers[0].get("@odata.id", ""))
+    prefix = "/redfish/v1/Systems/"
+    if (not system or system.rsplit("/", 1)[0] + "/" != prefix
+            or device.vars.get("system_id", system.split("/")[-1]) != system.split("/")[-1]):
+        raise CapUnsupported("system_id does not match BMC")
+    data = common.resource(device, system, required=True)
+    if managed_by(data) != {path}:
+        raise CapUnsupported("ambiguous system manager")
+    device.identity = {"manufacturer": data.get("Manufacturer"), "model": data.get("Model")}
+    enabled = value == "enable"
+    adapter = oem.for_device(device)
+    adapter.set_ipmi_lan(device, path, current, enabled)
+    if ipmi_state(device) != (path, enabled):
+        raise TransportError("IPMI over LAN state not confirmed, check nodebmc ipmi")
+    if enabled:
+        device.ipmi.power("status")
+    return ["IPMI over LAN {} ({})".format(
+        "Enabled" if enabled else "Disabled", "unchanged" if current == enabled else "updated")]
+
+
 def bmc(device, action, value=None):
+    if action == "ipmi":
+        return ipmi_lan(device, value)
     from .. import model, oem
     selected = getattr(device, "vars", {}).get("manager_id")
     if not selected and action in ("info", "time") and value is None:

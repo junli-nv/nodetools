@@ -786,3 +786,13 @@ The default includes all checks. `logs` counts IB_TIMEOUT and HealthNG in availa
 UPHY reads each port. The default node budget is at least 300 seconds. Override with `--node-timeout` and use `--timeout` per command. Unknown ports count separately. Any non-OK result exits 1.
 
 Omitting `--dry-run` stages only disabled ports, applies, saves and verifies. Preview lists targets only. Avoid concurrent changes after the pending diff check. Inspect failures before retrying. No automatic rollback, GPU reset or reboot occurs. Check firmware-specific follow-up requirements.
+
+## IPMI over LAN management
+
+`./nodebmc HOSTS ipmi` reads Redfish protocol state for nodes, groups or ranges.
+On a single Dell PowerEdge XE9780, use `./nodebmc HOST ipmi --set enable`
+or `./nodebmc HOST ipmi --set disable`. Review management network access first.
+Only the protocol setting changes. The privilege limit stays intact and no reset runs.
+Disabling blocks IPMI access. Enabling checks IPMI power status. If verification
+fails, read back the setting before retrying. A failed default single-host
+`nodepower` query checks Redfish for a disabled protocol.

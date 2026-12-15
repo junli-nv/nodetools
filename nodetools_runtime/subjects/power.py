@@ -66,6 +66,17 @@ def collect(device, action, options):
         except TransportError as exc:
             if action != "status":
                 raise
+            if getattr(options, "diagnose_ipmi", False):
+                from .management import ipmi_state
+                from ..errors import NodetoolsError
+                try:
+                    disabled = not ipmi_state(device)[1]
+                except (NodetoolsError, OSError, ValueError):
+                    disabled = False
+                if disabled:
+                    raise type(exc)(
+                        f"{exc}; IPMI over LAN is disabled. Check nodebmc {device.name} ipmi "
+                        "or use status --backend redfish") from None
             raise type(exc)(
                 "{}; IPMI status query failed; compare with status --backend redfish "
                 "(a separate management protocol)".format(exc)

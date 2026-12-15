@@ -1,0 +1,36 @@
+{
+  "/redfish/v1/Managers/iDRAC.Embedded.1": {
+    "ManagerType": "BMC",
+    "FirmwareVersion": "1.30.60.52",
+    "Links": {
+      "ManagerForServers": [
+        {
+          "@odata.id": "/redfish/v1/Systems/System.Embedded.1"
+        }
+      ]
+    }
+  },
+  "/redfish/v1/Systems/System.Embedded.1": {
+    "Manufacturer": "Dell Inc.",
+    "Model": "PowerEdge XE9780",
+    "BiosVersion": "1.9.16",
+    "Links": {
+      "ManagedBy": [
+        {
+          "@odata.id": "/redfish/v1/Managers/iDRAC.Embedded.1"
+        }
+      ]
+    }
+  },
+  "/redfish/v1/Managers/iDRAC.Embedded.1/NetworkProtocol": {
+    "IPMI": {
+      "ProtocolEnabled": true
+    }
+  },
+  "/redfish/v1/Managers/iDRAC.Embedded.1/Oem/Dell/DellAttributes/iDRAC.Embedded.1": {
+    "Attributes": {
+      "IPMILan.1.Enable": "Enabled",
+      "IPMILan.1.PrivLimit": "Administrator"
+    }
+  }
+}

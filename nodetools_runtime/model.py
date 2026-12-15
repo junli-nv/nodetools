@@ -156,6 +156,7 @@ _MODEL_PLATFORMS = {
     ("hpe", "HPE PROLIANT COMPUTE XD685"): "hgx",
     ("hpe", "COMPUTE XD690"): "hgx",
     ("hpe", "HPE COMPUTE XD690"): "hgx",
+    ("dell", "POWEREDGE XE9780"): "hgx",
     ("dell", "XE9712"): "nvl",
     ("dell", "POWEREDGE XE9712"): "nvl",
 }

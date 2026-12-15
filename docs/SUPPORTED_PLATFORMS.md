@@ -125,3 +125,12 @@ tests do not certify physical cluster scale. This is per-capability acceptance,
 not a model-complete certification.
 
 DL380 Gen11 RemoteMedia preflight (iLO 6 v1.80): verifies NetworkProtocol.VirtualMedia.ProtocolEnabled and active ConfigurationSettings. Disabled attempts one enable PATCH; ResetRequired or SomePendingReset blocks InsertMedia and requests a separate iLO reset. No automatic manager/host reset. Active HTTP/HTTPS mount/readback/eject revalidated, 10 GET + 1 POST per mount. Sanitized readiness evidence and replay: tests/fixtures/hpe_dl380_vm_readiness.json; tests/test_hpe_dl380_controls.py. Other vendor readiness changes have automated coverage only; no additional hardware certification is claimed.
+
+## Dell HGX field checks
+
+PowerEdge XE9780, iDRAC 1.30.60.52, BIOS 1.9.16. Verified IPMI over LAN
+status, Redfish and IPMI power status, fan, PSU, CPU and air temperature reads
+on one system. The Dell enable operation was exercised via Redfish separately.
+CLI changes and disable use offline tests. GPU temperatures and platform-wide
+certification remain open. The fixture in `tests/fixtures/xe9780-ipmi.json`
+contains only the fields used by the IPMI tests.

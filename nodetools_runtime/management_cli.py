@@ -31,7 +31,7 @@ def parser(prog):
     )
     add_examples(cli, *{
         "nodetask": ("nodetask HGX654", "nodetask HGX654 1 --timeout 20 --node-timeout 60"),
-        "nodebmc": ("nodebmc HGX654", "nodebmc HGX654 time --timeout 20", "nodebmc HGX654 reset", "nodebmc HGX654 time --set 2026-11-24T20:00:00+08:00"),
+        "nodebmc": ("nodebmc HGX654", "nodebmc HGX654 ipmi", "nodebmc HGX654 ipmi --set enable", "nodebmc HGX654 time --timeout 20", "nodebmc HGX654 reset", "nodebmc HGX654 time --set 2026-11-24T20:00:00+08:00"),
         "nodefru": ("nodefru 'HGX[650-654]'", "nodefru HGX654 --timeout 20 --node-timeout 60"),
     }[prog])
     cli.add_argument("nodes", metavar="NODE(S)")
@@ -43,9 +43,9 @@ def parser(prog):
         cli.add_argument("task_id", metavar="TASK_ID", nargs="?", help="show task details")
         cli.add_argument("--task", help="show task details by ID")
     if prog == "nodebmc":
-        cli.add_argument("action", nargs="?", choices=("info", "time", "reset"), default="info",
-                         help="info shows firmware and clock; time reads the clock; reset restarts the BMC")
-        cli.add_argument("--set", type=datetime_with_zone, help="with time, set an ISO 8601 timestamp with offset")
+        cli.add_argument("action", nargs="?", choices=("info", "time", "reset", "ipmi"), default="info",
+                         help="info shows firmware and clock; time reads the clock; reset restarts the BMC; ipmi reads IPMI over LAN")
+        cli.add_argument("--set", help="time: ISO 8601 with offset; ipmi: enable or disable (one node)")
     return cli
 
 
@@ -59,8 +59,17 @@ def main(argv, prog):
     args = cli.parse_args(argv)
     if prog == "nodetask" and args.task_id is not None and args.task is not None:
         cli.error("specify TASK_ID or --task, not both")
-    if prog == "nodebmc" and args.set is not None and args.action != "time":
-        cli.error("--set requires the time action")
+    if prog == "nodebmc" and args.set is not None:
+        if args.action == "time":
+            try:
+                args.set = datetime_with_zone(args.set)
+            except argparse.ArgumentTypeError as exc:
+                cli.error(str(exc))
+        elif args.action == "ipmi":
+            if args.set not in ("enable", "disable"):
+                cli.error("ipmi --set requires enable or disable")
+        else:
+            cli.error("--set requires the time or ipmi action")
 
     def run(device, args):
         if prog == "nodetask":

@@ -58,6 +58,34 @@ class Dell(Oem):
         "Expiration",
     )
 
+    def set_ipmi_lan(self, device, path, current, enabled):
+        import time
+        if (device.identity.get("manufacturer") != "Dell Inc."
+                or device.identity.get("model") != "PowerEdge XE9780"
+                or path != "/redfish/v1/Managers/iDRAC.Embedded.1"):
+            raise CapUnsupported("IPMI over LAN changes require Dell XE9780 iDRAC")
+        uri = path + "/Oem/Dell/DellAttributes/iDRAC.Embedded.1"
+        key, limit = "IPMILan.1.Enable", "IPMILan.1.PrivLimit"
+
+        def read():
+            return common.resource(device, uri, required=True).get("Attributes") or {}
+
+        before = read().copy()
+        if before.get(key) != ("Enabled" if current else "Disabled") or not before.get(limit):
+            raise CapUnsupported("inconsistent iDRAC IPMI state or missing privilege limit")
+        if current == enabled:
+            return
+        target = "Enabled" if enabled else "Disabled"
+        common.require_write_success(uri, device.redfish.patch(uri, {"Attributes": {key: target}}))
+        for _ in range(5):
+            time.sleep(1)
+            after = read()
+            if after.get(limit) != before[limit]:
+                raise TransportError("IPMI privilege limit changed or unavailable")
+            if after.get(key) == target:
+                return
+        raise TransportError("iDRAC did not confirm IPMI change")
+
     def fan_control(self, device, action):
         if action == "max":
             self._racadm(device, "set", "system.thermalsettings.ThermalProfile", "Maximum Performance")

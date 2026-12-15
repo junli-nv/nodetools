@@ -139,7 +139,12 @@ class Ipmi:
             name = name.strip()
             if not name:
                 continue
-            value = rest.strip().split(" ")[0] if rest.strip() else ""
+            # Typed SDR rows use sensor ID | status | entity | reading.
+            fields = rest.split("|")
+            if sdr_type and len(fields) >= 4 and fields[0].strip().lower().endswith("h"):
+                rest = fields[3]
+            tokens = rest.split()
+            value = tokens[0] if tokens else ""
             readings[name] = value
         return readings
 
