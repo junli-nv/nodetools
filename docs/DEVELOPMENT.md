@@ -306,6 +306,13 @@ HGX、NVL 风扇参数和步骤归各 OEM 的 `fan_control_profile()` 或 `fan_c
 BF3 预览和日志动作同样通过适配器扩展；公共派发不解释厂商字段。
 本次逐文件范围、保留行为和回归入口见[旧功能对照](OEM-CROSSWALK.md#hgx-current)。
 
+
+本次旧读取复核将 BMC MAC 查询放在各 OEM 的 `bmc_macs()`，通过 `nodemacs NODE bmc`
+分派，直接查询所选 Manager，保留默认主机读取及其已认证请求。显式 `--no-cache` 保留原有发现语义。Gigabyte 的 Manager→风扇机箱规则位于自己的
+`fan.py`，公共风扇层通过 `fan_read(device)` 调用。`monitor_power_fallback(device)` 在
+厂商首选 Redfish 功耗缺失后、通用发现前调用；Gigabyte 自己负责 SYS_POWER 命令、
+单位、数值校验及资源范围限制。其他厂商未声明这些接口时保持原有读取。
+
 #### 当前实现
 
 按标准 v1.6 的 LAYER-01、DATA-01、INVENTORY-01 执行：共用层不放厂商实现，powershelf 按机型独立；资料统一到 docs/hardware/，库存示例只有 inventory.example.ini。

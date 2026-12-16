@@ -71,11 +71,11 @@
       "source": "aivres/nodemacs.avr",
       "sha256": "c1a5fb0367c33cdba0240091be96ffb3a77f7966b23b102073562fdf69c7c548",
       "category": "command",
-      "entrypoint": "nodemacs NODE",
+      "entrypoint": "nodemacs NODE (host) / nodemacs NODE bmc (management)",
       "implementation": [
         "nodetools_runtime/oem/vendors/aivres/hgx/models.py"
       ],
-      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+      "disposition": "Host default preserved; legacy BMC management MACs restored as an explicit read action."
     },
     {
       "source": "aivres/nodemon.avr",
@@ -206,11 +206,11 @@
       "source": "ami/nodemacs.ami",
       "sha256": "e74cebbc7ed79ed8dd289050c55bba9c1db625c1ec7faacd2415ae04c25015c2",
       "category": "command",
-      "entrypoint": "nodemacs NODE",
+      "entrypoint": "nodemacs NODE (host) / nodemacs NODE bmc (management)",
       "implementation": [
         "nodetools_runtime/oem/vendors/ami/hgx/__init__.py"
       ],
-      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+      "disposition": "Host default preserved; legacy BMC management MACs restored as an explicit read action."
     },
     {
       "source": "ami/nodemon.ami",
@@ -301,11 +301,11 @@
       "source": "byd/nodemacs.byd",
       "sha256": "731caf03e02274099f50a95f44de10824ff8717dfe252a5b81715fc1e378fe1e",
       "category": "command",
-      "entrypoint": "nodemacs NODE",
+      "entrypoint": "nodemacs NODE (host) / nodemacs NODE bmc (management)",
       "implementation": [
         "nodetools_runtime/oem/vendors/byd/hgx/__init__.py"
       ],
-      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+      "disposition": "Host default preserved; legacy BMC management MACs restored as an explicit read action."
     },
     {
       "source": "byd/nodemon.byd",
@@ -405,11 +405,11 @@
       "source": "compal/nodemacs.cpl",
       "sha256": "ce9f5f6b807a5e645fe3c2f222ae2d0c365c7d2d80006bff4c5d7a372f68d540",
       "category": "command",
-      "entrypoint": "nodemacs NODE",
+      "entrypoint": "nodemacs NODE (host) / nodemacs NODE bmc (management)",
       "implementation": [
         "nodetools_runtime/oem/vendors/compal/hgx/__init__.py"
       ],
-      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+      "disposition": "Host default preserved; legacy BMC management MACs restored as an explicit read action."
     },
     {
       "source": "compal/nodemon.cpl",
@@ -744,11 +744,11 @@
       "source": "dgx/nodemacs.dgx",
       "sha256": "e0a5a2598db69c2282b47bfae9bc7778ff943f43d225bc95500df6138c021c70",
       "category": "command",
-      "entrypoint": "nodemacs NODE",
+      "entrypoint": "nodemacs NODE (host) / nodemacs NODE bmc (management)",
       "implementation": [
         "nodetools_runtime/oem/vendors/nvidia/hgx/dgx.py"
       ],
-      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+      "disposition": "Host default preserved; legacy BMC management MACs restored as an explicit read action."
     },
     {
       "source": "dgx/nodemon.dgx",
@@ -811,7 +811,7 @@
         "nodetools_runtime/oem/vendors/gigabyte/nvl/gb300/compute_tray.py",
         "nodetools_runtime/caps/fan.py"
       ],
-      "disposition": "Operator corrected the legacy fan scope to GB300 NVL compute. B300 HGX fan controls have independent Gigabyte RD provenance.",
+      "disposition": "GB300 NVL fan control and Manager-derived fan reads; separate RD provenance for B300 HGX controls.",
       "platform": "nvl",
       "gpu": "gb300"
     },
@@ -841,11 +841,11 @@
       "source": "gigabyte/nodemacs.giga",
       "sha256": "ef4584f3d4a140937a77df2f598518086a14fcf1a4013e7379391ea65c380c2b",
       "category": "command",
-      "entrypoint": "nodemacs NODE",
+      "entrypoint": "nodemacs NODE (host) / nodemacs NODE bmc (management)",
       "implementation": [
         "nodetools_runtime/oem/vendors/gigabyte/hgx/__init__.py"
       ],
-      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+      "disposition": "Host default preserved; legacy BMC management MACs restored as an explicit read action."
     },
     {
       "source": "gigabyte/nodemon.giga",
@@ -1114,11 +1114,11 @@
       "source": "netweb/nodemacs.nw",
       "sha256": "0121c427057974f82b73324ebbc0a6d8ad5d9cae211bc2a90b0ee0ebebdc0152",
       "category": "command",
-      "entrypoint": "nodemacs NODE",
+      "entrypoint": "nodemacs NODE (host) / nodemacs NODE bmc (management)",
       "implementation": [
         "nodetools_runtime/oem/vendors/netweb/hgx/__init__.py"
       ],
-      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+      "disposition": "Host default preserved; legacy BMC management MACs restored as an explicit read action."
     },
     {
       "source": "netweb/nodemon.nw",
@@ -1271,11 +1271,11 @@
       "source": "smc/nodemacs.smc",
       "sha256": "6329ec0b0ad3e27cd531cecfa0efcbc72a019785707549faeda94ad49970a06b",
       "category": "command",
-      "entrypoint": "nodemacs NODE",
+      "entrypoint": "nodemacs NODE (host) / nodemacs NODE bmc (management)",
       "implementation": [
         "nodetools_runtime/oem/vendors/smc/hgx/models.py"
       ],
-      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+      "disposition": "Host default preserved; legacy BMC management MACs restored as an explicit read action."
     },
     {
       "source": "smc/nodemon.smc",

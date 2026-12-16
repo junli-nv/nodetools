@@ -535,6 +535,20 @@ IPMI raw response (`ipmitool -N`). `ipmi_retries` sets `-R`. A `[profile:name]`
 can override either value, and a local file can supply its own `[DEFAULT]`.
 `--timeout` and `--node-timeout` still bound a single invocation and the whole node.
 
+### Host and BMC MAC addresses
+
+`nodemacs NODE` retains host interface reads. `nodemacs NODE bmc` reads management interfaces
+for AMI, BYD, Compal, DGX, Gigabyte, Netweb, SMC and Aivres HGX; KAYTUS uses the Aivres implementation.
+An explicit `manager_id` selects the controller. The new action restores the management portion
+of the legacy commands while retaining certified default host requests.
+Collection paging and MAC validation detect incomplete or failed reads.
+
+```bash
+./nodemacs smc-gpu02
+./nodemacs smc-gpu02 bmc
+./nodemacs 'HGX[390-394]' bmc
+```
+
 ### Gigabyte B300 and GB300 fans
 
 | Scope | Inventory | Source |

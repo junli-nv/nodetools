@@ -35,7 +35,7 @@ INFO_ACTIONS = {
     "boot": ("pxe", "disk", "bios", "cdrom"),
     "bootorder": (),
     "netboot": ("status", "mac", "net", "pxe"),
-    "macs": (),
+    "macs": ("status", "bmc"),
     "bios": ("status", "base", "pending", "bf3", "bf3-status", "opt", "apply", "jobs"),
     "vm": ("status", "enable", "mount", "umount", "insert", "eject", "stop", "media", "lic"),
 }

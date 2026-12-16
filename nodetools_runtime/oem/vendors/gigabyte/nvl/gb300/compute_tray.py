@@ -27,6 +27,10 @@ class GigabyteGb300(NvidiaNvl):
     def fan_control_profile(self):
         return _FAN_PROFILE
 
+    def fan_read(self, device):
+        from nodetools_runtime.oem.vendors.gigabyte.fan import read
+        return read(device)
+
 
 ADAPTER_CLASS = GigabyteGb300
 REGISTRATION_SCOPE = "model-registration"

@@ -28,3 +28,16 @@ B300 的 auto/max 来源于用户提供的厂商 RD 回复；GB300 的旧风扇�
 本次完成平台注册、精确命令与预览、错误处理和人工构造的标准 Redfish 数据回归。
 测试数据不是实机快照。实机固件版本、完整传感器数量、实际端点和风扇控制效果待设备可用后验证。
 既有 GB300 风扇验证结论保留原范围；未新增三角色或整机认证。
+
+## 旧脚本复核补齐
+
+逐项复核 Gigabyte 九个旧脚本，并横查八个旧 HGX 厂商目录中的 MAC 入口。
+补齐 BMC MAC 子流程、GB300 的 Manager 派生风扇读取，以及 HGX 监控的 SYS_POWER 回退。
+`nodemacs NODE bmc` 单独查询 BMC，默认主机查询保留原有范围。
+
+HGX 监控优先使用有效的 Redfish 整机功耗，缺失时按旧脚本读取 `sdr get SYS_POWER`，
+保留零值并要求瓦特单位。选择了 `system_id`、`manager_id` 或 `chassis_id` 时，
+不使用无资源范围的主机 IPMI 回退。保留统一八列 CSV。
+BIOS、启动顺序、主机 MAC 和日志查询使用显式资源选择；启动顺序沿用旧脚本完整 System GET。
+显式选择 Manager 清日志时只操作该 Manager，不额外清主机 IPMI SEL。
+本次只执行源码对照与离线回归，未操作真机。

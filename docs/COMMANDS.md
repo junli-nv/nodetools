@@ -488,6 +488,19 @@ NVL 的 NVIDIA、Wistron 和 Lenovo GB300 也由各自厂商实现维护。
 本地文件也可设置自己的 `[DEFAULT]`。`--timeout` 和 `--node-timeout` 仍分别限制
 一次调用和整台节点的时间。
 
+### 主机与 BMC MAC
+
+`nodemacs NODE` 保留现有主机网口查询；`nodemacs NODE bmc` 查询 BMC 管理网口。
+八个旧 HGX 厂商目录中的 BMC 部分已恢复：AMI、BYD、Compal、DGX、Gigabyte、
+Netweb、SMC、Aivres；KAYTUS 使用对应 Aivres 协议实现。
+`manager_id` 可指定管理控制器。逐页读取集合并验证 MAC，缺项或请求失败不会作为完整成功返回。
+
+```bash
+./nodemacs smc-gpu02
+./nodemacs smc-gpu02 bmc
+./nodemacs 'HGX[390-394]' bmc
+```
+
 ### Gigabyte B300 与 GB300 风扇
 
 | 范围 | 库存配置 | 实现依据 |

@@ -30,6 +30,17 @@ HGX 迁移后，NVL 内置风扇配置也已移入 NVIDIA、Wistron 和 Lenovo �
 集中式 `fan-profiles.ini` 已删除；原控制参数、顺序、重试和 Lenovo 恢复流程保持一致。
 NVL 参数对照见 `tests/fixtures/nvl_fan_commands.json`，本表 HGX 文件统计不包含 `gb200/`。
 
+### 旧读取复核的补齐项
+
+Gigabyte 九个旧脚本已逐项复核，并横向核对八个旧 HGX 厂商目录的 MAC 子流程。
+此前遗漏的 BMC MAC 现通过 `nodemacs NODE bmc` 提供，各 OEM 保存自己的 Manager 路径。
+默认主机 MAC 请求及既有认证保留。源文件及 SHA256 见
+`tests/fixtures/hgx_bmc_mac_baseline.json`。
+
+Gigabyte GB300 补齐旧 `nodefan check` 的 Manager 派生风扇读取，规则移入 Gigabyte OEM。
+HGX 监控补齐 SYS_POWER 功耗回退；BIOS、启动顺序、主机 MAC 和日志保留明确资源选择。
+这些补齐项有独立离线回归，本次未执行真机操作。
+
 ### 明确保留的接口差异
 
 - 统一使用当前 CLI、库存和传感器输出契约。`nodemon` 保持八列 CSV，缺失读数显示 NA；

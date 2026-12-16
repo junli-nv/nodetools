@@ -87,3 +87,17 @@ class Ami(AmiVirtualMedia, Oem):
         return [
             "{}: {}".format(device.name, row) for row in firmware_name_lines(device)
         ]
+
+    def bmc_macs(self, device):
+        from nodetools_runtime.subjects import firmware, boot_nics
+        from nodetools_runtime.errors import TransportError
+        manager = device.vars.get("manager_id") or "1"
+        base = firmware.link("/redfish/v1/Managers/" + manager + "/EthernetInterfaces")
+        lines = []
+        for path, row in firmware.collection(device, base, required=True):
+            address = row.get("MACAddress")
+            if not boot_nics.mac(address):
+                raise TransportError("invalid BMC MAC address at " + path)
+            lines.append(self._label(device, str(row.get("Id") or path.rsplit("/", 1)[-1])
+                                     + "\t" + address))
+        return lines

@@ -31,3 +31,15 @@ This change validates routing, exact commands, preview, failures and synthetic s
 responses. Samples are not hardware captures. Actual firmware, complete sensor counts,
 endpoints and control behavior await hardware. Preserve earlier GB300 fan validation
 within its original scope; no additional whole-system or three-role certification is claimed.
+
+## Legacy read review
+
+Compared all nine Gigabyte scripts and cross-checked MAC workflows from eight HGX vendor directories.
+Restored the BMC MAC subflow, GB300 Manager-derived fan reads and the HGX SYS_POWER fallback.
+Use `nodemacs NODE bmc` for management interfaces; default host reads retain their scope.
+
+Prefer valid Redfish system power. If absent, read legacy `sdr get SYS_POWER`, retain zero
+and require watts. Explicit system, manager or chassis selectors disable the unscoped host-IPMI fallback.
+Retain the unified eight-column CSV. BIOS, boot order, host MAC and logs honor resource selection.
+Boot order uses the legacy full System GET. A selected Manager log clear does not clear host IPMI SEL.
+This review uses source comparison and offline regressions, with no hardware operations.

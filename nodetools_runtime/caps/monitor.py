@@ -76,6 +76,11 @@ def _power(device):
         value = read_power(preferred)
         if value is not None:
             return [value]
+        fallback = getattr(device.odm, "monitor_power_fallback", None)
+        if fallback:
+            readings = fallback(device)
+            if readings:
+                return readings
     chassis = [selected] if selected else common.chassis_list(device, ("1",))
     for cid in chassis:
         if cid != preferred:

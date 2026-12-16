@@ -338,6 +338,14 @@ Preview and execution use the same profile. Common code handles interfaces, tran
 Account operations, full telemetry, BF3 previews and log actions also dispatch through adapter hooks;
 common dispatch does not interpret vendor fields. See the [per-file migration map](OEM-CROSSWALK.md#hgx-current).
 
+
+Legacy read review restores OEM-owned `bmc_macs()` through `nodemacs NODE bmc`,
+accessing the selected Manager directly and preserving certified default host requests. Explicit `--no-cache` retains discovery semantics. Gigabyte owns the Manager-to-fan-chassis rule
+in its `fan.py`; the shared fan collector calls the optional `fan_read(device)` hook.
+The optional `monitor_power_fallback(device)` runs after the preferred OEM Redfish power
+read misses and before generic discovery. Gigabyte owns SYS_POWER, units, numeric validation
+and scope restrictions. Other adapters retain their existing behavior.
+
 #### Existing implementation
 
 Follow standard v1.6 LAYER-01, DATA-01 and INVENTORY-01. Keep vendor implementation out of common layers; powershelf is model-local. Use docs/hardware/ and the single inventory.example.ini.

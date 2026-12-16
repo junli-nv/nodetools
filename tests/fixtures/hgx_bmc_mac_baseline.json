@@ -1,0 +1,60 @@
+{
+  "records": [
+    {
+      "oem": "ami",
+      "manager_id": "1",
+      "source": "ami/nodemacs.ami",
+      "source_sha256": "e74cebbc7ed79ed8dd289050c55bba9c1db625c1ec7faacd2415ae04c25015c2",
+      "collection": "/redfish/v1/Managers/1/EthernetInterfaces"
+    },
+    {
+      "oem": "byd",
+      "manager_id": "Self",
+      "source": "byd/nodemacs.byd",
+      "source_sha256": "731caf03e02274099f50a95f44de10824ff8717dfe252a5b81715fc1e378fe1e",
+      "collection": "/redfish/v1/Managers/Self/EthernetInterfaces"
+    },
+    {
+      "oem": "compal",
+      "manager_id": "BMC",
+      "source": "compal/nodemacs.cpl",
+      "source_sha256": "ce9f5f6b807a5e645fe3c2f222ae2d0c365c7d2d80006bff4c5d7a372f68d540",
+      "collection": "/redfish/v1/Managers/BMC/EthernetInterfaces"
+    },
+    {
+      "oem": "dgx",
+      "manager_id": "BMC",
+      "source": "dgx/nodemacs.dgx",
+      "source_sha256": "e0a5a2598db69c2282b47bfae9bc7778ff943f43d225bc95500df6138c021c70",
+      "collection": "/redfish/v1/Managers/BMC/EthernetInterfaces"
+    },
+    {
+      "oem": "gigabyte",
+      "manager_id": "1",
+      "source": "gigabyte/nodemacs.giga",
+      "source_sha256": "ef4584f3d4a140937a77df2f598518086a14fcf1a4013e7379391ea65c380c2b",
+      "collection": "/redfish/v1/Managers/1/EthernetInterfaces"
+    },
+    {
+      "oem": "netweb",
+      "manager_id": "BMC_0",
+      "source": "netweb/nodemacs.nw",
+      "source_sha256": "0121c427057974f82b73324ebbc0a6d8ad5d9cae211bc2a90b0ee0ebebdc0152",
+      "collection": "/redfish/v1/Managers/BMC_0/EthernetInterfaces"
+    },
+    {
+      "oem": "smc",
+      "manager_id": "1",
+      "source": "smc/nodemacs.smc",
+      "source_sha256": "6329ec0b0ad3e27cd531cecfa0efcbc72a019785707549faeda94ad49970a06b",
+      "collection": "/redfish/v1/Managers/1/EthernetInterfaces"
+    },
+    {
+      "oem": "aivres",
+      "manager_id": "1",
+      "source": "aivres/nodemacs.avr",
+      "source_sha256": "c1a5fb0367c33cdba0240091be96ffb3a77f7966b23b102073562fdf69c7c548",
+      "collection": "/redfish/v1/Managers/1/EthernetInterfaces"
+    }
+  ]
+}

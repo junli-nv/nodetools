@@ -90,6 +90,9 @@ class Oem:
     def vm(self, device, action, options=None):
         raise CapUnsupported("virtual media unavailable for " + self.name)
 
+    def bmc_macs(self, device):
+        raise CapUnsupported("BMC MAC query unavailable for " + self.name)
+
     def sensor_report(self, device):
         raise CapUnsupported("full telemetry unavailable for " + self.name)
 

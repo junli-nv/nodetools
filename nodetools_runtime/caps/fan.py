@@ -143,17 +143,6 @@ def _from_known_subsystem(device, chassis, count=None, *, expand_only=True, retr
     return rows
 
 
-def _from_host_manager(device):
-    selected = device.vars.get("chassis_id") or device.vars.get("manager_id")
-    if selected:
-        return _from_known_subsystem(device, (selected,))
-    managers = [ident for ident in common.discover_ids(device.redfish, "/redfish/v1/Managers")
-                if "hgx" not in ident.lower()]
-    if len(managers) == 1:
-        return _from_known_subsystem(device, managers)
-    return []
-
-
 def collect(device):
     steps = [("oem_fixed", lambda: fixed.collect(device, "fan"))]
     odm = getattr(device, "odm", None)
@@ -168,8 +157,9 @@ def collect(device):
     ipmi_first = getattr(odm, "fan_read_ipmi", False)
     if ipmi_first:
         steps.append(("oem_ipmi", lambda: _from_ipmi(device)))
-    if getattr(odm, "fan_subsystem_from_manager", False):
-        steps.append(("oem_manager_fans", lambda: _from_host_manager(device)))
+    reader = getattr(odm, "fan_read", None)
+    if reader:
+        steps.append(("oem_fan_read", lambda: reader(device)))
     subsystem = getattr(odm, "fan_subsystem_chassis", ())
     if subsystem:
         chassis = (device.vars["chassis_id"],) if device.vars.get("chassis_id") else subsystem
