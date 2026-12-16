@@ -107,6 +107,25 @@ model-specific hardware validation.
 
 
 
+<a id="smc-gb300-20261216"></a>
+
+### 2026-12-16 SMC GB300 components and read-only checks
+
+This cluster pairs SMC GB300 compute trays (GB NVL, 70.02.02.01) with NVIDIA
+N5500_LD (88.0002.1962) and Lite-On PF-1333-7RB and PF-1333-9RB (r1.3.9).
+The November archives and current samples establish this combination for this
+cluster only. Keep hardware detection for other SMC deployments.
+
+- Compute nodeinventory and nodemon succeeded. Replay supplements cover the HGX
+  baseboard, four GPUs, three virtual media members and BIOS Settings. Writes remain untested.
+- NVOS temperature reads succeeded. One switch BMC required a password change.
+  Another reported 88.0002.1962.
+- With an explicit chassis_id, nodefru reads the selected shelf chassis first.
+  All 16 sampled shelves returned serial numbers, eight of each model. Separate
+  checks of seven historical exceptions found five with six NA readings, one
+  with one missing and five valid readings, and one HTTP 401. The remaining
+  historical exceptions were outside this sample.
+
 ### 2026-11-28 SMC GB300 archive and bulk checkpoint
 
 Four redacted master archives now cover SMC GB NVL 70.02.02.01,

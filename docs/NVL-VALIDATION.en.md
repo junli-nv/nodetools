@@ -18,6 +18,8 @@ not unverified hardware; retain previous conclusions without inventing bindings.
 This baseline is not whole-model capability certification and expands no
 model/firmware/action/backend evidence.
 
+See the [SMC cluster sample](HARDWARE-VALIDATION.en.md#smc-gb300-20261216) for observed pairings.
+
 ## Inventory routing
 
 Use the system owner in `oem`, `platform=nvl gpu=gb200` or `platform=nvl gpu=gb300` and an explicit `role`. The parser rejects `generation` and `product_vendor`. The table shows default Redfish selection without detected identity. RedfishDiscovery and ReadOnlyCompute indicate read-only fallback with no dedicated product implementation selected. NVOS uses a separate backend.

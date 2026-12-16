@@ -1,0 +1,152 @@
+{
+  "base": "smc-nvl-gb300-gb-nvl-bmc-70.02.02.01-20261214.redfish.json.gz",
+  "date": "2026-12-16",
+  "resources": {
+    "/redfish/v1/Managers/BMC_0/VirtualMedia?$expand=.": {
+      "body": {
+        "@odata.id": "/redfish/v1/Managers/BMC_0/VirtualMedia",
+        "@odata.type": "#VirtualMediaCollection.VirtualMediaCollection",
+        "Members": [
+          {
+            "@odata.id": "/redfish/v1/Managers/BMC_0/VirtualMedia/USB2",
+            "@odata.type": "#VirtualMedia.v1_3_0.VirtualMedia",
+            "ConnectedVia": "NotConnected",
+            "Id": "USB2",
+            "Inserted": false,
+            "MediaTypes": [
+              "CD",
+              "USBStick"
+            ],
+            "Name": "Virtual Removable Media",
+            "WriteProtected": true
+          },
+          {
+            "@odata.id": "/redfish/v1/Managers/BMC_0/VirtualMedia/USB1",
+            "@odata.type": "#VirtualMedia.v1_3_0.VirtualMedia",
+            "ConnectedVia": "NotConnected",
+            "Id": "USB1",
+            "Inserted": false,
+            "MediaTypes": [
+              "CD",
+              "USBStick"
+            ],
+            "Name": "Virtual Removable Media",
+            "WriteProtected": true
+          },
+          {
+            "@odata.id": "/redfish/v1/Managers/BMC_0/VirtualMedia/Slot_0",
+            "@odata.type": "#VirtualMedia.v1_3_0.VirtualMedia",
+            "ConnectedVia": "NotConnected",
+            "Id": "Slot_0",
+            "Inserted": false,
+            "MediaTypes": [
+              "CD",
+              "USBStick"
+            ],
+            "Name": "Virtual Removable Media",
+            "WriteProtected": true
+          }
+        ],
+        "Members@odata.count": 3,
+        "Name": "Virtual Media Services"
+      },
+      "status": 200
+    },
+    "/redfish/v1/Systems/HGX_Baseboard_0": {
+      "body": {
+        "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0",
+        "@odata.type": "#ComputerSystem.v1_22_0.ComputerSystem",
+        "Id": "HGX_Baseboard_0",
+        "Manufacturer": "NVIDIA",
+        "Model": "GB300 1CPU:2GPU Board PC",
+        "Name": "HGX_Baseboard_0",
+        "Processors": {
+          "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0/Processors"
+        },
+        "SerialNumber": "example-1"
+      },
+      "status": 200
+    },
+    "/redfish/v1/Systems/HGX_Baseboard_0/Processors?$expand=.": {
+      "body": {
+        "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0/Processors",
+        "@odata.type": "#ProcessorCollection.ProcessorCollection",
+        "Members": [
+          {
+            "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0/Processors/CPU_0",
+            "@odata.type": "#Processor.v1_20_0.Processor",
+            "Id": "CPU_0",
+            "Manufacturer": "NVIDIA",
+            "Model": "Grace A02P",
+            "Name": "Processor",
+            "ProcessorType": "CPU",
+            "SerialNumber": "example-2"
+          },
+          {
+            "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0/Processors/CPU_1",
+            "@odata.type": "#Processor.v1_20_0.Processor",
+            "Id": "CPU_1",
+            "Manufacturer": "NVIDIA",
+            "Model": "Grace A02P",
+            "Name": "Processor",
+            "ProcessorType": "CPU",
+            "SerialNumber": "example-3"
+          },
+          {
+            "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0/Processors/GPU_0",
+            "@odata.type": "#Processor.v1_20_0.Processor",
+            "Id": "GPU_0",
+            "Manufacturer": "NVIDIA",
+            "Model": "NVIDIA GB300",
+            "Name": "Processor",
+            "ProcessorType": "GPU",
+            "SerialNumber": "example-1"
+          },
+          {
+            "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0/Processors/GPU_1",
+            "@odata.type": "#Processor.v1_20_0.Processor",
+            "Id": "GPU_1",
+            "Manufacturer": "NVIDIA",
+            "Model": "NVIDIA GB300",
+            "Name": "Processor",
+            "ProcessorType": "GPU",
+            "SerialNumber": "example-1"
+          },
+          {
+            "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0/Processors/GPU_2",
+            "@odata.type": "#Processor.v1_20_0.Processor",
+            "Id": "GPU_2",
+            "Manufacturer": "NVIDIA",
+            "Model": "NVIDIA GB300",
+            "Name": "Processor",
+            "ProcessorType": "GPU",
+            "SerialNumber": "example-4"
+          },
+          {
+            "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0/Processors/GPU_3",
+            "@odata.type": "#Processor.v1_20_0.Processor",
+            "Id": "GPU_3",
+            "Manufacturer": "NVIDIA",
+            "Model": "NVIDIA GB300",
+            "Name": "Processor",
+            "ProcessorType": "GPU",
+            "SerialNumber": "example-4"
+          }
+        ],
+        "Members@odata.count": 6,
+        "Name": "Processor Collection"
+      },
+      "status": 200
+    },
+    "/redfish/v1/Systems/System_0/Bios/Settings": {
+      "body": {
+        "@odata.id": "/redfish/v1/Systems/System_0/Bios/Settings",
+        "@odata.type": "#Bios.v1_2_0.Bios",
+        "Attributes": {},
+        "Id": "BIOS_Settings",
+        "Name": "BIOS Configuration"
+      },
+      "status": 200
+    }
+  }
+}

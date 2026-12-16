@@ -166,7 +166,8 @@ def fru(device):
     if getattr(device, "role", None) == "powershelf":
         from .. import oem
         adapter = getattr(device, "odm", None) or oem.for_device(device)
-        if getattr(adapter, "read_management_fixed", False):
+        if (getattr(device, "vars", {}).get("chassis_id")
+                or getattr(adapter, "read_management_fixed", False)):
             for path, data in firmware.read_collection(device, "Chassis"):
                 if data.get("SerialNumber"):
                     yield "Chassis {} serial={}".format(

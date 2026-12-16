@@ -15,6 +15,8 @@ NVIDIA N5500_LD 88.0002.1961 的配套关系。SMC、Lenovo 的未恢复明细�
 “历史资料待找回”不等于“未验证”，不得删除既有结论，也不猜测具体绑定。
 该基线不是逐能力整机认证报告，不扩展现有型号/固件/动作/后端证据。
 
+本集群 SMC 配套关系见[只读抽查](HARDWARE-VALIDATION.md#smc-gb300-20261216)。
+
 ## 清单分派
 
 `oem` 填整机厂商，`platform=nvl`，建议填写 `gpu=gb200` 或 `gpu=gb300`，显式填写 `role`。拒绝 `generation` 和 `product_vendor`。下表记录未取得硬件身份时的默认 Redfish 分派。RedfishDiscovery 和 ReadOnlyCompute 表示只读回退，未选用专用实现。NVOS 使用独立后端。
