@@ -409,6 +409,8 @@ reorganization and exercise the real inventory parser and routing.
 Update READMEs, bilingual guides, standard, checklists, templates and evidence
 links together, removing obsolete paths and contradictory instructions.
 
+Sensor and role-status prefixes retain these role filters. Common management queries keep their documented scope; for example, nodefru can read an explicitly selected powershelf chassis. This does not authorize controls or extend another command’s target roles.
+
 ## Changelog
 
 - 1.6 Added TEST-01 for write failures, CLI status, examples and coverage review.

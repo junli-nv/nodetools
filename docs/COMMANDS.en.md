@@ -88,11 +88,11 @@ Missing values are `NA`. SSH failures go to stderr and the host still gets a CSV
 Edit the `CHECKS` section or use `--checks` with five output lines in column order, using `NA` for missing readings.
 ### Migrating an existing inventory
 
-Keep a private backup. Rename bmc_user to bmc_username and generation to gpu. Move role-prefixed BMC credentials into group variables as bmc_username and bmc_password. Set ipmi_bmc_username and ipmi_bmc_password explicitly. Reuse credentials only when shared. For NVL, use the rack OEM and set each group's role. Remove conflicting inline overrides. Compare ./nodelist -i candidate.ini --long with the original names, roles and addresses before replacing the file.
+Keep a private backup. Rename bmc_user to bmc_username and generation to gpu. Move role-prefixed BMC credentials into group variables as bmc_username and bmc_password. Compute groups require explicit ipmi_bmc_username and ipmi_bmc_password. NVSwitch and power shelves may omit the pair. Reuse credentials only when shared. For NVL, use the rack OEM and set each group's role. Remove conflicting inline overrides. Compare ./nodelist -i candidate.ini --long with the original names, roles and addresses before replacing the file.
 
 ## Commands
 
-The prefix names the node role and the suffix names the subject, exactly like
+For sensor and role-status commands, the prefix names the role and the suffix names the subject, as in
 the legacy scripts: `node` = compute tray, `nvsw` = NVSwitch, `ps` = power shelf.
 GBXX uses all three prefixes; BXX only needs `node*`.
 
@@ -100,7 +100,7 @@ Compute-node `nodefan` lists speeds on one line per node. Choose the `nodefan` d
 
 `nodemon` CSV for all compute nodes uses TIMESTAMP,NODE,MODEL,INLET_C,POWER_W,GPU_W,FAN_MIN,FAN_MAX (°C, W, RPM). SMC B300 reads total GPU power; B200 remains NA. CSV readings round to whole numbers for all vendors. All unavailable monitor readings are NA without separate missing-value messages. Mixed batches use this header. Use nodepsu for supply details. Supports --count, --interval and --json.
 
-On Lenovo GB300, `PSU_79_W` and `PSU_84_W` are the BMC's HSC0 and HSC1 power readings. If instantaneous node power is unavailable, `POWER_NODE_W` uses the BMC's chassis power average. JSON marks it with `aggregation: average`.
+In Lenovo GB300 historical sensor records, `PSU_79_W` and `PSU_84_W` are the BMC's HSC0 and HSC1 power readings. If instantaneous node power is unavailable, `POWER_NODE_W` uses the BMC's chassis power average. JSON marks it with `aggregation: average`.
 
 ```bash
 ./nodemon 'HGX[390,474]'
@@ -320,10 +320,10 @@ Set `oem` to the system vendor. Set `platform` to `generic`, `hgx` or `nvl`. Gen
 The optional `gpu` field is recommended. It accepts `b300`, `l20`, `rtx` or a custom label. Only `platform` sets the architecture. A registered `oem + platform + gpu` combination selects a dedicated implementation. Other combinations use the family fallback. For Dell XE9780 use `oem=dell`, `platform=hgx`, `gpu=b300`. Import accepts `--gpu b300`. Omit `system_model`, `generation` and `product_vendor` from inventory.
 
 
-Provide all four credentials even when identical. Rename `bmc_user` to `bmc_username`. Remove `generation` and `product_vendor`. For NVL keep `platform=nvl`, set `oem` to the system vendor and specify `role`. Use `gpu=gb300` for GB300. Validate a separate file before switching.
+Compute nodes require explicit Redfish and IPMI credentials, even when identical. NVSwitch and power shelves may omit both IPMI fields; otherwise provide the pair. NVOS/OS SSH uses separate `os_user` and `os_password`. Rename `bmc_user` to `bmc_username` and `generation` to `gpu`; remove `system_model`, `model` and `product_vendor`. For NVL keep `platform=nvl`, the system vendor in `oem` and an explicit `role`. Back up the original and validate a separate candidate before switching. The following example supplies compute-group credentials.
 
 ```ini
-[all:vars]
+[compute:vars]
 bmc_username=root
 bmc_password=CHANGE_ME
 ipmi_bmc_username=root
@@ -331,7 +331,7 @@ ipmi_bmc_password=CHANGE_ME
 ```
 
 `system_id` selects the power system, `manager_id` selects the log manager, and
-`chassis_id` scopes chassis and sensor queries. Firmware inventory is BMC-wide.
+`chassis_id` scopes chassis and sensor queries; powershelf `nodefru` also prioritizes the explicitly selected chassis serial number. Firmware inventory is BMC-wide.
 Unmapped infrastructure uses read-only Redfish discovery. Writes require a
 verified adapter.
 
@@ -390,8 +390,7 @@ remains independent and cannot be combined with `opt`.
 Aivres/KAYTUS HGX provides `nodebios NODE opt --dry-run` and `nodebios NODE opt`.
 Intel candidates disable SNC, VMX and hardware prefetch; AMD uses NPS1 with SVM
 and L3 NUMA splitting disabled. The target is one NUMA domain per socket.
-Every target requires a writable registry value and pending readback; opt never reboots.
-Observed KR9288 / BMC 2.03.ef lacks a registry and refuses opt; manual `--set` remains.
+The policy is one NUMA domain per socket with SNC and CPU virtualization disabled. Seven targets passed live read-only previews on KR9288-X3, BIOS 04.00.07, BMC 2.03.ef/2.03.ee. Where firmware omits option descriptions, validate settings individually using established mappings supported by matching firmware evidence. Exclude unsupported or unconfirmed optional candidates without blocking supported ones. LLC Dead Line Alloc, Stale AtoS and unconfirmed EPB are excluded. Manual `--set` stays independent; staging requires complete readback and opt never reboots. Preview does not certify writes, activation or performance; see the [developer guide](DEVELOPMENT.en.md).
 See [sources and gaps](hardware/aivres/hgx/kr9288-x3/bios-profiles/README.md).
 
 ### Network boot priority by adapter

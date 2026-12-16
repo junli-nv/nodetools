@@ -14,8 +14,9 @@ NVL 进一步区分 compute_tray、nvswitch_tray、powershelf。
   Wistron GB300 的已知 Delta 配套归入 Wistron 的 powershelf 资料。
 - 历史记录和原始响应不能随目录整理改变；迁移以逐文件 SHA256 和所有严格回放验证。
 - SMC/Wistron/Lenovo GB300 的历史验收按 ../NVL-VALIDATED-BASELINE.json 保留；
-  环境已不可用，迁移不要求重做实机验证，资料待找回不等于此前未验证。
+  原迁移阶段的环境限制不要求重做历史实测；后续 SMC/Wistron 复核见[实机记录](../HARDWARE-VALIDATION.md)，资料待找回不等于此前未验证。
 - 只读样本不证明控制效果，部分归档不等于完整认证，原有缺口必须继续保留。
+- SMC 2026-12-16 的范围限定补样另见 [field fixtures](../../tests/fixtures/smc_gb300_20261216/README.md) 与[实机范围](../HARDWARE-VALIDATION.md#smc-gb300-20261216)。补样不等于主归档已经覆盖全部入口；不同设备和异常状态不得合并冒充完整样本。
 
 From the repository root: python3 -m pytest -q and git diff --check.
 Within each evidence directory: sha256sum -c SHA256SUMS.

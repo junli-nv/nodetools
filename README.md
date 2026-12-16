@@ -2,7 +2,7 @@
 
 [English](README.en.md) · [命令参考](docs/COMMANDS.md) · [文档索引](docs/README.md)
 
-通过 Redfish、IPMI 和 SSH 管理服务器及 NVL 系统。`node*` 管计算节点，`nvsw*` 管 NVSwitch，`ps*` 管电源架。
+通过 Redfish、IPMI 和 SSH 管理服务器及 NVL 系统。传感器和角色状态命令中，`node*` 管计算节点，`nvsw*` 管 NVSwitch，`ps*` 管电源架。通用管理查询另按用途选目标，例如 `nodefru` 也可读取电源架。
 
 ## 快速开始
 
@@ -20,7 +20,8 @@ chmod 600 inventory.ini
 - `oem` 填整机厂商，`platform` 选 `generic`、`hgx` 或 `nvl`。
 - NVL 必填 `role`，取值为 `compute`、`nvswitch` 或 `powershelf`。
 - `gpu` 可选，建议填写。它用于匹配已登记的机型，平台由 `platform` 决定。
-- 凭据填写 `bmc_username`、`bmc_password`、`ipmi_bmc_username` 和 `ipmi_bmc_password`。
+- Redfish 凭据为 `bmc_username`、`bmc_password`。计算节点还须显式填写 `ipmi_bmc_username`、`ipmi_bmc_password`，即使两套相同。
+- NVSwitch、电源架可省略整对 IPMI 凭据；填写时须成对。NVOS/OS SSH 使用独立的 `os_user`、`os_password`，不复用 BMC 覆盖参数。
 
 使用 BCM、`hosts.list` 或 `passwd.sh` 时，参见[清单导入](docs/COMMANDS.md#清单导入与节点选择)。
 

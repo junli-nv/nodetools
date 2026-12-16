@@ -49,9 +49,7 @@ Wistron GB300 selects Delta and N5500 directly. SMC and Lenovo GB300 use availab
 | wiwynn | gb200 | WiwynnNvl | RedfishDiscovery | RedfishDiscovery |
 | wiwynn | gb300 | WiwynnNvl | RedfishDiscovery | RedfishDiscovery |
 
-The three original hardware environments are unavailable. Reuse saved snapshots,
-NVOS and control records offline to regress exact requests, complete readings,
-actions and restoration. Do not require repeated hardware validation for migration.
+The original migration recorded unavailable environments. Reuse its snapshots, NVOS and control evidence without requiring repeated historical acceptance. Later evidence includes SMC field checks on 2026-12-16, Wistron bulk reads on 2026-12-14 and rack-level retests on 2026-12-16; see [hardware records](HARDWARE-VALIDATION.en.md). Lenovo retains its prior role checks without a new retest in this round. The historical availability note neither negates later evidence nor establishes present device access.
 New or previously uncovered functionality has independent status without negating
 past validation. Audit original records, product roles, actual implementations and
 regressions together; class/test counts alone are insufficient.

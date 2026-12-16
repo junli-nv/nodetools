@@ -3,7 +3,7 @@
 [中文](README.md) · [Command reference](docs/COMMANDS.en.md) · [Documentation](docs/README.md)
 
 Manage servers and NVL systems over Redfish, IPMI and SSH.
-Use `node*` for compute nodes, `nvsw*` for NVSwitch trays and `ps*` for power shelves.
+Sensor and role-status commands use `node*` for compute, `nvsw*` for NVSwitch and `ps*` for shelves. Common management queries follow their own target scope; `nodefru` can also read shelves.
 
 ## Quick start
 
@@ -16,12 +16,13 @@ chmod 600 inventory.ini
 
 ## Inventory
 
-Keep the groups you need in [inventory.ini](inventory.example.ini). Replace all sample addresses and credentials before connecting.
+Copy the groups you need from [inventory.example.ini](inventory.example.ini) into your private `inventory.ini`. Replace all sample addresses and credentials before connecting.
 
 - Set `oem` to the system vendor and `platform` to `generic`, `hgx` or `nvl`.
 - For NVL, specify `role` as `compute`, `nvswitch` or `powershelf`.
 - `gpu` is optional and recommended. It can select a registered model without changing the platform.
-- Provide `bmc_username`, `bmc_password`, `ipmi_bmc_username` and `ipmi_bmc_password`.
+- Set Redfish `bmc_username` and `bmc_password`. Compute nodes also require explicit `ipmi_bmc_username` and `ipmi_bmc_password`, even when identical.
+- NVSwitch and power shelves may omit both IPMI fields; otherwise provide the pair. NVOS/OS SSH uses separate `os_user` and `os_password`, not BMC overrides.
 
 For BCM or existing `hosts.list` and `passwd.sh` files, see [inventory import](docs/COMMANDS.en.md#inventory-import-and-selection).
 

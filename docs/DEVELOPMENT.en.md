@@ -31,7 +31,7 @@ OEM (`nodefan.*`, `nodepsu.*`, `nodemon.*`, `pspower.*` …); the same task was 
 different file for every ODM, which is expensive to maintain. nodetools folds
 them into one **role-prefixed** command family, keeping the legacy naming:
 
-- Command name = prefix + subject: **prefix names the role**, **subject names
+- Sensor and role-status command name = prefix + subject: **prefix names the role**, **subject names
   the object**;
   - `node*` → compute tray, `nvsw*` → NVSwitch, `ps*` → power shelf;
   - subjects: `fan` / `psu` / `temp` (sensors) and `power` / `eventlog` /
@@ -45,8 +45,9 @@ them into one **role-prefixed** command family, keeping the legacy naming:
 Three subject groups are implemented: **fan / psu / temp** (sensors, one set per
 role), **power / eventlog / inventory** (info, one set per role) and
 **boot / bootorder / netboot / macs / bios** (boot, compute only). The
-structure leaves room for more subjects (BMC info, button/reset, IB/SPX
-switches, …).
+structure also supports implemented BMC/FRU/task/firmware queries, nodeconsole,
+nodeos and IB/SPX switch entries. See the [command reference](COMMANDS.en.md)
+for their target scopes; sensor prefixes do not determine every management entry.
 
 > The tool's own output is always English; only the docs are bilingual.
 
@@ -307,7 +308,7 @@ The [refactoring record](REFACTOR-PLAN.md) documents the completed migration. Ap
 - Require effective `oem` and `platform` values for every device. Allow group and global defaults. Use the system vendor as `oem`. Remove `generation` and `product_vendor` from inventory without aliases.
 - Require `--oem` and `--platform` for import. Process three-column hosts.list files in separate vendor and platform batches. Reject unknown labels and vendor or role conflicts. Parse the four passwd.sh assignments without executing the script or contacting BMCs. Preserve manual edits and make imports idempotent.
 - Route PowerShelf requests directly to the certified system vendor, model and role implementation. Skip supplier probes for routine reads. Record supplier, component model, firmware and interfaces. Block specialized controls without sufficient evidence.
-- Require explicit `bmc_username`, `bmc_password`, `ipmi_bmc_username` and `ipmi_bmc_password` in the target format. Host settings override group settings, which override global defaults. Retire `bmc_user` without an alias after migration.
+- Require explicit Redfish credentials on BMC-managed roles and explicit IPMI credentials on compute. NVSwitch and powershelf may omit both IPMI fields; otherwise require the pair. NVOS uses separate OS credentials. Host settings override group and global defaults. Retire `bmc_user` without an inventory alias.
 - Code reuse confers no certification. Verify evidence by model, role, firmware and capability. Deny writes on conflicting identity or unsupported operations. Test shared changes across vendors and generations. Keep verified reads free of unrelated discovery requests.
 
 #### Existing implementation
@@ -346,10 +347,10 @@ The optional `gpu` field is recommended. It accepts `b300`, `l20`, `rtx` or a cu
 
 Inventory currently rejects `model`. Consider adding it as an optional field only when tests show that systems with the same `oem + platform + gpu` require different handling. For example, a future `model=xe9780` would map to `dell/hgx/models/xe9780.py`. Resolve each capability in order of precedence from the model override to the certified GPU implementation, the vendor’s shared HGX implementation and the standard protocol implementation. Retain hardware identity checks for writes.
 
-Provide all four credentials even when identical. Rename `bmc_user` to `bmc_username`. Remove `generation` and `product_vendor`. For NVL keep `platform=nvl`, set `oem` to the system vendor and specify `role`. Use `gpu=gb300` for GB300. Validate a separate file before switching.
+Compute nodes require explicit Redfish and IPMI credentials, even when identical. NVSwitch and power shelves may omit both IPMI fields; otherwise provide the pair. NVOS/OS SSH uses separate `os_user` and `os_password`. Rename `bmc_user` to `bmc_username` and `generation` to `gpu`; remove `system_model`, `model` and `product_vendor`. For NVL keep `platform=nvl`, the system vendor in `oem` and an explicit `role`. Back up the original and validate a separate candidate before switching. The following example supplies compute-group credentials.
 
 ```ini
-[all:vars]
+[compute:vars]
 bmc_username=root
 bmc_password=CHANGE_ME
 ipmi_bmc_username=root
@@ -395,7 +396,7 @@ commas, multiple ranges) directly as a selector for `ping` or a check command.
 ### Host selection
 
 Selectors support: group name / single hostname / hostlist pattern, comma-mixed.
-The role is decided by the **command prefix** (`node*`/`nvsw*`/`ps*`); compute /
+For sensors and role-status commands, the role is decided by the **command prefix** (`node*`/`nvsw*`/`ps*`); compute /
 nvswitch / powershelf have distinct sensor scopes; NVSwitch has no fan command. Results must not be mixed, hence:
 
 - no arguments → help; use `--all` or `--group` for a role group;
@@ -1005,7 +1006,7 @@ Only BMC access is required, so run this check before OS deployment.
 
 | B300 model | Verified BMC firmware | Compute MAC rows / GETs | `nodemon` GETs |
 | --- | --- | ---: | ---: |
-| Supermicro SYS-822GS-NB3RT | 01.07.04.00, 01.12.02.03, 01.12.05.00 | 6 / 1 | 2 |
+| Supermicro SYS-822GS-NB3RT | 01.07.04.00, 01.12.02.03, 01.12.05.00 | 6 / 1 | 3 |
 | Aivres/KAYTUS KR9288-X3-A0-F0-01 | 2.03.ee, 2.03.ef | 12 / 30 | 1 |
 | Dell PowerEdge XE9780 | 1.30.60.52 | 4 / 1 | 4 |
 
@@ -1075,11 +1076,7 @@ Take expectations from live evidence for the same model, generation and firmware
 `system_model`, pass `--system-model` with the model verified for that firmware
 to select its direct-read adapter.
 
-Automated replay covers fans, PSUs, temperatures, inlet temperatures and monitoring
-for the three HGX B300 archives. Each model manifest lists unavailable compute MAC responses
-in `replay_gaps` and firmware combinations awaiting capture in `missing_archives`.
-The top-level index summarizes missing revisions in `missing_firmware`.
-KAYTUS `2.03.ee` and Supermicro `01.12.05.00` still need a live capture.
+As of 2026-12-16, all six SMC/KAYTUS HGX B300 firmware/BIOS layouts have 22 applicable read replays plus opt preview. The MAC gaps and missing 2.03.ee/01.12.05.00 captures are closed; see the [hardware record](HARDWARE-VALIDATION.en.md). `replay_gaps`, `missing_archives` and `missing_firmware` describe actual per-model gaps, not a fixed collection backlog. Read evidence does not close device faults, default-budget timeouts, writes or console acceptance.
 
 Trigger capture from the acceptance workflow for verified combinations, and reuse matching
 valid archives. Check missing paths before hardware leaves the lab. Mark incomplete evidence.

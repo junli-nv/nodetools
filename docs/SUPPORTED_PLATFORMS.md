@@ -70,11 +70,13 @@ Component supplier rows are not standalone NVL system products. Product ownershi
 | nvl | wistron | compute | unknown | * | - | adapter_only |  |
 | nvl | wiwynn | compute | unknown | * | - | adapter_only |  |
 
+<a id="hpe-dl325"></a>
+
 ## HPE DL325 Gen10 Plus / iLO 5 v2.96
 
 The independent adapter is `oem/vendors/hpe/generic/models.py`; samples are under
 `docs/hardware/hpe/generic/proliant-dl325-gen10-plus/redfish-archives/`. See `inventory.example.ini`.
-Put model strings containing spaces in group `:vars`, not inline host tokens.
+Read the actual model from BMC identity; inventory rejects `model` and `system_model`. Set `oem` and `platform` as in the example.
 
 Observed: 8 fan Percent readings (not RPM), 2 PSU output-watt readings with input voltage,
 35 temperatures preserving Absent states and zero values, one inlet, one system power
@@ -96,6 +98,8 @@ unverified. Per-PSU input watts were not exposed by the observed resources.
 No whole-platform or all-capability certification is claimed.
 
 Single-sample nodemon also passed: whole-node watts and inlet are reported; PSU input watts stay explicitly null.
+
+<a id="hpe-dl380"></a>
 
 ### HPE ProLiant DL380 Gen11 — independently accepted capabilities
 
@@ -152,23 +156,28 @@ Use `nodemon node01 --gpu-details --json` for per-card GPU temperature, HBM temp
 
 ## Refactor acceptance
 
-本轮只做离线验收。下表列出历史实机证据和缺口。计算节点必须用 `nodeconsole` 看到主机输出并确认退出清理。未列出的控制、恢复和批量操作均不推定通过。
-This review was offline. Historical evidence applies only to the listed operations. Compute nodes require host output and clean detach through `nodeconsole`. Unlisted controls, recovery and batch runs remain unverified.
+按仓库基线 `acf136d` 梳理。下表汇总已有实机证据及尚未完成的范围，不表示本次文档核查重新访问了设备。上方自动目录仅发布逐能力精确读取契约；`adapter_only` 不抹除独立记录的历史实测，`hardware_verified` 也不代表整机或所有控制通过。
 
-| Model / 机型 | Replay variants / 回放用例 | CAP-CONSOLE | Historical evidence and gaps / 历史证据及缺口 |
-|---|---:|---|---|
-| HPE DL325 Gen10 Plus | 8 | Pending | BIOS, boot and virtual media status |
-| HPE DL380 Gen11 | 10 | Pending | HTTP(S) mount/eject, cooling max/auto |
-| Dell XE9780 | 10 | IPMI SOL passed | Temporary ttyS0 getty, login prompt, clean detach and release. SSH attach only. Fan/PSU on 9 nodes. PXE port 1 booted. Port 2 failover and power controls pending. |
-| SMC SYS-822GS-NBRT | 2 separate on/off snapshots | Pending | 348/364 reachable, 348 PSU reads, 256 complete fan reads, 92 NA/Absent |
-| SMC SYS-822GS-NB3RT | 10 | Pending | SSH SOL without host output. Missing archive 01.12.05.00 and MAC replay for 01.07.04.00 and 01.12.02.03 |
-| KAYTUS KR9288-X3-A0-F0-01 | 5 | Pending | BMC prompt only. Missing archive 2.03.ee and MAC replay for 2.03.ef |
-| SMC GB300 GB NVL | 6 | Pending | Component bindings need confirmation |
-| Wistron GB300 Bianca PDB | 7 | Pending | Additional private event log evidence |
-| Lenovo GB300 HG635N_V2 | No new sample | Pending | Historical role checks, component bindings need confirmation |
-| GB200 | Dispatch only | Pending | No new live evidence |
-| N5500_LD | 1 Redfish | N/A | Three separate NVOS records |
-| Delta NVIDIA_PMC | 5 | N/A | Additional private event log evidence |
-| LiteOn PF-1333-7RB / -9RB | 4 each | N/A | Component reads only |
+Reviewed against repository baseline `acf136d`. This is an evidence summary, not a new hardware run. The generated catalog above publishes specific direct-read contracts. `adapter_only` does not negate separately recorded historical validation; `hardware_verified` does not certify every capability or control.
+
+| Model / 机型 | Hardware evidence / 已有实机范围 | Remaining scope / 尚未完成 |
+| --- | --- | --- |
+| HPE DL325 Gen10 Plus | iLO 5 v2.96 sensor/power/MAC reads; BIOS/boot reads and temporary BMC-account CRUD are separately recorded. [Details](#hpe-dl325). | Single physical host; public inventory/GPU/netboot/media replay gaps remain. SOL and other controls are unverified. |
+| HPE DL380 Gen11 | iLO 6 v1.80 reads; HTTP(S) media mount/eject and fan max/auto with restoration. [Details](#hpe-dl380). | Public inventory/GPU/netboot/pending-BIOS replay gaps; SOL, other controls and physical bulk are unverified. |
+| Dell PowerEdge XE9780 | 1.30.60.52 / BIOS 1.9.16; 22 public read replays, ten direct-read contracts, IPMI SOL with host prompt and clean detach; nine-node fan/PSU reads. Recorded controls include BIOS base activation with OS NUMA confirmation, fan changes, PSU policy and HTTP media with cleanup. [Record](DELL-XE9780.md). | SSH host-console output, PXE port-2 failover, virtual AC cycle and other untested controls remain separate gaps. |
+| SMC SYS-822GS-NBRT | 01.07.07.00; two separate observed-state snapshots; 348/364 identity and PSU reads, 256 complete fan reads and 92 NA/Absent cases. Separate [B200 opt activation evidence](hardware/smc/hgx/sys-822gs-nbrt/bios-profiles/README.md) records eight active targets and OS NUMA/GPU checks. [Read record](HARDWARE-VALIDATION.md). | Sixteen unidentified nodes, incomplete fan reads, broad read-replay gaps, console and other untested controls remain open. The two snapshots are states, not evidence of an on/off control test. |
+| SMC SYS-822GS-NB3RT | 210 nodes; 01.07.04.00 (BIOS 1.5/2.0), 01.12.02.03 and 01.12.05.00 (BIOS 2.0). Four layouts each have 22 read replays and opt preview. [Record](HARDWARE-VALIDATION.md). | Fan/PSU faults and GPU null/503 responses remain; detailed inventory can exceed the default 60 s. Console with host output, writes and activation are not certified by this retest. |
+| Aivres/KAYTUS KR9288-X3 | Raw model KR9288-X3-A0-F0-01; 56 nodes, 2.03.ee/ef, BIOS 04.00.07. Both layouts have 22 read replays, opt preview and MAC coverage. [Record](HARDWARE-VALIDATION.md). | OEM VMMService HTTP 500 persists on sampled nodes; readable standard slots may have unknown insertion. PSU faults, console and untested controls remain open. The former firmware/MAC archive gaps are closed. |
+| SMC GB300 GB NVL | 70.02.02.01 compute direct reads, preserved rack role history and 2026-12-16 compute/media/GPU/BIOS supplements. Site pairing with N5500_LD and PF-1333-7RB/-9RB is recorded. [Record](HARDWARE-VALIDATION.md#smc-gb300-20261216). | Supplements are scoped samples, not full-tree or all-GPU certification. Primary archive still has GPU/pending-BIOS/media replay gaps. The 16-shelf FRU sample and seven exception rechecks do not resolve all 23 historical shelf failures. |
+| Wistron GB300 Bianca PDB | 01.05.26.0305; 2026-12-14 bulk and 2026-12-16 rack reads, with SSD-absent evidence and versioned archive r2. [Record](HARDWARE-VALIDATION.md). | Earlier node/temperature failures stay in their dated records; successful retries do not erase them. Explicit Redfish power needs the verified system selection. Console and untested controls remain unverified. |
+| Lenovo GB300 HG635N_V2 | Prior compute, switch and shelf role validation is retained in the [fixed baseline](NVL-VALIDATED-BASELINE.json). | No new sample in this round; exact component associations and per-capability evidence remain to be recovered. Do not relabel historical hardware as untested. |
+| NVIDIA N5500_LD | 88.0002.1961/1962; temperature and NVOS HSC evidence, Wistron rack checks and separate SMC field samples. [Record](NVL-VALIDATION.md). | BMC and NVOS evidence are distinct. BMC PSU collections do not prove HSC absence; NVOS errors and per-site counts remain scoped. Routine NVSwitch fan commands are not offered. |
+| Delta NVIDIA_PMC | Wistron-associated PMC 3.1.6; fan/PSU/temp/power/log/inventory evidence and rack checks. [Record](HARDWARE-VALIDATION.md). | Component identity is not a standalone system-vendor inventory value. Controls and other untested layouts remain unverified. |
+| Lite-On PF-1333-7RB/-9RB | r1.3.9; fan/PSU/temp contracts, SMC site association, 16 selected FRU reads and normal/five-module/empty response samples. [Field sample](../tests/fixtures/smc_gb300_20261216/README.md). | Incomplete/empty responses and HTTP 401 are not full acceptance. Do not merge different shelf cases or generalize this site pairing. |
+| Other registered models, including GB200 | Adapter registration and offline dispatch are listed by the CLI; historical exceptions remain scoped. | A code entry or GPU label alone is not model, firmware, control or physical-bulk validation. |
+
+主归档的 `offline_reads.gaps` 表示该份公开资料无法回放的入口，不自动表示设备不支持或从未实测。补充样本、控制记录和私有日志可能有独立证据；反之，离线回放通过也不能替代实际写入、控制台及批量验收。
+
+`offline_reads.gaps` identifies missing coverage in that public archive, not automatically unsupported hardware or an absence of prior live checks. Supplements, control records and private logs may provide independent evidence; replay success does not establish physical writes, console or bulk acceptance.
 
 [Baseline](REFACTOR-BASELINE.md) · [Checklist](NEW-MODEL-CHECKLIST.md) · [Hardware](HARDWARE-VALIDATION.md) · [Dell](DELL-XE9780.md) · [NVL](NVL-VALIDATION.md)

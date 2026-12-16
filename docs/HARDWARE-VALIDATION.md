@@ -1,4 +1,21 @@
-# 历史实机验证记录
+# 实机验证记录
+
+
+## 验证记录导航 / Validation navigation
+
+下列链接定位具体日期和范围；旧失败、当时无法访问的环境与后续重试分别保留。当前逐机型概览见[支持目录](SUPPORTED_PLATFORMS.md#refactor-acceptance)，不是所有机型都在最新代码上重新实测。
+
+The links identify dated evidence, not universal current-code certification. Earlier failures and later retries remain separate; see the [model overview](SUPPORTED_PLATFORMS.md#refactor-acceptance).
+
+| 范围 / Scope | 记录 / Evidence |
+| --- | --- |
+| HPE DL325 / DL380 | [DL325](SUPPORTED_PLATFORMS.md#hpe-dl325) · [DL380](SUPPORTED_PLATFORMS.md#hpe-dl380) |
+| Dell XE9780 | [read/control boundaries](DELL-XE9780.md) |
+| SMC / Aivres-KAYTUS HGX B300 | [2026-12-16](#hgx-b300-20261216): six firmware/BIOS layouts, representative reads and bulk sensor results |
+| SMC GB300 and paired shelves/switch | [2026-12-16](#smc-gb300-20261216): scoped field checks and unresolved shelf exceptions |
+| Wistron GB300 rack | [2026-12-16](#wistron-gb300-20261216): compute, NVSwitch and shelf CLI checks |
+| Lenovo GB300 / original role checks | [preserved baseline](NVL-VALIDATION.md) |
+| B200 / remaining model evidence | [per-model status](SUPPORTED_PLATFORMS.md#refactor-acceptance) and the dated records below |
 
 [文档索引](README.md) · [当前开发指南](DEVELOPMENT.md)
 
@@ -307,6 +324,8 @@ base 暂存 SNC Disabled，另用 RACADM 手工建任务。重启后 NUMA 从 4 
 - 本次未新验控制台交互、AUX reseat、清日志、BF3 切换、BIOS 创建任务、PXE 第二端口故障切换或批量控制。保留此前各项实测边界。
 
 
+<a id="hgx-b300-20261216"></a>
+
 ### 2026-12-16：整改后 SMC / Aivres-KAYTUS 只读复测
 
 起点 `448e533`，配合本次介质状态及快照路径修复。复用现场 inventory.ini；
@@ -373,6 +392,8 @@ MemberId=35，按实读数据更新对应 fixture 和精确读取记录，保留
 本次没有可用 B200、NVL 或 AMD 实机，未扩大这些范围的当前验收。
 未做电源控制、风扇调速、BIOS 写入/激活、日志清除、介质挂载、
 BMC 重置、固件升级、OS NUMA/虚拟化或性能测试；历史证据保持原范围。
+
+<a id="wistron-gb300-20261216"></a>
 
 ### Wistron GB300 NVL · 2026-12-16 · d9b8b11
 

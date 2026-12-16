@@ -1,5 +1,7 @@
 # Architecture migration history
 
+This page preserves conditions and conclusions at migration time. It is not the current support catalog. See [later SMC/Wistron hardware records](HARDWARE-VALIDATION.en.md) and the [current evidence overview](SUPPORTED_PLATFORMS.md#refactor-acceptance).
+
 Preserved stage records; superseded layouts, test counts and future-tense statements apply to that stage only. Current rules: [standard](BMC-ADAPTATION-STANDARD.en.md). Current work: [plan](BMC-ADAPTATION-PLAN.en.md).
 
 ## Previous-stage results (historical)

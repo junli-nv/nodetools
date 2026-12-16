@@ -20,7 +20,7 @@
 | 精确请求 / Read certification | [certified-reads.json](certified-reads.json) | 逐能力、机型、固件的正常请求和回放契约 |
 | 支持元数据 / Packaged support | [support-evidence.json](../nodetools_runtime/support-evidence.json) | CLI 发布的实测能力范围，与认证记录同步 |
 | GB300 既有验证 / Prior validation | [范围说明](NVL-VALIDATION.md) · [English](NVL-VALIDATION.en.md) · [固定基线](NVL-VALIDATED-BASELINE.json) | 保留 SMC/Wistron/Lenovo 历史验证，不猜测未找回的组件绑定 |
-| 实机历史 / Hardware history | [验证记录](HARDWARE-VALIDATION.md) · [English](HARDWARE-VALIDATION.en.md) | 原型号/固件、成功、失败和缺口，不代表本版本重测 |
+| 实机验证 / Hardware validation | [验证记录](HARDWARE-VALIDATION.md) · [English](HARDWARE-VALIDATION.en.md) | 原型号/固件、成功、失败和缺口，不代表本版本重测 |
 | 迁移历史 / Migration history | [阶段记录](MIGRATION-HISTORY.md) · [English](MIGRATION-HISTORY.en.md) | 保留阶段性实现与结论，废弃结构不再作为现行要求 |
 | 只读审计 / Read audits | [READ-AUDIT.md](READ-AUDIT.md) | 可重复工具用法、输出与凭据规则 |
 | BMC 账号 / BMC users | [BMC-USERS.md](BMC-USERS.md) | 通过 OS SSH 管理账号的操作与验收边界 |

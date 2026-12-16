@@ -46,7 +46,6 @@ Wistron GB300 直接选 Delta 和 N5500。SMC、Lenovo GB300 按已有组件证�
 | wiwynn | gb200 | WiwynnNvl | RedfishDiscovery | RedfishDiscovery |
 | wiwynn | gb300 | WiwynnNvl | RedfishDiscovery | RedfishDiscovery |
 
-三家原实机环境已不可用，整改复用既有样本、NVOS 记录和控制记录离线回归，
-核对原路径、完整读数、动作及恢复语义；不得将重做实机验证作为迁移前提。
+原迁移阶段记录三家旧实机环境不可用，迁移仍须复用既有样本、NVOS 与控制记录，不要求重做历史验收。此后已有 SMC 2026-12-16 抽查、Wistron 2026-12-14 批量及 2026-12-16 单柜复测，见[实机记录](HARDWARE-VALIDATION.md)。Lenovo 的旧角色验证继续保留，尚无本轮新增实测。旧环境说明不能用来否定后续记录，也不能据此推定现在设备可访问。
 新增功能或原记录未覆盖的能力保留独立状态，不能据此否定已有验证。
 迁移必须对照“原验证记录→产品角色入口→实际组件实现→回归结果”，不能只数类和测试。

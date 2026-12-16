@@ -216,7 +216,7 @@ Track incomplete workflow consolidation explicitly in the developer guides.
 ## BMC model adaptation standard
 
 Before adding models, auditing vendors, changing shared device behavior or reviewing
-firmware compatibility, follow docs/BMC-ADAPTATION-STANDARD.md (canonical v1.5)
+firmware compatibility, follow docs/BMC-ADAPTATION-STANDARD.md (canonical v1.6)
 and docs/BMC-ADAPTATION-STANDARD.en.md. Use the clause-linked
 docs/NEW-MODEL-CHECKLIST.md and its English counterpart. The standard is the
 normative source; this file retains project-specific execution/certification rules.
@@ -240,7 +240,7 @@ Reuse archived samples first and retain existing role coverage. The agreed stand
 
 ## Architecture, evidence and documentation maintenance
 
-Use the normative [standard v1.5](docs/BMC-ADAPTATION-STANDARD.md), especially
+Use the normative [standard v1.6](docs/BMC-ADAPTATION-STANDARD.md), especially
 CAP-CONSOLE, ARCH-01, LAYER-01, DATA-01 and INVENTORY-01. The [developer guide](docs/DEVELOPMENT.md)
 explains extension methods; the [checklist](docs/NEW-MODEL-CHECKLIST.md) maps work.
 Do not duplicate standard clauses here. Preserve project execution requirements above.
@@ -254,15 +254,19 @@ Such changes require the user's explicit agreement; already-authorized work does
 
 Before migration, review the [GB300 validation history](docs/NVL-VALIDATION.md)
 and fixed JSON baseline. SMC, Wistron and Lenovo GB300 validation must be preserved.
-Their hardware environments are unavailable; use saved evidence and regressions,
-without requiring revalidation. Missing association details do not negate earlier
-validation and must not be replaced with guessed bindings.
+The original migration baseline recorded unavailable environments; reuse its
+saved evidence without requiring repeated validation. Later SMC/Wistron site
+checks are recorded separately in the hardware validation guides. Do not infer
+current availability or erase later evidence from the historical baseline.
+Missing association details do not negate earlier validation and must not be replaced with guessed bindings.
 
 Use docs/hardware/<vendor>/<generic|hgx|nvl>/<model>/ with NVL roles retained.
 The root hardware/MANIFEST.json is schema 3; each redfish-archives index is schema 2.
 Preserve source identities, original payloads, hashes, strict replays and open gaps.
-Only inventory.example.ini is the public inventory example. node* targets compute,
-nvsw* only NVL NVSwitch, and ps* only NVL powershelves.
+Only inventory.example.ini is the public inventory example. Sensor and role-status
+node* commands target compute, nvsw* NVL NVSwitch and ps* NVL powershelves.
+Common management queries retain their own target scope; nodefru also reads
+explicitly selected powershelf chassis, as documented in COMMANDS.
 
 Documentation entry point: [docs/README.md](docs/README.md).
 Update both READMEs, affected bilingual guides, standard/checklist/template references,

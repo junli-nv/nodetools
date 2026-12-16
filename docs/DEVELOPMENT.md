@@ -25,7 +25,7 @@
 `nodemon.*`、`pspower.*` …），同一件事在每家 ODM 下都是另一份文件，维护成本高。
 nodetools 把它们收敛成一个 **按角色分前缀** 的命令族，命名沿用旧脚本的约定：
 
-- 命令名 = 前缀 + 对象：**前缀定角色**，**对象定主体**；
+- 传感器和角色状态命令名 = 前缀 + 对象：**前缀定角色**，**对象定主体**；
   - `node*` → compute tray，`nvsw*` → NVSwitch，`ps*` → power shelf；
   - 对象：`fan` / `psu` / `temp`（传感器）与 `power` / `eventlog` / `inventory`（信息）；
   - 例：`nodepsu`、`pspsu`、`nodepower`、`nvswinventory`。GBXX 三个前缀都要；BXX 只用 `node*`。
@@ -35,7 +35,7 @@ nodetools 把它们收敛成一个 **按角色分前缀** 的命令族，命名�
 已实现三组对象：**fan / psu / temp**（按角色适用，NVSwitch 无 fan 命令）、
 **power / eventlog / inventory**（信息，三种角色各一套）与
 **boot / bootorder / netboot / macs / bios**（启动，仅 compute），结构预留了继续加
-对象（BMC 信息、按键/复位、IB/SPX 交换机等）。
+对象。通用 BMC/FRU/任务/固件查询、nodeconsole、nodeos 及 IB/SPX 交换机入口已实现，具体范围见[命令参考](COMMANDS.md)；不按上述传感器前缀推断全部管理入口的角色范围。
 
 > 命令本身输出固定英文；文档才分中英双语。
 
@@ -279,7 +279,7 @@ eventlog 的 BMC/HMC 带 `[BMC]`/`[HMC]` 前缀），`report.render` 检测到�
 - 迁移后每台设备必须有 `oem` 和 `platform`，允许全局或分组继承。移除 inventory 字段 `generation` 和 `product_vendor`，不保留别名。`oem` 表示整机厂商。
 - 导入必须指定 `--oem` 和 `--platform`。按厂商和平台分批使用三列 hosts.list，校验标签、厂商和角色冲突。只读取 passwd.sh 四项赋值，不执行脚本、不访问 BMC。保留人工设置，重复导入不增加记录。
 - PowerShelf 按整机厂商、机型和角色直达认证实现，正常查询不额外识别供应商。记录组件型号、供应商、固件和接口。证据不足时禁止专用控制。
-- 目标配置显式提供 `bmc_username`、`bmc_password`、`ipmi_bmc_username`、`ipmi_bmc_password`，单机优先于分组，分组优先于全局。迁移后不保留 `bmc_user` 别名。
+- BMC 管理角色须提供 Redfish 两项凭据，计算节点另须显式提供 IPMI 两项；NVSwitch 和电源架可省略整对 IPMI 字段，填写时须成对。NVOS 使用独立 OS 凭据。单机优先于分组，分组优先于全局；不保留 `bmc_user` 库存别名。
 - 复用代码不转移认证。按机型、角色、固件和能力核对证据。身份冲突或动作不支持时拒绝写入。变更公共逻辑须验证其他厂商和代际，避免给已验证的读取增加无关发现请求。
 
 #### 当前实现
@@ -312,10 +312,10 @@ eventlog 的 BMC/HMC 带 `[BMC]`/`[HMC]` 前缀），`report.render` 检测到�
 
 当前 inventory 不接受 `model`。只有实测确认同一 `oem + platform + gpu` 下的机型需要不同处理时，才考虑新增可选的 `model`。届时可用 `model=xe9780` 对应 `dell/hgx/models/xe9780.py`。按能力优先选择机型覆盖，其次是 GPU 对应的已认证实现、厂商 HGX 通用实现、标准协议实现。保留写操作的实机身份校验。
 
-即使两套凭据相同也要显式填写四项。旧文件将 `bmc_user` 改为 `bmc_username`，去掉 `generation` 和 `product_vendor`，NVL 保留 `platform=nvl`，`oem` 填整机厂商，明确填写 `role`。GB300 建议填 `gpu=gb300`。请先生成独立文件，校验后再切换。
+计算节点须显式填写 Redfish 与 IPMI 两套凭据，即使相同；NVSwitch 和电源架可省略整对 IPMI 字段，填写时须成对。NVOS/OS SSH 使用独立的 `os_user`、`os_password`。旧文件将 `bmc_user` 改为 `bmc_username`，`generation` 改为 `gpu`，删除 `system_model`、`model`、`product_vendor`；NVL 保留 `platform=nvl`、整机厂商 `oem` 和明确的 `role`。请先备份并校验独立候选文件，再切换。下面是计算节点组凭据示例。
 
 ```ini
-[all:vars]
+[compute:vars]
 bmc_username=root
 bmc_password=CHANGE_ME
 ipmi_bmc_username=root
@@ -356,7 +356,7 @@ DeviceType：`PhysicalNode` / `Switch` / `PowerShelf`）：
 ### 主机选择
 
 选择器支持：组名 / 单主机名 / hostlist 模式，逗号分隔可混用。
-角色由**命令前缀**决定（`node*`/`nvsw*`/`ps*`）；compute / nvswitch / powershelf
+传感器和角色状态命令的角色由**命令前缀**决定（`node*`/`nvsw*`/`ps*`）；compute / nvswitch / powershelf
 传感器适用范围不同，NVSwitch 不提供 fan 命令，结果不能混在一起看，因此：
 
 - 不带任何参数 → 显示帮助；查角色分组须显式使用 `--all` 或 `--group`；
@@ -520,7 +520,7 @@ GitHub Actions 的 `direct-read-contract` 作业运行完整测试。
 
 本次验证：
 - Supermicro `GB NVL`、GB300（BMC `70.02.02.01`）：风扇 1 GET / 24 路、
-  HSC 2 GET / 2 路、温度 9 GET / 50 路、进风 1 GET / 1 路、监控 4 GET / 4 路。
+  HSC 2 GET / 2 路、温度 9 GET / 50 路、进风 1 GET / 1 路、监控 2 GET / 5 路。
   HSC 是托盘直流输入，不是机柜 AC PSU；写操作未因此获得认证。
 - Lite-On `PF-1333-7RB` 和 `PF-1333-9RB`，PMC `CM-14MP-1RB` / `r1.3.9`：
   两种型号分别保留证据，复用同一布局。风扇 1 GET / 6 路、PSU 默认 1 GET / 6 路、
@@ -887,7 +887,7 @@ NVSwitch 和 Power Shelf 选至少一台代表设备，各跑一遍适用的只�
 
 | B300 机型 | 已验收 BMC 固件 | 计算托盘 MAC 行数 / GET | `nodemon` GET |
 | --- | --- | ---: | ---: |
-| Supermicro SYS-822GS-NB3RT | 01.07.04.00、01.12.02.03、01.12.05.00 | 6 / 1 | 2 |
+| Supermicro SYS-822GS-NB3RT | 01.07.04.00、01.12.02.03、01.12.05.00 | 6 / 1 | 3 |
 | Aivres/KAYTUS KR9288-X3-A0-F0-01 | 2.03.ee、2.03.ef | 12 / 30 | 1 |
 | Dell PowerEdge XE9780 | 1.30.60.52 | 4 / 1 | 4 |
 
@@ -937,8 +937,7 @@ HTTP 状态和响应。宽扫不全时补采，明确哪些资源未采、返回
 不符合就退出非零。可直接读取 `.json.gz`。预期值来自同机型、同代际、同固件的实机记录。
 `nodemon` 回放一次温度与功率采样。归档未配置 `system_model` 时，可用 `--system-model` 指定同固件验收记录中的主机型号，按该机型走直读。
 
-HGX B300 三份主归档的风扇、PSU、温度、进风口和监控均纳入自动回放。
-型号子清单的 `replay_gaps` 列出 MAC 回放缺少的响应，`missing_archives` 列出待补采的固件组合；总索引用 `missing_firmware` 汇总。KAYTUS `2.03.ee` 和 Supermicro `01.12.05.00` 仍需实机采集。
+截至 2026-12-16，SMC/KAYTUS HGX B300 六组固件/BIOS 布局已各具备 22 项适用只读回放和 opt 预览，原 MAC 缺口及 2.03.ee、01.12.05.00 缺失固件资料已补齐，见[实测记录](HARDWARE-VALIDATION.md)。`replay_gaps`、`missing_archives`、`missing_firmware` 继续表示各机型清单中的实际缺口，不是固定的待采列表。只读证据不关闭设备故障、默认超时、写操作或控制台验收缺口。
 
 从验收程序读取已实机确认的组合并逐个触发采集，同一组合的有效快照可复用。
 设备下线前补缺时，按清单的缺失路径定向采集。缺失关键端点时保留部分归档并明确缺口。

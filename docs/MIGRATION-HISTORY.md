@@ -1,5 +1,7 @@
 # 架构迁移历史
 
+本页保留迁移发生时的条件和结论，不是当前支持清单。后续 SMC/Wistron 真机复核见 [实机记录](HARDWARE-VALIDATION.md)，各机型现存证据和缺口见 [支持目录](SUPPORTED_PLATFORMS.md#refactor-acceptance)。
+
 保留各阶段记录；其中已废弃结构、测试数量和“下一步”仅代表当时状态。现行要求见[标准](BMC-ADAPTATION-STANDARD.md)，当前工作见[计划](BMC-ADAPTATION-PLAN.md)。
 
 ## 前一阶段结果（历史记录）

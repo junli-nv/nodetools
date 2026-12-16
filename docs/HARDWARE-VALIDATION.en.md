@@ -1,5 +1,22 @@
 # Historical hardware validation notes
 
+
+## 验证记录导航 / Validation navigation
+
+下列链接定位具体日期和范围；旧失败、当时无法访问的环境与后续重试分别保留。当前逐机型概览见[支持目录](SUPPORTED_PLATFORMS.md#refactor-acceptance)，不是所有机型都在最新代码上重新实测。
+
+The links identify dated evidence, not universal current-code certification. Earlier failures and later retries remain separate; see the [model overview](SUPPORTED_PLATFORMS.md#refactor-acceptance).
+
+| 范围 / Scope | 记录 / Evidence |
+| --- | --- |
+| HPE DL325 / DL380 | [DL325](SUPPORTED_PLATFORMS.md#hpe-dl325) · [DL380](SUPPORTED_PLATFORMS.md#hpe-dl380) |
+| Dell XE9780 | [read/control boundaries](DELL-XE9780.md) |
+| SMC / Aivres-KAYTUS HGX B300 | [2026-12-16](#hgx-b300-20261216): six firmware/BIOS layouts, representative reads and bulk sensor results |
+| SMC GB300 and paired shelves/switch | [2026-12-16](#smc-gb300-20261216): scoped field checks and unresolved shelf exceptions |
+| Wistron GB300 rack | [2026-12-16](#wistron-gb300-20261216): compute, NVSwitch and shelf CLI checks |
+| Lenovo GB300 / original role checks | [preserved baseline](NVL-VALIDATION.md) |
+| B200 / remaining model evidence | [per-model status](SUPPORTED_PLATFORMS.md#refactor-acceptance) and the dated records below |
+
 [Documentation index](README.md) · [Current developer guide](DEVELOPMENT.en.md)
 
 These are preserved observations with their original firmware, coverage, failures and gaps. They are not a claim that current code was retested on all hardware. Request-count certification is tracked in certified-reads.json; source payloads and manifests are in hardware/MANIFEST.json. Product ownership is explained in [NVL validation history](NVL-VALIDATION.en.md).
@@ -250,6 +267,8 @@ Commit `6ae38d5`, Dell HGX B300, Xeon 6767P, BIOS 1.9.16, iDRAC 1.30.60.52. No r
 - No new acceptance of interactive console, AUX reseat, log clearing, BF3 switching, BIOS job creation, PXE port 2 failover or bulk controls. Earlier evidence retains its original scope.
 
 
+<a id="hgx-b300-20261216"></a>
+
 ### 2026-12-16: post-refactor SMC / Aivres-KAYTUS read-only retest
 
 Baseline 448e533 plus the delivered media-status and snapshot-path fixes.
@@ -320,6 +339,8 @@ No B200, NVL or AMD hardware was available. Power controls, fan changes,
 BIOS writes/activation, log clearing, media mounting, BMC resets, firmware
 updates, OS NUMA/virtualization and performance were not tested. Prior evidence
 retains its original scope.
+
+<a id="wistron-gb300-20261216"></a>
 
 ### Wistron GB300 NVL · 2026-12-16 · d9b8b11
 

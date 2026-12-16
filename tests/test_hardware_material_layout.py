@@ -63,3 +63,28 @@ def test_xe9780_documented_inventory_routes_to_dell():
     defaults = "".join(f"{key}=fixture\n" for key in CREDENTIALS)
     inv = Inventory.from_text("[all:vars]\n" + defaults + "[xe9780]\nfixture host=192.0.2.1\n" + snippet)
     assert isinstance(oem.for_device(model.Device(inv.get("fixture"))), XE9780)
+
+
+def test_agent_references_current_standard():
+    standard = (ROOT / "docs/BMC-ADAPTATION-STANDARD.md").read_text()
+    version = re.search(r"版本：([0-9.]+)。", standard).group(1)
+    agent = (ROOT / "AGENTS.md").read_text()
+    assert "canonical v" + version in agent
+    assert "[standard v" + version + "]" in agent
+
+
+def test_documented_support_table_matches_offline_cli(monkeypatch, capsys):
+    from nodetools_runtime import cli, runtime
+    def forbidden(*args, **kwargs):
+        raise AssertionError("support catalog must not construct a live device")
+    monkeypatch.setattr(runtime, "build_device", forbidden)
+    assert cli.main(["inventory", "platforms", "--json"]) == 0
+    records = json.loads(capsys.readouterr().out)
+    doc = (ROOT / "docs/SUPPORTED_PLATFORMS.md").read_text()
+    section = doc.split("<!-- Generated from:", 1)[1].split("## HPE", 1)[0]
+    rows = [line for line in section.splitlines() if line.startswith("| ")][2:]
+    actual = [[item.strip() for item in line.strip("|").split("|")] for line in rows]
+    expected = [[record[k] for k in ("platform", "oem", "role", "generation", "model")]
+                + [record.get("firmware") or "-", record["status"],
+                   ",".join(record["verified_capabilities"])] for record in records]
+    assert actual == expected

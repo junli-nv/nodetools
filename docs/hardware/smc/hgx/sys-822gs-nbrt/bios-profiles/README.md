@@ -14,10 +14,13 @@ SHA256SUMS covers the sample. The pytest replay checks the checksum,
 real numeric registry IDs with textual BIOS values, all target previews,
 and the exact GET-only sequence.
 
-The HGX002 capture is read/preview evidence only. B300 SYS-822GS-NB3RT is covered
-by software fixtures only for this feature; its live opt preview and
-attribute registry sample remain outstanding. This archive does not
-establish complete model certification.
+The HGX002 capture is read/preview evidence only. B300 SYS-822GS-NB3RT
+now has live opt previews and matching option-description responses for
+the four firmware/BIOS layouts rechecked on 2026-12-16; see the
+[B300 manifests](../../sys-822gs-nb3rt/redfish-archives/MANIFEST.json).
+That closes the earlier B300 preview/sample gap, not B300 BIOS write,
+activation, performance or complete-model certification. The independent
+B200 activation trial below retains its own scope.
 
 See [developer guide](../../../../../DEVELOPMENT.en.md) and [中文指南](../../../../../DEVELOPMENT.md) for per-model base/opt policy
 and SPEC CPU reference requirements. No BIOS apply or reboot was performed for HGX002; see the HGX125 trial below.

@@ -84,18 +84,18 @@ PowerShelf pwr01 192.0.2.51
 要改采样项，编辑各自脚本的 `CHECKS` 段。自定义 `--checks` 按表头顺序输出五行，缺值填 `NA`。
 ### 迁移旧清单
 
-先私密备份。将 bmc_user 改为 bmc_username，generation 改为 gpu。带角色前缀的 BMC 凭据移入对应组的变量区，使用 bmc_username 和 bmc_password。各组显式配置 ipmi_bmc_username 和 ipmi_bmc_password，仅在账号共用时复用凭据。NVL 使用整柜厂商并按组指定 role，移除冲突的行内覆盖。替换前使用 ./nodelist -i candidate.ini --long 逐条核对原主机名、角色和地址。
+先私密备份。将 bmc_user 改为 bmc_username，generation 改为 gpu。带角色前缀的 BMC 凭据移入对应组的变量区，使用 bmc_username 和 bmc_password。计算节点组显式配置 ipmi_bmc_username 和 ipmi_bmc_password，仅在账号共用时复用凭据；NVSwitch 和电源架可省略整对 IPMI 字段。NVL 使用整柜厂商并按组指定 role，移除冲突的行内覆盖。替换前使用 ./nodelist -i candidate.ini --long 逐条核对原主机名、角色和地址。
 
 ## 命令
 
-命令名 = 前缀 + 对象，与旧脚本一致：`node` = compute tray，`nvsw` = NVSwitch，
+传感器和角色状态命令名 = 前缀 + 对象：`node` = compute tray，`nvsw` = NVSwitch，
 `ps` = power shelf。GBXX 三个前缀都要；BXX 只用 `node*`。
 
 计算节点 `nodefan` 默认每节点一行列出转速。接入时按机型固定 `nodefan` 显示单位。默认 RPM，确认仅提供 PWM 或百分比的机型声明 `fan_display_unit = "%"`。RPM 缺失时显示 NA 或明确报错，即使仍有 PWM 也不切换单位。禁止把 PWM 或百分比换算成 RPM。`nodefan NODE --details` 按编号、名称、数值、单位、健康状态列出全部通道（含 PWM）。保留零转速和缺失值的区别。健康检查、汇总和 JSON 保留全部通道。`check` 逐风扇显示健康状态，配合 `--errors-only` 可只看异常。`auto` 和 `max` 由 OEM 适配器处理，Netweb 的 `low` 和 `opt` 分别固定为 50% 和 80% PWM。用各工具的 `--help` 查看动作含义，通用参数见下文。
 
 `nodemon` 所有计算节点的 CSV 统一输出 TIMESTAMP,NODE,MODEL,INLET_C,POWER_W,GPU_W,FAN_MIN,FAN_MAX，单位为 °C、W、RPM。SMC B300 已读取总 GPU 功耗；B200 暂为 NA。所有厂商的 CSV 读数均四舍五入到整数。所有监控读数无有效值时均显示 NA，不单独打印缺值提示。混合批次使用同一表头。逐路供电请用 nodepsu。支持 --count、--interval 和 --json。
 
-Lenovo GB300 的 `PSU_79_W` 和 `PSU_84_W` 是 BMC 的 HSC0 和 HSC1 功耗读数。整机瞬时功耗缺测时，`POWER_NODE_W` 使用 BMC 报告的机箱平均功耗，JSON 会标记 `aggregation: average`。
+Lenovo GB300 历史传感器记录中的 `PSU_79_W` 和 `PSU_84_W` 是 BMC 的 HSC0 和 HSC1 功耗读数。整机瞬时功耗缺测时，`POWER_NODE_W` 使用 BMC 报告的机箱平均功耗，JSON 会标记 `aggregation: average`。
 
 ```bash
 ./nodemon 'HGX[390,474]'
@@ -291,17 +291,17 @@ reachable=$(./nodeping --long cp[01-18] \
 建议填写可选字段 `gpu`，例如 `b300`、`l20`、`rtx` 或自定义名称。`platform` 单独决定架构。按 `oem + platform + gpu` 匹配登记的实现，未匹配时走该架构的通用路径。Dell XE9780 使用 `oem=dell`、`platform=hgx`、`gpu=b300`。导入时可传 `--gpu b300`。不要在清单中填写 `system_model`、`generation` 或 `product_vendor`。
 
 
-即使两套凭据相同也要显式填写四项。旧文件将 `bmc_user` 改为 `bmc_username`，去掉 `generation` 和 `product_vendor`，NVL 保留 `platform=nvl`，`oem` 填整机厂商，明确填写 `role`。GB300 建议填 `gpu=gb300`。请先生成独立文件，校验后再切换。
+计算节点须显式填写 Redfish 与 IPMI 两套凭据，即使相同；NVSwitch 和电源架可省略整对 IPMI 字段，填写时须成对。NVOS/OS SSH 使用独立的 `os_user`、`os_password`。旧文件将 `bmc_user` 改为 `bmc_username`，`generation` 改为 `gpu`，删除 `system_model`、`model`、`product_vendor`；NVL 保留 `platform=nvl`、整机厂商 `oem` 和明确的 `role`。请先备份并校验独立候选文件，再切换。下面是计算节点组凭据示例。
 
 ```ini
-[all:vars]
+[compute:vars]
 bmc_username=root
 bmc_password=CHANGE_ME
 ipmi_bmc_username=root
 ipmi_bmc_password=CHANGE_ME
 ```
 
-`system_id` 定位电源控制系统，`manager_id` 定位日志管理器，`chassis_id` 限定机箱和传感器查询。
+`system_id` 定位电源控制系统，`manager_id` 定位日志管理器，`chassis_id` 限定机箱和传感器查询；电源架的 `nodefru` 也优先读取显式选定机箱的序列号。
 固件库存仍按 BMC 列出。未适配的机型尝试 Redfish 只读发现，写操作需要已验证的适配器。
 
 `[nodehealth:defaults]` 设置运行默认值：`jobs`、`timeout`（单请求）、
@@ -353,8 +353,7 @@ SMC NVL 不支持此配置。先预览，再按需暂存；不会自动重启。
 
 Aivres/KAYTUS HGX 也提供 `nodebios NODE opt --dry-run` 和 `nodebios NODE opt`。
 Intel 候选关闭 SNC、VMX 及硬件预取；AMD 设置 NPS1、关闭 SVM 和 L3 NUMA 拆分。
-目标是每插槽一个 NUMA 域。所有目标须注册表确认可写及允许值，暂存后逐项回读，不自动重启。
-已检查的 KR9288 / BMC 2.03.ef 缺少属性注册表，当前拒绝自动 opt；手动 `--set` 保留。
+目标是每插槽一个 NUMA 域，并关闭 SNC 和 CPU 虚拟化。KR9288-X3、BIOS 04.00.07、BMC 2.03.ef/2.03.ee 的七项目标已通过真机只读预览。固件未提供完整 BIOS 选项说明时，使用已有同固件证据确认的字段映射逐项校验；不支持或编码未确认的可选项单独排除，不阻断其余已支持项。LLC Dead Line Alloc、Stale AtoS 和未确认的 EPB 不写入。手动 `--set` 独立保留，暂存逐项回读，不自动重启。预览不代表 BIOS 写入、生效或性能已验证，详见[开发指南](DEVELOPMENT.md#aivres--kaytus-bios-opt)。
 SPEC 来源和未验收范围见 [参考说明](hardware/aivres/hgx/kr9288-x3/bios-profiles/README.md)。
 
 ### 按网卡设置网络启动优先级
