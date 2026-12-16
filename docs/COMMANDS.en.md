@@ -86,6 +86,10 @@ or supply a separate Bash check file with `--checks`.
 then fan direction, fan readings, and PSU status. Rows are printed as the hosts finish.
 Missing values are `NA`. SSH failures go to stderr and the host still gets a CSV row.
 Edit the `CHECKS` section or use `--checks` with five output lines in column order, using `NA` for missing readings.
+### Migrating an existing inventory
+
+Keep a private backup. Rename bmc_user to bmc_username and generation to gpu. Move role-prefixed BMC credentials into group variables as bmc_username and bmc_password. Set ipmi_bmc_username and ipmi_bmc_password explicitly. Reuse credentials only when shared. For NVL, use the rack OEM and set each group's role. Remove conflicting inline overrides. Compare ./nodelist -i candidate.ini --long with the original names, roles and addresses before replacing the file.
+
 ## Commands
 
 The prefix names the node role and the suffix names the subject, exactly like
@@ -140,7 +144,7 @@ pseventlog   <noderange> [status|clear]
 psinventory  <noderange>
 
 # boot (compute only)
-nodeboot      <noderange> [pxe|disk|bios|cdrom]
+nodeboot      <noderange> {pxe|disk|bios|cdrom}
 nodebootorder <noderange>
 nodenetboot   <noderange> [list|status|prefer|pxe]
 nodemacs      <noderange>
@@ -218,7 +222,7 @@ subject). The NVIDIA GBXX adapter matches the legacy scripts
 verbatim and each ODM overrides its own endpoints (falling back to the base
 class when an endpoint is absent):
 
-* **boot** — `nodeboot` defaults to IPMI for the next boot (PXE by default). Use `--backend redfish` for a Redfish `Once` override. Writes to a configured `system_id` or a shared BMC require Redfish. The command reports failures for the selected backend. On Supermicro B300, `bios` sets and verifies a one-time UEFI override.
+* **boot** — `nodeboot` defaults to IPMI for the next boot and requires an explicit action. Use `--backend redfish` for a Redfish `Once` override. Writes to a configured `system_id` or a shared BMC require Redfish. The command reports failures for the selected backend. On Supermicro B300, `bios` sets and verifies a one-time UEFI override.
 * **bootorder** — `nodebootorder`: reads `BootOptions` and
   `Systems/<id>`'s `Boot/BootOrder`, printing `Id`/`DisplayName`/
   `UefiDevicePath` per entry.

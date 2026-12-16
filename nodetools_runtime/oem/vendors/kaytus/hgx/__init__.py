@@ -68,7 +68,7 @@ class KaytusKr9288(AivresRedfish):
 
     def boot(self, device, action):
         boot_target = {"pxe": "Pxe", "disk": "Hdd", "bios": "BiosSetup", "cdrom": "Cd"}
-        target = boot_target.get(action or "pxe")
+        target = boot_target.get(action)
         if not target:
             raise CapUnsupported("no verified KR9288 boot target {!r}".format(action))
         boot = common.resource(device, self.system_path, required=True).get("Boot") or {}

@@ -167,7 +167,7 @@ class Oem:
 
     # -- boot device (nodeboot) -----------------------------------------
     def boot(self, device, action):
-        action = (action or "pxe").strip().lower() or "pxe"
+        action = (action or "").strip().lower()
         if action not in boot.TARGETS:
             raise CapUnsupported("unsupported boot device {!r}".format(action))
 

@@ -65,13 +65,13 @@ def test_ipmi_failure_uses_only_a_redfish_once_override(action, target):
 
 def test_ipmi_success_never_uses_redfish():
     device, calls = make_device(ipmi_output="")
-    assert "via IPMI" in boot.collect(device, None, None)[0]
+    assert "via IPMI" in boot.collect(device, "pxe", None)[0]
     assert calls == [("ipmi", ("chassis", "bootdev", "pxe"))]
 
 
 def test_scoped_system_skips_unscoped_ipmi():
     device, calls = make_device(system_id="Tray1", ambiguous=True)
-    assert "via Redfish: Pxe" in boot.collect(device, None, None)[0]
+    assert "via Redfish: Pxe" in boot.collect(device, "pxe", None)[0]
     assert [call[0] for call in calls] == ["get", "patch"]
 
 

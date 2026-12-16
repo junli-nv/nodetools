@@ -182,8 +182,8 @@ class Runner(_BatchRunner):
                 adapter = oem.hgx_read_adapter(model.Device(host))
                 product = getattr(adapter, "product_name", product)
             result["model"] = str(product or "").strip() or None
-            if not result["model"] and host.get("generation"):
-                result["model"] = " ".join(filter(None, (host.get("oem"), host.get("generation")))).upper()
+            if not result["model"] and host.get("gpu"):
+                result["model"] = " ".join(filter(None, (host.get("oem"), host.get("gpu")))).upper()
         return result
 
     def _control(self, device, module):

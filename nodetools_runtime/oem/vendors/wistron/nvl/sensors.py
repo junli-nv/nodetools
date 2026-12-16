@@ -1,10 +1,10 @@
-def _thermal_metrics(chassis, sources, nullable=()):
+def _thermal_metrics(chassis, sources):
     return {
         "path": f"/redfish/v1/Chassis/{chassis}/ThermalSubsystem/ThermalMetrics",
         "kind": "TemperatureReadingsCelsius",
         "readings": {
             ident: {"unit": "Cel", "source": f"/redfish/v1/Chassis/{owner}/Sensors/{ident}",
-                    "nullable": ident in nullable}
+                    "check_absence": owner.startswith("StorageBackplane_") and "_SSD_" in ident}
             for owner, ident in sources
         },
     }
@@ -39,7 +39,7 @@ WISTRON_GB300_TEMP = {"temp": [
         ('IO_Board_1', 'IO_Board_1_CX8_1_Temp_0'),
         ('Riser_Slot1_BlueField_3_Card', 'BF3_Slot_1_NIC_Temp_0'),
         ('Chassis_0', 'Chassis_0_Front_IO_Temp_0'),
-    ), ('StorageBackplane_0_SSD_1_Temp_0', 'StorageBackplane_0_SSD_3_Temp_0', 'StorageBackplane_1_SSD_1_Temp_0', 'StorageBackplane_1_SSD_3_Temp_0')),
+    )),
     _thermal_metrics('PDB_0', (
         ('PDB_0', 'PDB_0_Inlet_Temp_0'),
         ('PDB_0', 'PDB_0_HSC_0_Temp_0'),

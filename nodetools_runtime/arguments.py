@@ -82,7 +82,7 @@ _COMMAND_HELP = {
     "inventory": "List installed firmware versions. Select --details for hardware identity or --tasks for Redfish task status.",
     "boot": """Set the next boot device. Reboot separately.
   The generic path tries IPMI first, then Redfish Once when supported.
-  pxe      Boot from the network (default if ACTION is omitted).
+  pxe      Boot from the network. ACTION is required.
   disk     Boot from local storage.
   bios     Enter firmware setup (verified one-time UEFI on Supermicro B300).
   cdrom    Boot from an optical or virtual-media device, where supported.""",

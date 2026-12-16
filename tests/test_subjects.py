@@ -308,11 +308,12 @@ def test_boot_compute_runs_chassis_bootdev():
     assert ("run", "chassis", "bootdev", "pxe") in ipmi.calls
 
 
-def test_boot_compute_defaults_to_pxe():
+def test_boot_compute_missing_action_never_writes():
+    from nodetools_runtime.errors import CapUnsupported
     ipmi = FakeIpmi()
-    ipmi._sel = "ok"
-    boot.collect(_device(ipmi=ipmi), None, None)
-    assert ("run", "chassis", "bootdev", "pxe") in ipmi.calls
+    with pytest.raises(CapUnsupported):
+        boot.collect(_device(ipmi=ipmi), None, None)
+    assert not ipmi.calls
 
 
 def test_boot_compute_cdrom():

@@ -82,6 +82,10 @@ PowerShelf pwr01 192.0.2.51
 `ibswmon` 和 `spxswmon` 默认采一次 CSV，按各自机型显示两路温度、风扇方向、风扇和 PSU 状态。
 每台采集完成后立即输出。缺值为 `NA`。SSH 错误写到 stderr，CSV 仍保留该节点。
 要改采样项，编辑各自脚本的 `CHECKS` 段。自定义 `--checks` 按表头顺序输出五行，缺值填 `NA`。
+### 迁移旧清单
+
+先私密备份。将 bmc_user 改为 bmc_username，generation 改为 gpu。带角色前缀的 BMC 凭据移入对应组的变量区，使用 bmc_username 和 bmc_password。各组显式配置 ipmi_bmc_username 和 ipmi_bmc_password，仅在账号共用时复用凭据。NVL 使用整柜厂商并按组指定 role，移除冲突的行内覆盖。替换前使用 ./nodelist -i candidate.ini --long 逐条核对原主机名、角色和地址。
+
 ## 命令
 
 命令名 = 前缀 + 对象，与旧脚本一致：`node` = compute tray，`nvsw` = NVSwitch，
@@ -135,7 +139,7 @@ pseventlog   <noderange> [status|clear]
 psinventory  <noderange>
 
 # 启动（仅 compute）
-nodeboot      <noderange> [pxe|disk|bios|cdrom]
+nodeboot      <noderange> {pxe|disk|bios|cdrom}
 nodebootorder <noderange>
 nodenetboot   <noderange> [list|status|prefer|pxe]
 nodemacs      <noderange>
@@ -202,7 +206,7 @@ NVSwitch 的 `nvswpsu` 和 `nvswtemp` 通过 SSH 从 NVOS 读取。在 inventory
 这组只对 **compute tray** 有意义（`nvsw*`/`ps*` 无此对象）。NVIDIA GBXX 专用实现
 与旧脚本逐字对齐，各 ODM 覆盖各自的端点（端点缺失时回退基类）：
 
-* **boot** — `nodeboot` 默认用 IPMI 设置下次启动设备（默认 PXE），加 `--backend redfish` 则使用 Redfish `Once`。为节点指定 `system_id` 或多个节点共用 BMC 时，写操作需用 Redfish。两种后端各自报告失败。Supermicro B300 的 `bios` 会写入并核实单次 UEFI 启动覆盖。
+* **boot** — `nodeboot` 默认用 IPMI 设置下次启动设备，必须显式指定启动动作，加 `--backend redfish` 则使用 Redfish `Once`。为节点指定 `system_id` 或多个节点共用 BMC 时，写操作需用 Redfish。两种后端各自报告失败。Supermicro B300 的 `bios` 会写入并核实单次 UEFI 启动覆盖。
 * **bootorder** — `nodebootorder`：读 `BootOptions` 与 `Systems/<id>` 的
   `Boot/BootOrder`，逐项打印 `Id`/`DisplayName`/`UefiDevicePath`。
 * **netboot** — `nodenetboot`：默认和 `status` 只读列出 PXE 项。`prefer` 按网卡特征设置持久优先级。KAYTUS KR9288 的 `status` 同时显示当前和待生效的 PXE 顺序。

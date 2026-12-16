@@ -187,3 +187,33 @@ def test_firmware_paged_collection_returns_all_components_and_rejects_repeat():
     pages[query + "&$skip=1"]["Members"] = [first]
     with pytest.raises(TransportError, match="repeated collection member"):
         read()
+
+
+def test_multi_system_fru_identifies_each_resource(monkeypatch):
+    rows = [("/redfish/v1/Systems/" + key, {"Model": "Board", "SerialNumber": serial})
+            for key, serial in (("system", "A"), ("HGX_Baseboard_0", "B"))]
+    monkeypatch.setattr(management.firmware, "read_collection", lambda *_: iter(rows))
+    assert list(management.fru(SimpleNamespace())) == [
+        "System Board [system] serial=A", "System Board [HGX_Baseboard_0] serial=B"]
+
+
+@pytest.mark.parametrize("backend", [None, "ipmi", "redfish"])
+def test_boot_needs_explicit_action(backend):
+    from nodetools_runtime.subjects import boot
+    from nodetools_runtime.errors import CapUnsupported
+    with pytest.raises(CapUnsupported):
+        boot.collect(SimpleNamespace(), None, SimpleNamespace(backend=backend))
+
+
+def test_nodeboot_rejects_omission_before_inventory(tmp_path):
+    import subprocess
+    p = subprocess.run(["./nodeboot", "unused", "-i", str(tmp_path / "missing.ini")],
+                       text=True, capture_output=True)
+    assert p.returncode != 0 and "requires an explicit action" in p.stderr
+
+
+def test_monitor_uses_inventory_gpu_for_nvl():
+    from nodetools_runtime.inventory import Host
+    from nodetools_runtime.runtime import Runner
+    host = Host("tray", variables=dict(role="compute", oem="wistron", platform="nvl", gpu="gb300"))
+    assert Runner("monitor", None)._result(host)["model"] == "WISTRON GB300"

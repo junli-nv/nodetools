@@ -88,7 +88,7 @@ MESSAGES = {
     "status   Read the default logs.": "status   查看默认日志。",
     "clear    Erase the hardware event log entries, where supported.": "clear    在支持的机型上清除硬件事件日志。",
     "The generic path tries IPMI first, then Redfish Once when supported.": "通用路径先试 IPMI，失败时尝试支持的 Redfish Once。",
-    "pxe      Boot from the network (default if ACTION is omitted).": "pxe      网络启动（省略 ACTION 时的默认项）。",
+    "pxe      Boot from the network. ACTION is required.": "pxe      网络启动。必须指定启动动作。",
     "disk     Boot from local storage.": "disk     从本地存储启动。",
     "bios     Enter firmware setup (verified one-time UEFI on Supermicro B300).": "bios     进入固件设置。Supermicro B300 会核实单次 UEFI 启动覆盖。",
     "cdrom    Boot from an optical or virtual-media device, where supported.": "cdrom    在支持的设备上从光驱或虚拟介质启动。",

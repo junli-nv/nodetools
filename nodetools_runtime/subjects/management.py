@@ -173,11 +173,14 @@ def fru(device):
                         data.get("Model") or path.rsplit("/", 1)[-1], data["SerialNumber"])
                     return
     have_system = False
-    for path, data in firmware.read_collection(device, "Systems"):
+    systems = list(firmware.read_collection(device, "Systems"))
+    for path, data in systems:
         serial = data.get("SerialNumber")
         if serial:
             have_system = True
             name = data.get("Model") or path.rsplit("/", 1)[-1]
+            if len(systems) > 1 and data.get("Model"):
+                name = "{} [{}]".format(name, path.rstrip("/").rsplit("/", 1)[-1])
             yield "System {} serial={}".format(name, serial)
     if have_system:
         return

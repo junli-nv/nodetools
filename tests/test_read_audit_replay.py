@@ -249,3 +249,27 @@ def verify_rendered_sensors(monkeypatch):
         return result
 
     monkeypatch.setattr(read_audit, "_invoke", checked)
+
+
+def test_wistron_absent_ssd_temperature(offline):
+    from nodetools_runtime.caps import fixed
+    from nodetools_runtime.oem.vendors.wistron.nvl.sensors import WISTRON_GB300_TEMP
+
+    folder = ROOT / "wistron/nvl/gb300/compute_tray/read-exceptions"
+    data = redfish_snapshot.load(folder / "ssd-absent.redfish.json.gz")
+    extra = redfish_snapshot.load(folder / "individual-temp.redfish.json.gz")
+    for uri, response in extra["resources"].items():
+        if "_SSD_" in uri:
+            data["resources"].setdefault(uri, response)
+    device = SimpleNamespace(vars={}, odm=SimpleNamespace(direct_read_sets=WISTRON_GB300_TEMP),
+                             redfish=redfish_snapshot.Replay(data))
+    rows = fixed.collect(device, "temp")
+    assert len(rows) == 57 and not fixed.completeness_error(device, "temp", rows)
+    absent = [r for r in rows if r.get("state") == "Absent"]
+    assert len(absent) == 6 and all(not r["available"] for r in absent)
+    assert len(device.redfish.requests) == 16
+    data["resources"][absent[0]["source"]]["body"]["Status"]["State"] = "Enabled"
+    device.redfish = redfish_snapshot.Replay(data)
+    assert not fixed.collect(device, "temp")
+    absent[0].pop("state")
+    assert fixed.completeness_error(device, "temp", rows)

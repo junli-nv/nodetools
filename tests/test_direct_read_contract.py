@@ -149,7 +149,7 @@ def test_certified_read_uses_exact_runtime_request_contract(record, monkeypatch)
         "wistron_gb300_inlet": 1, "wistron_gb300_monitor": 4,
         "delta_gb300_fan": 1, "delta_gb300_psu": 13, "wistron_gb300_macs": 1,
         "nvidia_n5500_1961_psu": 1, "nvidia_n5500_1961_temp": 1,
-        "wistron_gb300_inventory": 45, "wistron_gb300_temp": 10, "wistron_gb300_eventlog": 1,
+        "wistron_gb300_inventory": 45, "wistron_gb300_temp": 14, "wistron_gb300_eventlog": 1,
         "delta_gb300_temp": 1, "delta_gb300_power": 1,
         "delta_gb300_eventlog": 3, "delta_gb300_inventory": 1,
     }

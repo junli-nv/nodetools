@@ -587,6 +587,10 @@ def _cmd_info(args):
     action = (
         getattr(args, "action", None) or getattr(args, "action_opt", None) or ""
     ).strip().lower()
+    if subject == "boot":
+        from .subjects.boot import TARGETS
+        if action not in TARGETS:
+            raise NodetoolsError("nodeboot requires an explicit action: pxe, disk, bios or cdrom")
     json_power = command == "nodepower" and args.format == "json"
     if json_power and action not in _READ_WORDS:
         raise NodetoolsError("--json is available for nodepower status only")

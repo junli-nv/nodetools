@@ -1647,6 +1647,10 @@
       "capability": "temp",
       "direct_requests": [
         "/redfish/v1/Chassis/Chassis_0/ThermalSubsystem/ThermalMetrics",
+        "/redfish/v1/Chassis/StorageBackplane_0/Sensors/StorageBackplane_0_SSD_1_Temp_0",
+        "/redfish/v1/Chassis/StorageBackplane_0/Sensors/StorageBackplane_0_SSD_3_Temp_0",
+        "/redfish/v1/Chassis/StorageBackplane_1/Sensors/StorageBackplane_1_SSD_1_Temp_0",
+        "/redfish/v1/Chassis/StorageBackplane_1/Sensors/StorageBackplane_1_SSD_3_Temp_0",
         "/redfish/v1/Chassis/PDB_0/ThermalSubsystem/ThermalMetrics",
         "/redfish/v1/Chassis/HGX_BMC_0/ThermalSubsystem/ThermalMetrics",
         "/redfish/v1/Chassis/HGX_CPU_0/ThermalSubsystem/ThermalMetrics",
@@ -1657,13 +1661,13 @@
         "/redfish/v1/Chassis/HGX_GPU_2/ThermalSubsystem/ThermalMetrics",
         "/redfish/v1/Chassis/HGX_GPU_3/ThermalSubsystem/ThermalMetrics"
       ],
-      "request_count": 10,
+      "request_count": 14,
       "expected_rows": 57,
-      "interpretation": "57 temperatures, including four explicitly unavailable SSD positions",
+      "interpretation": "57 temperatures. Confirm each null SSD reading via its sensor state. This sample has four absent SSDs.",
       "fallback": "Retry only the same known endpoint once on timeout.",
       "fixture": "nvl_gb300_wistron_0105260305",
       "test": "tests/test_direct_read_contract.py",
-      "live_validation": "2026-11-28: configured default readback on the GB300 NVL rack",
+      "live_validation": "2026-12-16: 18 Wistron GB300 compute trays, four or six absent SSD sensors per tray.",
       "unverified_scope": [
         "remaining commands",
         "writes",

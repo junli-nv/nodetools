@@ -1916,5 +1916,153 @@
         "@odata.id": "/redfish/v1/Chassis/HGX_ProcessorModule_1"
       }
     ]
+  },
+  "/redfish/v1/Chassis/StorageBackplane_0/Sensors/StorageBackplane_0_SSD_1_Temp_0": {
+    "@odata.id": "/redfish/v1/Chassis/StorageBackplane_0/Sensors/StorageBackplane_0_SSD_1_Temp_0",
+    "@odata.type": "#Sensor.v1_10_1.Sensor",
+    "Enabled": true,
+    "Id": "StorageBackplane_0_SSD_1_Temp_0",
+    "Name": "StorageBackplane 0 SSD 1 Temp 0",
+    "Reading": null,
+    "ReadingRangeMax": 127.0,
+    "ReadingRangeMin": 0.0,
+    "ReadingType": "Temperature",
+    "ReadingUnits": "Cel",
+    "RelatedItem": [
+      {
+        "@odata.id": "/redfish/v1/Chassis/StorageBackplane_0"
+      }
+    ],
+    "Status": {
+      "Conditions": [],
+      "Health": "Critical",
+      "HealthRollup": "OK",
+      "State": "Absent"
+    },
+    "Thresholds": {
+      "LowerCaution": {
+        "Reading": 5.0
+      },
+      "UpperCaution": {
+        "Reading": 80.0
+      },
+      "UpperCritical": {
+        "Reading": 83.0
+      },
+      "UpperFatal": {
+        "Reading": 85.0
+      }
+    }
+  },
+  "/redfish/v1/Chassis/StorageBackplane_0/Sensors/StorageBackplane_0_SSD_3_Temp_0": {
+    "@odata.id": "/redfish/v1/Chassis/StorageBackplane_0/Sensors/StorageBackplane_0_SSD_3_Temp_0",
+    "@odata.type": "#Sensor.v1_10_1.Sensor",
+    "Enabled": true,
+    "Id": "StorageBackplane_0_SSD_3_Temp_0",
+    "Name": "StorageBackplane 0 SSD 3 Temp 0",
+    "Reading": null,
+    "ReadingRangeMax": 127.0,
+    "ReadingRangeMin": 0.0,
+    "ReadingType": "Temperature",
+    "ReadingUnits": "Cel",
+    "RelatedItem": [
+      {
+        "@odata.id": "/redfish/v1/Chassis/StorageBackplane_0"
+      }
+    ],
+    "Status": {
+      "Conditions": [],
+      "Health": "Critical",
+      "HealthRollup": "OK",
+      "State": "Absent"
+    },
+    "Thresholds": {
+      "LowerCaution": {
+        "Reading": 5.0
+      },
+      "UpperCaution": {
+        "Reading": 80.0
+      },
+      "UpperCritical": {
+        "Reading": 83.0
+      },
+      "UpperFatal": {
+        "Reading": 85.0
+      }
+    }
+  },
+  "/redfish/v1/Chassis/StorageBackplane_1/Sensors/StorageBackplane_1_SSD_1_Temp_0": {
+    "@odata.id": "/redfish/v1/Chassis/StorageBackplane_1/Sensors/StorageBackplane_1_SSD_1_Temp_0",
+    "@odata.type": "#Sensor.v1_10_1.Sensor",
+    "Enabled": true,
+    "Id": "StorageBackplane_1_SSD_1_Temp_0",
+    "Name": "StorageBackplane 1 SSD 1 Temp 0",
+    "Reading": null,
+    "ReadingRangeMax": 127.0,
+    "ReadingRangeMin": 0.0,
+    "ReadingType": "Temperature",
+    "ReadingUnits": "Cel",
+    "RelatedItem": [
+      {
+        "@odata.id": "/redfish/v1/Chassis/StorageBackplane_1"
+      }
+    ],
+    "Status": {
+      "Conditions": [],
+      "Health": "Critical",
+      "HealthRollup": "OK",
+      "State": "Absent"
+    },
+    "Thresholds": {
+      "LowerCaution": {
+        "Reading": 5.0
+      },
+      "UpperCaution": {
+        "Reading": 80.0
+      },
+      "UpperCritical": {
+        "Reading": 83.0
+      },
+      "UpperFatal": {
+        "Reading": 85.0
+      }
+    }
+  },
+  "/redfish/v1/Chassis/StorageBackplane_1/Sensors/StorageBackplane_1_SSD_3_Temp_0": {
+    "@odata.id": "/redfish/v1/Chassis/StorageBackplane_1/Sensors/StorageBackplane_1_SSD_3_Temp_0",
+    "@odata.type": "#Sensor.v1_10_1.Sensor",
+    "Enabled": true,
+    "Id": "StorageBackplane_1_SSD_3_Temp_0",
+    "Name": "StorageBackplane 1 SSD 3 Temp 0",
+    "Reading": null,
+    "ReadingRangeMax": 127.0,
+    "ReadingRangeMin": 0.0,
+    "ReadingType": "Temperature",
+    "ReadingUnits": "Cel",
+    "RelatedItem": [
+      {
+        "@odata.id": "/redfish/v1/Chassis/StorageBackplane_1"
+      }
+    ],
+    "Status": {
+      "Conditions": [],
+      "Health": "Critical",
+      "HealthRollup": "OK",
+      "State": "Absent"
+    },
+    "Thresholds": {
+      "LowerCaution": {
+        "Reading": 5.0
+      },
+      "UpperCaution": {
+        "Reading": 80.0
+      },
+      "UpperCritical": {
+        "Reading": 83.0
+      },
+      "UpperFatal": {
+        "Reading": 85.0
+      }
+    }
   }
 }

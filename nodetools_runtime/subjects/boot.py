@@ -11,11 +11,11 @@ SYSTEMS = common.SYSTEMS
 
 def collect(device, action, options):
     backend = getattr(options, "backend", None)
-    if backend is None:
-        return device.odm.boot(device, action)
-    action = (action or "pxe").strip().lower() or "pxe"
+    action = (action or "").strip().lower()
     if action not in TARGETS:
         raise CapUnsupported(f"unsupported boot device {action!r}")
+    if backend is None:
+        return device.odm.boot(device, action)
     setup_mode = getattr(device.odm, "bios_setup_boot_mode", None) if action == "bios" else None
     mode = setup_mode(device) if setup_mode else None
     if backend == "ipmi":

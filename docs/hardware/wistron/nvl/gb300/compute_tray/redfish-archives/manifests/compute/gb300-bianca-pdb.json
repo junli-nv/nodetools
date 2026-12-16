@@ -20,7 +20,7 @@
         "stop_reason": "time budget",
         "transport_errors": 4
       },
-      "resource_count": 156,
+      "resource_count": 160,
       "verified_replays": [
         {
           "capability": "fan",
@@ -66,6 +66,10 @@
           "readings": 57,
           "exact_get_paths": [
             "/redfish/v1/Chassis/Chassis_0/ThermalSubsystem/ThermalMetrics",
+            "/redfish/v1/Chassis/StorageBackplane_0/Sensors/StorageBackplane_0_SSD_1_Temp_0",
+            "/redfish/v1/Chassis/StorageBackplane_0/Sensors/StorageBackplane_0_SSD_3_Temp_0",
+            "/redfish/v1/Chassis/StorageBackplane_1/Sensors/StorageBackplane_1_SSD_1_Temp_0",
+            "/redfish/v1/Chassis/StorageBackplane_1/Sensors/StorageBackplane_1_SSD_3_Temp_0",
             "/redfish/v1/Chassis/PDB_0/ThermalSubsystem/ThermalMetrics",
             "/redfish/v1/Chassis/HGX_BMC_0/ThermalSubsystem/ThermalMetrics",
             "/redfish/v1/Chassis/HGX_CPU_0/ThermalSubsystem/ThermalMetrics",
@@ -225,7 +229,11 @@
           "/redfish/v1/Systems/system?$select=Boot/BootOrder": 1797250822.8558607,
           "/redfish/v1/Systems?$expand=.": 1797251093.0782793,
           "/redfish/v1/UpdateService": 1797250854.6291852,
-          "/redfish/v1/UpdateService/FirmwareInventory?$expand=.": 1797250860.1931984
+          "/redfish/v1/UpdateService/FirmwareInventory?$expand=.": 1797250860.1931984,
+          "/redfish/v1/Chassis/StorageBackplane_0/Sensors/StorageBackplane_0_SSD_1_Temp_0": 1797251901.7684693,
+          "/redfish/v1/Chassis/StorageBackplane_0/Sensors/StorageBackplane_0_SSD_3_Temp_0": 1797251902.7497652,
+          "/redfish/v1/Chassis/StorageBackplane_1/Sensors/StorageBackplane_1_SSD_1_Temp_0": 1797251903.7237086,
+          "/redfish/v1/Chassis/StorageBackplane_1/Sensors/StorageBackplane_1_SSD_3_Temp_0": 1797251903.780653
         },
         "scope": "Read-only samples matched by model and firmware. Only listed paths refreshed. Other resources retain their original provenance."
       },

@@ -5,6 +5,17 @@ import math
 from . import common
 
 
+def _confirmed_absent(device, rule, ident):
+    path = rule["source"]
+    sensor = device.redfish.get(path)
+    return (isinstance(sensor, dict) and "error" not in sensor
+            and sensor.get("@odata.id") == path and sensor.get("Id") == ident
+            and sensor.get("ReadingUnits") == rule["unit"]
+            and "Reading" in sensor and sensor["Reading"] is None
+            and isinstance(sensor.get("Status"), dict)
+            and sensor["Status"].get("State") == "Absent")
+
+
 def collect(device, capability):
     specs = getattr(getattr(device, "odm", None), "direct_read_sets", {}).get(capability, ())
     selected = device.vars.get("temp_chassis_id") if capability == "temp" else None
@@ -43,7 +54,10 @@ def collect(device, capability):
             numeric = isinstance(raw, (int, float)) and not isinstance(raw, bool) and math.isfinite(raw)
             offline = (capability == "fan" and getattr(device, "role", None) == "compute"
                        and (item.get("Status") or {}).get("State") == "UnavailableOffline")
-            if offline:
+            absent = (kind == "TemperatureReadingsCelsius" and rule.get("check_absence")
+                      and source == rule["source"] and "Reading" in item and raw is None
+                      and ident not in found and _confirmed_absent(device, rule, ident))
+            if offline or absent:
                 raw = None
             elif not numeric and not (raw is None and rule.get("nullable")):
                 valid = False
@@ -63,6 +77,8 @@ def collect(device, capability):
                 ident, item.get("Name") or item.get("DeviceName") or ident,
                 raw, health, unit=rule["unit"], source=source or path, available=raw is not None,
             )
+            if absent:
+                found[ident]["state"] = "Absent"
             if offline:
                 found[ident]["state"] = "UnavailableOffline"
         if found.keys() != expected.keys():
@@ -127,7 +143,10 @@ def completeness_error(device, capability, rows):
         value = (row.get(getattr(adapter, "psu_reading_field", "input_watts"))
                  if capability == "psu" else row.get("value"))
         rule = rules.get(ident, {})
-        if (value is None or value == "NA") and rule.get("nullable") and row.get("available") is False:
+        if (value is None or value == "NA") and row.get("available") is False:
+            if rule.get("nullable") or (rule.get("check_absence") and row.get("state") == "Absent"):
+                continue
+            invalid.append(ident)
             continue
         try:
             numeric = not isinstance(value, bool) and math.isfinite(float(value))
