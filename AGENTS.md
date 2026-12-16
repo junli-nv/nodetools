@@ -246,6 +246,7 @@ explains extension methods; the [checklist](docs/NEW-MODEL-CHECKLIST.md) maps wo
 Do not duplicate standard clauses here. Preserve project execution requirements above.
 
 Keep `vendors/<vendor>/generic|hgx|nvl` and the agreed NVL model/three-role hierarchy.
+Use `generic/`, `hgx/` and `nvl/` packages with `__init__.py` entrypoints for the platforms each vendor supports; keep functional modules inside those packages.
 Complete powershelf adapters are independent per vendor/model; common layers contain
 interfaces and vendor-neutral workflows. Do not restore removed compatibility trees,
 fabricate module identities or infer component suppliers from compute vendors.

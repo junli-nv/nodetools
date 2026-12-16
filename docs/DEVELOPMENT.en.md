@@ -121,7 +121,7 @@ nodetools (launcher)
        └─ report.py      output formatting (sensor CSV/summary + info lines)
 ```
 
-AMI MegaRAC is a BMC firmware adapter at `oem/vendors/ami/hgx.py`, not a separate communication protocol. Do not create a separate `protocols` directory for it. Redfish, IPMI and SSH communication belongs in `transport/`. Selecting the AMI fallback does not identify the system vendor or certify additional models.
+AMI MegaRAC is a BMC firmware adapter at `oem/vendors/ami/hgx/__init__.py`, not a separate communication protocol. Do not create a separate `protocols` directory for it. Redfish, IPMI and SSH communication belongs in `transport/`. Selecting the AMI fallback does not identify the system vendor or certify additional models.
 
 Data flow of one invocation:
 
@@ -310,7 +310,7 @@ Follow [ARCH-01](BMC-ADAPTATION-STANDARD.en.md#ARCH-01), [LAYER-01](BMC-ADAPTATI
 The [refactoring record](REFACTOR-PLAN.md) documents the completed migration. Apply these principles to new and migrated code. Existing paths and inventory semantics remain valid during migration.
 
 - Share CLI handling, selection, concurrency, deadlines, output, credentials and protocol primitives. Keep endpoints, field interpretation, controls and restrictions in adapters. Allow local duplication. Extract stable behavior only where multiple implementations use it.
-- Organize HGX by vendor and function. Override or disable individual operations by model. Never fall back after an explicit denial. A GPU generation change alone does not require a new stack. Keep Dell RACADM installation notes, dependency checks and calls under dell/hgx/ and independent of NVL.
+- Use a `vendors/<vendor>/<platform>/` package with an `__init__.py` entrypoint for Generic, HGX and NVL. Each vendor maintains directories for its supported platforms. Keep simple implementations in the entrypoint and split additional functionality into modules within that package. Organize HGX functionality by vendor. Override or disable individual operations by model. Never fall back after an explicit denial. A GPU generation change alone does not require a new stack. Keep Dell RACADM installation notes, dependency checks and calls under dell/hgx/ and independent of NVL.
 - Organize NVL by system vendor, model and role, for example smc/nvl/gb300/powershelf.py. Maintain Compute Tray, NVSwitch and PowerShelf independently for GB200 and GB300. Resolve component suppliers inside the model. Never infer suppliers from generation alone.
 - Share behavior only when its semantics, failure handling and reasons for change are stable across vendors. When in doubt, keep it with the vendor and model. PowerShelf implementations may repeat across vendors or models so each can change independently.
 - Route Generic and HGX by vendor and platform with compute as the default role. Allow mixed models per group. Common operations need no server, CPU or GPU identity probe. Add no identity cache or bulk discovery command. Test the request sequence with an empty cache.

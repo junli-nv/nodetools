@@ -103,7 +103,7 @@ nodetools (入口)
        └─ report.py      输出格式化（传感器 CSV/汇总 + 信息逐行）
 ```
 
-AMI MegaRAC 是 BMC 固件方案适配，位于 `oem/vendors/ami/hgx.py`，不是独立通信协议，不另设 `protocols` 目录。Redfish、IPMI、SSH 的通信实现在 `transport/`。AMI 回退不代表已确认整机厂商，也不自动扩大机型支持范围。
+AMI MegaRAC 是 BMC 固件方案适配，位于 `oem/vendors/ami/hgx/__init__.py`，不是独立通信协议，不另设 `protocols` 目录。Redfish、IPMI、SSH 的通信实现在 `transport/`。AMI 回退不代表已确认整机厂商，也不自动扩大机型支持范围。
 
 一次调用的数据流：
 
@@ -281,7 +281,7 @@ eventlog 的 BMC/HMC 带 `[BMC]`/`[HMC]` 前缀），`report.render` 检测到�
 [架构整改记录](REFACTOR-PLAN.md)记录迁移状态。以下为新增和迁移代码的设计原则，现有路径与配置在迁移前继续有效。
 
 - 公共层负责命令、选择、并发、超时、输出、凭据和协议原语。厂商负责端点、字段解释、控制流程及限制。允许局部重复，只有稳定且实际共用的行为才上移。
-- HGX 在厂商目录下按功能组织。具体型号按需覆盖或禁用单项功能，显式禁用后不得回退。GPU 代际变化本身无需复制整套实现。Dell RACADM 的依赖检查、安装说明和调用归入 dell/hgx/，NVL 不依赖它。
+- Generic、HGX、NVL 统一使用 `vendors/<vendor>/<platform>/` 包目录，以 `__init__.py` 作为模块入口。各厂商按实际支持的平台建立目录。简单实现可保存在入口文件，功能增加时在同一目录内按职责拆分。HGX 按厂商和功能维护。具体型号按需覆盖或禁用单项功能，显式禁用后不得回退。GPU 代际变化本身无需复制整套实现。Dell RACADM 的依赖检查、安装说明和调用归入 dell/hgx/，NVL 不依赖它。
 - NVL 按整机厂商、机型、角色组织，如 smc/nvl/gb300/powershelf.py。GB200 和 GB300 分别维护 Compute Tray、NVSwitch 和 PowerShelf。组件供应商在机型内处理，禁止仅凭代际猜测。
 - 公共层只承载跨厂商稳定的行为。提取前要确认各实现的语义、失败处理和变更原因一致。无法确认时保留在各自的厂商和机型目录。不同 OEM 或同一 OEM 不同机型的 PowerShelf 可以重复实现，确保修改一款机型不会影响其他机型。
 - Generic 与 HGX 按厂商和平台直接选择实现，默认 compute。同组可以有多种型号。通用操作不预查服务器、CPU 或 GPU 身份，不新增身份缓存或批量发现命令。用空缓存的请求序列验证没有多余探测。

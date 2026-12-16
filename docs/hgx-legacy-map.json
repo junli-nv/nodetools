@@ -145,7 +145,7 @@
       "category": "command",
       "entrypoint": "nodebios NODE",
       "implementation": [
-        "nodetools_runtime/oem/vendors/ami/hgx.py"
+        "nodetools_runtime/oem/vendors/ami/hgx/__init__.py"
       ],
       "disposition": "Existing OEM read/control behavior retained; current output contract applies."
     },
@@ -155,7 +155,7 @@
       "category": "command",
       "entrypoint": "nodebootorder NODE",
       "implementation": [
-        "nodetools_runtime/oem/vendors/ami/hgx.py"
+        "nodetools_runtime/oem/vendors/ami/hgx/__init__.py"
       ],
       "disposition": "Existing OEM read/control behavior retained; current output contract applies."
     },
@@ -165,7 +165,7 @@
       "category": "command",
       "entrypoint": "nodeeventlog NODE",
       "implementation": [
-        "nodetools_runtime/oem/vendors/ami/hgx.py"
+        "nodetools_runtime/oem/vendors/ami/hgx/__init__.py"
       ],
       "disposition": "Existing OEM read/control behavior retained; current output contract applies."
     },
@@ -175,7 +175,7 @@
       "category": "command",
       "entrypoint": "nodefan NODE",
       "implementation": [
-        "nodetools_runtime/oem/vendors/ami/hgx.py",
+        "nodetools_runtime/oem/vendors/ami/hgx/__init__.py",
         "nodetools_runtime/caps/fan.py"
       ],
       "disposition": "OEM-owned control sequence; see independent legacy fan fixture and CLI regressions."
@@ -186,7 +186,7 @@
       "category": "command",
       "entrypoint": "nodefru NODE",
       "implementation": [
-        "nodetools_runtime/oem/vendors/ami/hgx.py",
+        "nodetools_runtime/oem/vendors/ami/hgx/__init__.py",
         "nodetools_runtime/subjects/management.py"
       ],
       "disposition": "Existing OEM read/control behavior retained; current output contract applies."
@@ -197,7 +197,7 @@
       "category": "command",
       "entrypoint": "nodeinventory NODE",
       "implementation": [
-        "nodetools_runtime/oem/vendors/ami/hgx.py",
+        "nodetools_runtime/oem/vendors/ami/hgx/__init__.py",
         "nodetools_runtime/subjects/inventory.py"
       ],
       "disposition": "Existing OEM read/control behavior retained; current output contract applies."
@@ -208,7 +208,7 @@
       "category": "command",
       "entrypoint": "nodemacs NODE",
       "implementation": [
-        "nodetools_runtime/oem/vendors/ami/hgx.py"
+        "nodetools_runtime/oem/vendors/ami/hgx/__init__.py"
       ],
       "disposition": "Existing OEM read/control behavior retained; current output contract applies."
     },
@@ -218,7 +218,7 @@
       "category": "command",
       "entrypoint": "nodemon NODE",
       "implementation": [
-        "nodetools_runtime/oem/vendors/ami/hgx.py",
+        "nodetools_runtime/oem/vendors/ami/hgx/__init__.py",
         "nodetools_runtime/caps/monitor.py"
       ],
       "disposition": "Existing OEM read/control behavior retained; current output contract applies."
@@ -229,7 +229,7 @@
       "category": "command",
       "entrypoint": "nodepsu NODE",
       "implementation": [
-        "nodetools_runtime/oem/vendors/ami/hgx.py",
+        "nodetools_runtime/oem/vendors/ami/hgx/__init__.py",
         "nodetools_runtime/caps/psu.py"
       ],
       "disposition": "Existing OEM read/control behavior retained; current output contract applies."
@@ -240,7 +240,7 @@
       "category": "command",
       "entrypoint": "nodebios NODE",
       "implementation": [
-        "nodetools_runtime/oem/vendors/byd/hgx.py"
+        "nodetools_runtime/oem/vendors/byd/hgx/__init__.py"
       ],
       "disposition": "Existing OEM read/control behavior retained; current output contract applies."
     },
@@ -250,7 +250,7 @@
       "category": "command",
       "entrypoint": "nodebootorder NODE",
       "implementation": [
-        "nodetools_runtime/oem/vendors/byd/hgx.py"
+        "nodetools_runtime/oem/vendors/byd/hgx/__init__.py"
       ],
       "disposition": "Existing OEM read/control behavior retained; current output contract applies."
     },
@@ -260,7 +260,7 @@
       "category": "command",
       "entrypoint": "nodeeventlog NODE",
       "implementation": [
-        "nodetools_runtime/oem/vendors/byd/hgx.py"
+        "nodetools_runtime/oem/vendors/byd/hgx/__init__.py"
       ],
       "disposition": "Existing OEM read/control behavior retained; current output contract applies."
     },
@@ -270,7 +270,7 @@
       "category": "command",
       "entrypoint": "nodefan NODE",
       "implementation": [
-        "nodetools_runtime/oem/vendors/byd/hgx.py",
+        "nodetools_runtime/oem/vendors/byd/hgx/__init__.py",
         "nodetools_runtime/caps/fan.py"
       ],
       "disposition": "OEM-owned control sequence; see independent legacy fan fixture and CLI regressions."
@@ -281,7 +281,7 @@
       "category": "command",
       "entrypoint": "nodefru NODE",
       "implementation": [
-        "nodetools_runtime/oem/vendors/byd/hgx.py",
+        "nodetools_runtime/oem/vendors/byd/hgx/__init__.py",
         "nodetools_runtime/subjects/management.py"
       ],
       "disposition": "Existing OEM read/control behavior retained; current output contract applies."
@@ -292,7 +292,7 @@
       "category": "command",
       "entrypoint": "nodeinventory NODE",
       "implementation": [
-        "nodetools_runtime/oem/vendors/byd/hgx.py",
+        "nodetools_runtime/oem/vendors/byd/hgx/__init__.py",
         "nodetools_runtime/subjects/inventory.py"
       ],
       "disposition": "Existing OEM read/control behavior retained; current output contract applies."
@@ -303,7 +303,7 @@
       "category": "command",
       "entrypoint": "nodemacs NODE",
       "implementation": [
-        "nodetools_runtime/oem/vendors/byd/hgx.py"
+        "nodetools_runtime/oem/vendors/byd/hgx/__init__.py"
       ],
       "disposition": "Existing OEM read/control behavior retained; current output contract applies."
     },
@@ -313,7 +313,7 @@
       "category": "command",
       "entrypoint": "nodemon NODE",
       "implementation": [
-        "nodetools_runtime/oem/vendors/byd/hgx.py",
+        "nodetools_runtime/oem/vendors/byd/hgx/__init__.py",
         "nodetools_runtime/caps/monitor.py"
       ],
       "disposition": "Existing OEM read/control behavior retained; current output contract applies."
@@ -778,7 +778,7 @@
       "category": "command",
       "entrypoint": "nodebios NODE",
       "implementation": [
-        "nodetools_runtime/oem/vendors/gigabyte/hgx.py"
+        "nodetools_runtime/oem/vendors/gigabyte/hgx/__init__.py"
       ],
       "disposition": "Existing OEM read/control behavior retained; current output contract applies."
     },
@@ -788,7 +788,7 @@
       "category": "command",
       "entrypoint": "nodebootorder NODE",
       "implementation": [
-        "nodetools_runtime/oem/vendors/gigabyte/hgx.py"
+        "nodetools_runtime/oem/vendors/gigabyte/hgx/__init__.py"
       ],
       "disposition": "Existing OEM read/control behavior retained; current output contract applies."
     },
@@ -798,7 +798,7 @@
       "category": "command",
       "entrypoint": "nodeeventlog NODE",
       "implementation": [
-        "nodetools_runtime/oem/vendors/gigabyte/hgx.py"
+        "nodetools_runtime/oem/vendors/gigabyte/hgx/__init__.py"
       ],
       "disposition": "Existing OEM read/control behavior retained; current output contract applies."
     },
@@ -808,7 +808,7 @@
       "category": "command",
       "entrypoint": "nodefan NODE",
       "implementation": [
-        "nodetools_runtime/oem/vendors/gigabyte/hgx.py",
+        "nodetools_runtime/oem/vendors/gigabyte/hgx/__init__.py",
         "nodetools_runtime/caps/fan.py"
       ],
       "disposition": "OEM-owned control sequence; see independent legacy fan fixture and CLI regressions."
@@ -819,7 +819,7 @@
       "category": "command",
       "entrypoint": "nodefru NODE",
       "implementation": [
-        "nodetools_runtime/oem/vendors/gigabyte/hgx.py",
+        "nodetools_runtime/oem/vendors/gigabyte/hgx/__init__.py",
         "nodetools_runtime/subjects/management.py"
       ],
       "disposition": "Existing OEM read/control behavior retained; current output contract applies."
@@ -830,7 +830,7 @@
       "category": "command",
       "entrypoint": "nodeinventory NODE",
       "implementation": [
-        "nodetools_runtime/oem/vendors/gigabyte/hgx.py",
+        "nodetools_runtime/oem/vendors/gigabyte/hgx/__init__.py",
         "nodetools_runtime/subjects/inventory.py"
       ],
       "disposition": "Existing OEM read/control behavior retained; current output contract applies."
@@ -841,7 +841,7 @@
       "category": "command",
       "entrypoint": "nodemacs NODE",
       "implementation": [
-        "nodetools_runtime/oem/vendors/gigabyte/hgx.py"
+        "nodetools_runtime/oem/vendors/gigabyte/hgx/__init__.py"
       ],
       "disposition": "Existing OEM read/control behavior retained; current output contract applies."
     },
@@ -851,7 +851,7 @@
       "category": "command",
       "entrypoint": "nodemon NODE",
       "implementation": [
-        "nodetools_runtime/oem/vendors/gigabyte/hgx.py",
+        "nodetools_runtime/oem/vendors/gigabyte/hgx/__init__.py",
         "nodetools_runtime/caps/monitor.py"
       ],
       "disposition": "Existing OEM read/control behavior retained; current output contract applies."
@@ -862,7 +862,7 @@
       "category": "command",
       "entrypoint": "nodepsu NODE",
       "implementation": [
-        "nodetools_runtime/oem/vendors/gigabyte/hgx.py",
+        "nodetools_runtime/oem/vendors/gigabyte/hgx/__init__.py",
         "nodetools_runtime/caps/psu.py"
       ],
       "disposition": "Existing OEM read/control behavior retained; current output contract applies."
@@ -1051,7 +1051,7 @@
       "category": "command",
       "entrypoint": "nodebios NODE",
       "implementation": [
-        "nodetools_runtime/oem/vendors/netweb/hgx.py"
+        "nodetools_runtime/oem/vendors/netweb/hgx/__init__.py"
       ],
       "disposition": "Existing OEM read/control behavior retained; current output contract applies."
     },
@@ -1061,7 +1061,7 @@
       "category": "command",
       "entrypoint": "nodebootorder NODE",
       "implementation": [
-        "nodetools_runtime/oem/vendors/netweb/hgx.py"
+        "nodetools_runtime/oem/vendors/netweb/hgx/__init__.py"
       ],
       "disposition": "Existing OEM read/control behavior retained; current output contract applies."
     },
@@ -1071,7 +1071,7 @@
       "category": "command",
       "entrypoint": "nodeeventlog NODE",
       "implementation": [
-        "nodetools_runtime/oem/vendors/netweb/hgx.py"
+        "nodetools_runtime/oem/vendors/netweb/hgx/__init__.py"
       ],
       "disposition": "Existing OEM read/control behavior retained; current output contract applies."
     },
@@ -1081,7 +1081,7 @@
       "category": "command",
       "entrypoint": "nodefan NODE",
       "implementation": [
-        "nodetools_runtime/oem/vendors/netweb/hgx.py",
+        "nodetools_runtime/oem/vendors/netweb/hgx/__init__.py",
         "nodetools_runtime/caps/fan.py"
       ],
       "disposition": "OEM-owned control sequence; see independent legacy fan fixture and CLI regressions."
@@ -1092,7 +1092,7 @@
       "category": "command",
       "entrypoint": "nodefru NODE",
       "implementation": [
-        "nodetools_runtime/oem/vendors/netweb/hgx.py",
+        "nodetools_runtime/oem/vendors/netweb/hgx/__init__.py",
         "nodetools_runtime/subjects/management.py"
       ],
       "disposition": "Existing OEM read/control behavior retained; current output contract applies."
@@ -1103,7 +1103,7 @@
       "category": "command",
       "entrypoint": "nodeinventory NODE",
       "implementation": [
-        "nodetools_runtime/oem/vendors/netweb/hgx.py",
+        "nodetools_runtime/oem/vendors/netweb/hgx/__init__.py",
         "nodetools_runtime/subjects/inventory.py"
       ],
       "disposition": "Existing OEM read/control behavior retained; current output contract applies."
@@ -1114,7 +1114,7 @@
       "category": "command",
       "entrypoint": "nodemacs NODE",
       "implementation": [
-        "nodetools_runtime/oem/vendors/netweb/hgx.py"
+        "nodetools_runtime/oem/vendors/netweb/hgx/__init__.py"
       ],
       "disposition": "Existing OEM read/control behavior retained; current output contract applies."
     },
@@ -1124,7 +1124,7 @@
       "category": "command",
       "entrypoint": "nodemon NODE",
       "implementation": [
-        "nodetools_runtime/oem/vendors/netweb/hgx.py",
+        "nodetools_runtime/oem/vendors/netweb/hgx/__init__.py",
         "nodetools_runtime/caps/monitor.py"
       ],
       "disposition": "Existing OEM read/control behavior retained; current output contract applies."
@@ -1135,7 +1135,7 @@
       "category": "command",
       "entrypoint": "nodenetboot NODE",
       "implementation": [
-        "nodetools_runtime/oem/vendors/netweb/hgx.py",
+        "nodetools_runtime/oem/vendors/netweb/hgx/__init__.py",
         "nodetools_runtime/subjects/netboot.py"
       ],
       "disposition": "Preserve boot selection; reboot is explicit under the current contract."
@@ -1146,7 +1146,7 @@
       "category": "command",
       "entrypoint": "nodepsu NODE",
       "implementation": [
-        "nodetools_runtime/oem/vendors/netweb/hgx.py",
+        "nodetools_runtime/oem/vendors/netweb/hgx/__init__.py",
         "nodetools_runtime/caps/psu.py"
       ],
       "disposition": "Existing OEM read/control behavior retained; current output contract applies."
@@ -1157,7 +1157,7 @@
       "category": "command",
       "entrypoint": "nodetask NODE",
       "implementation": [
-        "nodetools_runtime/oem/vendors/netweb/hgx.py",
+        "nodetools_runtime/oem/vendors/netweb/hgx/__init__.py",
         "nodetools_runtime/subjects/firmware.py"
       ],
       "disposition": "Existing OEM read/control behavior retained; current output contract applies."
@@ -1168,7 +1168,7 @@
       "category": "command",
       "entrypoint": "nodevm NODE",
       "implementation": [
-        "nodetools_runtime/oem/vendors/netweb/hgx.py"
+        "nodetools_runtime/oem/vendors/netweb/hgx/__init__.py"
       ],
       "disposition": "Existing OEM read/control behavior retained; current output contract applies."
     },
@@ -1178,7 +1178,7 @@
       "category": "command",
       "entrypoint": "nodepower NODE ACTION --backend redfish",
       "implementation": [
-        "nodetools_runtime/oem/vendors/netweb/hgx.py"
+        "nodetools_runtime/oem/vendors/netweb/hgx/__init__.py"
       ],
       "disposition": "HGX per operator topology clarification; Compal reseat uses nodepower NODE reseat."
     },
