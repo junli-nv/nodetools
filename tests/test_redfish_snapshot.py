@@ -224,3 +224,19 @@ def test_explicit_bios_registry_paths_and_local_location_are_captured():
     for path in ("/registries/../etc/passwd", "/registries/%2e%2e/secrets",
                  "https://other.example/registries/file.json"):
         assert snapshots.resource_path(path) is None
+
+
+def test_smc_pxe_mac_forms_share_one_replacement():
+    from nodetools_runtime.redfish_snapshot import Redactor
+
+    mask = Redactor("example.invalid", [])
+    item = mask.clean({
+        "DisplayName": "UEFI PXE IPv4 Adapter - AA:BB:CC:DD:EE:FF - AABBCCDDEEFF",
+        "UefiDevicePath": "PciRoot(0x16)/MAC(AABBCCDDEEFF,0x1)",
+        "MACAddress": "AA:BB:CC:DD:EE:FF",
+    })
+    mac = item["MACAddress"]
+    raw = mac.replace(":", "")
+    assert raw.startswith("02")
+    assert item["DisplayName"].endswith(f"{mac} - {raw}")
+    assert item["UefiDevicePath"] == f"PciRoot(0x16)/MAC({raw},0x1)"

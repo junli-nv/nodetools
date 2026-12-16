@@ -939,6 +939,8 @@ MAC 采集的交付对象是可重复验证的“网卡—端口—MAC—物理�
 
 #### 计算托盘 MAC 验收
 
+SMC GB300 读取展开的 BootOptions 和 Manager EthernetInterfaces。保持两种 CSV 格式、manager_id 覆盖、成员顺序和完整 UEFI 路径。实机交叉验证使用永久 MAC。PXE 名称末尾的连续 12 位地址、冒号格式和 MAC() 内地址须一致脱敏。物理关联保留在机型清单，不能按启动编号或行序猜测。
+
 每种计算托盘的机型、代际和 BMC 固件组合都必须按 [CAP-MAC](BMC-ADAPTATION-STANDARD.md#CAP-MAC) 验证 `nodemacs`。新机型先核对实际网卡和端口清单；在厂商适配器中保留 MAC、接口标识及可用的型号、槽位、BDF、链路、速率字段，各厂商格式分别维护。通过真实 CLI 与原始响应或已验证旧输出逐行、逐字段、逐顺序比较，保留默认管理接口和 Down 端口。记录证据、缺失和未验证范围。仅需访问 BMC，可在安装操作系统前执行。
 
 ```bash

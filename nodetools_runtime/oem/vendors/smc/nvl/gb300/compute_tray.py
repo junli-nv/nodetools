@@ -69,7 +69,17 @@ class SmcGb300(FixedManagementReads, SmcNvl):
                       address, location.group(1) if location else None,
                       option.get("DisplayName"), option.get("UefiDevicePath"))
             lines.append(self._label(device, _csv_record(values)))
+        lines.extend(self.bmc_macs(device))
         return lines
+
+    def bmc_macs(self, device):
+        manager = device.vars.get("manager_id") or self.read_manager_id
+        path = f"/redfish/v1/Managers/{manager}/EthernetInterfaces"
+        return [
+            self._label(device, _csv_record(("BMC", item.get("Id") or uri.rsplit("/", 1)[-1],
+                                             item.get("MACAddress"))))
+            for uri, item in boot_nics.members(device, path, required=True)
+        ]
 
     def bootorder(self, device, action):
         system = common.system_path(device, device.vars.get("system_id") or self.read_system_id)

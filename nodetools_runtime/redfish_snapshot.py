@@ -110,6 +110,8 @@ class Redactor:
             return [self.clean(item, field) for item in value]
         if not isinstance(value, str):
             return value
+        if normalized in ("displayname", "description") and "pxe" in value.lower():
+            value = re.sub(r"(?i)(?<![0-9a-f-])[0-9a-f]{12}(?![0-9a-f-])", self._mac, value)
         if normalized in ("macaddress", "permanentmacaddress", "associatednetworkaddresses", "associatedmacaddresses"):
             raw = re.fullmatch(r"[0-9a-fA-F]{12}", value)
             if raw:

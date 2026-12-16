@@ -1061,6 +1061,8 @@ This checklist is scoped to the MAC/boot evidence needed for the task. Other BIO
 
 #### Compute tray MAC acceptance
 
+SMC GB300 reads expanded BootOptions and Manager EthernetInterfaces. Preserve both CSV layouts, manager_id overrides, member order and the full UEFI path. Compare permanent MACs when checking OS evidence. Mask compact PXE name suffixes consistently with MAC() and colon-separated forms. Keep physical mappings in the model manifest. Never infer them from boot IDs or row order.
+
 Verify each compute model, generation and BMC firmware under [CAP-MAC](BMC-ADAPTATION-STANDARD.en.md#CAP-MAC). For a new model, inspect the actual NIC/port list first. Keep MAC, interface identity and available model, slot, BDF, link and speed fields in its OEM implementation; formats may differ by vendor. Compare actual CLI output row by row, field by field and in order against raw responses or validated legacy output, retaining default management records and Down ports. Record evidence, missing resources and unverified scope. Only BMC access is needed; verification may precede OS deployment.
 
 ```bash

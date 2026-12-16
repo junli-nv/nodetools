@@ -219,10 +219,17 @@ def test_smc_gb300_keeps_all_mac_pci_and_boot_fields(capsys):
     archive=smc_gb300_archive()
     snapshot=redfish_snapshot.load(archive)
     base="/redfish/v1/Systems/System_0/BootOptions?$expand=."
-    assert cli.main(["redfish","replay",str(archive),"nodemacs","--expect-rows","7","--expect-path",base])==0
+    assert cli.main(["redfish","replay",str(archive),"nodemacs","--expect-rows","11","--expect-path",base,
+                     "--expect-path","/redfish/v1/Managers/BMC_0/EthernetInterfaces?$expand=."])==0
     output=capsys.readouterr()
     rows=[next(csv.reader([line.split(": ",1)[1]])) for line in output.out.splitlines()]
     options=[row for row in snapshot["resources"][base]["body"]["Members"] if "MAC(" in row.get("UefiDevicePath","")]
+    manager = "/redfish/v1/Managers/BMC_0/EthernetInterfaces/"
+    members = [snapshot["resources"][manager + name]["body"]
+               for name in ("eth0", "eth1", "hmcusb0", "hostusb0")]
+    assert members[1]["LinkStatus"] == "LinkDown"
+    assert rows[len(options):] == [["BMC", item["Id"], item["MACAddress"]] for item in members]
+    rows = rows[:len(options)]
     assert [row[1] for row in rows]==[option["Id"] for option in options]
     assert [row[3] for row in rows]==["S0/B3/D0/F0","S2/B3/D0/F0","S5/B9/D0/F0",
                                     "S16/B3/D0/F0","S18/B3/D0/F0","S22/B1/D0/F0","S22/B1/D0/F1"]
@@ -242,4 +249,4 @@ def test_smc_gb300_bootorder_retains_descriptions_and_pci(capsys):
     order=snapshot["resources"]["/redfish/v1/Systems/System_0"]["body"]["Boot"]["BootOrder"]
     assert [row[0] for row in rows]==order
     assert all(len(row)==3 and row[1]!="null" and row[2]!="null" for row in rows)
-    assert rows[0][0]=="Boot0009" and "PciRoot(0x16)" in rows[0][2]
+    assert rows[0][0]=="Boot0007" and "PciRoot(0x16)" in rows[0][2]

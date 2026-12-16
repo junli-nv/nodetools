@@ -20,7 +20,7 @@
         "seconds": 24.0,
         "stop_reason": "time budget"
       },
-      "resource_count": 108,
+      "resource_count": 168,
       "verified_replays": [
         {
           "capability": "psu",
@@ -104,9 +104,9 @@
         "original_archive_sha256": "489c18c9d1f791479027d2f89407010c0f1cc4b484aff4e27749957b24d1fd0f"
       },
       "previous_capture": {
-        "commit": "34c18af322f89db8c6644cb4e67cea4f12524cc4",
-        "file": "smc-nvl-gb300-gb-nvl-bmc-70.02.02.01-20261128.redfish.json.gz",
-        "sha256": "489c18c9d1f791479027d2f89407010c0f1cc4b484aff4e27749957b24d1fd0f"
+        "commit": "558d8c78c3a7ea4f0a73477cf56da343cce401ed",
+        "file": "smc-nvl-gb300-gb-nvl-bmc-70.02.02.01-20261214.redfish.json.gz",
+        "sha256": "753710407fcbf86b136af5eadd7c1bf09041f29f64b9f276dd1cfce375ee32a7"
       },
       "monitor_csv": [
         "26",
@@ -130,7 +130,7 @@
           "nodeinventory/details": 1,
           "nodebootorder": 8,
           "nodenetboot": 7,
-          "nodemacs": 7,
+          "nodemacs": 11,
           "nodebios": 422,
           "nodebmc/info": 4,
           "nodebmc/time": 1,
@@ -144,10 +144,11 @@
         }
       },
       "mac_scope_acceptance": {
-        "status": "incomplete",
-        "verified_scope": "Offline existing snapshot: seven OS MAC records with boot ID, segment/bus/device/function label, display name and full UEFI path; active boot order retains descriptions and paths.",
+        "status": "partial",
+        "verified_scope": "Seven OS records and four BMC interfaces. BF3 physical association verified on one host only.",
         "mac_get_paths": [
-          "/redfish/v1/Systems/System_0/BootOptions?$expand=."
+          "/redfish/v1/Systems/System_0/BootOptions?$expand=.",
+          "/redfish/v1/Managers/BMC_0/EthernetInterfaces?$expand=."
         ],
         "bootorder_get_paths": [
           "/redfish/v1/Systems/System_0",
@@ -160,32 +161,100 @@
         },
         "gaps": [
           {
-            "capability": "MAC-to-physical-card association",
-            "reason": "Saved adapter identity and boot MAC/PCI paths are present, but the explicit port/function or PCI association between them is not captured.",
-            "required_resources": [
-              "/redfish/v1/Chassis/Riser_Slot1_BlueField_3_Card/NetworkAdapters/Riser_Slot1_BlueField_3_Card/Ports",
-              "/redfish/v1/Chassis/Riser_Slot1_BlueField_3_Card/PCIeDevices",
-              "/redfish/v1/Chassis/Riser_Slot1_BlueField_3_Card/PCIeSlots",
-              "/redfish/v1/Chassis/IO_Board_0/NetworkAdapters/IO_Board_0_CX8_0/Ports",
-              "/redfish/v1/Chassis/IO_Board_0/NetworkAdapters/IO_Board_0_CX8_1/Ports",
-              "/redfish/v1/Chassis/IO_Board_1/NetworkAdapters/IO_Board_1_CX8_0/Ports",
-              "/redfish/v1/Chassis/IO_Board_1/NetworkAdapters/IO_Board_1_CX8_1/Ports"
-            ],
-            "follow_links": "Collect relevant port members, functions and PCI associations until each reported MAC is mapped; use actual IDs if another configuration contains a second BF3."
-          },
-          {
-            "capability": "Legacy default BMC MAC output",
-            "reason": "Manager collection is saved; interface member bodies and matching SMC default-output implementation remain to be completed.",
-            "required_resources": [
-              "/redfish/v1/Managers/BMC_0/EthernetInterfaces/eth0",
-              "/redfish/v1/Managers/BMC_0/EthernetInterfaces/eth1",
-              "/redfish/v1/Managers/BMC_0/EthernetInterfaces/hmcusb0",
-              "/redfish/v1/Managers/BMC_0/EthernetInterfaces/hostusb0"
-            ]
+            "capability": "CX8 controller index",
+            "reason": "No address on Ports, empty PCIeDevices, NetworkDeviceFunctions returned 404. Both controllers share board VPD."
           }
         ],
-        "next_validation": "When this hardware is available, collect only the listed scope, complete OEM associations/default management output and replay per-port fields. No fleet-wide retest or writes.",
-        "hardware_scope": "No live queries or writes in this follow-up."
+        "next_validation": "CX8 VPD distinguishes IO boards but not the two controllers on each board. No automatic card labels.",
+        "hardware_scope": "2026-12-16, BIOS 2.4b. Read-only Redfish and same-host PCI VPD, permanent MAC and phys_port_name comparison.",
+        "capture": {
+          "date": "2026-12-16",
+          "paths": [
+            "/redfish/v1/Chassis/Chassis_0/NetworkAdapters",
+            "/redfish/v1/Chassis/Chassis_0/NetworkAdapters/NIC_Slot_1",
+            "/redfish/v1/Chassis/Chassis_0/NetworkAdapters/NIC_Slot_1/Ports",
+            "/redfish/v1/Chassis/Chassis_0/NetworkAdapters/NIC_Slot_2",
+            "/redfish/v1/Chassis/Chassis_0/NetworkAdapters/NIC_Slot_2/Ports",
+            "/redfish/v1/Chassis/Chassis_0/NetworkAdapters/NIC_Slot_5",
+            "/redfish/v1/Chassis/Chassis_0/NetworkAdapters/NIC_Slot_5/Ports",
+            "/redfish/v1/Chassis/Chassis_0/NetworkAdapters/NIC_Slot_6",
+            "/redfish/v1/Chassis/Chassis_0/NetworkAdapters/NIC_Slot_6/Ports",
+            "/redfish/v1/Chassis/Chassis_0/NetworkAdapters/NIC_Slot_7",
+            "/redfish/v1/Chassis/Chassis_0/NetworkAdapters/NIC_Slot_7/Ports",
+            "/redfish/v1/Chassis/Chassis_0/NetworkAdapters?$expand=.",
+            "/redfish/v1/Chassis/Chassis_0/PCIeDevices",
+            "/redfish/v1/Chassis/Chassis_0/PCIeSlots",
+            "/redfish/v1/Chassis/IO_Board_0/NetworkAdapters",
+            "/redfish/v1/Chassis/IO_Board_0/NetworkAdapters/IO_Board_0_CX8_0",
+            "/redfish/v1/Chassis/IO_Board_0/NetworkAdapters/IO_Board_0_CX8_0/NetworkDeviceFunctions",
+            "/redfish/v1/Chassis/IO_Board_0/NetworkAdapters/IO_Board_0_CX8_0/Ports",
+            "/redfish/v1/Chassis/IO_Board_0/NetworkAdapters/IO_Board_0_CX8_0/Ports/Port_0",
+            "/redfish/v1/Chassis/IO_Board_0/NetworkAdapters/IO_Board_0_CX8_0/Ports?$expand=.",
+            "/redfish/v1/Chassis/IO_Board_0/NetworkAdapters/IO_Board_0_CX8_1",
+            "/redfish/v1/Chassis/IO_Board_0/NetworkAdapters/IO_Board_0_CX8_1/NetworkDeviceFunctions",
+            "/redfish/v1/Chassis/IO_Board_0/NetworkAdapters/IO_Board_0_CX8_1/Ports",
+            "/redfish/v1/Chassis/IO_Board_0/NetworkAdapters/IO_Board_0_CX8_1/Ports/Port_0",
+            "/redfish/v1/Chassis/IO_Board_0/NetworkAdapters/IO_Board_0_CX8_1/Ports?$expand=.",
+            "/redfish/v1/Chassis/IO_Board_0/PCIeDevices",
+            "/redfish/v1/Chassis/IO_Board_0/PCIeSlots",
+            "/redfish/v1/Chassis/IO_Board_1/NetworkAdapters",
+            "/redfish/v1/Chassis/IO_Board_1/NetworkAdapters/IO_Board_1_CX8_0",
+            "/redfish/v1/Chassis/IO_Board_1/NetworkAdapters/IO_Board_1_CX8_0/NetworkDeviceFunctions",
+            "/redfish/v1/Chassis/IO_Board_1/NetworkAdapters/IO_Board_1_CX8_0/Ports",
+            "/redfish/v1/Chassis/IO_Board_1/NetworkAdapters/IO_Board_1_CX8_0/Ports/Port_0",
+            "/redfish/v1/Chassis/IO_Board_1/NetworkAdapters/IO_Board_1_CX8_0/Ports?$expand=.",
+            "/redfish/v1/Chassis/IO_Board_1/NetworkAdapters/IO_Board_1_CX8_1",
+            "/redfish/v1/Chassis/IO_Board_1/NetworkAdapters/IO_Board_1_CX8_1/NetworkDeviceFunctions",
+            "/redfish/v1/Chassis/IO_Board_1/NetworkAdapters/IO_Board_1_CX8_1/Ports",
+            "/redfish/v1/Chassis/IO_Board_1/NetworkAdapters/IO_Board_1_CX8_1/Ports/Port_0",
+            "/redfish/v1/Chassis/IO_Board_1/NetworkAdapters/IO_Board_1_CX8_1/Ports?$expand=.",
+            "/redfish/v1/Chassis/IO_Board_1/PCIeDevices",
+            "/redfish/v1/Chassis/IO_Board_1/PCIeSlots",
+            "/redfish/v1/Chassis/Riser_Slot1_BlueField_3_Card/NetworkAdapters",
+            "/redfish/v1/Chassis/Riser_Slot1_BlueField_3_Card/NetworkAdapters/Riser_Slot1_BlueField_3_Card",
+            "/redfish/v1/Chassis/Riser_Slot1_BlueField_3_Card/NetworkAdapters/Riser_Slot1_BlueField_3_Card/NetworkDeviceFunctions",
+            "/redfish/v1/Chassis/Riser_Slot1_BlueField_3_Card/NetworkAdapters/Riser_Slot1_BlueField_3_Card/Ports",
+            "/redfish/v1/Chassis/Riser_Slot1_BlueField_3_Card/NetworkAdapters/Riser_Slot1_BlueField_3_Card/Ports/Port_0",
+            "/redfish/v1/Chassis/Riser_Slot1_BlueField_3_Card/NetworkAdapters/Riser_Slot1_BlueField_3_Card/Ports/Port_1",
+            "/redfish/v1/Chassis/Riser_Slot1_BlueField_3_Card/NetworkAdapters/Riser_Slot1_BlueField_3_Card/Ports?$expand=.",
+            "/redfish/v1/Chassis/Riser_Slot1_BlueField_3_Card/PCIeDevices",
+            "/redfish/v1/Chassis/Riser_Slot1_BlueField_3_Card/PCIeSlots",
+            "/redfish/v1/Managers/BMC_0/EthernetInterfaces",
+            "/redfish/v1/Managers/BMC_0/EthernetInterfaces/eth0",
+            "/redfish/v1/Managers/BMC_0/EthernetInterfaces/eth1",
+            "/redfish/v1/Managers/BMC_0/EthernetInterfaces/hmcusb0",
+            "/redfish/v1/Managers/BMC_0/EthernetInterfaces/hostusb0",
+            "/redfish/v1/Managers/BMC_0/EthernetInterfaces?$expand=.",
+            "/redfish/v1/Systems/System_0/BootOptions",
+            "/redfish/v1/Systems/System_0/BootOptions/Boot0001",
+            "/redfish/v1/Systems/System_0/BootOptions/Boot0002",
+            "/redfish/v1/Systems/System_0/BootOptions/Boot0003",
+            "/redfish/v1/Systems/System_0/BootOptions/Boot0004",
+            "/redfish/v1/Systems/System_0/BootOptions/Boot0005",
+            "/redfish/v1/Systems/System_0/BootOptions/Boot0006",
+            "/redfish/v1/Systems/System_0/BootOptions/Boot0007",
+            "/redfish/v1/Systems/System_0/BootOptions/Boot0008",
+            "/redfish/v1/Systems/System_0/BootOptions?$expand=.",
+            "/redfish/v1/Systems/System_0/EthernetInterfaces",
+            "/redfish/v1/Systems/System_0/NetworkInterfaces",
+            "/redfish/v1/Systems/System_0/PCIeDevices?$expand=."
+          ],
+          "system_field": "Boot.BootOrder"
+        },
+        "bf3_verified": {
+          "adapter": "Riser_Slot1_BlueField_3_Card",
+          "evidence": "Both PCI VPD serials matched this adapter uniquely. Permanent MAC matched UEFI. Current MAC differed.",
+          "ports": {
+            "Boot0007": [
+              "0016:01:00.0",
+              "p0"
+            ],
+            "Boot0008": [
+              "0016:01:00.1",
+              "p1"
+            ]
+          }
+        }
       }
     }
   ]
