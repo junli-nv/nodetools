@@ -1,0 +1,68 @@
+[
+  {
+    "hwmon": "49846\n3761\n187536743\n0\n0\n0\n0\n0\n0\n0\n",
+    "temperature": {
+      "ASIC1": {
+        "current": "62.00",
+        "state": "ok"
+      },
+      "ASIC2": {
+        "current": "62.00",
+        "state": "ok"
+      },
+      "CPU-Pack-Temp": {
+        "current": "40.00",
+        "state": "ok"
+      },
+      "Drive-Temp": {
+        "current": "43.85",
+        "state": "ok"
+      },
+      "HSC-VinDC-Temp": {
+        "current": "44.25",
+        "state": "ok"
+      },
+      "PMIC-7-Temp": {
+        "current": "44.00",
+        "state": "ok"
+      },
+      "SODIMM-1-Temp": {
+        "current": "38.00",
+        "state": "ok"
+      }
+    }
+  },
+  {
+    "hwmon": "49781\n3840\n191064079\n0\n0\n0\n0\n0\n0\n0\n",
+    "temperature": {
+      "ASIC1": {
+        "current": "61.00",
+        "state": "ok"
+      },
+      "ASIC2": {
+        "current": "59.00",
+        "state": "ok"
+      },
+      "CPU-Pack-Temp": {
+        "current": "39.62",
+        "state": "ok"
+      },
+      "Drive-Temp": {
+        "current": "45.85",
+        "state": "ok"
+      },
+      "HSC-VinDC-Temp": {
+        "current": "43.00",
+        "state": "ok"
+      },
+      "PMIC-7-Temp": {
+        "current": "43.00",
+        "state": "ok"
+      },
+      "SODIMM-1-Temp": {
+        "current": "39.31",
+        "state": "ok"
+      }
+    }
+  }
+]
