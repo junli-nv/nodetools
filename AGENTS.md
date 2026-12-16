@@ -258,7 +258,7 @@ The original migration baseline recorded unavailable environments; reuse its
 saved evidence without requiring repeated validation. Later SMC/Wistron site
 checks are recorded separately in the hardware validation guides. Do not infer
 current availability or erase later evidence from the historical baseline.
-Missing association details do not negate earlier validation and must not be replaced with guessed bindings.
+Retain earlier validation within its recorded scope and recover missing association details from source evidence.
 
 Use docs/hardware/<vendor>/<generic|hgx|nvl>/<model>/ with NVL roles retained.
 The root hardware/MANIFEST.json is schema 3; each redfish-archives index is schema 2.

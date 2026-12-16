@@ -24,12 +24,19 @@ it, and how to verify changes, for future development.
 
 Use stable product models for directory/adapter names; retain raw reported identity and BIOS/BMC versions separately. See [MODEL-01](BMC-ADAPTATION-STANDARD.en.md#MODEL-01).
 
+## Documentation writing requirements
+
+- State the conclusion first, followed by applicable conditions, operating requirements, validation results and outstanding work.
+- Use professional, objective and direct technical language. Avoid double negatives, rhetorical questions, colloquial expressions, conversational rebuttals and repetitive explanations.
+- State supported scope, limitations and required actions explicitly. Use clear validation states such as “verified”, “pending validation” and “unsupported”, with the applicable model, firmware, capability and evidence scope.
+- Record implementation, offline regression, hardware reads, write activation and performance separately. Distinguish facts, hypotheses and open questions, and keep both languages consistent.
+
 ## 1. Background and goals
 
-Troubleshooting GB200/GB300 used to rely on a pile of shell scripts forked per
-OEM (`nodefan.*`, `nodepsu.*`, `nodemon.*`, `pspower.*` …); the same task was a
-different file for every ODM, which is expensive to maintain. nodetools folds
-them into one **role-prefixed** command family, keeping the legacy naming:
+Early GB200/GB300 management scripts were maintained separately by OEM,
+including `nodefan.*`, `nodepsu.*`, `nodemon.*` and `pspower.*`, with multiple
+implementations of equivalent functions. nodetools provides a unified command
+family. Sensor and role-status commands retain the established prefix naming:
 
 - Sensor and role-status command name = prefix + subject: **prefix names the role**, **subject names
   the object**;
@@ -53,8 +60,8 @@ for their target scopes; sensor prefixes do not determine every management entry
 
 ### Where the interface knowledge comes from
 
-The Redfish endpoints, control commands and sensor names are not guesses; they
-come from reading the existing scripts end to end:
+The Redfish endpoints, control commands and sensor names were derived from
+reviewing the existing scripts:
 
 - top-level `nodefan/nodepsu/nodesensors/nodemon`, `func.sh` (GB200 constants),
   `passwd.sh`;
@@ -624,8 +631,8 @@ inside fields become `_`, so `grep -v ,OK` works. `--summary` prints
   `{canonical attribute name: target value}`, with field aliases in `ALIASES`.
   Unsupported CPU profiles must fail explicitly, never pretend support with
   empty dictionaries.
-- **Share policy and execution logic; do not require different vendors or CPUs
-  to use identical BIOS field names or values.** OEM adapters retain targets,
+- **Share policy and execution logic; define BIOS fields and values for each
+  vendor and CPU.** OEM adapters retain targets,
   field/value mappings, resource paths and justified firmware differences.
 - Reuse shared CPU/target identification, field discovery, completeness and type
   checks, registry writability/allowed-value validation, preview, idempotence,
@@ -641,7 +648,7 @@ inside fields become `_`, so `grep -v ,OK` works. `--summary` prints
   Shared code must not remove required vendor checks. Regression-test existing
   OEM request, output and failure semantics when changing shared behavior.
 - Keep one NUMA domain per CPU socket and disable CPU virtualization:
-  Intel SNC/VMX disabled; AMD NPS1/SVM disabled, with extra NUMA splitting
+  Intel SNC/VMX disabled; AMD NPS1 with SVM disabled, with extra NUMA splitting
   checked. Formal SPEC results supply candidates, not authority to override
   operator policy or replace hardware acceptance.
 - Keep base, opt and explicit manual --set separate. Consolidation must not
@@ -711,12 +718,13 @@ system. Reject unknown or mixed vendors and incomplete collections. Only
 the two legacy models may use established Intel hardware evidence when CPU
 information is absent. AMD is x86 too: explicitly reject Intel opt on AMD;
 AMD opt needs its own profile. Manual --set remains available on AMD.
-SMC NVL remains unsupported. Generic compatibility does not
-certify additional models; each needs hardware evidence. Manual --set remains
+SMC NVL remains unsupported. Additional models may use capability-based
+selection and require independent hardware acceptance. Manual --set remains
 independent. HGX125 (B200, BIOS 1.5)
 passed real opt staging and all eight active-value checks after power cycling.
 NUMA changed from 4 to 2; all eight B200 GPUs and Slurm registration were
-verified. DRAIN remains set. B300 real opt and GPU performance remain untested.
+verified. DRAIN remains set. B300 opt read-only previews passed for four firmware/BIOS layouts; BIOS writes,
+activation and GPU performance remain pending.
 See hardware/smc/hgx/sys-822gs-nbrt/bios-profiles/ for the sanitized evidence.
 
 Reference: SMC SYS-112H-TN / X14SBH, one Xeon 6760P, BIOS 1.2,
@@ -727,15 +735,15 @@ Latency policy separately references Intel 826934 (Xeon 6 Performance and Power
 Profiles). Check the current firmware registry before staging any opt values.
 
 
-#### Adapt BIOS optimizations individually; do not abandon the entire request
+#### Per-setting evaluation and adaptation of BIOS optimizations
 
-- Treat SPEC CPU settings as individual candidates, not an indivisible package. If a report lists 1, 2, 3 and 4, and the device supports 1, 2 and 3, adopt those three and explain why 4 was excluded.
-- Reuse saved evidence and offline results first. Investigate only actual gaps with focused research or read-only checks; one missing item does not require another full device export.
-- Separate required operator policy from optional performance candidates. One NUMA domain per socket and disabled CPU virtualization must not disappear silently. Name an unresolved required control explicitly rather than claiming compliance.
-- Evaluate optional settings by field availability, CPU/BIOS applicability, type, permitted values and provenance. Leave unavailable, read-only, ambiguous or unconfirmed encodings unchanged, report the reason, and continue with independently supported candidates.
-- A missing firmware BIOS option description does not imply that all controls are unusable and is not a reason to stop adaptation. Matching saved responses, vendor documentation and explicitly sourced OEM value mappings may establish support. State mapping scope and untested writes. Never guess internal enumeration IDs or fabricate firmware metadata.
-- Preview adopted settings, active/pending/target values and exclusions. Validate required and adopted settings before staging; submit only the adopted configuration, verify full readback and never reboot automatically. Distinguish a reference profile, staged values, activation and measured optimal performance.
-- Agents must not turn one missing candidate into abandonment of the request or finish merely by labeling it unsupported. Complete evidence-based adaptation and state the specific remaining issues.
+- Evaluate each SPEC CPU setting independently. Record the basis for adoption or exclusion, and use the subset confirmed on the target device.
+- Reuse saved evidence and offline results first. Use focused research or read-only collection to address gaps affecting the current task.
+- Separate required policy from optional performance candidates. One NUMA domain per socket and disabled CPU virtualization are required. An unresolved field or target value blocks writes and must be reported explicitly.
+- Evaluate optional settings by field availability, CPU/BIOS applicability, type, permitted values and provenance. Preserve current values for unavailable, read-only, ambiguous or unconfirmed settings, report the reason, and continue adapting supported candidates.
+- When firmware option descriptions are missing, establish support using matching model/BIOS responses, vendor documentation and sourced OEM value mappings. Record mapping scope and pending write validation. Enumeration values require traceable evidence; retain original firmware metadata.
+- Preview adopted settings, active/pending/target values and exclusions. Validate all required and adopted settings before staging, submit the selected configuration and verify complete readback. Reboot is a separate operation. Record reference selection, staging, activation and performance results separately.
+- Complete the adaptation supported by available evidence, and list each remaining issue, its impact and the validation required.
 
 ### Aivres / KAYTUS BIOS opt
 

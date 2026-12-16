@@ -20,7 +20,7 @@
 | 精确请求 / Read certification | [certified-reads.json](certified-reads.json) | 逐能力、机型、固件的正常请求和回放契约 |
 | 支持元数据 / Packaged support | [support-evidence.json](../nodetools_runtime/support-evidence.json) | CLI 发布的实测能力范围，与认证记录同步 |
 | GB300 既有验证 / Prior validation | [范围说明](NVL-VALIDATION.md) · [English](NVL-VALIDATION.en.md) · [固定基线](NVL-VALIDATED-BASELINE.json) | 保留 SMC/Wistron/Lenovo 历史验证，不猜测未找回的组件绑定 |
-| 实机验证 / Hardware validation | [验证记录](HARDWARE-VALIDATION.md) · [English](HARDWARE-VALIDATION.en.md) | 原型号/固件、成功、失败和缺口，不代表本版本重测 |
+| 实机验证 / Hardware validation | [验证记录](HARDWARE-VALIDATION.md) · [English](HARDWARE-VALIDATION.en.md) | 按验证日期记录机型、固件、结果及剩余缺口 |
 | 迁移历史 / Migration history | [阶段记录](MIGRATION-HISTORY.md) · [English](MIGRATION-HISTORY.en.md) | 保留阶段性实现与结论，废弃结构不再作为现行要求 |
 | 只读审计 / Read audits | [READ-AUDIT.md](READ-AUDIT.md) | 可重复工具用法、输出与凭据规则 |
 | BMC 账号 / BMC users | [BMC-USERS.md](BMC-USERS.md) | 通过 OS SSH 管理账号的操作与验收边界 |
@@ -37,11 +37,13 @@ The Chinese standard is canonical; English requirements keep the same version an
 
 ## 同次更新 / Update together
 
+文档采用客观、直接的技术表述，先说明结论和适用条件，再列出验证结果及待完成项。使用明确的要求、状态和范围描述，避免双重否定、对话式质问及重复辩解。中英文保持相同的事实、要求和验证范围。
+
 根 README 保持简短，只放快速开始、常用查询、代表机型简表和文档入口。新增机型更新支持目录和验收记录，不在首页追加机型章节。命令变更同步更新帮助、中英文命令参考和示例。快速开始受影响时再更新根 README。
 改变门槛时更新双语标准版本/条目、检查表、模板和 AGENTS 引用；
 改变支持范围时更新认证/发布元数据、资料清单与严格回放。
 移动资料须保持原始响应、BIOS JSON 和校验值；历史失败及证据缺口不能消失。
 
 检查本地链接（含章节锚点）、版本/条目、路径和实际示例解析，运行完整 pytest 与 git diff --check。
-文档检查通过只证明一致性，不构成设备验收。不要在动态文档写一个无提交范围的“当前测试总数”；
-测试数量和具体实机结果应随明确的验证记录或交付提交报告。
+文档检查验证内容一致性，设备验收依据对应实机记录。
+测试数量和实机结果须关联明确的代码提交及验证范围，并记录在验证报告或交付说明中。

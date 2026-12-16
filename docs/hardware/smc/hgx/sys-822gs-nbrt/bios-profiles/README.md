@@ -18,8 +18,8 @@ The HGX002 capture is read/preview evidence only. B300 SYS-822GS-NB3RT
 now has live opt previews and matching option-description responses for
 the four firmware/BIOS layouts rechecked on 2026-12-16; see the
 [B300 manifests](../../sys-822gs-nb3rt/redfish-archives/MANIFEST.json).
-That closes the earlier B300 preview/sample gap, not B300 BIOS write,
-activation, performance or complete-model certification. The independent
+The B300 preview and sample coverage is complete for those layouts.
+BIOS writes, activation, performance and whole-model acceptance remain pending. The independent
 B200 activation trial below retains its own scope.
 
 See [developer guide](../../../../../DEVELOPMENT.en.md) and [中文指南](../../../../../DEVELOPMENT.md) for per-model base/opt policy

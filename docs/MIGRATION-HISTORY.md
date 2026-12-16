@@ -1,6 +1,6 @@
 # 架构迁移历史
 
-本页保留迁移发生时的条件和结论，不是当前支持清单。后续 SMC/Wistron 真机复核见 [实机记录](HARDWARE-VALIDATION.md)，各机型现存证据和缺口见 [支持目录](SUPPORTED_PLATFORMS.md#refactor-acceptance)。
+本页记录各迁移阶段的环境条件、实施范围和结论。后续 SMC/Wistron 真机复核见 [实机记录](HARDWARE-VALIDATION.md)，各机型现存证据和缺口见 [支持目录](SUPPORTED_PLATFORMS.md#refactor-acceptance)。
 
 保留各阶段记录；其中已废弃结构、测试数量和“下一步”仅代表当时状态。现行要求见[标准](BMC-ADAPTATION-STANDARD.md)，当前工作见[计划](BMC-ADAPTATION-PLAN.md)。
 
@@ -46,8 +46,8 @@ Delta、LiteOn、Flex、Megmeet 是组件供应商；各产品的完整 powershe
 [固定迁移基线](NVL-VALIDATED-BASELINE.json)记录三家既有角色验证事实。
 Wistron 已从原开发记录、库存示例和历史提交找回 Delta NVIDIA_PMC 3.1.6、
 NVIDIA N5500_LD 88.0002.1961 的配套关系。SMC、Lenovo 的未恢复明细继续追溯；
-“历史资料待找回”不等于“未验证”，不得删除既有结论，也不猜测具体绑定。
-该基线不是逐能力整机认证报告，不扩展现有型号/固件/动作/后端证据。
+既有角色验证结论继续有效，尚缺的组件配套明细须依据原始记录补充。
+该基线记录角色级历史验证；逐能力验收按型号、固件、动作和后端分别维护。
 
 运行时 `product_vendor` 表示整机产品归属，`oem` 仍表示实际被管理组件的厂商。
 例如 Wistron GB300 电源架配置 `product_vendor=wistron`、`oem=delta`；
@@ -57,8 +57,8 @@ NVSwitch 使用 `product_vendor=wistron`、`oem=nvidia`。
 
 三家原实机环境已不可用，整改复用既有样本、NVOS 记录和控制记录离线回归，
 核对原路径、完整读数、动作及恢复语义；不得将重做实机验证作为迁移前提。
-新增功能或原记录未覆盖的能力保留独立状态，不能据此否定已有验证。
-迁移必须对照“原验证记录→产品角色入口→实际组件实现→回归结果”，不能只数类和测试。
+新增功能及原记录未覆盖的能力单独记录验证状态，既有验证结论按原范围保留。
+迁移须逐项核对原验证记录、产品角色入口、实际组件实现及回归结果。
 
 
 ## 前一阶段 GB300 角色恢复结果

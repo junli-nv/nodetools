@@ -1,9 +1,9 @@
 # Aivres/KAYTUS BIOS opt: per-setting references and support
 
 The operator requires one NUMA domain per CPU socket and disabled CPU
-virtualization. SPEC settings are evaluated individually; an unavailable
-optional setting does not invalidate the supported subset. CPU benchmark
-settings are reference candidates, not proof of optimal GPU performance.
+virtualization. SPEC settings are evaluated individually, and supported
+candidates form the adopted profile. CPU benchmark settings provide reference
+candidates; GPU performance requires separate workload measurements.
 
 ## Actual Intel configuration
 
@@ -47,9 +47,10 @@ CPU references come from actual Platform Notes in formal SPEC CPU results.
 | [cpu2017-20250310-46876](https://www.spec.org/cpu2017/results/res2025q1/cpu2017-20250310-46876.html) | Dell R770, two Xeon 6767P, BIOS 1.2.6, 512 GB | Same CPU: latency-optimized mode enabled. Other cache/power settings are not imported. |
 | [cpu2017-20250701-49029](https://www.spec.org/cpu2017/results/res2025q3/cpu2017-20250701-49029.html) | KAYTUS KR2280V3, EPYC 9375F, BIOS 01.08.0; two sockets, 1536 GB | Existing AMD reference: disable SVM; replace NPS4 with operator-required NPS1. No AMD live acceptance added. |
 
-KR2280 reports do not establish an exact KR9288/6767P result. Different OEMs,
-boards, socket counts, memory populations and BIOS versions limit direct
-transfer. Each adopted performance value remains an application-test candidate.
+The cited reports cover KR2280 systems or the same CPU in other products.
+Their applicability to KR9288/6767P depends on OEM, board, socket count,
+memory population and BIOS version. Each adopted performance setting
+requires application-level validation on the target system.
 
 ## Missing firmware BIOS option descriptions
 

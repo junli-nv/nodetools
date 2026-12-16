@@ -1,6 +1,6 @@
 # GB300 validation history and product roles
 
-Historical evidence context, not a new device report. [Documentation index](README.md).
+This page describes GB300 historical validation scope and product-role ownership. [Documentation index](README.md).
 
 
 SMC, Wistron and Lenovo are the previously validated GB300 system vendors;
@@ -13,10 +13,10 @@ while product entrypoints, role ownership and validation history stay under the 
 The [fixed migration baseline](NVL-VALIDATED-BASELINE.json) preserves existing role validation.
 Historical development notes, inventory examples and commits establish Wistron with
 Delta NVIDIA_PMC 3.1.6 and NVIDIA N5500_LD 88.0002.1961.
-Continue recovering SMC/Lenovo association details. Missing historical detail is
-not unverified hardware; retain previous conclusions without inventing bindings.
-This baseline is not whole-model capability certification and expands no
-model/firmware/action/backend evidence.
+Continue recovering SMC/Lenovo association details from source records.
+Existing role-validation conclusions retain their recorded scope.
+The baseline records historical role validation; capability acceptance is
+maintained separately by model, firmware, action and backend.
 
 See the [SMC cluster sample](HARDWARE-VALIDATION.en.md#smc-gb300-20261216) for observed pairings.
 
@@ -49,7 +49,7 @@ Wistron GB300 selects Delta and N5500 directly. SMC and Lenovo GB300 use availab
 | wiwynn | gb200 | WiwynnNvl | RedfishDiscovery | RedfishDiscovery |
 | wiwynn | gb300 | WiwynnNvl | RedfishDiscovery | RedfishDiscovery |
 
-The original migration recorded unavailable environments. Reuse its snapshots, NVOS and control evidence without requiring repeated historical acceptance. Later evidence includes SMC field checks on 2026-12-16, Wistron bulk reads on 2026-12-14 and rack-level retests on 2026-12-16; see [hardware records](HARDWARE-VALIDATION.en.md). Lenovo retains its prior role checks without a new retest in this round. The historical availability note neither negates later evidence nor establishes present device access.
-New or previously uncovered functionality has independent status without negating
-past validation. Audit original records, product roles, actual implementations and
-regressions together; class/test counts alone are insufficient.
+The original migration recorded unavailable environments. Reuse its snapshots, NVOS and control evidence without requiring repeated historical acceptance. Later evidence includes SMC field checks on 2026-12-16, Wistron bulk reads on 2026-12-14 and rack-level retests on 2026-12-16; see [hardware records](HARDWARE-VALIDATION.en.md). Lenovo retains its prior role checks without a new retest in this round. Device availability is determined at execution time; each validation retains its dated record.
+Record new or previously uncovered functionality separately, and retain prior
+validation within its recorded scope. Audit the correspondence between source
+records, product roles, actual implementations and regression results.

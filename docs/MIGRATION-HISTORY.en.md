@@ -1,6 +1,6 @@
 # Architecture migration history
 
-This page preserves conditions and conclusions at migration time. It is not the current support catalog. See [later SMC/Wistron hardware records](HARDWARE-VALIDATION.en.md) and the [current evidence overview](SUPPORTED_PLATFORMS.md#refactor-acceptance).
+This page records the conditions, implementation scope and conclusions of each migration stage. See [later SMC/Wistron hardware records](HARDWARE-VALIDATION.en.md) and the [current evidence overview](SUPPORTED_PLATFORMS.md#refactor-acceptance).
 
 Preserved stage records; superseded layouts, test counts and future-tense statements apply to that stage only. Current rules: [standard](BMC-ADAPTATION-STANDARD.en.md). Current work: [plan](BMC-ADAPTATION-PLAN.en.md).
 
@@ -49,10 +49,10 @@ while product entrypoints, role ownership and validation history stay under the 
 The [fixed migration baseline](NVL-VALIDATED-BASELINE.json) preserves existing role validation.
 Historical development notes, inventory examples and commits establish Wistron with
 Delta NVIDIA_PMC 3.1.6 and NVIDIA N5500_LD 88.0002.1961.
-Continue recovering SMC/Lenovo association details. Missing historical detail is
-not unverified hardware; retain previous conclusions without inventing bindings.
-This baseline is not whole-model capability certification and expands no
-model/firmware/action/backend evidence.
+Continue recovering SMC/Lenovo association details from source records.
+Existing role-validation conclusions retain their recorded scope.
+The baseline records historical role validation; capability acceptance is
+maintained separately by model, firmware, action and backend.
 
 `product_vendor` records the system product owner; `oem` remains the managed
 component's actual supplier. A Wistron GB300 shelf uses product_vendor=wistron,
@@ -63,9 +63,9 @@ Selectable code variants do not assert that every supplier was tested in that pr
 The three original hardware environments are unavailable. Reuse saved snapshots,
 NVOS and control records offline to regress exact requests, complete readings,
 actions and restoration. Do not require repeated hardware validation for migration.
-New or previously uncovered functionality has independent status without negating
-past validation. Audit original records, product roles, actual implementations and
-regressions together; class/test counts alone are insufficient.
+Record new or previously uncovered functionality separately, and retain prior
+validation within its recorded scope. Audit the correspondence between source
+records, product roles, actual implementations and regression results.
 
 
 ## Previous GB300 role-restoration stage

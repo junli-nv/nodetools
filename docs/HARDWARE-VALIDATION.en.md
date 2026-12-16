@@ -19,7 +19,7 @@ The links identify dated evidence, not universal current-code certification. Ear
 
 [Documentation index](README.md) · [Current developer guide](DEVELOPMENT.en.md)
 
-These are preserved observations with their original firmware, coverage, failures and gaps. They are not a claim that current code was retested on all hardware. Request-count certification is tracked in certified-reads.json; source payloads and manifests are in hardware/MANIFEST.json. Product ownership is explained in [NVL validation history](NVL-VALIDATION.en.md).
+These dated records preserve the tested models, firmware, scope, results and remaining gaps. Each conclusion applies to the code revision and devices identified in its record. Request-count certification is tracked in certified-reads.json; source payloads and manifests are in hardware/MANIFEST.json. Product ownership is explained in [NVL validation history](NVL-VALIDATION.en.md).
 
 ### Wistron GB300 NVL hardware interfaces
 

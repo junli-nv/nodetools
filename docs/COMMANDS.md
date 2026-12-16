@@ -353,7 +353,7 @@ SMC NVL 不支持此配置。先预览，再按需暂存；不会自动重启。
 
 Aivres/KAYTUS HGX 也提供 `nodebios NODE opt --dry-run` 和 `nodebios NODE opt`。
 Intel 候选关闭 SNC、VMX 及硬件预取；AMD 设置 NPS1、关闭 SVM 和 L3 NUMA 拆分。
-目标是每插槽一个 NUMA 域，并关闭 SNC 和 CPU 虚拟化。KR9288-X3、BIOS 04.00.07、BMC 2.03.ef/2.03.ee 的七项目标已通过真机只读预览。固件未提供完整 BIOS 选项说明时，使用已有同固件证据确认的字段映射逐项校验；不支持或编码未确认的可选项单独排除，不阻断其余已支持项。LLC Dead Line Alloc、Stale AtoS 和未确认的 EPB 不写入。手动 `--set` 独立保留，暂存逐项回读，不自动重启。预览不代表 BIOS 写入、生效或性能已验证，详见[开发指南](DEVELOPMENT.md#aivres--kaytus-bios-opt)。
+目标是每插槽一个 NUMA 域，并关闭 SNC 和 CPU 虚拟化。KR9288-X3、BIOS 04.00.07、BMC 2.03.ef/2.03.ee 的七项目标已通过真机只读预览。固件未提供完整 BIOS 选项说明时，使用已有同固件证据确认的字段映射逐项校验；不支持或编码未确认的可选项单独排除，不阻断其余已支持项。LLC Dead Line Alloc、Stale AtoS 和未确认的 EPB 不写入。手动 `--set` 独立保留，暂存逐项回读，不自动重启。验证范围为只读预览；BIOS 写入、生效及性能待验证，详见[开发指南](DEVELOPMENT.md#aivres--kaytus-bios-opt)。
 SPEC 来源和未验收范围见 [参考说明](hardware/aivres/hgx/kr9288-x3/bios-profiles/README.md)。
 
 ### 按网卡设置网络启动优先级
@@ -540,4 +540,4 @@ Dell PowerEdge XE9780 单机可用 `./nodebmc HOST ipmi --set enable` 或
 旧清单的 dell 标签归入 compute，保留 DELL 分组。管理端执行 `nodetools_runtime/oem/vendors/dell/hgx/ins-racadm.sh --check` 检查依赖。用 `nodebios node01 bf3-status` 查看网卡配置，用 `nodepsu node01 policy` 查询策略，用 `nodepsu node01 policy --help` 查看该节点可用的模式。`nodemon node01 --psu-policy` 追加策略和运行状态。
 指定模式立即写入单台节点。例如 `nodepsu node01 policy nm` 开启模块冗余。`nodepsu node01 policy max --dry-run` 仅预览，去掉 `--dry-run` 会关闭冗余。详见[旧脚本对照](DELL-XE9780.md)。
 
-Aivres/KAYTUS 的 nodevm status 在 OEM 服务不可用而标准槽位仍可读时显示槽位，并明确提示服务不可用；未报告的插入状态显示 NA。这不表示挂载可用，挂载准备仍须通过。
+Aivres/KAYTUS 的 nodevm status 在 OEM 服务不可用而标准槽位仍可读时显示槽位，并明确提示服务不可用；未报告的插入状态显示 NA。挂载操作须另行完成服务与槽位就绪检查。

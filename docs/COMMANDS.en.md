@@ -390,7 +390,7 @@ remains independent and cannot be combined with `opt`.
 Aivres/KAYTUS HGX provides `nodebios NODE opt --dry-run` and `nodebios NODE opt`.
 Intel candidates disable SNC, VMX and hardware prefetch; AMD uses NPS1 with SVM
 and L3 NUMA splitting disabled. The target is one NUMA domain per socket.
-The policy is one NUMA domain per socket with SNC and CPU virtualization disabled. Seven targets passed live read-only previews on KR9288-X3, BIOS 04.00.07, BMC 2.03.ef/2.03.ee. Where firmware omits option descriptions, validate settings individually using established mappings supported by matching firmware evidence. Exclude unsupported or unconfirmed optional candidates without blocking supported ones. LLC Dead Line Alloc, Stale AtoS and unconfirmed EPB are excluded. Manual `--set` stays independent; staging requires complete readback and opt never reboots. Preview does not certify writes, activation or performance; see the [developer guide](DEVELOPMENT.en.md).
+The policy is one NUMA domain per socket with SNC and CPU virtualization disabled. Seven targets passed live read-only previews on KR9288-X3, BIOS 04.00.07, BMC 2.03.ef/2.03.ee. Where firmware omits option descriptions, validate settings individually using established mappings supported by matching firmware evidence. Exclude unsupported or unconfirmed optional candidates without blocking supported ones. LLC Dead Line Alloc, Stale AtoS and unconfirmed EPB are excluded. Manual `--set` stays independent; staging requires complete readback and opt never reboots. Validation covers read-only previews; writes, activation and performance remain pending; see the [developer guide](DEVELOPMENT.en.md).
 See [sources and gaps](hardware/aivres/hgx/kr9288-x3/bios-profiles/README.md).
 
 ### Network boot priority by adapter
@@ -593,4 +593,4 @@ Use `nodemon node01 --gpu-details --json` for per-card GPU temperature, HBM temp
 Legacy dell entries join compute and retain a DELL group. Run `nodetools_runtime/oem/vendors/dell/hgx/ins-racadm.sh --check` on the management host. Use `nodebios node01 bf3-status` for NIC configuration, `nodepsu node01 policy` to read the policy and `nodepsu node01 policy --help` to list modes for that node. `nodemon node01 --psu-policy` adds policy and status columns.
 A mode writes immediately to one node. `nodepsu node01 policy nm` enables PSU redundancy. `nodepsu node01 policy max --dry-run` previews the change. Removing `--dry-run` disables redundancy. See the [Dell migration table](DELL-XE9780.md).
 
-On Aivres/KAYTUS, nodevm status can display readable standard slots while explicitly reporting an unavailable OEM service. Missing insertion state is NA. This does not imply mounting is ready; mount preparation remains required.
+On Aivres/KAYTUS, nodevm status can display readable standard slots while explicitly reporting an unavailable OEM service. Missing insertion state is NA. Mounting requires a separate service and slot readiness check.
