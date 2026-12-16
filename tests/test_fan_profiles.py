@@ -43,7 +43,7 @@ def test_fan_control_uses_oem_ipmi_retry_settings(monkeypatch, adapter, network)
         return SimpleNamespace(returncode=0, stdout="")
 
     monkeypatch.setattr("nodetools_runtime.transport.ipmi.subprocess.run", run)
-    device = SimpleNamespace(ipmi=Ipmi("bmc.example.test", None, None, tool="ipmitool"))
+    device = SimpleNamespace(ipmi=Ipmi("bmc.example.test", "test", "example", tool="ipmitool"))
     runner = runtime.Runner("fan", SimpleNamespace(action="max"))
     runner._control(device, oem.get(adapter))
 

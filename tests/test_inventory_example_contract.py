@@ -90,3 +90,16 @@ def test_example_credentials_by_role():
             assert bool(host.get(key)) == (host.role == "compute")
         for key in ("nvswitch_os_user", "nvswitch_os_password"):
             assert bool(host.get(key)) == (host.role == "nvswitch")
+
+
+def test_missing_ipmi_credentials_stop_before_launch():
+    from unittest.mock import patch
+    import pytest
+    from nodetools_runtime.errors import TransportError
+    from nodetools_runtime.transport.ipmi import Ipmi
+
+    with patch("nodetools_runtime.transport.ipmi.subprocess.run") as run:
+        client = Ipmi("bmc.example.test", None, None, tool="ipmitool")
+        with pytest.raises(TransportError, match="IPMI credentials are missing"):
+            client.run("fru", "print", "0")
+        run.assert_not_called()
