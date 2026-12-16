@@ -1,5 +1,6 @@
 """AMI MegaRAC generic."""
 
+from nodetools_runtime.fan_profiles import Profile
 import re
 
 from nodetools_runtime.subjects import common
@@ -9,6 +10,23 @@ from nodetools_runtime.oem.base import firmware_name_lines
 
 _SEL = "/redfish/v1/Managers/1/LogServices/SEL"
 _EVENT_TYPE = re.compile(r"Event.*Event_Type")
+
+
+_FAN_PROFILE = Profile(
+    name='ami-hgx', match=(),
+    actions={
+        'auto': (
+            (0x3a, 0x30, 0x01, 0x01,),
+            (0x3a, 0x30, 0x06, 0x00,),
+        ),
+        'max': (
+            (0x3a, 0x30, 0x01, 0x00,),
+            (0x3a, 0x30, 0x02, 0xff, 0x64,),
+            (0x3a, 0x30, 0x06, 0x00,),
+        ),
+    },
+    ipmi_timeout=8, ipmi_retries=1,
+)
 
 
 class Ami(AmiVirtualMedia, Oem):
@@ -37,6 +55,9 @@ class Ami(AmiVirtualMedia, Oem):
         "IPMaskaddress",
         "AMIVirtual",
     )
+
+    def fan_control_profile(self):
+        return _FAN_PROFILE
 
     def macs(self, device, action):
         return self._system_macs(device, "1")

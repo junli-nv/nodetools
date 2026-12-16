@@ -1,5 +1,6 @@
 """Gigabyte GB300 tray."""
 
+from nodetools_runtime.fan_profiles import Profile
 import re
 
 from nodetools_runtime.subjects import common
@@ -9,6 +10,20 @@ from nodetools_runtime.oem.base import firmware_name_lines
 
 _SEL = "/redfish/v1/Managers/1/LogServices/SEL"
 _EVENT_TYPE = re.compile(r"Event.*Event_Type")
+
+
+_FAN_PROFILE = Profile(
+    name='gigabyte-hgx', match=(),
+    actions={
+        'auto': (
+            (0x2e, 0x10, 0x0a, 0x3c, 0x00, 0x40, 0x00, 0x00, 0x00,),
+        ),
+        'max': (
+            (0x2e, 0x10, 0x0a, 0x3c, 0x00, 0x40, 0x01, 0xff, 0xff,),
+        ),
+    },
+    ipmi_timeout=8, ipmi_retries=1,
+)
 
 
 class Gigabyte(AmiVirtualMedia, Oem):
@@ -36,6 +51,9 @@ class Gigabyte(AmiVirtualMedia, Oem):
         "IPMaskaddress",
         "AMIVirtual",
     )
+
+    def fan_control_profile(self):
+        return _FAN_PROFILE
 
     def macs(self, device, action):
         return self._system_macs(device, "1")

@@ -66,6 +66,7 @@ class Options:
         self.gpu = getattr(args, "gpu", False)
         self.tasks = getattr(args, "tasks", False)
         self.bios_updates = getattr(args, "bios_updates", None)
+        self.sensors = getattr(args, "sensors", False)
         self.bios_dry_run = getattr(args, "dry_run", False)
         self.image = getattr(args, "image", None)
         self.vm_user = getattr(args, "vm_user", None)
@@ -608,7 +609,7 @@ def _cmd_info(args):
             raise NodetoolsError("--boot-order requires nodebios NODE apply")
         if action == "apply" and not args.noderange:
             raise NodetoolsError("nodebios apply requires one explicit node")
-        if options.bios_dry_run and action not in ("opt", "base", "apply"):
+        if options.bios_dry_run and action not in ("opt", "base", "apply", "bf3"):
             raise NodetoolsError("--dry-run requires nodebios NODE opt or base or apply")
         if options.bios_dry_run and action == "base" and not explicit_targets:
             raise NodetoolsError("nodebios base --dry-run requires explicit targets")

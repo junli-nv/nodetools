@@ -15,4 +15,6 @@ def collect(device, action, options):
         if action == "hmc":
             raise CapUnsupported("the hmc action is only available for compute trays")
         return device.odm.infrastructure_eventlog(device, action)
+    if action not in device.odm.eventlog_actions:
+        raise CapUnsupported("event log action unavailable for this OEM: " + action)
     return device.odm.eventlog(device, action)

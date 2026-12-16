@@ -300,6 +300,18 @@ class Redfish:
             self.patch_location = getattr(resp, "headers", {}).get("Location")
         return self._write_result("PATCH", path, resp)
 
+    def delete(self, path, timeout=None):
+        if self._expired():
+            raise TransportError("deadline exceeded before DELETE {}".format(path))
+        url = self.url(path)
+        self._debug_request("DELETE", url)
+        try:
+            response = self._session.delete(url, allow_redirects=False, timeout=self._timeout(timeout))
+        except requests.RequestException as exc:
+            self.transport_errors += 1
+            raise TransportError("Redfish DELETE failed: " + type(exc).__name__) from None
+        return self._write_result("DELETE", path, response)
+
     def _write_result(self, method, path, resp):
         self._debug(method, path, "HTTP {}".format(resp.status_code))
         if 300 <= resp.status_code < 400:

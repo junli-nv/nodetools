@@ -230,7 +230,15 @@ class AivresRedfish(Oem):
         return [self._label(device, row) for row in rows]
 
     # -- event log (nodeeventlog.avr) -----------------------------------
+    def bmc_account(self, device, operation, name=None, value=None):
+        from .accounts import account
+        return account(self, device, operation, name, value)
+
+    eventlog_actions = ("status", "bmc", "hmc", "alarm", "clear")
+
     def eventlog(self, device, action):
+        if action == "alarm":
+            return self._entry_lines(device, "/redfish/v1/Managers/1/LogServices/Alarms")
         if action == "clear":
             lines = []
             for log in (_SEL, _IDL):

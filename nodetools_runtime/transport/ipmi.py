@@ -27,6 +27,9 @@ def debug_ipmi_command(label, argv, *, password_env=None):
     if "-P" in safe:
         index = safe.index("-P")
         safe[index:index + 2] = ["-E"]
+    for index in range(len(safe) - 4):
+        if safe[index:index + 3] == ["user", "set", "password"]:
+            safe[index + 4] = "[redacted]"
     command = shlex.join(safe)
     debug(True, "ipmi:" + label, command)
 
@@ -120,11 +123,17 @@ class Ipmi:
         debug(self.debug_label, label, "ipmitool {} exit={}".format(operation, proc.returncode))
         if proc.returncode != 0:
             self.transport_errors += 1
-            message = "ipmitool {} exited {}".format(" ".join(command), proc.returncode)
+            safe_command = list(command)
+            secrets = [self.password]
+            if safe_command[:3] == ["user", "set", "password"] and len(safe_command) >= 5:
+                secrets.append(safe_command[4])
+                safe_command[4] = "[redacted]"
+            message = "ipmitool {} exited {}".format(" ".join(safe_command), proc.returncode)
             detail = " ".join((proc.stderr or "").split())
             if detail:
-                if self.password:
-                    detail = detail.replace(self.password, "[credential]")
+                for secret in secrets:
+                    if secret:
+                        detail = detail.replace(secret, "[credential]")
                 message += ": " + detail[:400]
             raise TransportError(message)
         return proc.stdout
@@ -163,12 +172,12 @@ class Ipmi:
     def power(self, action):
         """``ipmitool ... power <action>`` (status/on/off/cycle/reset)."""
         if action != "status":
-            return self._run(["power", action])
+            return self._run(["power", "soft" if action == "shutdown" else action])
         # Only this idempotent read may be repeated. Keep packet retries and
         # per-process timeouts unchanged; _run also clamps to the node deadline.
         for attempt in range(1, 4):
             try:
-                return self._run(["power", action])
+                return self._run(["power", "soft" if action == "shutdown" else action])
             except TransportError as exc:
                 message = str(exc).lower()
                 fatal = ("password", "authentication", "unauthorized", "privilege",

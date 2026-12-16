@@ -3,6 +3,7 @@
 Endpoints are pinned to ``Systems/Self`` / ``Managers/BMC`` / ``Chassis/Self``.
 """
 
+from nodetools_runtime.fan_profiles import Profile
 import re
 import time
 
@@ -40,6 +41,14 @@ _BIOS_EXCLUDES = ("BootOrder", "MAPIDS", "UefiPriorities")
 _EVENT_TYPE = re.compile(r"Event.*Event_Type")
 
 
+_FAN_PROFILE = Profile(
+    name='compal-hgx', match=(),
+    actions={'auto': ((60, 115, 0), (60, 118)),
+     'max': ((60, 115, 1), (60, 117, 0, 100), (60, 117, 1, 100), (60, 117, 2, 100), (60, 118))},
+    ipmi_timeout=8, ipmi_retries=1,
+)
+
+
 class Compal(AmiVirtualMedia, Oem):
     vm_write_supported = True
     name = "compal"
@@ -52,6 +61,7 @@ class Compal(AmiVirtualMedia, Oem):
     psu_read_endpoint = ("Self", "modern")
     monitor_preferred_chassis = "Self"
 
+    read_system_id = "Self"
     bootorder_system = "Self"
     bios_system = "Self"
     bootorder_quoted = False
@@ -59,6 +69,20 @@ class Compal(AmiVirtualMedia, Oem):
     bootorder_expand = False
 
     # -- BIOS settings (nodebios.cpl) -----------------------------------
+    def power(self, device, action):
+        if action != "reseat":
+            return super().power(device, action)
+        if (device.role != "compute" or device.vars.get("platform") != "hgx"
+                or device.vars.get("oem") != "compal"):
+            from nodetools_runtime.errors import CapUnsupported
+            raise CapUnsupported("Compal full power cycle requires an HGX compute target")
+        data = common.resource(device, _SYSTEM, required=True)
+        chosen = common.reset_system(device, _SYSTEM, data, ("FullPowerCycle",))
+        return [self._label(device, "Accepted " + chosen)]
+
+    def fan_control_profile(self):
+        return _FAN_PROFILE
+
     def bios(self, device, action):
         if action == "base":
             active = common.resource(device, _SYSTEM + "/Bios", required=True)
@@ -79,6 +103,9 @@ class Compal(AmiVirtualMedia, Oem):
 
     # -- event log (nodeeventlog.cpl) -----------------------------------
     def eventlog(self, device, action):
+        if action in (None, "status"):
+            from .sel import read
+            return [self._label(device, row) for row in read(device)]
         if action == "clear":
             lines = []
             for log in (_SEL, _EVENTLOG):

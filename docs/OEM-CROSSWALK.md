@@ -1,4 +1,120 @@
-# 旧版功能对照 · 9a74960
+# 旧版功能对照
+
+<a id="hgx-current"></a>
+
+## 当前 HGX 迁移结果
+
+范围为旧 `oem/` 中除 `gb200/` 外的 10 个目录、128 个文件。用户已确认：
+`gb200/` 为 NVL，其余为 HGX；旧实现经过实机验证。原文件及 SHA256、
+分类、新入口和实现位置见 [逐文件清单](hgx-legacy-map.json)。
+以下结果基于源码逐项对照和离线回归，保留既有实测结论。本次没有执行真机写入，
+也没有新增机型或固件认证。历史基线表中的“待验证”“缺口”保留为当时状态。
+
+| 厂商 | 本次处理 | 验证入口 |
+| --- | --- | --- |
+| AMI | 补齐模式、占空比和收尾步骤，配置移入 OEM。 | `test_fan_profiles.py`、独立旧序列 fixture、CLI 回归 |
+| BYD | 补齐配置刷新和读回；保留 auto/max 的完整顺序。 | 同上 |
+| Compal | 补齐风扇读回；恢复默认 Web SEL 完整导出；HGX Self 电源控制和 FullPowerCycle。 | `test_fan_profiles.py`、`test_hgx_auxiliary.py` |
+| Gigabyte | 恢复完整 `2e 10 0a 3c 00 40 ...` 控制参数。 | 旧序列 fixture、`test_hgx_migration_cli.py` |
+| Netweb | 风扇配置归 OEM，保留 auto/max/low/opt；System_0 按 HGX 电源接口处理。 | `test_fan_profiles.py`、既有 OEM/电源回归 |
+| DGX | 风扇配置归 OEM；恢复完整指标、HGX_BMC 两种重启方式、B100/B200 nvfwupd 和带外账号。正常关机与强制断电分开。 | `test_dgx_firmware.py`、`test_hgx_accounts.py`、`test_hgx_auxiliary.py` |
+| Dell | 补齐 BF3 NIC 模式及逐 NIC 作业、账号角色操作；保留现有 RACADM 风扇和已验证 XE9780 实现。 | `test_hgx_legacy_controls.py`、`test_hgx_accounts.py`、既有 XE9780 回归 |
+| Lenovo | 补齐两个 BF3 端口的六项设置和 OneCLI 带外账号；保留现有风扇及 AC 循环。 | `test_hgx_legacy_controls.py`、`test_hgx_accounts.py`、既有 OEM 回归 |
+| Aivres/KAYTUS | 补齐 Alarms 和带外账号，保留已验证的 BIOS、读取和风扇实现。 | `test_hgx_legacy_controls.py`、`test_hgx_accounts.py`、已有快照回放 |
+| SMC | 补齐带外 AccountService 账号接口；保留已验证的 BIOS、读取和风扇实现。 | `test_hgx_accounts.py`、CLI 回归、已有快照回放 |
+
+公共层新增的是适配器接口、命令派发和协议原语。HGX raw 序列、BF3 属性、账号步骤、
+Compal Web 协议及 DGX 更新器参数均归各 OEM。AMI 任务扩展字段也移入 AMI 实现。
+既有 NVL 风扇 INI 配置保持原有内容，本次不迁移 `gb200/`。
+
+### 明确保留的接口差异
+
+- 统一使用当前 CLI、库存和传感器输出契约。`nodemon` 保持八列 CSV，缺失读数显示 NA；
+  不恢复旧的多套监控输出和已移除库存字段。
+- BIOS、启动顺序暂存和重启分离。旧脚本附带的隐式 power cycle、开机和重启不恢复。
+- 带外账号使用 `nodebmc NODE account ...`；OS 入口继续使用 `nodeos NODE bmc ...`。
+  Aivres 删除账号时先禁用并撤销通道权限，再清空名称。账号槽位按实际列表选择。
+- DGX 创建账号保留 Operator 角色；修改密码按实际账号资源执行标准 `PATCH Password`，
+  替换旧函数中固定示例用户名、密码和非标准 `POST Attributes.Password`。
+- Lenovo BF3 使用 BIOS 公布的待生效资源或既有 Pending 路径，保留旧六项属性值；
+  不恢复旧脚本对 BIOS 根路径的错误提交。
+- Compal/Netweb 旧文件名虽为 `nvswpower`，其范围按用户说明属于 HGX，
+  对应 `nodepower`，不向 NVL 添加控制能力。
+
+### DGX 函数库对照
+
+| 旧函数 | 当前入口 |
+| --- | --- |
+| `query_hgx_bmc_log_dgx` / `query_sys_bmc_log_dgx` | `nodeeventlog NODE hmc` / `bmc` |
+| `clear_hgx_bmc_log_dgx` / `clear_sys_bmc_log_dgx` | `nodeeventlog NODE clear`，保留两类日志清理 |
+| `query_dgx_macs` / `query_dgx_bootorder` | `nodemacs NODE` / `nodebootorder NODE` |
+| `network_boot_dgx` | `nodenetboot NODE pxe`，按当前契约单独重启 |
+| `sensors` | `nodeinventory NODE --sensors` |
+| `query_gpu_uuid_sn` | `nodeinventory NODE --gpu` |
+| `query_firmware` | `nodefw NODE show` |
+| `power_ac_cycle` | `nodepower NODE reseat` |
+| `power_graceful_shutdown` / `power_force_off` | `nodepower NODE shutdown --backend redfish` / `off --backend redfish` |
+| `power_on` / `power_cycle` / `power_status` | `nodepower NODE on\|cycle\|status --backend redfish` |
+| `hmc_graceful_restart` / `hmc_force_restart` | `nodebmc NODE reset --manager-id HGX_BMC --reset-type GracefulRestart\|ForceRestart` |
+| `bmc_restart` | `nodebmc NODE reset --manager-id BMC` |
+| `add_user` / `update_passwd` | `nodebmc NODE account add\|password USER PASSWORD` |
+| `enable_ipmi` / `check_ipmi` | `nodebmc NODE ipmi --set enable` / `ipmi` |
+| `get_serial_number` / `get_task_status` | `nodefru NODE` / `nodetask NODE` |
+
+<a id="hgx-reference"></a>
+
+### 辅助工具与操作参考
+
+这些文件提供安装或人工操作说明，不作为缺失的设备运行命令统计。
+
+- Dell `ins-racadm.sh` 已归入 `nodetools_runtime/oem/vendors/dell/hgx/`。
+- SMC `ins-saa.sh` 的用途是下载并解压 SAA。保留其原始版本参考：
+  `https://www.supermicro.com/Bios/sw_download/1072/saa_1.5.0_Linux_x86_64_20260210.tar.gz`。
+  下载后在工具目录解压并运行 `saa -h`。该链接是旧版本记录，固件更新仍使用命令参考中的流程。
+- SMC `nodebios.smc pct` 原本只打印操作说明。旧路径为
+  BIOS Advanced → CPU Configuration → Advanced Power Management Configuration →
+  CPU P State Control → PCT Enable。需要禁用时选择 Disabled。
+  原 OS 排查工具为 `cpupower monitor` 和 `intel-speed-select`；
+  `turbo-freq disable -a`、`core-power disable` 的适用性取决于固件是否允许 OS 控制。
+- Compal `nodebf3.md` 是人工 BIOS 流程：启用 S0 SLT3 和 S1 SLT8 的 BF3 OROM，
+  保存重启；在 Nvidia Network Adapter 中设置 Network Link Type=Ethernet、
+  Internal Cpu Offload Engine=Disabled、One Adapter=Disabled，再保存并安排重启。
+  这些菜单项尚无旧版自动接口，迁移保留人工说明。
+- Lenovo `configure-ipmi.md` 的创建账号、启用协议和带外验证已合并到
+  `nodebmc NODE account add USER PASSWORD`；不复制原文中的现场凭据。
+  OneCLI 依赖使用既有 `lenovo/hgx/ins-onecli.sh`。
+- Lenovo `spec.md` 保留为 SR680a V4 的产品资料来源：
+  [Lenovo 产品说明](https://lenovopress.lenovo.com/lp2264-thinksystem-sr680a-v4-server)。
+- Lenovo `confluent.sh` 是独立部署参考。原过程是在 x86 管理节点安装 Docker，
+  以 Rocky Linux 9.3 为基础，从 Lenovo HPC EL9 x86_64 仓库安装 `lenovo-confluent`、
+  TFTP 和 OpenSSH 等工具，启动容器内的 Confluent 服务，再导入主机清单。
+  [Confluent 文档](https://hpc.lenovo.com/users/documentation/)提供部署说明。
+  下列命令保留清单映射和日常操作，不包含现场账号、主机名和密码策略变更：
+
+```bash
+# 在已部署的 Confluent 管理环境中执行；凭据由操作者提供。
+nodegroupattrib everything console.method=ipmi
+nodegroupattrib everything -p bmcuser BMC_USERNAME bmcpass BMC_PASSWORD
+while read -r role hostname address; do
+    nodedefine "$hostname"
+    nodeattrib "$hostname" hardwaremanagement.manager="$address"
+done < hosts.list
+nodepower 'compute[01-32]' status
+nodehealth 'compute[01-32]'
+nodesensors 'compute[01-32]' -c fans
+nodesensors 'compute[01-32]' -c power
+nodesensors 'compute[01-32]' -c temp
+nodeeventlog 'compute[01-32]'
+nodeboot compute01 network
+nodeconsole compute01
+# Confluent 串口退出：Ctrl+E，然后 c，再按 .
+```
+
+## 历史基线 9a74960
+
+以下表格保留原审计结果。数量、候选入口和状态仅对应该历史提交，
+当前 HGX 迁移结论以本文上半部分及逐文件清单为准。
+
 
 [基线与证据缺口](REFACTOR-BASELINE.md) · [整改计划](REFACTOR-PLAN.md) · [Dell 实测](DELL-XE9780.md)
 

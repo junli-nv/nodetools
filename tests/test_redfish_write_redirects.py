@@ -31,7 +31,7 @@ def intercept(monkeypatch, code):
     return calls
 
 
-@pytest.mark.parametrize("method", ["post", "patch"])
+@pytest.mark.parametrize("method", ["post", "patch", "delete"])
 @pytest.mark.parametrize("code", [301, 302, 303, 307, 308])
 def test_write_sent_once(monkeypatch, method, code):
     calls = intercept(monkeypatch, code)
@@ -39,10 +39,16 @@ def test_write_sent_once(monkeypatch, method, code):
     if method == "patch":
         rf.patch_location = "/tasks/old"
     with pytest.raises(WriteRedirect, match=str(code)) as exc:
-        getattr(rf, method)("/redfish/v1/test", {"value": 1})
+        if method == "delete":
+            rf.delete("/redfish/v1/test")
+        else:
+            getattr(rf, method)("/redfish/v1/test", {"value": 1})
     assert "private-marker" not in str(exc.value)
     assert len(calls) == 1 and calls[0].method == method.upper()
-    assert json.loads(calls[0].body) == {"value": 1}
+    if method == "delete":
+        assert calls[0].body is None
+    else:
+        assert json.loads(calls[0].body) == {"value": 1}
     if method == "patch":
         assert rf.patch_location is None
 

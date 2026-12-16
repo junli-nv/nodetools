@@ -129,7 +129,7 @@ pstemp   <noderange>
 
 # 信息
 nodepower    <noderange> [status|on|off|cycle|reset|reseat]
-nodeeventlog <noderange> [status|bmc|hmc|clear]
+nodeeventlog <noderange> [status|bmc|hmc|alarm|clear]
 nodeinventory <noderange>
 nvswpower    <noderange> [status|on|off|cycle]
 nvsweventlog <noderange> [status|bmc|clear]
@@ -182,16 +182,18 @@ NVSwitch 的 `nvswpsu` 和 `nvswtemp` 通过 SSH 从 NVOS 读取。在 inventory
 
 ### 信息命令（power / eventlog / inventory）
 
-这组命令**每一条对应一个旧脚本**，输出格式与旧脚本逐字对齐：
+这组命令统一提供电源、日志和固件信息入口。厂商协议由 OEM 适配器实现：
 
-* **power** — `nodepower` 默认使用 IPMI。加 `--backend redfish` 使用 Redfish。`reseat` 使用厂商专用实现。为节点指定 `system_id` 或多个节点共用 BMC 时，普通电源写操作需用 Redfish。
+* **power** — `nodepower` 默认使用 IPMI。`shutdown` 请求正常关机（IPMI `soft` / Redfish `GracefulShutdown`），`off` 请求强制断电。加 `--backend redfish` 使用 Redfish。`reseat` 使用厂商专用实现。为节点指定 `system_id` 或多个节点共用 BMC 时，普通电源写操作需用 Redfish。
   Dell XE9780 的 `nodepower <节点> reseat` 仅在主机已关机时请求 Virtual AC Cycle，结束后保持关机。iDRAC 可能暂时离线，受理后请核查实际状态，避免重复提交。
-  Lenovo HGX 的 reseat 用 OneCLI 执行交流断电循环。管理端运行 nodetools_runtime/oem/vendors/lenovo/hgx/ins-onecli.sh --check，使用 --install [ARCHIVE] 在线或从本地安装官方 Linux x86_64 5.5.0 包到 /opt/lenovo/onecli。优先使用 PATH 中的 onecli。有权读取进程参数的用户可看到 BMC 凭据。重试前先核对电源状态。仅完成离线测试。
+  Lenovo HGX 的 reseat 用 OneCLI 执行交流断电循环。管理端运行 nodetools_runtime/oem/vendors/lenovo/hgx/ins-onecli.sh --check，使用 --install [ARCHIVE] 在线或从本地安装官方 Linux x86_64 5.5.0 包到 /opt/lenovo/onecli。优先使用 PATH 中的 onecli。有权读取进程参数的用户可看到 BMC 凭据。重试前先核对电源状态。此次迁移按原有已验证实现完成源码对照和离线回归；未新增真机写入记录。
 
   IPMI 状态查询遇到瞬时通信故障时最多尝试 3 次，遵守原单次超时和剩余节点预算。认证或权限错误、电源写操作不重试。显式 IPMI 不自动切换协议。可用 `./nodepower 'HGX[390-443]' status --backend redfish` 对比；旧 `nodepower.avr` 状态查询也使用 Redfish。
   `nvswpower`/`pspower` 是 NVIDIA 专有基础设施，默认固定走 Redfish 复位
-  （`Systems/System_0` 的 `ComputerSystem.Reset`）；Compal 的 NVSwitch 走
-  `Systems/Self` 且 `reseat` 为 `FullPowerCycle`。
+  （`Systems/System_0` 的 `ComputerSystem.Reset`）。
+  旧 `compal/nvswpower.cpl` 和 `netweb/nvswpower.nw` 属于 HGX，分别使用
+  `nodepower NODE ACTION --backend redfish` 访问 `Systems/Self` 和 `Systems/System_0`；
+  Compal 的 `nodepower NODE reseat` 保留 `FullPowerCycle`。这些旧文件不作为 NVL 支持证据。
   通用 NVSwitch 适配器将 `cycle` 映射为 `PowerCycle`。使用资源选择器的 NVSwitch
   通过发现型适配器读取 `status`，包括 GB300 站点中指定 `System_0` 的配置。
   `nodepower status` 将 Redfish 和 IPMI 的状态统一为 `On`、`Off` 等值，状态缺失时显示 `N/A`。 Redfish 只读时，若多个 Systems 条目中只有一个主机报告有效电源状态，可自动选中该主机。
@@ -331,7 +333,7 @@ Redfish 读响应设 `redfish_timeout`（秒），建连设 `redfish_connect_tim
 ./nodeinventory HGX390 --tasks
 ```
 
-`nodefw show NODE` 是固件版本查询入口。`nodeinventory NODE` 保留原输出格式，继续支持 `--details`、`--gpu` 和 `--tasks`。
+`nodefw show NODE` 是固件版本查询入口。`nodeinventory NODE` 保留原输出格式，继续支持 `--details`、`--gpu` 和 `--tasks`。DGX 的 `--sensors` 导出完整 MetricReports，按旧实现排除 `NvidiaNMMetrics_0`。
 
 在 Supermicro 和 Aivres/KAYTUS 上，`nodebios NODE --set KEY=VALUE`
 提交待生效设置。KR9288 的嵌套设置使用 `组.属性=值`。先用 `nodebios NODE`
@@ -416,10 +418,59 @@ SYS-822GS-NB3RT 的官方 BMC `01.12.05.00` 和 BIOS `2.0` 配套 ZIP。
 BIOS 要求配套 BMC 已就绪且主机已关机。同版本重刷需要 `--reflash`。
 收到 `ACCEPTED` 后，用 `status` 确认任务完成，再用 `show` 回读版本。
 
+### HGX 旧功能的统一入口
+
+以下操作沿用旧 HGX 实现的厂商范围。迁移依据与差异见[旧功能对照](OEM-CROSSWALK.md#hgx-current)。
+
+| 功能 | 入口与语义 |
+| --- | --- |
+| Aivres 告警日志 | `nodeeventlog NODE alarm` 读取 `LogServices/Alarms/Entries`。 |
+| Compal 日志 | 默认 `nodeeventlog NODE` 导出完整 Web SEL；`bmc` 读 Redfish SEL，`hmc` 读 DecodedLog。 |
+| Dell BF3 NIC 模式 | `nodebios NODE bf3-status` 查询；`bf3 --dry-run` 预览；`bf3` 设置 Offload Engine 并为每个 NIC 创建任务。 |
+| Lenovo BF3 端口配置 | `bf3-status` 查询六项设置；`bf3 --dry-run` 预览；`bf3` 暂存 Slot2 的两个端口设置。 |
+| DGX 全部指标 | `nodeinventory NODE --sensors`。 |
+| 指定控制器重启 | `nodebmc NODE reset --manager-id HGX_BMC --reset-type ForceRestart`；只操作明确选择且公布对应动作的 Manager。 |
+
+BF3 暂存、任务提交和生效分别核对，重启由操作者单独安排。
+
+带外账号使用 `nodebmc NODE account OPERATION ACCOUNT VALUE`，直接访问 BMC。
+`nodeos NODE bmc ...` 继续用于通过主机 OS 管理账号。
+
+| HGX 厂商 | 带外操作 | 实现 |
+| --- | --- | --- |
+| SMC | `list`、`add USER PASSWORD`、`delete USER`、`check USER PASSWORD` | Redfish AccountService；添加管理员并启用 Redfish/IPMI。 |
+| Aivres/KAYTUS | 同上 | Redfish 列举；IPMI 通道 1 配置账号、权限和 SOL。 |
+| Lenovo | `list`、`add USER PASSWORD`、`check USER PASSWORD` | OneCLI 配置四种访问协议，IPMI 验证；不依赖主机 OS。 |
+| Dell | `role [ID] [Administrator]`、`list [ID]` | RACADM 查询或设置账号角色，默认 ID 9。 |
+| DGX | `list`、`add USER PASSWORD`、`password USER PASSWORD`、`check USER PASSWORD` | Redfish；新账号角色保留旧实现的 Operator。 |
+
+```bash
+./nodebmc smc01 account list
+./nodebmc smc01 account add operator 'NEW_PASSWORD'
+./nodebmc smc01 account check operator 'NEW_PASSWORD'
+./nodebmc smc01 account delete operator
+./nodebmc dell01 account role 9 Administrator
+```
+
+密码由操作者提供，示例中的占位值须替换。账号写入默认限制单节点；显式 `--jobs N`
+启用范围操作。失败时报告已完成步骤，先检查状态再决定重试。
+
+DGX B100/B200 固件更新保留 `nvfwupd` 路径，HGX 和主板使用各自官方包及 JSON 配置。
+`check` 只做预检，`update` 才执行更新；生效和重启单独安排。
+
+```bash
+./nodefw dgx01 check hgx gpu-tray.fwpkg --config gpu-tray.json
+./nodefw dgx01 update hgx gpu-tray.fwpkg --config gpu-tray.json
+./nodefw dgx01 check mb motherboard.fwpkg --config motherboard.json
+./nodefw dgx01 update mb motherboard.fwpkg --config motherboard.json
+```
+
 ### IPMI 风扇预设
 
-内置固定 IPMI raw 序列集中在 `nodetools_runtime/fan-profiles.ini`，沿用已有 OEM 的
-适用范围。需要动态读取、选择模式的厂商仍走各自的 OEM 适配器。
+HGX 的内置 IPMI raw 参数、动作顺序和回读步骤保存在各自 OEM 适配器。
+AMI、BYD、Compal、Gigabyte、Netweb 和 DGX 分别维护控制配置；
+SMC、Aivres、Lenovo 和 Dell 保留各自控制流程。公共层负责预览、预算和传输执行。
+`fan-profiles.ini` 保留既有 NVL 配置及本地文件的格式和默认值。
 
 ```bash
 ./nodefan NODE max --dry-run

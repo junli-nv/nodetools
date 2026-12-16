@@ -28,3 +28,10 @@ OS 凭据沿用 role_os_*、os_* 和 SSH 密钥；非 root 需要非交互 sudo�
 IPMI 参考：[官方实现](https://github.com/ipmitool/ipmitool/blob/master/lib/ipmi_user.c)。
 
 自动测试覆盖 CRUD、保护、调试和帮助。HPE DL325 / iLO 5 v2.96 的临时账号创建、认证、删除及不存在回读已有独立实机记录，见[支持范围](SUPPORTED_PLATFORMS.md)。其他机型或操作按对应证据记录，不据此宣称所有固件均已认证。
+
+
+## 带外入口
+
+本文描述通过主机 OS 管理 BMC 账号。旧 HGX 带外流程使用 `nodebmc NODE account ...`，
+直接访问 BMC，支持范围和示例见[命令参考](COMMANDS.md#hgx-旧功能的统一入口)。
+SMC、Aivres/KAYTUS、Lenovo、Dell 和 DGX 分别维护厂商实现，具体动作按命令参考中的矩阵选择。

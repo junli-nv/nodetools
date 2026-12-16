@@ -29,8 +29,8 @@ INFO_SUBJECTS = {
 # Accepted actions per subject (first entry is the read/default form); used for
 # help text and validation. An empty tuple means the subject is read-only.
 INFO_ACTIONS = {
-    "power": ("status", "on", "off", "cycle", "reset", "reseat"),
-    "eventlog": ("status", "bmc", "hmc", "clear"),
+    "power": ("status", "on", "off", "shutdown", "cycle", "reset", "reseat"),
+    "eventlog": ("status", "bmc", "hmc", "alarm", "clear"),
     "inventory": (),
     "boot": ("pxe", "disk", "bios", "cdrom"),
     "bootorder": (),

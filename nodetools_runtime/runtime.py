@@ -22,7 +22,7 @@ _PROFILELESS_CAPS = ("inlet",)
 _INFO_READ_ACTIONS = {
     "bios": (None, "pending", "bf3-status", "jobs"),
     "bootorder": (None,),
-    "eventlog": (None, "bmc", "hmc"),
+    "eventlog": (None, "bmc", "hmc", "alarm"),
     "inventory": (None,),
     "macs": (None,),
     "netboot": (None, "list", "status", "mac", "net"),
@@ -203,8 +203,8 @@ class Runner(_BatchRunner):
         if action not in module.fan_actions:
             raise NodetoolsError("invalid fan action {!r}".format(action))
         if dry_run:
-            if module.fan_profile:
-                profile = fan_profiles.bundled()[module.fan_profile]
+            profile = module.fan_control_profile()
+            if profile is not None:
                 return fan_profiles.preview(profile, action)
             if type(module).fan_control is oem.Oem.fan_control:
                 raise CapUnsupported("fan control is not supported by " + module.name)

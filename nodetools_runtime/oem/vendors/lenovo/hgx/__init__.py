@@ -136,6 +136,22 @@ class Lenovo(AmiVirtualMedia, Oem):
                     lines.append(self._label(device, "{},{}".format(head, ",".join(parts))))
         return lines
 
+    def bmc_account(self, device, operation, name=None, value=None):
+        from .accounts import account
+        return account(self, device, operation, name, value)
+
+    def bios_bf3(self, device):
+        from .bluefield import configure
+        return configure(self, device)
+
+    def bios_bf3_preview(self, device):
+        from .bluefield import configure
+        return configure(self, device, preview=True)
+
+    def bluefield_status(self, device):
+        from .bluefield import status
+        return status(self, device)
+
     def bios(self, device, action):
         if action == "base":
             resp = bios.stage_flat_base(device, _SYSTEM + "/Bios/Pending", _BIOS_BASE["Attributes"])

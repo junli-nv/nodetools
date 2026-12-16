@@ -322,6 +322,22 @@ The [refactoring record](REFACTOR-PLAN.md) documents the completed migration. Ap
 - Require explicit Redfish credentials on BMC-managed roles and explicit IPMI credentials on compute. NVSwitch and powershelf may omit both IPMI fields; otherwise require the pair. NVOS uses separate OS credentials. Host settings override group and global defaults. Retire `bmc_user` without an inventory alias.
 - Code reuse confers no certification. Verify evidence by model, role, firmware and capability. Deny writes on conflicting identity or unsupported operations. Test shared changes across vendors and generations. Keep verified reads free of unrelated discovery requests.
 
+#### Migrating a validated legacy implementation
+
+When the operator confirms prior hardware validation, use that implementation as the migration baseline.
+Record source files and SHA256 hashes. Compare actions, endpoints, parameters, ordering, output and
+side effects. Validate migration through independent baseline tests, real CLI regressions and existing
+snapshots. Preserve prior hardware results and identify device operations not repeated in this change.
+Track migration completion separately from new model, firmware or control certification.
+Complete migration against the confirmed baseline when hardware is unavailable; repeated hardware
+reproduction is not a delivery prerequisite. Document conversion of obsolete interfaces, implicit resets
+and site credentials to the agreed contracts.
+
+HGX OEMs own fan parameters and steps through `fan_control_profile()` or `fan_control()`.
+Preview and execution use the same profile. Common code handles interfaces, transport and budgets.
+Account operations, full telemetry, BF3 previews and log actions also dispatch through adapter hooks;
+common dispatch does not interpret vendor fields. See the [per-file migration map](OEM-CROSSWALK.md#hgx-current).
+
 #### Existing implementation
 
 Follow standard v1.6 LAYER-01, DATA-01 and INVENTORY-01. Keep vendor implementation out of common layers; powershelf is model-local. Use docs/hardware/ and the single inventory.example.ini.

@@ -1,7 +1,27 @@
 """BYD tray."""
 
+from nodetools_runtime.fan_profiles import Profile
 from nodetools_runtime.oem.vendors.ami.media import AmiVirtualMedia
 from nodetools_runtime.oem.base import Oem
+
+
+_FAN_PROFILE = Profile(
+    name='byd-hgx', match=(),
+    actions={
+        'auto': (
+            (0x3c, 0x06, 0x00,),
+            (0x3c, 0x07,),
+            (0x3c, 0x05, 0xff,),
+        ),
+        'max': (
+            (0x3c, 0x06, 0x01,),
+            (0x3c, 0x03, 0xff, 0x64,),
+            (0x3c, 0x07,),
+            (0x3c, 0x05, 0xff,),
+        ),
+    },
+    ipmi_timeout=8, ipmi_retries=1,
+)
 
 
 class Byd(AmiVirtualMedia, Oem):
@@ -19,6 +39,9 @@ class Byd(AmiVirtualMedia, Oem):
     bootorder_expand = False
 
     _BIOS_EXCLUDES = ("SETUP006", "SETUP", "MAPIDS", "FBO")
+
+    def fan_control_profile(self):
+        return _FAN_PROFILE
 
     def macs(self, device, action):
         return self._system_macs(device, "Self")

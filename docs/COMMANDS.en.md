@@ -134,7 +134,7 @@ pstemp   <noderange>
 
 # info
 nodepower    <noderange> [status|on|off|cycle|reset|reseat]
-nodeeventlog <noderange> [status|bmc|hmc|clear]
+nodeeventlog <noderange> [status|bmc|hmc|alarm|clear]
 nodeinventory <noderange>
 nvswpower    <noderange> [status|on|off|cycle]
 nvsweventlog <noderange> [status|bmc|clear]
@@ -192,18 +192,20 @@ group; select the whole role explicitly with `--all` (or `--group G`).
 
 ### Info commands (power / eventlog / inventory)
 
-Each of these commands corresponds to **one legacy script** and matches its
-output verbatim:
+These commands provide consistent power, event-log and firmware entrypoints. OEM adapters own vendor protocols:
 
-* **power** — `nodepower` defaults to IPMI. Use `--backend redfish` to select Redfish. `reseat` uses the vendor adapter. Scoped or shared BMCs require Redfish for ordinary writes.
+* **power** — `nodepower` defaults to IPMI. `shutdown` requests a graceful OS shutdown (IPMI `soft` / Redfish `GracefulShutdown`); `off` requests forced power-off. Use `--backend redfish` to select Redfish. `reseat` uses the vendor adapter. Scoped or shared BMCs require Redfish for ordinary writes.
   Dell XE9780 `nodepower <node> reseat` requests a Virtual AC Cycle only when the host is off and leaves it off. iDRAC may disconnect. Verify the outcome before retrying.
-  Lenovo HGX uses OneCLI for an AC cycle. Run nodetools_runtime/oem/vendors/lenovo/hgx/ins-onecli.sh --check on the management host. Use --install [ARCHIVE] for the official Linux x86_64 5.5.0 tarball under /opt/lenovo/onecli. PATH takes precedence. BMC credentials are visible to users with access to process arguments. Verify power state before retrying. Offline tests only.
+  Lenovo HGX uses OneCLI for an AC cycle. Run nodetools_runtime/oem/vendors/lenovo/hgx/ins-onecli.sh --check on the management host. Use --install [ARCHIVE] for the official Linux x86_64 5.5.0 tarball under /opt/lenovo/onecli. PATH takes precedence. BMC credentials are visible to users with access to process arguments. Verify power state before retrying. This migration compared the previously validated implementation with offline regressions; it adds no new hardware write record.
 
   IPMI status reads retry transient communication failures at most twice within the existing request timeout and node deadline. Authentication/privilege errors and power writes are not retried. Explicit IPMI does not switch protocols. Compare with `./nodepower 'HGX[390-443]' status --backend redfish`; legacy `nodepower.avr` status also uses Redfish.
   `nvswpower`/`pspower` are NVIDIA-only
   infrastructure, using the Redfish reset (`Systems/System_0`
-  `ComputerSystem.Reset`) by default; Compal NVSwitch uses `Systems/Self` with
-  `reseat` as `FullPowerCycle`.
+  `ComputerSystem.Reset`) by default.
+  Legacy `compal/nvswpower.cpl` and `netweb/nvswpower.nw` target HGX. Use
+  `nodepower NODE ACTION --backend redfish` for `Systems/Self` and `Systems/System_0`,
+  respectively. Compal `nodepower NODE reseat` retains `FullPowerCycle`.
+  Those legacy files do not establish NVL support.
   The legacy NVSwitch adapter maps `cycle` to `PowerCycle`. The discovery
   adapter provides `status` for NVSwitches with resource selectors, including
   GB300 site inventory with `system_id=System_0`.
@@ -365,7 +367,7 @@ Inventory commands list firmware by default. Select a view for hardware identifi
 ./nodeinventory HGX390 --tasks
 ```
 
-Use `nodefw show NODE` for firmware versions. `nodeinventory NODE` retains its existing output format and its `--details`, `--gpu`, and `--tasks` views.
+Use `nodefw show NODE` for firmware versions. `nodeinventory NODE` retains its existing output format and its `--details`, `--gpu`, and `--tasks` views. DGX `--sensors` exports complete MetricReports, excluding `NvidiaNMMetrics_0` as in the legacy implementation.
 
 On Supermicro and Aivres/KAYTUS, `nodebios NODE --set KEY=VALUE` stages
 a pending BIOS setting. Use `Group.Attribute=value` for nested KR9288 settings.
@@ -458,10 +460,61 @@ powered-off host. Use `--reflash` to write the installed version again.
 After `ACCEPTED`, confirm completion with `status` and read back the installed
 version with `show`.
 
+### Restored HGX workflows
+
+The OEM scope follows the validated legacy implementation. See the [migration map](OEM-CROSSWALK.md#hgx-current).
+
+| Capability | Command and behavior |
+| --- | --- |
+| Aivres alarms | `nodeeventlog NODE alarm` reads `LogServices/Alarms/Entries`. |
+| Compal logs | Default `nodeeventlog NODE` exports full Web SEL; `bmc` reads Redfish SEL and `hmc` reads DecodedLog. |
+| Dell BF3 NIC mode | `nodebios NODE bf3-status` reads settings; `bf3 --dry-run` previews; `bf3` disables Offload Engine and creates a job for each NIC. |
+| Lenovo BF3 ports | `bf3-status` reads six settings; `bf3 --dry-run` previews; `bf3` stages both Slot2 ports. |
+| DGX metrics | `nodeinventory NODE --sensors`. |
+| Explicit controller reset | `nodebmc NODE reset --manager-id HGX_BMC --reset-type ForceRestart` requires that Manager to advertise the action. |
+
+Check staging, jobs and activation separately. Schedule reboots separately.
+
+Use `nodebmc NODE account OPERATION ACCOUNT VALUE` for direct BMC access.
+`nodeos NODE bmc ...` remains the OS-based interface.
+
+| HGX OEM | Operations | Protocol |
+| --- | --- | --- |
+| SMC | `list`, `add USER PASSWORD`, `delete USER`, `check USER PASSWORD` | AccountService; create Administrator with Redfish/IPMI access. |
+| Aivres/KAYTUS | Same | Redfish listing; IPMI channel 1 account, privileges and SOL. |
+| Lenovo | `list`, `add USER PASSWORD`, `check USER PASSWORD` | OneCLI with four access protocols and IPMI verification; no host OS dependency. |
+| Dell | `role [ID] [Administrator]`, `list [ID]` | RACADM role query/update, default ID 9. |
+| DGX | `list`, `add USER PASSWORD`, `password USER PASSWORD`, `check USER PASSWORD` | Redfish; retain the legacy Operator role for new accounts. |
+
+```bash
+./nodebmc smc01 account list
+./nodebmc smc01 account add operator 'NEW_PASSWORD'
+./nodebmc smc01 account check operator 'NEW_PASSWORD'
+./nodebmc smc01 account delete operator
+./nodebmc dell01 account role 9 Administrator
+```
+
+Supply passwords explicitly and replace placeholders. Account writes default to a single node.
+Use explicit `--jobs N` for a node range. Failures report completed steps; inspect state before retrying.
+
+DGX B100/B200 firmware updates use `nvfwupd`, with separate official HGX/motherboard packages
+and JSON configurations. `check` performs preflight; `update` runs the updater.
+Verify installed versions and arrange activation separately.
+
+```bash
+./nodefw dgx01 check hgx gpu-tray.fwpkg --config gpu-tray.json
+./nodefw dgx01 update hgx gpu-tray.fwpkg --config gpu-tray.json
+./nodefw dgx01 check mb motherboard.fwpkg --config motherboard.json
+./nodefw dgx01 update mb motherboard.fwpkg --config motherboard.json
+```
+
 ### IPMI fan presets
 
-Fixed IPMI raw sequences are bundled in `nodetools_runtime/fan-profiles.ini` and
-use the existing OEM dispatch rules. OEM adapters handle modes selected dynamically.
+HGX OEM adapters own raw parameters, command order and readback steps.
+AMI, BYD, Compal, Gigabyte, Netweb and DGX maintain separate profiles.
+SMC, Aivres, Lenovo and Dell retain their own control workflows.
+Common code handles preview, budgets and transport execution.
+`fan-profiles.ini` retains existing NVL profiles and local-file defaults.
 
 ```bash
 ./nodefan NODE max --dry-run

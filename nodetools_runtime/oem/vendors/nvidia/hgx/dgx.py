@@ -1,5 +1,6 @@
 """NVIDIA DGX (HGX) system."""
 
+from nodetools_runtime.fan_profiles import Profile
 import json
 
 from nodetools_runtime.subjects import common
@@ -14,6 +15,13 @@ _HGX = "/redfish/v1/Systems/HGX_Baseboard_0/LogServices/EventLog"
 _AC_CYCLE = "/redfish/v1/Chassis/BMC/Actions/Oem/NvidiaChassis.AuxPowerReset"
 
 
+_FAN_PROFILE = Profile(
+    name='dgx-hgx', match=(),
+    actions={'auto': ((60, 115, 0),), 'max': ((60, 115, 1), (60, 116, 100))},
+    ipmi_timeout=8, ipmi_retries=1,
+)
+
+
 class DgxRedfish(AmiVirtualMedia, Oem):
     name = "dgx"
     family = "hgx"
@@ -24,6 +32,7 @@ class DgxRedfish(AmiVirtualMedia, Oem):
     psu_read_endpoint = ("DGX", "modern")
     monitor_preferred_chassis = "DGX"
 
+    read_system_id = "DGX"
     bootorder_system = "DGX"
     bios_system = "DGX"
     bootorder_quoted = False
@@ -31,6 +40,17 @@ class DgxRedfish(AmiVirtualMedia, Oem):
     bootorder_expand = False
 
     _BIOS_EXCLUDES = ("BootOrder", "MAPIDS", "RFServiceIp", "UefiPriorities")
+
+    def fan_control_profile(self):
+        return _FAN_PROFILE
+
+    def bmc_account(self, device, operation, name=None, value=None):
+        from .accounts import account
+        return account(self, device, operation, name, value)
+
+    def sensor_report(self, device):
+        from .telemetry import read
+        return read(self, device)
 
     def macs(self, device, action):
         return self._system_macs(device, "DGX")

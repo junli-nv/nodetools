@@ -22,6 +22,11 @@ def collect(device, action, options):
         if preview is None:
             raise NodetoolsError("--dry-run requires nodebios NODE opt on this model")
         return preview(device)
+    if dry_run and action == "bf3":
+        preview = getattr(device.odm, "bios_bf3_preview", None)
+        if updates or preview is None:
+            raise CapUnsupported("BF3 preview unavailable for this model or combined with --set")
+        return preview(device)
     if dry_run and action != "opt":
         raise NodetoolsError("--dry-run requires nodebios NODE opt or base")
     if action == "bf3":

@@ -196,11 +196,9 @@ def task_details(path, task):
         value = task.get(key)
         if value is not None and (key != "Description" or value != name):
             yield "  {}  {}{}".format(label, value, "%" if key == "PercentComplete" else "")
-    public = (task.get("Oem") or {}).get("Public") or {}
-    for key, label in (("Type", "Type"), ("Trigger", "Trigger")):
-        value = public.get(key)
-        if isinstance(value, str) and value:
-            yield "  {}  {}".format(label, value)
+    from ..oem import task_metadata
+    for label, value in task_metadata(task):
+        yield "  {}  {}".format(label, value)
     for message in task.get("Messages") or []:
         if not isinstance(message, dict):
             continue

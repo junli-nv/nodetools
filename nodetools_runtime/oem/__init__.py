@@ -279,7 +279,12 @@ MONITOR_PATHS = {"smc300": (smc_monitor.GPU_PATH,), "nvl": (smc_monitor.GPU_PATH
                  "kaytus": (kaytus_monitor.PATH,)}
 
 
-FIRMWARE_ADAPTERS = {smc_firmware.MODEL: smc_firmware}
+from .vendors.nvidia.hgx import firmware as dgx_firmware
+
+FIRMWARE_ADAPTERS = {
+    smc_firmware.MODEL: smc_firmware,
+    **dict.fromkeys(dgx_firmware.MODELS, dgx_firmware),
+}
 
 
 def monitor_plan(variables):
@@ -295,3 +300,11 @@ def monitor_plan(variables):
     adapter = _HGX_READ_MODELS.get(key)
     choose = getattr(adapter, "monitor_plan", None)
     return choose(variables) if choose else smc_monitor.layout(variables)
+
+
+def task_metadata(task):
+    from .vendors.ami.tasks import fields
+    decoders = {"Public": fields}
+    extensions = task.get("Oem") or {}
+    return [item for namespace, decoder in decoders.items()
+            for item in decoder(extensions.get(namespace))]

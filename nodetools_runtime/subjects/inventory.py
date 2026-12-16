@@ -12,6 +12,8 @@ FIRMWARE = "/redfish/v1/UpdateService/FirmwareInventory"
 
 
 def collect(device, action, options):
+    if getattr(options, "sensors", False):
+        return device.odm.sensor_report(device)
     if getattr(options, "tasks", False):
         return _tasks(device)
     if getattr(options, "gpu", False):

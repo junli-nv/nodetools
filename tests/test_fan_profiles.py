@@ -1,3 +1,5 @@
+import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -13,13 +15,17 @@ for action, duty in (("low", 50), ("opt", 80), ("max", 100)):
 
 
 @pytest.mark.parametrize("adapter, expected", (
-    ("ami", {"auto": [(0x3A, 0x30, 0)], "max": [(0x3A, 0x30, 1)]}),
-    ("byd", {"auto": [(0x3C, 0x06)], "max": [(0x3C, 0x03)]}),
-    ("compal", {"auto": [(0x3C, 0x73, 0)],
-                "max": [(0x3C, 0x73, 1)] + [(0x3C, 0x75, zone, 100) for zone in range(3)]}),
+    ("ami", {"auto": [(0x3A, 0x30, 1, 1), (0x3A, 0x30, 6, 0)],
+             "max": [(0x3A, 0x30, 1, 0), (0x3A, 0x30, 2, 0xFF, 100), (0x3A, 0x30, 6, 0)]}),
+    ("byd", {"auto": [(0x3C, 6, 0), (0x3C, 7), (0x3C, 5, 0xFF)],
+             "max": [(0x3C, 6, 1), (0x3C, 3, 0xFF, 100), (0x3C, 7), (0x3C, 5, 0xFF)]}),
+    ("compal", {"auto": [(0x3C, 0x73, 0), (0x3C, 0x76)],
+                "max": [(0x3C, 0x73, 1)] + [(0x3C, 0x75, zone, 100) for zone in range(3)]
+                       + [(0x3C, 0x76)]}),
     ("dgx", COMMON),
     ("gb200", COMMON),
-    ("gigabyte", {"auto": [(0x2E, 0x10, 0)], "max": [(0x2E, 0x10, 1)]}),
+    ("gigabyte", {"auto": [(0x2E, 0x10, 0x0A, 0x3C, 0, 0x40, 0, 0, 0)],
+                  "max": [(0x2E, 0x10, 0x0A, 0x3C, 0, 0x40, 1, 0xFF, 0xFF)]}),
     ("netweb", NETWEB),
     ("wistron", COMMON),
 ))
@@ -90,7 +96,7 @@ def test_failed_step_stops_the_sequence():
             raise TransportError("controller rejected request")
 
     device = SimpleNamespace(ipmi=SimpleNamespace(raw=raw))
-    with pytest.raises(TransportError, match=r"step 2/4 failed \(1 steps completed\)"):
+    with pytest.raises(TransportError, match=r"step 2/5 failed \(1 steps completed\)"):
         oem.get("compal").fan_control(device, "max")
     assert len(sent) == 2
 
@@ -139,3 +145,23 @@ def test_lenovo_gb300_fan_control(fail_duty):
     else:
         assert adapter.fan_control(device, "max") == "ok"
         assert sent == [auto, manual, max_duty]
+
+
+@pytest.mark.parametrize("record", json.loads(
+    (Path(__file__).parent / "fixtures/hgx_legacy_fan_commands.json").read_text()
+)["records"], ids=lambda record: record["oem"])
+def test_hgx_profiles_are_owned_by_oem_and_match_legacy(record, monkeypatch):
+    def forbidden():
+        pytest.fail("HGX fan control must not load a central vendor sequence")
+    monkeypatch.setattr(fan_profiles, "bundled", forbidden)
+    adapter = oem.get(record["oem"])
+    for action, expected in record["actions"].items():
+        sent = []
+        device = SimpleNamespace(ipmi=SimpleNamespace(raw=lambda *row: sent.append(list(row))))
+        assert adapter.fan_control(device, action) == "ok"
+        assert sent == expected
+        options = SimpleNamespace(action=action, fan_dry_run=True)
+        plan = runtime.Runner("fan", options)._control(device, adapter)
+        assert len(plan) == len(expected)
+        for line, row in zip(plan, expected):
+            assert line.endswith("ipmitool raw " + " ".join(f"0x{value:02x}" for value in row))

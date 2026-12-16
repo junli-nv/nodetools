@@ -60,6 +60,10 @@ class SmcRedfish(Oem):
     bootorder_expand = False
 
 
+    def bmc_account(self, device, operation, name=None, value=None):
+        from .accounts import account
+        return account(self, device, operation, name, value)
+
     def fan_control(self, device, action):
         modes = {"auto": ("Optimal", "Standard"), "max": ("FullSpeed",)}
         if action not in modes:

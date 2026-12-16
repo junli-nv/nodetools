@@ -68,8 +68,14 @@ def parser(prog, legacy=False):
         examples = {
             "show": ("nodefw HGX654 show", "nodefw 'HGX[650-654]' show --jobs 2 --timeout 20"),
             "status": ("nodefw HGX654 status", "nodefw HGX654 status --task 1"),
-            "check": ("nodefw HGX654 check bmc bmc-package.zip",),
-            "update": ("nodefw HGX654 check bmc bmc-package.zip", "nodefw HGX654 update bmc bmc-package.zip"),
+            "check": ("nodefw HGX654 check bmc bmc-package.zip",
+                      "nodefw dgx01 check hgx gpu-tray.fwpkg --config gpu-tray.json",
+                      "nodefw dgx01 check mb motherboard.fwpkg --config motherboard.json"),
+            "update": ("nodefw HGX654 check bmc bmc-package.zip",
+                       "nodefw HGX654 update bmc bmc-package.zip",
+                       "nodefw dgx01 check hgx gpu-tray.fwpkg --config gpu-tray.json",
+                       "nodefw dgx01 update hgx gpu-tray.fwpkg --config gpu-tray.json",
+                       "nodefw dgx01 update mb motherboard.fwpkg --config motherboard.json"),
         }
         add_examples(command, *examples[action])
         add_timeout_options(command, default=argparse.SUPPRESS)
@@ -83,6 +89,7 @@ def parser(prog, legacy=False):
         if action in ("check", "update"):
             command.add_argument("component", metavar="COMPONENT", help="firmware component, e.g. bmc or bios")
             command.add_argument("package", type=Path, help="verified vendor package")
+            command.add_argument("--config", type=Path, help="vendor updater JSON configuration, where required")
         if action == "update":
             command.add_argument("--reflash", action="store_true", help="allow writing the installed version again")
     cli.set_defaults(action="show", task=None)
@@ -114,8 +121,13 @@ def run(device, args):
     if len(candidates) != 1:
         raise CapUnsupported("firmware writes require exactly one matching Redfish system")
     path, system, adapter = candidates[0]
+    extra = {}
+    if getattr(args, "config", None) is not None:
+        if not getattr(adapter, "supports_config", False):
+            raise CapUnsupported("this firmware adapter does not accept --config")
+        extra["config"] = args.config
     return [adapter.run(device, path, system, args.component, args.package,
-                        apply=args.action == "update", reflash=getattr(args, "reflash", False))]
+                        apply=args.action == "update", reflash=getattr(args, "reflash", False), **extra)]
 
 
 def main(argv, prog):

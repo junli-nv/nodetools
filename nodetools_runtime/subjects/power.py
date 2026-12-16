@@ -3,7 +3,7 @@
 from ..errors import CapUnsupported, TransportError
 from . import common, firmware
 
-_RESET = {"on": "On", "off": "ForceOff", "cycle": "PowerCycle"}
+_RESET = {"on": "On", "off": "ForceOff", "cycle": "PowerCycle", "shutdown": "GracefulShutdown"}
 _READ = ("", "status", "check", "read")
 
 
@@ -61,7 +61,7 @@ def collect(device, action, options):
     backend = getattr(options, "backend", None)
     if backend is None:
         return device.odm.power(device, action)
-    if action not in ("status", "on", "off", "reset", "cycle"):
+    if action not in ("status", "on", "off", "shutdown", "reset", "cycle"):
         raise CapUnsupported(f"unsupported power action {action!r} for backend {backend}")
     if backend == "ipmi":
         client = common.require_ipmi(device, options, write=action != "status")

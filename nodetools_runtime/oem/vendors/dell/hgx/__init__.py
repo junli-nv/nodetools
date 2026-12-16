@@ -134,6 +134,18 @@ class Dell(Oem):
             racadm.debug_label = device.name
         return racadm.run(*args)
 
+    def bios_bf3(self, device):
+        from .bluefield import configure
+        return configure(self, device)
+
+    def bios_bf3_preview(self, device):
+        from .bluefield import configure
+        return configure(self, device, preview=True)
+
+    def bmc_account(self, device, operation, name=None, value=None):
+        from .accounts import account
+        return account(self, device, operation, name, value)
+
     def bluefield_status(self, device):
         return [self._label(device, line) for line in self.diagnostic_read(device, "bf3")]
 

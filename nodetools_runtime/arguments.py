@@ -72,7 +72,8 @@ _COMMAND_HELP = {
     "inlet": "Show one intake temperature per node. Use check for threshold status.",
     "power": """Read or control power.
   status   Show power state (default).
-  on/off   Power on or off. Off can be forced.
+  on/off   Power on or force power off.
+  shutdown Request graceful OS shutdown (IPMI soft / Redfish GracefulShutdown).
   cycle    Power off and back on.
   reset    Restart without a full power cycle, where supported.
   reseat   Request an OEM-specific virtual reseat, where supported.""",
@@ -99,7 +100,7 @@ _COMMAND_HELP = {
   status   Read active settings (default).
   jobs     List BIOS configuration jobs (XE9780).
   apply    Schedule pending BIOS settings without reboot (XE9780).
-  bf3-status  Read BlueField NIC/DPU mode configuration (Dell, read-only).
+  bf3-status  Read BlueField NIC/DPU mode configuration (Dell/Lenovo, read-only).
   pending  Read staged settings, where supported.
   base     Write the nodetools OEM preset with SNC and CPU virtualization
            disabled. Supermicro SYS-822GS-NB3RT verifies pending values
@@ -113,8 +114,8 @@ _COMMAND_HELP = {
            Optional KAYTUS candidates are selected individually; exclusions are shown.
            Manual --set remains available. Use --dry-run to preview.
            Never reboots; performance not yet validated.
-  bf3      Stage a BlueField-3 BIOS preset (EGM and PCIe option-ROM settings),
-           where supported.""",
+  bf3      Stage the OEM BlueField-3 preset: Dell NIC mode, Lenovo port settings,
+           or NVL EGM/PCIe option-ROM settings. Reboot separately.""",
     "vm": """Inspect or control BMC virtual media.
   status            Show the selected or mounted image (default).
   mount/insert URL  Attach an ISO. Supported URL schemes depend on the OEM.
@@ -318,7 +319,7 @@ def _add_info_opts(parser, subject, role):
     if subject == "bios":
         parser.add_argument("--boot-order", help="confirm exact pending BootOrder for apply (comma-separated)")
         parser.add_argument("--dry-run", action="store_true",
-                            help="preview opt, base or apply without writing")
+                            help="preview opt, base, BF3 NIC mode or apply without writing")
         parser.add_argument(
             "--set", dest="bios_updates", action="append", metavar="KEY=VALUE",
             help="stage a BIOS attribute on supported OEMs without rebooting (repeatable)",
@@ -331,6 +332,7 @@ def _add_info_opts(parser, subject, role):
         )
         if role == "compute":
             view.add_argument("--gpu", action="store_true", help="show GPU serial numbers")
+            view.add_argument("--sensors", action="store_true", help="read complete DGX OEM telemetry metric reports")
         view.add_argument("--tasks", action="store_true", help="show Redfish task states")
     _add_inventory_opt(parser)
     parser.add_argument("--group", action="append", default=[], help="select a group")
@@ -600,8 +602,10 @@ def build_parser():
         hosts = {"compute": "'HGX[390-394]'", "nvswitch": "nvsw01", "powershelf": "shelf01"}[role]
         if subject == "inventory":
             examples = [f"{name} {hosts}", f"{name} {hosts} --details"]
+            if role == "compute":
+                examples.append("nodeinventory dgx01 --sensors")
         elif subject == "bios":
-            examples = [f"{name} {hosts} status", "nodebios HGX390 pending", "nodebios node01 bf3-status", "nodebios HGX504 base", "nodebios xe9780-01 base --dry-run",
+            examples = ["nodebios dell01 bf3 --dry-run", "nodebios dell01 bf3", "nodebios lenovo01 bf3-status", "nodebios lenovo01 bf3 --dry-run", "nodebios lenovo01 bf3", f"{name} {hosts} status", "nodebios HGX390 pending", "nodebios node01 bf3-status", "nodebios HGX504 base", "nodebios xe9780-01 base --dry-run",
                         "nodebios xe9780-01 apply --dry-run", "nodebios xe9780-01 apply", "nodebios xe9780-01 jobs",
                         "nodebios HGX002 opt --dry-run", "nodebios HGX002 opt",
                         "nodebios HGX390 opt --dry-run", "nodebios HGX390 opt",
@@ -612,10 +616,14 @@ def build_parser():
         elif subject in ("power", "eventlog"):
             examples = [f"{name} {hosts} status"]
             if name == "nodepower":
+                examples.append("nodepower dgx01 shutdown --backend redfish")
                 examples.append("nodepower HGX390 status --backend ipmi")
                 examples.append("nodepower 'HGX[390-443]' status --backend redfish")
         else:
             examples = [f"{name} {hosts}"]
+        if name == "nodeeventlog":
+            examples.extend(("nodeeventlog aivres01 alarm", "nodeeventlog compal01",
+                             "nodeeventlog compal01 bmc", "nodeeventlog compal01 hmc"))
         if subject not in ("netboot", "vm"):
             add_examples(info, *examples)
 

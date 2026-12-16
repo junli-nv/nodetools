@@ -107,7 +107,7 @@ def ipmi_lan(device, value):
     return [status, detail] if detail else [status]
 
 
-def bmc(device, action, value=None):
+def bmc(device, action, value=None, reset_type=None):
     if action == "ipmi":
         return ipmi_lan(device, value)
     from .. import model, oem
@@ -117,13 +117,14 @@ def bmc(device, action, value=None):
                   if isinstance(device, model.Device) else None)
         selected = getattr(adapter, "read_manager_id", None)
     path, data = None, {}
-    if selected and action in ("info", "time") and value is None:
+    if selected:
         base = "/redfish/v1/Managers/"
         target = boot_nics.local_link(base + selected)
         if not target or target.rsplit("/", 1)[0] + "/" != base:
             raise CapUnsupported("invalid Redfish manager_id")
-        data = common.resource(device, target)
-        if data and (action != "time" or data.get("DateTime")):
+        strict = action == "reset" or value is not None
+        data = common.resource(device, target, required=strict)
+        if data and (action != "time" or value is not None or data.get("DateTime")):
             path = target
     if path is None:
         read_host = not selected and action in ("info", "time") and value is None
@@ -145,6 +146,8 @@ def bmc(device, action, value=None):
     if action == "reset":
         descriptor = (data.get("Actions") or {}).get("#Manager.Reset")
         if not descriptor:
+            if selected or reset_type:
+                raise CapUnsupported("selected Manager does not advertise Manager.Reset")
             device.ipmi.run("mc", "reset", "cold")
         else:
             target, descriptor = common.action_target(data, "Manager.Reset", path)
@@ -153,8 +156,8 @@ def bmc(device, action, value=None):
                 info = common.resource(device, firmware.link(descriptor["@Redfish.ActionInfo"]), required=True)
                 allowed = next((p.get("AllowableValues") for p in info.get("Parameters", [])
                                 if p.get("Name") == "ResetType"), [])
-            reset = next((method for method in ("GracefulRestart", "ForceRestart")
-                          if method in (allowed or [])), None)
+            candidates = (reset_type,) if reset_type else ("GracefulRestart", "ForceRestart")
+            reset = next((method for method in candidates if method in (allowed or [])), None)
             if not reset:
                 raise CapUnsupported("BMC did not advertise a supported Manager.Reset method")
             common.require_write_success(target, device.redfish.post(target, {"ResetType": reset}))

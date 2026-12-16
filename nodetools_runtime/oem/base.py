@@ -90,12 +90,24 @@ class Oem:
     def vm(self, device, action, options=None):
         raise CapUnsupported("virtual media unavailable for " + self.name)
 
+    def sensor_report(self, device):
+        raise CapUnsupported("full telemetry unavailable for " + self.name)
+
+    def bmc_account(self, device, operation, name=None, value=None):
+        raise CapUnsupported("BMC account operations unavailable for " + self.name)
+
     def set_ipmi_lan(self, device, path, current, enabled):
         raise CapUnsupported("IPMI over LAN changes unsupported for " + self.name)
 
-    def fan_control(self, device, action):
+    def fan_control_profile(self):
         if self.fan_profile:
-            return fan_profiles.execute(device, fan_profiles.bundled()[self.fan_profile], action)
+            return fan_profiles.bundled()[self.fan_profile]
+        return None
+
+    def fan_control(self, device, action):
+        profile = self.fan_control_profile()
+        if profile is not None:
+            return fan_profiles.execute(device, profile, action)
         raise CapUnsupported(
             "fan action {!r} not supported for ODM {!r}".format(action, self.name)
         )
@@ -132,6 +144,8 @@ class Oem:
 
     def _reseat(self, device):
         raise CapUnsupported(f"AUX power cycle is unsupported for {self.name}")
+
+    eventlog_actions = ("status", "bmc", "hmc", "clear")
 
     def eventlog(self, device, action):
         raise CapUnsupported("event log unavailable for " + self.name)

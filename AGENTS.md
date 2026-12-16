@@ -316,3 +316,12 @@ bilingual hardware validation guides. Do not create dated audit directories
 or separate batch history files. Follow the developer guide and run both
 tests/test_read_audit_replay.py and tests/test_published_redfish_archives.py
 for shared reads. Derive applicability from roles, independent of OEM registration.
+
+
+## Confirmed legacy migration
+
+For an operator-confirmed, hardware-validated legacy baseline, complete source/action
+comparison and offline migration regression without requiring repeated device reproduction.
+Preserve the prior validation within its scope. Record current device tests separately.
+This workflow completes migration; it does not certify a new model, firmware or control.
+See both developer guides and docs/OEM-CROSSWALK.md#hgx-current.

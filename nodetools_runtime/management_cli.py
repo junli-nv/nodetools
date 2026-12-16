@@ -10,7 +10,7 @@ from .subjects import management
 
 DESCRIPTIONS = {
     "nodetask": "Read Redfish task states and progress.",
-    "nodebmc": "Read BMC information, set the BMC clock, or restart the BMC.",
+    "nodebmc": "Read BMC information and manage its clock, interfaces, accounts and reset actions.",
     "nodefru": "Read the system serial number.",
 }
 
@@ -29,11 +29,11 @@ def parser(prog):
     cli = LocalizedArgumentParser(
         prog=prog, description=DESCRIPTIONS[prog], formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    add_examples(cli, *{
+    examples = {
         "nodetask": ("nodetask HGX654", "nodetask HGX654 1 --timeout 20 --node-timeout 60"),
         "nodebmc": ("nodebmc HGX654", "nodebmc HGX654 ipmi", "nodebmc HGX654 ipmi --set enable", "nodebmc HGX654 time --timeout 20", "nodebmc HGX654 reset", "nodebmc HGX654 time --set 2026-11-24T20:00:00+08:00"),
         "nodefru": ("nodefru 'HGX[650-654]'", "nodefru HGX654 --timeout 20 --node-timeout 60"),
-    }[prog])
+    }[prog]
     cli.add_argument("nodes", metavar="NODE(S)")
     cli.add_argument("-i", "--inventory", help="inventory file")
     cli.add_argument("-x", "--debug", action="store_true", help="show transport diagnostics")
@@ -43,9 +43,27 @@ def parser(prog):
         cli.add_argument("task_id", metavar="TASK_ID", nargs="?", help="show task details")
         cli.add_argument("--task", help="show task details by ID")
     if prog == "nodebmc":
-        cli.add_argument("action", nargs="?", choices=("info", "time", "reset", "ipmi"), default="info",
-                         help="info shows firmware and clock; time reads the clock; reset restarts the BMC; ipmi reads IPMI over LAN")
+        cli.add_argument("action", nargs="?", choices=("info", "time", "reset", "ipmi", "account"), default="info",
+                         help="info shows firmware and clock; time reads the clock; reset restarts the BMC; ipmi reads IPMI over LAN; account manages OEM out-of-band users")
         cli.add_argument("--set", help="time: ISO 8601 with offset; ipmi: enable or disable (one node)")
+        cli.add_argument("--manager-id", help="select one Redfish Manager resource")
+        cli.add_argument("--reset-type", choices=("GracefulRestart", "ForceRestart"),
+                         help="advertised Manager.Reset method")
+        cli.add_argument("account_operation", nargs="?", metavar="OPERATION",
+                         choices=("list", "add", "delete", "check", "role", "password"))
+        cli.add_argument("account_name", nargs="?", metavar="ACCOUNT")
+        cli.add_argument("account_value", nargs="?", metavar="VALUE")
+        examples += (
+            "nodebmc smc01 account list",
+            "nodebmc smc01 account add operator 'NEW_PASSWORD'",
+            "nodebmc smc01 account check operator 'NEW_PASSWORD'",
+            "nodebmc smc01 account delete operator",
+            "nodebmc dell01 account role 9 Administrator",
+            "nodebmc dgx01 account add operator 'NEW_PASSWORD'",
+            "nodebmc dgx01 account password operator 'NEW_PASSWORD'",
+            "nodebmc dgx01 reset --manager-id HGX_BMC --reset-type ForceRestart",
+        )
+    add_examples(cli, *examples)
     return cli
 
 
@@ -54,7 +72,7 @@ def main(argv, prog):
     if not argv:
         cli.print_help()
         return 0
-    if prog == "nodebmc" and any(v in ("user", "adduser", "deluser", "moduser", "listuser", "checkuser") for v in argv):
+    if prog == "nodebmc" and "account" not in argv and any(v in ("user", "adduser", "deluser", "moduser", "listuser", "checkuser") for v in argv):
         cli.error("BMC users through OS: nodeos HOSTS bmc adduser USERNAME PASSWORD")
     args = cli.parse_intermixed_args(argv) if prog == "nodebmc" else cli.parse_args(argv)
     if prog == "nodetask" and args.task_id is not None and args.task is not None:
@@ -71,12 +89,42 @@ def main(argv, prog):
         else:
             cli.error("--set requires the time or ipmi action")
 
+    if prog == "nodebmc":
+        if args.reset_type and args.action != "reset":
+            cli.error("--reset-type requires reset")
+        if args.action == "account" and (args.manager_id or args.reset_type):
+            cli.error("account does not select a Redfish Manager")
+        if args.action != "account" and any((args.account_operation, args.account_name, args.account_value)):
+            cli.error("account arguments require the account action")
+        if args.action == "account":
+            if args.set is not None:
+                cli.error("account uses positional operation, account and value")
+            operation = args.account_operation or "list"
+            if operation in ("add", "check", "password") and (not args.account_name or args.account_value is None):
+                cli.error("account add/check/password requires ACCOUNT PASSWORD")
+            if operation == "delete" and (not args.account_name or args.account_value is not None):
+                cli.error("account delete requires ACCOUNT")
+            if operation == "list" and args.account_value is not None:
+                cli.error("account list accepts an optional ACCOUNT")
+
     def run(device, args):
         if prog == "nodetask":
             return firmware_cli.run(device, argparse.Namespace(action="status", task=args.task_id or args.task))
         if prog == "nodefru":
             return list(management.fru(device))
-        return management.bmc(device, args.action, args.set)
+        if args.action == "account":
+            from . import oem
+            adapter = oem.for_device(device)
+            return adapter.bmc_account(device, args.account_operation or "list",
+                                       args.account_name, args.account_value)
+        if args.manager_id:
+            device.vars["manager_id"] = args.manager_id
+        return management.bmc(device, args.action, args.set, reset_type=args.reset_type)
 
     write = prog == "nodebmc" and (args.action == "reset" or args.set is not None)
+    if prog == "nodebmc" and args.action == "account":
+        write = (args.account_operation in ("add", "delete", "password")
+                 or args.account_operation == "role" and args.account_value is not None)
+        return firmware_cli.run_selected(args, prog, run,
+                                         single=write and args.jobs is None, write=write)
     return firmware_cli.run_selected(args, prog, run, single=write, write=write)

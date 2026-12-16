@@ -1,0 +1,1353 @@
+{
+  "schema": 1,
+  "scope": "All legacy OEM directories except gb200 (NVL); remaining directories are HGX per operator.",
+  "baseline": "Operator-confirmed previously validated legacy implementation; hashes identify source without copying credentials.",
+  "acceptance": "Source comparison and offline regression; preserve earlier hardware validation without claiming new device writes.",
+  "files": [
+    {
+      "source": "aivres/nodebios.avr",
+      "sha256": "f352b1117ab568e4c0f8f1a8c4eaf2cb402ddad93343464024dab25e09bceb3f",
+      "category": "command",
+      "entrypoint": "nodebios NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/aivres/hgx/models.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "aivres/nodebootorder.avr",
+      "sha256": "809efdc452cb4ed0d8b9e36300ef2ae49cfb5acfa547fa9df1f89ed32175b071",
+      "category": "command",
+      "entrypoint": "nodebootorder NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/aivres/hgx/models.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "aivres/nodeeventlog.avr",
+      "sha256": "d8286782b02635d9a03b344c5bef331c17f5bae4a3e4935f57ac1c481c379802",
+      "category": "command",
+      "entrypoint": "nodeeventlog NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/aivres/hgx/models.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "aivres/nodefan.avr",
+      "sha256": "9e04b4fbbcc327708a7526a4bafedee6fcf43280b8faa0d630d7e96c0c0f7119",
+      "category": "command",
+      "entrypoint": "nodefan NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/aivres/hgx/models.py",
+        "nodetools_runtime/caps/fan.py"
+      ],
+      "disposition": "OEM-owned control sequence; see independent legacy fan fixture and CLI regressions."
+    },
+    {
+      "source": "aivres/nodefru.avr",
+      "sha256": "f950141458d2a6dc98454b889e57d67d91be9835d52104a4594de9693a5b3fb4",
+      "category": "command",
+      "entrypoint": "nodefru NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/aivres/hgx/models.py",
+        "nodetools_runtime/subjects/management.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "aivres/nodeinventory.avr",
+      "sha256": "85347a7ece480fbbb33a8282694376ed4d5fa4a4ab5f4d05049b7c39d3331fa3",
+      "category": "command",
+      "entrypoint": "nodeinventory NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/aivres/hgx/models.py",
+        "nodetools_runtime/subjects/inventory.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "aivres/nodemacs.avr",
+      "sha256": "c1a5fb0367c33cdba0240091be96ffb3a77f7966b23b102073562fdf69c7c548",
+      "category": "command",
+      "entrypoint": "nodemacs NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/aivres/hgx/models.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "aivres/nodemon.avr",
+      "sha256": "d5431a91a263599ac5a2a6b4be71c9b23e7e1233d35e65e14818058614a080ba",
+      "category": "command",
+      "entrypoint": "nodemon NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/aivres/hgx/models.py",
+        "nodetools_runtime/caps/monitor.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "aivres/nodepower.avr",
+      "sha256": "a360a6f6afdfc3282502d3dd548e363594b29e9e83d7cec0c6bc43e6cbf003a8",
+      "category": "command",
+      "entrypoint": "nodepower NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/aivres/hgx/models.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "aivres/nodepsu.avr",
+      "sha256": "4dc05c4e76bcb20daeb94b587b26e0d942ad4a5e48d8beb78557cc7f1bac3023",
+      "category": "command",
+      "entrypoint": "nodepsu NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/aivres/hgx/models.py",
+        "nodetools_runtime/caps/psu.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "aivres/nodeuser.avr",
+      "sha256": "75159fbaf4a20776239f0adc35c323b423666f06b08f19c9970ed3be7309d555",
+      "category": "command",
+      "entrypoint": "nodebmc NODE account",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/aivres/hgx/accounts.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "aivres/nodevm.avr",
+      "sha256": "67183da4d0f9b05555a64d53b41982daa0beda234671220606b0144f921d9f88",
+      "category": "command",
+      "entrypoint": "nodevm NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/aivres/hgx/models.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "aivres/vmm_poc.sh",
+      "sha256": "cb9a0b9d26d9bd4a28134bfcf0557b7e59860492f246e941302757c9f51a1dc0",
+      "category": "command",
+      "entrypoint": "nodevm NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/aivres/hgx/models.py"
+      ],
+      "disposition": "Virtual media proof-of-concept superseded by OEM mount/eject workflow."
+    },
+    {
+      "source": "ami/nodebios.ami",
+      "sha256": "2a76fd540072833590955ea1bae0371677daf0bae081c8d604c09d728d4a36d5",
+      "category": "command",
+      "entrypoint": "nodebios NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/ami/hgx.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "ami/nodebootorder.ami",
+      "sha256": "e176048b2baa1787324cf5b01a6ecf1c147cbe87ea52029ee939162c07ccaff3",
+      "category": "command",
+      "entrypoint": "nodebootorder NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/ami/hgx.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "ami/nodeeventlog.ami",
+      "sha256": "8b98919c74f49afac8c8931fefb22a097fa82826ce29b7f91304c1e25784d671",
+      "category": "command",
+      "entrypoint": "nodeeventlog NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/ami/hgx.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "ami/nodefan.ami",
+      "sha256": "d2f516f566495327d17a6d48f4320142f14fbe1fa285acf9be390e1ece01b1b8",
+      "category": "command",
+      "entrypoint": "nodefan NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/ami/hgx.py",
+        "nodetools_runtime/caps/fan.py"
+      ],
+      "disposition": "OEM-owned control sequence; see independent legacy fan fixture and CLI regressions."
+    },
+    {
+      "source": "ami/nodefru.ami",
+      "sha256": "f950141458d2a6dc98454b889e57d67d91be9835d52104a4594de9693a5b3fb4",
+      "category": "command",
+      "entrypoint": "nodefru NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/ami/hgx.py",
+        "nodetools_runtime/subjects/management.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "ami/nodeinventory.ami",
+      "sha256": "b99daf858bb077eccbe832d25d889e44a1005cd63ba32d8b659f8d6a8b8ea6d0",
+      "category": "command",
+      "entrypoint": "nodeinventory NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/ami/hgx.py",
+        "nodetools_runtime/subjects/inventory.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "ami/nodemacs.ami",
+      "sha256": "e74cebbc7ed79ed8dd289050c55bba9c1db625c1ec7faacd2415ae04c25015c2",
+      "category": "command",
+      "entrypoint": "nodemacs NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/ami/hgx.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "ami/nodemon.ami",
+      "sha256": "2c3cad41a3b97182e625188181e1daf6794c506b291a766c3e90f203c71357bf",
+      "category": "command",
+      "entrypoint": "nodemon NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/ami/hgx.py",
+        "nodetools_runtime/caps/monitor.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "ami/nodepsu.ami",
+      "sha256": "b85de23b6067d14a56889e4d17bb8c040da510acb6600c1d7d3b94bc1ffe91f7",
+      "category": "command",
+      "entrypoint": "nodepsu NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/ami/hgx.py",
+        "nodetools_runtime/caps/psu.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "byd/nodebios.byd",
+      "sha256": "759ca3472e907ae92ed6b973a6156184ed1eb07f3e90cfa3e38529b4b4dc3dd2",
+      "category": "command",
+      "entrypoint": "nodebios NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/byd/hgx.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "byd/nodebootorder.byd",
+      "sha256": "f26b443a510f286a03cbfa6b1d33043b035a06f9a62fad8cc4a910e66de6c3b0",
+      "category": "command",
+      "entrypoint": "nodebootorder NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/byd/hgx.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "byd/nodeeventlog.byd",
+      "sha256": "7f4bcddcf13763b9548fb92af4ff08ce864ddeb63ab48b23ce4abe100def95d6",
+      "category": "command",
+      "entrypoint": "nodeeventlog NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/byd/hgx.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "byd/nodefan.byd",
+      "sha256": "338d6b32f41e6e40739d6b29706c51990243e431eb3113434533b21256931fb6",
+      "category": "command",
+      "entrypoint": "nodefan NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/byd/hgx.py",
+        "nodetools_runtime/caps/fan.py"
+      ],
+      "disposition": "OEM-owned control sequence; see independent legacy fan fixture and CLI regressions."
+    },
+    {
+      "source": "byd/nodefru.byd",
+      "sha256": "0c6010b7c6a2b5a0d52c02f597b2fff3925751108b4a42cabcea475e7ff33637",
+      "category": "command",
+      "entrypoint": "nodefru NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/byd/hgx.py",
+        "nodetools_runtime/subjects/management.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "byd/nodeinventory.byd",
+      "sha256": "48f44c722820d16d4c0970fd19d3ff8646a3c75429d9954cb5679a2600e28b9c",
+      "category": "command",
+      "entrypoint": "nodeinventory NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/byd/hgx.py",
+        "nodetools_runtime/subjects/inventory.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "byd/nodemacs.byd",
+      "sha256": "731caf03e02274099f50a95f44de10824ff8717dfe252a5b81715fc1e378fe1e",
+      "category": "command",
+      "entrypoint": "nodemacs NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/byd/hgx.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "byd/nodemon.byd",
+      "sha256": "35a43ede4eabfe5b5da24e21de90d94263153d7caef24c026c734ddc8d8b700b",
+      "category": "command",
+      "entrypoint": "nodemon NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/byd/hgx.py",
+        "nodetools_runtime/caps/monitor.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "compal/export_web_sel.py",
+      "sha256": "686f1720ed4aea5522f30320d3c3e4d71f06e659955a5e8edbd6319d3eef54a4",
+      "category": "library",
+      "entrypoint": "nodeeventlog NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/compal/hgx/sel.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "compal/nodebf3.md",
+      "sha256": "1ce528030a21ca7823a55d329fcbb6a0a8a4bb41287d1bccfc6199255842ba45",
+      "category": "reference",
+      "entrypoint": "docs/OEM-CROSSWALK.md#hgx-reference",
+      "implementation": [
+        "docs/OEM-CROSSWALK.md"
+      ],
+      "disposition": "Installation/manual reference; sanitized instructions retained separately from runtime commands."
+    },
+    {
+      "source": "compal/nodebios.cpl",
+      "sha256": "b1cc50575cfaa2553e3811bdadde5482b98bbf8c90a80f797772f98f143c7346",
+      "category": "command",
+      "entrypoint": "nodebios NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/compal/hgx/__init__.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "compal/nodebootorder.cpl",
+      "sha256": "e25717e18180b13af1c2889cb994d09dd6b7819b1778010e2395995d61641192",
+      "category": "command",
+      "entrypoint": "nodebootorder NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/compal/hgx/__init__.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "compal/nodeeventlog.cpl",
+      "sha256": "3dc5a0658bc55c11724d3ba62b3f0d1f50fd5b47ec0793e49c08bad78a875c69",
+      "category": "command",
+      "entrypoint": "nodeeventlog NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/compal/hgx/__init__.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "compal/nodefan.cpl",
+      "sha256": "1d67acbbda01bf05e53d7ad03f194e39c84712f5e4d4fcb52b1f18f02427b91d",
+      "category": "command",
+      "entrypoint": "nodefan NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/compal/hgx/__init__.py",
+        "nodetools_runtime/caps/fan.py"
+      ],
+      "disposition": "OEM-owned control sequence; see independent legacy fan fixture and CLI regressions."
+    },
+    {
+      "source": "compal/nodefru.cpl",
+      "sha256": "0f51720411cd91d3bfa53727b1c0de1478aaf76ec563966c31ee4e24fa8acdb1",
+      "category": "command",
+      "entrypoint": "nodefru NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/compal/hgx/__init__.py",
+        "nodetools_runtime/subjects/management.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "compal/nodeinventory.cpl",
+      "sha256": "70f3c465552b8a02eb2562de005c8b63e58742a784c375c6009ff5f6218bd311",
+      "category": "command",
+      "entrypoint": "nodeinventory NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/compal/hgx/__init__.py",
+        "nodetools_runtime/subjects/inventory.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "compal/nodemacs.cpl",
+      "sha256": "ce9f5f6b807a5e645fe3c2f222ae2d0c365c7d2d80006bff4c5d7a372f68d540",
+      "category": "command",
+      "entrypoint": "nodemacs NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/compal/hgx/__init__.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "compal/nodemon.cpl",
+      "sha256": "0e1f466645a068125c744fe072f09d9ed7c682410354a2613f0a354352dcff62",
+      "category": "command",
+      "entrypoint": "nodemon NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/compal/hgx/__init__.py",
+        "nodetools_runtime/caps/monitor.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "compal/nodenetboot.cpl",
+      "sha256": "8d5030a2ef2956a81571c88b644dbb430dd1cdbe4d7a62a5fc7b8dbd978eda6b",
+      "category": "command",
+      "entrypoint": "nodenetboot NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/compal/hgx/__init__.py",
+        "nodetools_runtime/subjects/netboot.py"
+      ],
+      "disposition": "Preserve boot selection; reboot is explicit under the current contract."
+    },
+    {
+      "source": "compal/nodepsu.cpl",
+      "sha256": "40e22c3ba6886dd6a928adc2a8e54a1a4d1006d40e6f3ebe40545e24398aa75e",
+      "category": "command",
+      "entrypoint": "nodepsu NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/compal/hgx/__init__.py",
+        "nodetools_runtime/caps/psu.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "compal/nodetasks.cpl",
+      "sha256": "4eee6c08166c2c4de9126c585aad9c7feceb5c9940f67d3e89083096f7b6eaaa",
+      "category": "command",
+      "entrypoint": "nodetask NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/compal/hgx/__init__.py",
+        "nodetools_runtime/subjects/firmware.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "compal/nodevm.cpl",
+      "sha256": "c9e29e6e8ee1ad9bce8084278d5cb0f6b7c2342e22e163ebfe397ce49c2805ef",
+      "category": "command",
+      "entrypoint": "nodevm NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/compal/hgx/__init__.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "compal/nvswpower.cpl",
+      "sha256": "abd89b168edb8eba5c5291459ee2821b4725e98b4804af5c848092f086b5e20f",
+      "category": "command",
+      "entrypoint": "nodepower NODE ACTION --backend redfish",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/compal/hgx/__init__.py"
+      ],
+      "disposition": "HGX per operator topology clarification; Compal reseat uses nodepower NODE reseat."
+    },
+    {
+      "source": "compal/webclient.py",
+      "sha256": "f60ffb5fd6dcee070ef6669ffcd7d137ba7b3bfacf17cf7b78818ef282758551",
+      "category": "library",
+      "entrypoint": "nodeeventlog NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/compal/hgx/webclient.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "dell/ins-racadm.sh",
+      "sha256": "f3e06a3571a87e526712263a7ed4a89a440664e4992a730b79af2288f7677cb2",
+      "category": "installer",
+      "entrypoint": "nodetools_runtime/oem/vendors/dell/hgx/ins-racadm.sh",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/dell/hgx/ins-racadm.sh"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "dell/nodebf3.dell",
+      "sha256": "b5bea6b3dff9a983f27f38a3602289522d7199553f4a45bd6c1f33f3482a38d8",
+      "category": "command",
+      "entrypoint": "nodebios NODE bf3-status | bf3 [--dry-run]",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/dell/hgx/__init__.py",
+        "nodetools_runtime/oem/vendors/dell/hgx/bluefield.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "dell/nodebios.dell",
+      "sha256": "49ace096d0526760611519c672cf61271d214a0450916027ff3d5fbe7af1651a",
+      "category": "command",
+      "entrypoint": "nodebios NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/dell/hgx/__init__.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "dell/nodebootorder.dell",
+      "sha256": "324f777703087602f5e13c96d605e723921e9bf2907767a9bdaba6583e525873",
+      "category": "command",
+      "entrypoint": "nodebootorder NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/dell/hgx/__init__.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "dell/nodeeventlog.dell",
+      "sha256": "c2ba3551981aba51c54db64d6a6450369ff34cda65d20f7c6492ac0fdc3fc4f6",
+      "category": "command",
+      "entrypoint": "nodeeventlog NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/dell/hgx/__init__.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "dell/nodefan.dell",
+      "sha256": "a0e13ee8175437842666d34a09e12b26fc612d31e697baac1979f8146161b8df",
+      "category": "command",
+      "entrypoint": "nodefan NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/dell/hgx/__init__.py",
+        "nodetools_runtime/caps/fan.py"
+      ],
+      "disposition": "OEM-owned control sequence; see independent legacy fan fixture and CLI regressions."
+    },
+    {
+      "source": "dell/nodefru.dell",
+      "sha256": "3d192fb3ffd28409df5846afa1d6c0dfac9614eed066cb9fd57851d79ad476e7",
+      "category": "command",
+      "entrypoint": "nodefru NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/dell/hgx/__init__.py",
+        "nodetools_runtime/subjects/management.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "dell/nodeinventory.dell",
+      "sha256": "8fff8355f8cd78435aa499cb24a4e264d0143742bf10eb52c48df090ad6c81cd",
+      "category": "command",
+      "entrypoint": "nodeinventory NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/dell/hgx/__init__.py",
+        "nodetools_runtime/subjects/inventory.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "dell/nodeipmi.dell",
+      "sha256": "48ff98238dc3eef800c5b24993dd54e3c56e2dae3dee74c4939a14f303ff2259",
+      "category": "command",
+      "entrypoint": "nodebmc NODE ipmi [--set enable]",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/dell/hgx/__init__.py",
+        "nodetools_runtime/subjects/management.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "dell/nodemacs.dell",
+      "sha256": "3afc01d0258287bc4bcc2126f656ba8ae7b08443e51171fe0a8864bcae594cf5",
+      "category": "command",
+      "entrypoint": "nodemacs NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/dell/hgx/__init__.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "dell/nodemon.dell",
+      "sha256": "4d5742fdec0a4499ea4828ec6464ac9c4675516f7a487efdfbd7509a728c2cdf",
+      "category": "command",
+      "entrypoint": "nodemon NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/dell/hgx/__init__.py",
+        "nodetools_runtime/caps/monitor.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "dell/nodenetboot.dell",
+      "sha256": "b3e7178127d688c7c7e7eaf2546cb37bf9956c9768c910e6f54a047471946b8f",
+      "category": "command",
+      "entrypoint": "nodenetboot NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/dell/hgx/__init__.py",
+        "nodetools_runtime/subjects/netboot.py"
+      ],
+      "disposition": "Preserve boot selection; reboot is explicit under the current contract."
+    },
+    {
+      "source": "dell/nodepsu.dell",
+      "sha256": "23f58a274ff4c63f072f60108ff3b3ffdb38b04f76ffdccf8ced6792ae42e2c7",
+      "category": "command",
+      "entrypoint": "nodepsu NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/dell/hgx/__init__.py",
+        "nodetools_runtime/caps/psu.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "dell/nodetemp.dell",
+      "sha256": "f9dd66ece364ef3973187aa26eea0c2dbe6538da142abf356d9021325399f4e4",
+      "category": "command",
+      "entrypoint": "nodetemp NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/dell/hgx/__init__.py",
+        "nodetools_runtime/caps/temp.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "dell/nodeuser.dell",
+      "sha256": "72a2cd61035a4b4a6688951a76be5c28b65f3c11d458a72042063b3c22003146",
+      "category": "command",
+      "entrypoint": "nodebmc NODE account role [ID] [Administrator]",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/dell/hgx/accounts.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "dell/nodevm.dell",
+      "sha256": "c9683b2d01fbd1f67431f6a335eae7259b10f26fad829304ead7a9de77168ea5",
+      "category": "command",
+      "entrypoint": "nodevm NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/dell/hgx/__init__.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "dgx/func-dgx.sh",
+      "sha256": "60c727e81777e7cb081ed98f00a73eb50debc414ca66b7cf5364598e142de728",
+      "category": "library",
+      "entrypoint": "nodeeventlog / nodemacs / nodebootorder / nodenetboot / nodeinventory --gpu|--sensors / nodefw / nodepower / nodebmc / nodefru / nodetask",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/nvidia/hgx/dgx.py",
+        "nodetools_runtime/oem/vendors/nvidia/hgx/accounts.py",
+        "nodetools_runtime/oem/vendors/nvidia/hgx/telemetry.py",
+        "nodetools_runtime/oem/vendors/nvidia/hgx/firmware.py"
+      ],
+      "disposition": "Function-level map in OEM-CROSSWALK.md; account passwords use standard PATCH Password instead of the old embedded example payload."
+    },
+    {
+      "source": "dgx/nodebios.dgx",
+      "sha256": "b751e0ad2e9e0ed2254a170c995f9d9158c13daa28e23e1a5e9308c9922c5c5d",
+      "category": "command",
+      "entrypoint": "nodebios NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/nvidia/hgx/dgx.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "dgx/nodebootorder.dgx",
+      "sha256": "91d207c8604bf6fe8ea3c8f9c116da28b077baf238f294506607f4eb41594a67",
+      "category": "command",
+      "entrypoint": "nodebootorder NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/nvidia/hgx/dgx.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "dgx/nodeeventlog.dgx",
+      "sha256": "4801e01932614ab67cf02b4520aadcac98d0f331284f79c645927ee70dacf429",
+      "category": "command",
+      "entrypoint": "nodeeventlog NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/nvidia/hgx/dgx.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "dgx/nodefan.dgx",
+      "sha256": "22df375ac5485c9fb84aad350f46a547ab5ef7908179a7770c5646fe7878add3",
+      "category": "command",
+      "entrypoint": "nodefan NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/nvidia/hgx/dgx.py",
+        "nodetools_runtime/caps/fan.py"
+      ],
+      "disposition": "OEM-owned control sequence; see independent legacy fan fixture and CLI regressions."
+    },
+    {
+      "source": "dgx/nodefirmware.dgx",
+      "sha256": "89e23c95f7f838e507dace177f373bec08e98ae84df0543bfd4107a6b7d58e1b",
+      "category": "command",
+      "entrypoint": "nodefw NODE check|update hgx|mb PACKAGE --config JSON",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/nvidia/hgx/firmware.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "dgx/nodefru.dgx",
+      "sha256": "be3c7b03725b7361679e8640fd3cfdaf83190b5e8c4769c7cb5d9d370ecdd5ce",
+      "category": "command",
+      "entrypoint": "nodefru NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/nvidia/hgx/dgx.py",
+        "nodetools_runtime/subjects/management.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "dgx/nodeinventory.dgx",
+      "sha256": "489a5c94cf4bf2a601cb395595c6de6b484562f3592f17b90d837a23d9bb37d5",
+      "category": "command",
+      "entrypoint": "nodeinventory NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/nvidia/hgx/dgx.py",
+        "nodetools_runtime/subjects/inventory.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "dgx/nodemacs.dgx",
+      "sha256": "e0a5a2598db69c2282b47bfae9bc7778ff943f43d225bc95500df6138c021c70",
+      "category": "command",
+      "entrypoint": "nodemacs NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/nvidia/hgx/dgx.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "dgx/nodemon.dgx",
+      "sha256": "f76856b7646cd4b595a99c5ad5fe0edc8d8971db80b14fde36b5b80289658054",
+      "category": "command",
+      "entrypoint": "nodemon NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/nvidia/hgx/dgx.py",
+        "nodetools_runtime/caps/monitor.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "dgx/nodepsu.dgx",
+      "sha256": "6465394dcc0b17d72902a00acf0bcdb14b2ea90345fdd083dd94ddbef964e6cc",
+      "category": "command",
+      "entrypoint": "nodepsu NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/nvidia/hgx/dgx.py",
+        "nodetools_runtime/caps/psu.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "gigabyte/nodebios.giga",
+      "sha256": "bb041897fd93d202ce288e1c2aaab3af79a9ea1e6a3ab96734e943aa7f610865",
+      "category": "command",
+      "entrypoint": "nodebios NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/gigabyte/hgx.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "gigabyte/nodebootorder.giga",
+      "sha256": "dce3b8edd3b0b0d212d45e34a01ef8d901df51c73ddfe5c425fd0cf0e2a4b919",
+      "category": "command",
+      "entrypoint": "nodebootorder NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/gigabyte/hgx.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "gigabyte/nodeeventlog.giga",
+      "sha256": "8b98919c74f49afac8c8931fefb22a097fa82826ce29b7f91304c1e25784d671",
+      "category": "command",
+      "entrypoint": "nodeeventlog NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/gigabyte/hgx.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "gigabyte/nodefan.giga",
+      "sha256": "30daa07e631031ea6cf3e8b4e33380f5e1db829fd6a760c60598b48382a859cb",
+      "category": "command",
+      "entrypoint": "nodefan NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/gigabyte/hgx.py",
+        "nodetools_runtime/caps/fan.py"
+      ],
+      "disposition": "OEM-owned control sequence; see independent legacy fan fixture and CLI regressions."
+    },
+    {
+      "source": "gigabyte/nodefru.giga",
+      "sha256": "f950141458d2a6dc98454b889e57d67d91be9835d52104a4594de9693a5b3fb4",
+      "category": "command",
+      "entrypoint": "nodefru NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/gigabyte/hgx.py",
+        "nodetools_runtime/subjects/management.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "gigabyte/nodeinventory.giga",
+      "sha256": "70f3c465552b8a02eb2562de005c8b63e58742a784c375c6009ff5f6218bd311",
+      "category": "command",
+      "entrypoint": "nodeinventory NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/gigabyte/hgx.py",
+        "nodetools_runtime/subjects/inventory.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "gigabyte/nodemacs.giga",
+      "sha256": "ef4584f3d4a140937a77df2f598518086a14fcf1a4013e7379391ea65c380c2b",
+      "category": "command",
+      "entrypoint": "nodemacs NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/gigabyte/hgx.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "gigabyte/nodemon.giga",
+      "sha256": "196b5135d17e197db5cf3f28ebb17439e23888f00b96ad3fca7c06a44d40183a",
+      "category": "command",
+      "entrypoint": "nodemon NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/gigabyte/hgx.py",
+        "nodetools_runtime/caps/monitor.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "gigabyte/nodepsu.giga",
+      "sha256": "1b4320591d4545068432be1632a94d63e35a7b298ed7e446b39a79f0994748a1",
+      "category": "command",
+      "entrypoint": "nodepsu NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/gigabyte/hgx.py",
+        "nodetools_runtime/caps/psu.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "lenovo/configure-ipmi.md",
+      "sha256": "07c860e4c13467da8381dac3f52206e9aae3be640c1465bf67abf140114b9ff2",
+      "category": "reference",
+      "entrypoint": "docs/OEM-CROSSWALK.md#hgx-reference",
+      "implementation": [
+        "docs/OEM-CROSSWALK.md"
+      ],
+      "disposition": "Installation/manual reference; sanitized instructions retained separately from runtime commands."
+    },
+    {
+      "source": "lenovo/confluent.sh",
+      "sha256": "66c5a326c58e2bf8c49c6e6250a47c1a086da31fc7f98af8dad403fe547729e0",
+      "category": "reference",
+      "entrypoint": "docs/OEM-CROSSWALK.md#hgx-reference",
+      "implementation": [
+        "docs/OEM-CROSSWALK.md"
+      ],
+      "disposition": "Installation/manual reference; sanitized instructions retained separately from runtime commands."
+    },
+    {
+      "source": "lenovo/nodebf3.lenovo",
+      "sha256": "aade271e17eae54a43a24d5e4ac3d28a7c748c2dd275c60e7218078019331d49",
+      "category": "command",
+      "entrypoint": "nodebios NODE bf3-status | bf3 [--dry-run]",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/lenovo/hgx/__init__.py",
+        "nodetools_runtime/oem/vendors/lenovo/hgx/bluefield.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "lenovo/nodebios.lenovo",
+      "sha256": "e42567eae977442e8eb0718de355fee3fabfa8415970b80fc95298f1ae0d9df0",
+      "category": "command",
+      "entrypoint": "nodebios NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/lenovo/hgx/__init__.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "lenovo/nodebootorder.lenovo",
+      "sha256": "a2372011b7c677f1ac389ba6f8cd9a393035b9f54147ac1b6df75d60d0c54bdc",
+      "category": "command",
+      "entrypoint": "nodebootorder NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/lenovo/hgx/__init__.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "lenovo/nodeeventlog.lenovo",
+      "sha256": "acb2289fa504b738f9fd87379782c104fd02089b9517a4b7b46906fa3052b863",
+      "category": "command",
+      "entrypoint": "nodeeventlog NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/lenovo/hgx/__init__.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "lenovo/nodefan.lenovo",
+      "sha256": "4b4fe070b7abdd389a3d36dca4a98efa3fd26bdce8e316fed8de982f15437857",
+      "category": "command",
+      "entrypoint": "nodefan NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/lenovo/hgx/__init__.py",
+        "nodetools_runtime/caps/fan.py"
+      ],
+      "disposition": "OEM-owned control sequence; see independent legacy fan fixture and CLI regressions."
+    },
+    {
+      "source": "lenovo/nodefru.lenovo",
+      "sha256": "36f4843ede17655531cf8ac20663a2e0f08e0b3db6151b37cb8847f9fce9482c",
+      "category": "command",
+      "entrypoint": "nodefru NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/lenovo/hgx/__init__.py",
+        "nodetools_runtime/subjects/management.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "lenovo/nodeinventory.lenovo",
+      "sha256": "38ee907eae96358c35ffc34eb7367b472e9c5528eef3ae983ef12917fcf81c67",
+      "category": "command",
+      "entrypoint": "nodeinventory NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/lenovo/hgx/__init__.py",
+        "nodetools_runtime/subjects/inventory.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "lenovo/nodeipmi.lenovo",
+      "sha256": "b80ab1c8f6dcc8814bb097df6ac5dbe4c9fe5f0f005ad3fccebe484d9f9c08e5",
+      "category": "command",
+      "entrypoint": "nodebmc NODE account",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/lenovo/hgx/accounts.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "lenovo/nodemacs.lenovo",
+      "sha256": "1d65553bd70721ad5321cdc5c9239b4d4d540ecb2a85b3c0134839d4e119006f",
+      "category": "command",
+      "entrypoint": "nodemacs NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/lenovo/hgx/__init__.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "lenovo/nodemon.lenovo",
+      "sha256": "f2004389bd86734d171777fc770723df84a2c548fd46a2fa6bd5e81bfe9ac2fa",
+      "category": "command",
+      "entrypoint": "nodemon NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/lenovo/hgx/__init__.py",
+        "nodetools_runtime/caps/monitor.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "lenovo/nodenetboot.lenovo",
+      "sha256": "9e7ddc14569e889224c95ddf4e1cbd4eb4d2867dd8314a0737958eee45cfb9bc",
+      "category": "command",
+      "entrypoint": "nodenetboot NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/lenovo/hgx/__init__.py",
+        "nodetools_runtime/subjects/netboot.py"
+      ],
+      "disposition": "Preserve boot selection; reboot is explicit under the current contract."
+    },
+    {
+      "source": "lenovo/nodepower.lenovo",
+      "sha256": "c10436c9b1e8fec02ba3ac5288398004e428486975b728ea01c9d2c888c7438e",
+      "category": "command",
+      "entrypoint": "nodepower NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/lenovo/hgx/__init__.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "lenovo/nodepsu.lenovo",
+      "sha256": "2a2e3b7461f41386cfbfcf0c2d632e772a2aefe16b27beb15aa0c7bad3d9650e",
+      "category": "command",
+      "entrypoint": "nodepsu NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/lenovo/hgx/__init__.py",
+        "nodetools_runtime/caps/psu.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "lenovo/nodetasks.lenovo",
+      "sha256": "684b1610fbc53ede0199ce464b5cedc870d1270059072754556767b373528bbf",
+      "category": "command",
+      "entrypoint": "nodetask NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/lenovo/hgx/__init__.py",
+        "nodetools_runtime/subjects/firmware.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "lenovo/spec.md",
+      "sha256": "35c0032c54f10c358c373443ff0f5080e3ec4e5847ffe26021e2138cff7cc63d",
+      "category": "reference",
+      "entrypoint": "docs/OEM-CROSSWALK.md#hgx-reference",
+      "implementation": [
+        "docs/OEM-CROSSWALK.md"
+      ],
+      "disposition": "Installation/manual reference; sanitized instructions retained separately from runtime commands."
+    },
+    {
+      "source": "netweb/nodebios.nw",
+      "sha256": "ef3c6590a6d05dcde4035d1a1a0e6a9efbf9e5cc2394a4b53d01275f9d245dfe",
+      "category": "command",
+      "entrypoint": "nodebios NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/netweb/hgx.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "netweb/nodebootorder.nw",
+      "sha256": "0e0e17220ae2d84ad2b77af0f0f4e2c0eeab42cf3e6e9cb85fac5b70370b33cf",
+      "category": "command",
+      "entrypoint": "nodebootorder NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/netweb/hgx.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "netweb/nodeeventlog.nw",
+      "sha256": "06f4d14b64439ef35a0591188441dad141b0e9024c60138d99b1db196da1e00c",
+      "category": "command",
+      "entrypoint": "nodeeventlog NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/netweb/hgx.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "netweb/nodefan.nw",
+      "sha256": "5cdc04ab0527dac60300b8bc79248a25bdabb026b7ce32a5b703648c7dc10f14",
+      "category": "command",
+      "entrypoint": "nodefan NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/netweb/hgx.py",
+        "nodetools_runtime/caps/fan.py"
+      ],
+      "disposition": "OEM-owned control sequence; see independent legacy fan fixture and CLI regressions."
+    },
+    {
+      "source": "netweb/nodefru.nw",
+      "sha256": "9f9f54fe2bfcaf8f906071f17fe3a574b3f69d39f6309d2755b9b2194ded8552",
+      "category": "command",
+      "entrypoint": "nodefru NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/netweb/hgx.py",
+        "nodetools_runtime/subjects/management.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "netweb/nodeinventory.nw",
+      "sha256": "546f9a2c1a8c099c9bb6403523479ed7ca460c89f80d8b551eccf221987d4b0f",
+      "category": "command",
+      "entrypoint": "nodeinventory NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/netweb/hgx.py",
+        "nodetools_runtime/subjects/inventory.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "netweb/nodemacs.nw",
+      "sha256": "0121c427057974f82b73324ebbc0a6d8ad5d9cae211bc2a90b0ee0ebebdc0152",
+      "category": "command",
+      "entrypoint": "nodemacs NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/netweb/hgx.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "netweb/nodemon.nw",
+      "sha256": "20e5c749ff2183e368a6bf501be09796caeab6765d9ba0c0f9b6ac56d28e265b",
+      "category": "command",
+      "entrypoint": "nodemon NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/netweb/hgx.py",
+        "nodetools_runtime/caps/monitor.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "netweb/nodenetboot.nw",
+      "sha256": "ebb81bdfb40901cff92497bb27484e3de6197c33ec536977a8ccb9cac8c35354",
+      "category": "command",
+      "entrypoint": "nodenetboot NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/netweb/hgx.py",
+        "nodetools_runtime/subjects/netboot.py"
+      ],
+      "disposition": "Preserve boot selection; reboot is explicit under the current contract."
+    },
+    {
+      "source": "netweb/nodepsu.nw",
+      "sha256": "ca0367b69aa9df69534195f5b558fc67399ec4d48cb2a8028f3d4398c72bcfb8",
+      "category": "command",
+      "entrypoint": "nodepsu NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/netweb/hgx.py",
+        "nodetools_runtime/caps/psu.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "netweb/nodetasks.nw",
+      "sha256": "4eee6c08166c2c4de9126c585aad9c7feceb5c9940f67d3e89083096f7b6eaaa",
+      "category": "command",
+      "entrypoint": "nodetask NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/netweb/hgx.py",
+        "nodetools_runtime/subjects/firmware.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "netweb/nodevm.nw",
+      "sha256": "6cce6ed7ae7a932dc7c7b2c7e81e048c0abcc886151ae6455592a2f1a4f7eca7",
+      "category": "command",
+      "entrypoint": "nodevm NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/netweb/hgx.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "netweb/nvswpower.nw",
+      "sha256": "d945270c3e05d80f33612f01075ac7374ec7fcc58c019f1d48bcdccaaa3643ba",
+      "category": "command",
+      "entrypoint": "nodepower NODE ACTION --backend redfish",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/netweb/hgx.py"
+      ],
+      "disposition": "HGX per operator topology clarification; Compal reseat uses nodepower NODE reseat."
+    },
+    {
+      "source": "smc/add_user.sh",
+      "sha256": "8798a338f77218ce1aee0aec6b9432fa7932a9a36dde06c8ef7f0513b1e8bd3a",
+      "category": "command",
+      "entrypoint": "nodebmc NODE account",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/smc/hgx/accounts.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "smc/ins-saa.sh",
+      "sha256": "15ea5915a280e72867fc83454472101e0952d7202136cb15e42a7805f2ef5435",
+      "category": "reference",
+      "entrypoint": "docs/OEM-CROSSWALK.md#hgx-reference",
+      "implementation": [
+        "docs/OEM-CROSSWALK.md"
+      ],
+      "disposition": "Installation/manual reference; sanitized instructions retained separately from runtime commands."
+    },
+    {
+      "source": "smc/nodebios.smc",
+      "sha256": "ccf642012799d72b044ab23c1bc22360363f3793f970e157cb50b7d866c92c44",
+      "category": "command",
+      "entrypoint": "nodebios NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/smc/hgx/models.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "smc/nodebootorder.smc",
+      "sha256": "a5de795c8e666f38a2c6d67d3403f3ffb8c75ee8bab71bec2fa5f193edd4ca0e",
+      "category": "command",
+      "entrypoint": "nodebootorder NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/smc/hgx/models.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "smc/nodeeventlog.smc",
+      "sha256": "568ec53dc90b90ae3e84136c06372ea18267856570beae2be6122b8bb399f9b4",
+      "category": "command",
+      "entrypoint": "nodeeventlog NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/smc/hgx/models.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "smc/nodefan.smc",
+      "sha256": "1eea5ccf455a8e70e66d1b6bdb3ed7ff165ad5ab6115d810fe61167fbfc2d6e5",
+      "category": "command",
+      "entrypoint": "nodefan NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/smc/hgx/models.py",
+        "nodetools_runtime/caps/fan.py"
+      ],
+      "disposition": "OEM-owned control sequence; see independent legacy fan fixture and CLI regressions."
+    },
+    {
+      "source": "smc/nodefru.smc",
+      "sha256": "cc099b51ca31518bbb3bb10d4eb42aec2c9d7fee60dde529649a5db83f966e88",
+      "category": "command",
+      "entrypoint": "nodefru NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/smc/hgx/models.py",
+        "nodetools_runtime/subjects/management.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "smc/nodeinventory.smc",
+      "sha256": "476bfadea32ec76ce4d3c2abf64eb9624043030c98adb2e2c888dad770f8fb5f",
+      "category": "command",
+      "entrypoint": "nodeinventory NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/smc/hgx/models.py",
+        "nodetools_runtime/subjects/inventory.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "smc/nodemacs.smc",
+      "sha256": "6329ec0b0ad3e27cd531cecfa0efcbc72a019785707549faeda94ad49970a06b",
+      "category": "command",
+      "entrypoint": "nodemacs NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/smc/hgx/models.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "smc/nodemon.smc",
+      "sha256": "6b7980a9f952f51cf8a8667612eb801455c4367ee594c8211678f9f2c5ffdc9a",
+      "category": "command",
+      "entrypoint": "nodemon NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/smc/hgx/models.py",
+        "nodetools_runtime/caps/monitor.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "smc/nodenetboot.smc",
+      "sha256": "4232cd64801dde4492898527b17bb489bcf94d9402e39686a2217e22963c893b",
+      "category": "command",
+      "entrypoint": "nodenetboot NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/smc/hgx/models.py",
+        "nodetools_runtime/subjects/netboot.py"
+      ],
+      "disposition": "Preserve boot selection; reboot is explicit under the current contract."
+    },
+    {
+      "source": "smc/nodepower.smc",
+      "sha256": "4637891748320f69b6beaa9366fe76a68d018f778ee25468c95449754f8ddf24",
+      "category": "command",
+      "entrypoint": "nodepower NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/smc/hgx/models.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "smc/nodepsu.smc",
+      "sha256": "cc37436109fa86d3396ed539ed901fa58051eaf1f48bcf1200f673a29e5a8cb1",
+      "category": "command",
+      "entrypoint": "nodepsu NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/smc/hgx/models.py",
+        "nodetools_runtime/caps/psu.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "smc/nodetasks.smc",
+      "sha256": "4eee6c08166c2c4de9126c585aad9c7feceb5c9940f67d3e89083096f7b6eaaa",
+      "category": "command",
+      "entrypoint": "nodetask NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/smc/hgx/models.py",
+        "nodetools_runtime/subjects/firmware.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "smc/nodeuser.smc",
+      "sha256": "c5f12e486454cd5b06ed48b625692e4415cbbed97dafd9e11457bd169e253929",
+      "category": "command",
+      "entrypoint": "nodebmc NODE account",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/smc/hgx/accounts.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    },
+    {
+      "source": "smc/nodevm.smc",
+      "sha256": "31b8a682fd1842753a24c9d646beee5261456ba5201dbbc8a4b287d32788e5eb",
+      "category": "command",
+      "entrypoint": "nodevm NODE",
+      "implementation": [
+        "nodetools_runtime/oem/vendors/smc/hgx/models.py"
+      ],
+      "disposition": "Existing OEM read/control behavior retained; current output contract applies."
+    }
+  ]
+}
