@@ -32,6 +32,8 @@ Wistron GB300 selects Delta and N5500 directly. SMC and Lenovo GB300 use availab
 | aivres | gb300 | AivresNvl | RedfishDiscovery | RedfishDiscovery |
 | dell | gb200 | DellNvl | RedfishDiscovery | RedfishDiscovery |
 | dell | gb300 | DellNvl | RedfishDiscovery | RedfishDiscovery |
+| gigabyte | gb200 | ReadOnlyCompute | RedfishDiscovery | RedfishDiscovery |
+| gigabyte | gb300 | GigabyteGb300 | RedfishDiscovery | RedfishDiscovery |
 | hpe | gb200 | HpeGb200 | RedfishDiscovery | RedfishDiscovery |
 | hpe | gb300 | HpeGb300 | RedfishDiscovery | RedfishDiscovery |
 | inventec | gb200 | Inventec | RedfishDiscovery | RedfishDiscovery |
@@ -53,3 +55,12 @@ The original migration recorded unavailable environments. Reuse its snapshots, N
 Record new or previously uncovered functionality separately, and retain prior
 validation within its recorded scope. Audit the correspondence between source
 records, product roles, actual implementations and regression results.
+
+
+## Gigabyte GB300 compute implementation
+
+Gigabyte GB300 compute reuses NVIDIA NVL behavior with its own fan profile.
+The operator corrected the legacy Gigabyte fan scope to this tray.
+Inventory uses `oem=gigabyte platform=nvl gpu=gb300 role=compute`.
+The registered code and offline fan regressions add no hardware certification.
+NVSwitch and powershelf roles have no Gigabyte component binding.

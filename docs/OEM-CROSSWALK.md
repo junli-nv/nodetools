@@ -4,18 +4,19 @@
 
 ## 当前 HGX 迁移结果
 
-范围为旧 `oem/` 中除 `gb200/` 外的 10 个目录、128 个文件。用户已确认：
-`gb200/` 为 NVL，其余为 HGX；旧实现经过实机验证。原文件及 SHA256、
-分类、新入口和实现位置见 [逐文件清单](hgx-legacy-map.json)。
-以下结果基于源码逐项对照和离线回归，保留既有实测结论。本次没有执行真机写入，
-也没有新增机型或固件认证。历史基线表中的“待验证”“缺口”保留为当时状态。
+原迁移核对了旧 `oem/` 中除 `gb200/` 外的 10 个目录、128 个文件。
+用户随后校正 `gigabyte/nodefan.giga` 属于 GB300 NVL compute tray；
+当前范围为 127 个 HGX 文件及该 1 个 NVL 风扇文件。
+原文件、SHA256、分类、新入口和实现位置见[逐文件清单](hgx-legacy-map.json)。
+保留用户确认的旧实测结论。本次源码对照和离线回归未新增真机写入或机型认证。
+历史基线表中的状态保留为当时记录。
 
 | 厂商 | 本次处理 | 验证入口 |
 | --- | --- | --- |
 | AMI | 补齐模式、占空比和收尾步骤，配置移入 OEM。 | `test_fan_profiles.py`、独立旧序列 fixture、CLI 回归 |
 | BYD | 补齐配置刷新和读回；保留 auto/max 的完整顺序。 | 同上 |
 | Compal | 补齐风扇读回；恢复默认 Web SEL 完整导出；HGX Self 电源控制和 FullPowerCycle。 | `test_fan_profiles.py`、`test_hgx_auxiliary.py` |
-| Gigabyte | 恢复完整 `2e 10 0a 3c 00 40 ...` 控制参数。 | 旧序列 fixture、`test_hgx_migration_cli.py` |
+| Gigabyte | 旧风扇实现归 GB300 NVL compute；B300 HGX 按独立 RD 回复提供 auto/max。 | `test_gigabyte_platforms.py`、精确命令 fixture、CLI 回归 |
 | Netweb | 风扇配置归 OEM，保留 auto/max/low/opt；System_0 按 HGX 电源接口处理。 | `test_fan_profiles.py`、既有 OEM/电源回归 |
 | DGX | 风扇配置归 OEM；恢复完整指标、HGX_BMC 两种重启方式、B100/B200 nvfwupd 和带外账号。正常关机与强制断电分开。 | `test_dgx_firmware.py`、`test_hgx_accounts.py`、`test_hgx_auxiliary.py` |
 | Dell | 补齐 BF3 NIC 模式及逐 NIC 作业、账号角色操作；保留现有 RACADM 风扇和已验证 XE9780 实现。 | `test_hgx_legacy_controls.py`、`test_hgx_accounts.py`、既有 XE9780 回归 |

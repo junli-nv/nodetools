@@ -3,7 +3,7 @@
 本文件说明 GB300 历史验证范围及产品角色归属。[文档索引](README.md)。
 
 
-已验证的 GB300 产品厂商为 SMC、Wistron、Lenovo；其他整机厂商尚未由用户验证。
+已保留 GB300 三角色历史验证的产品厂商为 SMC、Wistron、Lenovo。Gigabyte 的实现及独立风扇依据见文末，验证范围分别记录。
 三家的 compute_tray、nvswitch_tray、powershelf 均必须保留在各自
 `vendors/<vendor>/nvl/gb300/` 下，不把组件供应商另列成整机产品。
 Delta、LiteOn、Flex、Megmeet 是组件供应商；各产品的完整 powershelf 实现独立维护，
@@ -29,6 +29,8 @@ Wistron GB300 直接选 Delta 和 N5500。SMC、Lenovo GB300 按已有组件证�
 | aivres | gb300 | AivresNvl | RedfishDiscovery | RedfishDiscovery |
 | dell | gb200 | DellNvl | RedfishDiscovery | RedfishDiscovery |
 | dell | gb300 | DellNvl | RedfishDiscovery | RedfishDiscovery |
+| gigabyte | gb200 | ReadOnlyCompute | RedfishDiscovery | RedfishDiscovery |
+| gigabyte | gb300 | GigabyteGb300 | RedfishDiscovery | RedfishDiscovery |
 | hpe | gb200 | HpeGb200 | RedfishDiscovery | RedfishDiscovery |
 | hpe | gb300 | HpeGb300 | RedfishDiscovery | RedfishDiscovery |
 | inventec | gb200 | Inventec | RedfishDiscovery | RedfishDiscovery |
@@ -49,3 +51,11 @@ Wistron GB300 直接选 Delta 和 N5500。SMC、Lenovo GB300 按已有组件证�
 原迁移阶段记录三家旧实机环境不可用，迁移仍须复用既有样本、NVOS 与控制记录，不要求重做历史验收。此后已有 SMC 2026-12-16 抽查、Wistron 2026-12-14 批量及 2026-12-16 单柜复测，见[实机记录](HARDWARE-VALIDATION.md)。Lenovo 的旧角色验证继续保留，尚无本轮新增实测。设备可访问性以执行任务时的连接状态为准；各次验证按日期独立记录。
 新增功能及原记录未覆盖的能力单独记录验证状态，既有验证结论按原范围保留。
 迁移须逐项核对原验证记录、产品角色入口、实际组件实现及回归结果。
+
+
+## Gigabyte GB300 计算托盘实现
+
+Gigabyte GB300 compute 复用 NVIDIA NVL 行为，风扇由自己的配置覆盖。
+用户已将旧 Gigabyte 风扇实现校正到该托盘。
+库存使用 `oem=gigabyte platform=nvl gpu=gb300 role=compute`。
+本次注册和离线风扇回归不新增硬件认证；NVSwitch、电源架保持未绑定状态。

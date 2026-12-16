@@ -27,6 +27,7 @@ Component supplier rows are not standalone NVL system products. Product ownershi
 | hgx | dgx | compute | b200 | * | - | adapter_only |  |
 | hgx | dgx | compute | b300 | * | - | adapter_only |  |
 | hgx | dgx | compute | unknown | * | - | adapter_only |  |
+| hgx | gigabyte | compute | b300 | * | - | adapter_only |  |
 | hgx | gigabyte | compute | unknown | * | - | adapter_only |  |
 | hgx | hpe | compute | unknown | * | - | adapter_only |  |
 | hgx | kaytus | compute | b300 | KR9288-X3-A0-F0-01 | 2.03.ee | hardware_verified | fan,inlet,macs,monitor,psu,temp |
@@ -43,6 +44,7 @@ Component supplier rows are not standalone NVL system products. Product ownershi
 | nvl | delta | powershelf | gb300 | NVIDIA_PMC | 3.1.6 | hardware_verified | eventlog,fan,inventory,power,psu,temp |
 | nvl | delta | powershelf | unknown | * | - | adapter_only |  |
 | nvl | flex | powershelf | unknown | * | - | adapter_only |  |
+| nvl | gigabyte | compute | gb300 | * | - | adapter_only |  |
 | nvl | hpe | compute | gb200 | * | - | adapter_only |  |
 | nvl | hpe | compute | gb300 | * | - | adapter_only |  |
 | nvl | inventec | compute | unknown | * | - | adapter_only |  |

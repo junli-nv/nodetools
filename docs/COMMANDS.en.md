@@ -535,6 +535,33 @@ IPMI raw response (`ipmitool -N`). `ipmi_retries` sets `-R`. A `[profile:name]`
 can override either value, and a local file can supply its own `[DEFAULT]`.
 `--timeout` and `--node-timeout` still bound a single invocation and the whole node.
 
+### Gigabyte B300 and GB300 fans
+
+| Scope | Inventory | Source |
+| --- | --- | --- |
+| B300 HGX | `oem=gigabyte platform=hgx gpu=b300` | Gigabyte RD procedure supplied by the operator. |
+| GB300 compute tray | `oem=gigabyte platform=nvl gpu=gb300 role=compute` | Legacy fan implementation with scope corrected by the operator; other compute behavior reuses NVIDIA NVL. |
+
+Each platform owns its profile. The current auto/max bytes match: decimal `64` is `0x40`,
+and Duty `0xff` selects full speed. `max` leaves all BMC fans in manual full-speed mode.
+Run `auto` explicitly to restore FSC control.
+
+```bash
+./nodefan giga-b300-01 max --dry-run
+./nodefan giga-b300-01 max
+./nodefan giga-b300-01 auto
+./nodefan giga-gb300-01 max --dry-run
+./nodefan giga-gb300-01 max
+./nodefan giga-gb300-01 auto
+```
+
+Auto: `raw 0x2e 0x10 0x0a 0x3c 0 64 0 0 0`.
+Max: `raw 0x2e 0x10 0x0a 0x3c 0 64 1 0xff 0xff`.
+The vendor defines manual Duty as `0x00`–`0xff`; the CLI retains auto/max.
+The B300 procedure supplies no server model or firmware version; this change uses offline regression.
+Preserve the original GB300 fan validation scope. Reusing compute code adds no hardware certification.
+Other Gigabyte HGX models and GB200 do not inherit these fan writes.
+
 ## Output
 
 Sensor lines are `<node>: <field>,<field>,...`, matching the legacy scripts so

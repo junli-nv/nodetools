@@ -16,7 +16,14 @@ def test_every_existing_registration_and_capability_is_preserved(record):
     adapter=getattr(oem,record["registry"])[key]
     assert type(adapter).__module__+"."+type(adapter).__name__==record["adapter"]
     assert list(getattr(adapter,"inventory_fixed_caps",()))==record["fixed"]
-    assert list(adapter.fan_actions)==record["fan_actions"]
+    if record["registry"]=="_MODULES" and key=="giga":
+        # Operator corrected the legacy fan scope to GB300 NVL, with separate RD evidence for B300.
+        assert list(adapter.fan_actions)==[]
+        for platform,gpu in (("nvl","gb300"),("hgx","b300")):
+            scoped=oem._PLATFORM_MODULES[(platform,"gigabyte","compute",gpu)]
+            assert list(scoped.fan_actions)==record["fan_actions"]
+    else:
+        assert list(adapter.fan_actions)==record["fan_actions"]
     assert adapter.vm_write_supported==record["vm_write"]
     assert type(pickle.loads(pickle.dumps(adapter))) is type(adapter)
 

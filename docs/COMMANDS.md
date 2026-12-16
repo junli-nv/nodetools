@@ -488,6 +488,33 @@ NVL 的 NVIDIA、Wistron 和 Lenovo GB300 也由各自厂商实现维护。
 本地文件也可设置自己的 `[DEFAULT]`。`--timeout` 和 `--node-timeout` 仍分别限制
 一次调用和整台节点的时间。
 
+### Gigabyte B300 与 GB300 风扇
+
+| 范围 | 库存配置 | 实现依据 |
+| --- | --- | --- |
+| B300 HGX | `oem=gigabyte platform=hgx gpu=b300` | 用户提供的 Gigabyte RD 风扇操作回复。 |
+| GB300 compute tray | `oem=gigabyte platform=nvl gpu=gb300 role=compute` | 用户校正的旧风扇实现；其余计算托盘行为复用 NVIDIA NVL。 |
+
+两者分别维护 OEM 配置，当前 `auto` 和 `max` 的字节值相同。回复中的十进制 `64`
+对应 `0x40`，Duty 的 `0xff` 表示满速。`max` 将全部 BMC 风扇置于手动满速；
+需要恢复 FSC 时显式执行 `auto`。
+
+```bash
+./nodefan giga-b300-01 max --dry-run
+./nodefan giga-b300-01 max
+./nodefan giga-b300-01 auto
+./nodefan giga-gb300-01 max --dry-run
+./nodefan giga-gb300-01 max
+./nodefan giga-gb300-01 auto
+```
+
+`auto`：`raw 0x2e 0x10 0x0a 0x3c 0 64 0 0 0`。
+`max`：`raw 0x2e 0x10 0x0a 0x3c 0 64 1 0xff 0xff`。
+厂商定义手动 Duty 范围为 `0x00`–`0xff`；现有命令提供 auto/max，不新增任意 Duty 接口。
+B300 资料未提供整机型号或固件版本；本次依据厂商回复做离线回归。
+GB300 的旧风扇实测结论保留原范围，其他计算托盘功能的复用不增加硬件认证。
+其他 Gigabyte HGX 型号和 GB200 不自动继承这些风扇写操作。
+
 ## 输出
 
 传感器行是 `<node>: <field>,<field>,...`，与旧脚本一致，`grep -v ,OK` 仍可用：

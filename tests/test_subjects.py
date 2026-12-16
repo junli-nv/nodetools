@@ -1180,7 +1180,7 @@ def test_generic_nvl_reads_boot_bios_and_macs():
         },
     })
     device = _device(redfish=rf)
-    device.identity = {"manufacturer": "GIGABYTE", "model": "GB300 NVL72"}
+    device.identity = {"manufacturer": "Unregistered Vendor", "model": "GB300 NVL72"}
     device.odm = oem.for_device(device)
     assert bios.collect(device, None, None) == ['cp-01: Mode="Default"']
     assert bios.collect(device, "pending", None) == ['cp-01: Mode="Custom"']

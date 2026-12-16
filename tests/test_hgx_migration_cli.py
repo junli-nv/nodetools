@@ -12,6 +12,8 @@ def inventory(tmp_path,vendor):
                     "bmc_username=admin\nbmc_password=fixture\n"
                     "ipmi_bmc_username=admin\nipmi_bmc_password=fixture\n"
                     "[compute]\noffline host=192.0.2.1\n")
+    if vendor == "gigabyte":
+        path.write_text(path.read_text().replace("platform=hgx\n","platform=hgx\ngpu=b300\n"))
     return path
 
 

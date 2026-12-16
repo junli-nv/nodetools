@@ -24,8 +24,6 @@ for action, duty in (("low", 50), ("opt", 80), ("max", 100)):
                        + [(0x3C, 0x76)]}),
     ("dgx", COMMON),
     ("gb200", COMMON),
-    ("gigabyte", {"auto": [(0x2E, 0x10, 0x0A, 0x3C, 0, 0x40, 0, 0, 0)],
-                  "max": [(0x2E, 0x10, 0x0A, 0x3C, 0, 0x40, 1, 0xFF, 0xFF)]}),
     ("netweb", NETWEB),
     ("wistron", COMMON),
 ))

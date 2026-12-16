@@ -31,6 +31,8 @@ from nodetools_runtime.oem.vendors.hpe.nvl.gb300.compute_tray import HpeGb300
 from nodetools_runtime.oem.vendors.lenovo.nvl.gb300.compute_tray import LenovoNvl
 from nodetools_runtime.oem.vendors.smc.nvl.gb300.powershelf import LiteOnPowerShelf
 from nodetools_runtime.oem.vendors.gigabyte.hgx import Gigabyte
+from nodetools_runtime.oem.vendors.gigabyte.hgx.models.b300 import GigabyteB300
+from nodetools_runtime.oem.vendors.gigabyte.nvl.gb300.compute_tray import GigabyteGb300
 from .redfish import ReadOnlyCompute, RedfishDiscovery
 from nodetools_runtime.oem.vendors.inventec.nvl.common import Inventec
 from nodetools_runtime.oem.vendors.kaytus.hgx import KaytusKr9288
@@ -74,6 +76,8 @@ _GENERIC_READ_MODELS = {
 _DGX_BLACKWELL = DgxBlackwell()
 
 _PLATFORM_MODULES = {
+    ("hgx", "gigabyte", "compute", "b300"): GigabyteB300(),
+    ("nvl", "gigabyte", "compute", "gb300"): GigabyteGb300(),
     ("nvl", "nvidia", "nvswitch", "gb300"): NvidiaN5500(),
     ("nvl", "wistron", "compute", "gb300"): WistronGb300(),
     ("nvl", "delta", "powershelf", "gb300"): DeltaPowerShelfGb300(),

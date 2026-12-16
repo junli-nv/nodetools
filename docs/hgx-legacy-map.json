@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "scope": "All legacy OEM directories except gb200 (NVL); remaining directories are HGX per operator.",
+  "scope": "Legacy OEM files reviewed during HGX migration; Gigabyte nodefan.giga is corrected to GB300 NVL compute per operator.",
   "baseline": "Operator-confirmed previously validated legacy implementation; hashes identify source without copying credentials.",
   "acceptance": "Source comparison and offline regression; preserve earlier hardware validation without claiming new device writes.",
   "files": [
@@ -806,12 +806,14 @@
       "source": "gigabyte/nodefan.giga",
       "sha256": "30daa07e631031ea6cf3e8b4e33380f5e1db829fd6a760c60598b48382a859cb",
       "category": "command",
-      "entrypoint": "nodefan NODE",
+      "entrypoint": "nodefan NODE [auto|max] (oem=gigabyte platform=nvl gpu=gb300 role=compute)",
       "implementation": [
-        "nodetools_runtime/oem/vendors/gigabyte/hgx/__init__.py",
+        "nodetools_runtime/oem/vendors/gigabyte/nvl/gb300/compute_tray.py",
         "nodetools_runtime/caps/fan.py"
       ],
-      "disposition": "OEM-owned control sequence; see independent legacy fan fixture and CLI regressions."
+      "disposition": "Operator corrected the legacy fan scope to GB300 NVL compute. B300 HGX fan controls have independent Gigabyte RD provenance.",
+      "platform": "nvl",
+      "gpu": "gb300"
     },
     {
       "source": "gigabyte/nodefru.giga",

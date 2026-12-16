@@ -64,7 +64,7 @@ _COMMAND_HELP = {
   status   Show the model-defined unit (RPM or percent), without switching on missing data.
   check    Show each fan's speed and health.
   auto     Restore BMC control (SMC: Optimal/Standard; HPE: OptimalCooling, minimum 0%).
-  max      Select the highest supported fan mode.
+  max      Select the highest supported fan mode (Gigabyte B300/GB300: all fans manual full speed).
   low      Netweb: fixed 50% PWM on all fan channels.
   opt      Netweb: fixed 80% PWM on all fan channels.""",
     "psu": "Read each PSU's health and available power readings. Use --details for identification and input/output watts.",
