@@ -20,10 +20,12 @@ def test_all_indexes_and_immutable_payloads_are_reachable():
             assert layout not in layouts, (manifest, layout)
             layouts.add(layout)
             prior = sample.get("previous_capture")
-            if prior:
+            while prior:
                 assert re.fullmatch(r"[0-9a-f]{40}", prior["commit"])
                 assert prior["file"] not in current
+                assert re.fullmatch(r"[0-9a-f]{64}", prior["sha256"])
                 current[prior["file"]] = prior["sha256"]
+                prior = prior.get("previous_capture")
     assert frozen.items() <= current.items()
     assert {p.relative_to(base).as_posix() for p in base.rglob("*.gz")}<set(payloads)
     for path,digest in payloads.items():

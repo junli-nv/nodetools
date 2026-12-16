@@ -29,7 +29,7 @@ Verified normal request counts and rows are 1/16 for Wistron fans, 2/2 for HSC i
 
 | Device | Additional direct read | GETs | Output |
 | --- | --- | ---: | --- |
-| Wistron GB300 | `nodetemp` | 10 | 57 points, including four SSD values reported as null |
+| Wistron GB300 | `nodetemp` | 14 / 16 | 57 rows, 4 or 6 confirmed absent SSD sensors |
 | Wistron GB300 | `nodeinventory --details` | 45 | Two system and 43 chassis identities in 22.7 seconds |
 | Wistron GB300 | `nodeeventlog bmc` | 1 | The BMC returned an empty event collection |
 | Delta NVIDIA_PMC | `pstemp` / `pspower` / `pseventlog` / `psinventory` | 1 / 1 / 3 / 1 | 33 temperatures, one power state, five events and four firmware rows |
@@ -301,3 +301,32 @@ No B200, NVL or AMD hardware was available. Power controls, fan changes,
 BIOS writes/activation, log clearing, media mounting, BMC resets, firmware
 updates, OS NUMA/virtualization and performance were not tested. Prior evidence
 retains its original scope.
+
+### Wistron GB300 NVL · 2026-12-16 · d9b8b11
+
+One rack, read-only CLI. Each role used its full range and one worker per host. Compute 01–18, NVSwitch 01–09, Power Shelf 01–08. Reference compute BMC 01.05.26.0305, NVOS 25.02.4347, shelf PMC 3.1.6. Counts are HTTP GET sends or local SSH launches. Rows exclude headers and errors. CLI CPU includes user and system time. Peak CLI RSS was 18 MiB per run, excluding child processes.
+
+| Command | Hosts OK | Rows | Requests | Wall s | CPU s |
+|---|---:|---:|---:|---:|---:|
+| `nodefan check` | 18/18 | 288 | 18 | 1.28 | 0.20 |
+| `nodepsu check` | 18/18 | 36 | 36 | 1.02 | 0.21 |
+| `nodefru` | 18/18 | 36 | 54 | 4.65 | 0.21 |
+| `nodemon --count 1` | 18/18 | 18 | 72 | 9.37 | 0.24 |
+| `nodetemp` | 17/18 | 969 | 251 | 18.65 | 0.42 |
+| `nodetemp` | 18/18 | 1026 | 254 | 15.36 | 0.44 |
+| `nodetemp --no-cache` | 18/18 | 1026 | 344 | 12.91 | 0.49 |
+| `nodetemp --no-cache` | 17/18 | 969 | 344 | 14.20 | 0.46 |
+| `nodetemp --no-cache` | 18/18 | 1026 | 344 | 20.88 | 0.59 |
+| `nvswhc --check version,health --details` | 9/9 | 9 | 9 SSH | 4.79 | 0.16 |
+| `nvswpsu --details` | 9/9 | 9 | 9 SSH | 0.40 | 0.16 |
+| `nvswtemp` | 9/9 | 72 | 9 SSH | 0.56 | 0.16 |
+| `nvswuphy status` | 9/9 | 9 | 9 SSH | 42.51 | 0.16 |
+| `psfan check` | 8/8 | 96 | 8 | 0.29 | 0.18 |
+| `pspsu check` | 8/8 | 48 | 104 | 2.21 | 0.25 |
+| `pstemp` | 8/8 | 264 | 8 | 0.48 | 0.18 |
+
+Repeated commands appear in run order with unchanged concurrency and node deadlines. One host returned incomplete ThermalMetrics on the first default run. One host failed on the second uncached run, for which only an error marker was retained. Both batches preserved the other 17 hosts. Identical retries succeeded. Transport timeouts were not counted separately.
+
+The successful default run used 180 ThermalMetrics and 74 SSD state requests. Each tray needed ten summary GETs plus four or six checks for null readings. Uncached runs added 90 identity requests. The default UPHY deadline covered all 1,296 ports. A prior explicit 22-second limit left unknowns on every switch. A 52-second retry read all ports.
+
+Archive r2 retains the December 14 capture date and adds four SSD responses with timestamps from the existing individual sensor sample. Each previous_capture links to the preceding file, commit and SHA256.

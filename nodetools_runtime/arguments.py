@@ -593,6 +593,8 @@ def build_parser():
         info = sub.add_parser(name, help="{} {}".format(role, subject),
                               description=description, epilog=_COMMAND_HELP_EPILOG.get(subject))
         _add_info_opts(info, subject, role)
+        if subject == "boot":
+            info.usage = "%(prog)s [options] HOSTS {pxe,disk,bios,cdrom}"
         if name == "nodepower":
             _add_output_options(info)
         hosts = {"compute": "'HGX[390-394]'", "nvswitch": "nvsw01", "powershelf": "shelf01"}[role]

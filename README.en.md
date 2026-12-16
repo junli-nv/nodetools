@@ -38,6 +38,11 @@ Replace `NODE` with an inventory hostname. No scan is required.
 ./nodebios --help
 ```
 
+For older inventories, see [migration steps](docs/COMMANDS.en.md#migrating-an-existing-inventory).
+Use **nodebootorder NODE** to read the boot order. **nodeboot NODE** requires an explicit target (pxe, disk, bios or cdrom) and rejects an omitted action before accessing the device.
+
+On Wistron GB300 trays, **nodefru** distinguishes multiple systems by Redfish ID. **nodemon** falls back to the configured OEM and GPU when the model is unavailable. **nodetemp** displays NA for null SSD temperatures after confirming the sensor is absent.
+
 ## Verified models
 
 | Platform | Selected hardware-verified reads by model |

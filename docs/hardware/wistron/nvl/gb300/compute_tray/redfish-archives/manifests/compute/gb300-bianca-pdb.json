@@ -8,7 +8,7 @@
   "model": "GB300 Bianca PDB",
   "samples": [
     {
-      "file": "wistron-nvl-gb300-gb300-bianca-pdb-bmc-01.05.26.0305-20261214.redfish.json.gz",
+      "file": "wistron-nvl-gb300-gb300-bianca-pdb-bmc-01.05.26.0305-20261214-r2.redfish.json.gz",
       "oem": "wistron",
       "role": "compute",
       "model": "GB300 Bianca PDB",
@@ -333,9 +333,14 @@
         "monitor_requests": 4
       },
       "previous_capture": {
-        "commit": "34c18af322f89db8c6644cb4e67cea4f12524cc4",
-        "file": "wistron-nvl-gb300-gb300-bianca-pdb-bmc-01.05.26.0305-20261128.redfish.json.gz",
-        "sha256": "ca8a64dc840ca38cf612af5680a962f5e26d549515a0db01cc3fb7e4635fa016"
+        "commit": "482fb6960e4c25c318c83a69d93db38eda02b510",
+        "file": "wistron-nvl-gb300-gb300-bianca-pdb-bmc-01.05.26.0305-20261214.redfish.json.gz",
+        "sha256": "7e310573d35b87ce1f7f90e8926f513d6240bced132d689d4612346b1b6448a5",
+        "previous_capture": {
+          "commit": "34c18af322f89db8c6644cb4e67cea4f12524cc4",
+          "file": "wistron-nvl-gb300-gb300-bianca-pdb-bmc-01.05.26.0305-20261128.redfish.json.gz",
+          "sha256": "ca8a64dc840ca38cf612af5680a962f5e26d549515a0db01cc3fb7e4635fa016"
+        }
       },
       "monitor_csv": [
         "24",

@@ -217,3 +217,10 @@ def test_monitor_uses_inventory_gpu_for_nvl():
     from nodetools_runtime.runtime import Runner
     host = Host("tray", variables=dict(role="compute", oem="wistron", platform="nvl", gpu="gb300"))
     assert Runner("monitor", None)._result(host)["model"] == "WISTRON GB300"
+
+
+@pytest.mark.parametrize("flag", ["--help", "--help-full", "--help-zh", "--help-full-zh"])
+def test_nodeboot_usage_requires_target(flag):
+    import subprocess
+    usage = subprocess.check_output(["./nodeboot", flag], text=True).splitlines()[0]
+    assert "HOSTS {pxe,disk,bios,cdrom}" in usage

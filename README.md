@@ -37,6 +37,11 @@ chmod 600 inventory.ini
 ./nodebios --help
 ```
 
+旧版清单请参阅[迁移步骤](docs/COMMANDS.md#迁移旧清单)。
+使用 **nodebootorder NODE** 查询启动顺序。**nodeboot NODE** 必须指定 pxe、disk、bios 或 cdrom，省略动作会在访问设备前报错。
+
+Wistron GB300 计算托盘上，**nodefru** 用 Redfish ID 区分多个系统。**nodemon** 缺少型号时使用清单中的厂商与 GPU 信息。**nodetemp** 在确认 SSD 传感器缺席后将空温度显示为 NA。
+
 ## 已验证机型
 
 | 平台 | 已有实机读取验证的代表机型 |
