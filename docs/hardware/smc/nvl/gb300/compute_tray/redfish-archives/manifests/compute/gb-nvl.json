@@ -8,7 +8,7 @@
   "model": "GB NVL",
   "samples": [
     {
-      "file": "smc-nvl-gb300-gb-nvl-bmc-70.02.02.01-20261214.redfish.json.gz",
+      "file": "smc-nvl-gb300-gb-nvl-bmc-70.02.02.01-20261216.redfish.json.gz",
       "oem": "smc",
       "role": "compute",
       "model": "GB NVL",
@@ -106,7 +106,12 @@
       "previous_capture": {
         "commit": "558d8c78c3a7ea4f0a73477cf56da343cce401ed",
         "file": "smc-nvl-gb300-gb-nvl-bmc-70.02.02.01-20261214.redfish.json.gz",
-        "sha256": "753710407fcbf86b136af5eadd7c1bf09041f29f64b9f276dd1cfce375ee32a7"
+        "sha256": "753710407fcbf86b136af5eadd7c1bf09041f29f64b9f276dd1cfce375ee32a7",
+        "previous_capture": {
+          "commit": "34c18af322f89db8c6644cb4e67cea4f12524cc4",
+          "file": "smc-nvl-gb300-gb-nvl-bmc-70.02.02.01-20261128.redfish.json.gz",
+          "sha256": "489c18c9d1f791479027d2f89407010c0f1cc4b484aff4e27749957b24d1fd0f"
+        }
       },
       "monitor_csv": [
         "26",

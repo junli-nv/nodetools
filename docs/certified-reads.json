@@ -2104,7 +2104,7 @@
       "request_count": 3,
       "expected_rows": 33,
       "interpretation": "31 firmware components plus BIOS and BMC context",
-      "fixture": "docs/hardware/smc/nvl/gb300/compute_tray/redfish-archives/smc-nvl-gb300-gb-nvl-bmc-70.02.02.01-20261214.redfish.json.gz",
+      "fixture": "docs/hardware/smc/nvl/gb300/compute_tray/redfish-archives/smc-nvl-gb300-gb-nvl-bmc-70.02.02.01-20261216.redfish.json.gz",
       "test": "tests/test_smc_nvl_firmware.py",
       "live_validation": "2026-11-28: real CLI default, node-first, legacy and debug reads; 31 complete components, three GETs.",
       "unverified_scope": "Other firmware and writes; this single-node result does not certify bulk reads.",
