@@ -85,7 +85,12 @@ def validate_host(host):
         if any(group in ROLE_GROUPS for group in host.groups):
             raise InventoryError(f"{host.name}: conflicting switch and BMC roles")
         return
-    missing = [k for k in ("oem", "platform", *CREDENTIALS) if not host.get(k)]
+    required = CREDENTIALS
+    if host.role in ("nvswitch", "powershelf") and not any(
+        host.get(key) for key in ("ipmi_bmc_username", "ipmi_bmc_password")
+    ):
+        required = ("bmc_username", "bmc_password")
+    missing = [k for k in ("oem", "platform", *required) if not host.get(k)]
     if missing:
         raise InventoryError(f"{host.name}: missing " + ", ".join(missing))
     for k in ("oem", "platform"):

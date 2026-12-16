@@ -78,3 +78,15 @@ def test_dell_b300_direct_policy():
     device.identity = {"model": "Other system"}
     assert monitor._result(host, device=device)["model"] == "Other system"
     assert not hasattr(oem.for_device(device), "psu_policy")
+
+
+def test_example_credentials_by_role():
+    inv = Inventory.from_file(str(ROOT / "inventory.example.ini"))
+    for host in inv.hosts.values():
+        if host.role == "switch":
+            continue
+        assert host.get("bmc_username") and host.get("bmc_password")
+        for key in ("ipmi_bmc_username", "ipmi_bmc_password"):
+            assert bool(host.get(key)) == (host.role == "compute")
+        for key in ("nvswitch_os_user", "nvswitch_os_password"):
+            assert bool(host.get(key)) == (host.role == "nvswitch")

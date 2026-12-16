@@ -84,6 +84,8 @@ class Ipmi:
         return argv + list(command)
 
     def _run(self, command):
+        if not self.user or not self.password:
+            raise TransportError("IPMI credentials are missing")
         label = "ipmi:" + (self.debug_label or "")
         operation = command[0]
         if not self.tool:
