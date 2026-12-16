@@ -3240,49 +3240,149 @@
     ]
   },
   "/redfish/v1/Chassis/1/NetworkAdapters": {
+    "@odata.context": "/redfish/v1/$metadata#NetworkAdapterCollection.NetworkAdapterCollection",
     "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters",
     "@odata.type": "#NetworkAdapterCollection.NetworkAdapterCollection",
     "Members": [
       {
-        "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard0"
+        "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard0",
+        "Slot": 16
       },
       {
-        "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7"
+        "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7",
+        "Slot": 20
       },
       {
-        "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard11"
+        "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard11",
+        "Slot": 21
       },
       {
-        "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard15"
+        "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard15",
+        "Slot": 38
       },
       {
-        "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard18"
+        "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard18",
+        "Slot": 40
       },
       {
-        "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard22"
+        "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard22",
+        "Slot": 41
       },
       {
-        "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard27"
+        "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard27",
+        "Slot": 77
       },
       {
-        "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard32"
+        "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard32",
+        "Slot": 49
       },
       {
-        "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard35"
+        "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard35",
+        "Slot": 96
       },
       {
-        "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard38"
+        "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard38",
+        "Slot": 97
       },
       {
-        "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard42"
+        "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard42",
+        "Slot": 98
       }
     ],
     "Members@odata.count": 11,
     "Name": "NetworkAdapter Collection"
   },
   "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard0": {
+    "@odata.context": "/redfish/v1/$metadata#NetworkAdapter.NetworkAdapter",
     "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard0",
     "@odata.type": "#NetworkAdapter.v1_4_0.NetworkAdapter",
+    "Controllers": [
+      {
+        "ControllerCapabilities": {
+          "NetworkPortCount": 1,
+          "VirtualizationOffload": {
+            "SRIOV": {
+              "SRIOVVEPACapable": null
+            }
+          }
+        },
+        "FirmwarePackageVersion": null,
+        "Links": {
+          "NetworkPorts": [
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard0/NetworkPorts/1"
+            }
+          ],
+          "PCIeDevices": [
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe0"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe1"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe3"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe7"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe11"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe12"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe15"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe18"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe19"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe22"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe23"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe27"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe28"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe29"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe32"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe33"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe35"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe38"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe39"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe42"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe43"
+            }
+          ],
+          "PCIeDevices@odata.count": 21
+        }
+      }
+    ],
+    "Description": "outboardPCIeCard0",
     "Id": "outboardPCIeCard0",
     "Manufacturer": "NVIDIA",
     "Model": "ConnectX8",
@@ -3296,22 +3396,39 @@
     "Oem": {
       "Public": {
         "@odata.type": "#PublicNetworkAdatper.v1_0_0.PublicNetworkAdatper",
+        "CardManufacturer": "NVIDIA",
         "CardModel": "ConnectX8",
+        "CurrentLinkSpeed": "Gen6",
+        "CurrentPower": null,
         "DeviceLocator": "CPU0_PE0",
+        "FirmwareVersion": null,
         "NetworkPorts": [
           {
             "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard0/NetworkPorts/1"
           }
         ],
-        "NetworkTechnology": "Ethernet"
+        "NetworkTechnology": "Ethernet",
+        "PortNumber": 1,
+        "Position": "Outboard",
+        "SlotNumber": 16,
+        "State": "Enabled"
       }
+    },
+    "PartNumber": "MLX000647                ",
+    "SKU": null,
+    "SerialNumber": "serial-a0a00ad2f368dd6fbcfe99c5",
+    "Status": {
+      "Health": "OK",
+      "HealthRollup": "OK",
+      "State": "Enabled"
     }
   },
   "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard0/NetworkPorts/1": {
+    "@odata.context": "/redfish/v1/$metadata#NetworkPort.NetworkPort",
     "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard0/NetworkPorts/1",
     "@odata.type": "#NetworkPort.v1_4_1.NetworkPort",
     "AssociatedNetworkAddresses": [
-      "02:98:1f:86:e3:82"
+      "02:f0:4a:dc:b8:47"
     ],
     "Id": "1",
     "LinkStatus": null,
@@ -3319,13 +3436,118 @@
     "Oem": {
       "Public": {
         "@odata.type": "#PublicNetworkPort.v1_0_0.Public",
-        "BDF": "0000/19/00/00"
+        "BDF": "0000/19/00/00",
+        "BroadcomLLDP": null,
+        "HcaIb": 0,
+        "IntelLLDP": null,
+        "MellanoxLLDPDCBX": null,
+        "MellanoxLLDPRX": null,
+        "MellanoxLLDPTX": null,
+        "PortType": "OpticalPort"
       }
-    }
+    },
+    "PhysicalPortNumber": "1"
   },
   "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7": {
+    "@odata.context": "/redfish/v1/$metadata#NetworkAdapter.NetworkAdapter",
     "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7",
     "@odata.type": "#NetworkAdapter.v1_4_0.NetworkAdapter",
+    "Controllers": [
+      {
+        "ControllerCapabilities": {
+          "NetworkPortCount": 4,
+          "VirtualizationOffload": {
+            "SRIOV": {
+              "SRIOVVEPACapable": null
+            }
+          }
+        },
+        "FirmwarePackageVersion": null,
+        "Links": {
+          "NetworkPorts": [
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/1"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/2"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/3"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/4"
+            }
+          ],
+          "PCIeDevices": [
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe0"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe1"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe3"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe7"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe11"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe12"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe15"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe18"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe19"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe22"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe23"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe27"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe28"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe29"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe32"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe33"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe35"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe38"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe39"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe42"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe43"
+            }
+          ],
+          "PCIeDevices@odata.count": 21
+        }
+      }
+    ],
+    "Description": "outboardPCIeCard7",
     "Id": "outboardPCIeCard7",
     "Manufacturer": "NVIDIA",
     "Model": "MCX713106AS-VEAT",
@@ -3339,8 +3561,12 @@
     "Oem": {
       "Public": {
         "@odata.type": "#PublicNetworkAdatper.v1_0_0.PublicNetworkAdatper",
+        "CardManufacturer": "",
         "CardModel": "MCX713106AS-VEAT",
+        "CurrentLinkSpeed": "Gen3",
+        "CurrentPower": null,
         "DeviceLocator": "CPU0_PE1_H_NVLINK",
+        "FirmwareVersion": "28.49.1118",
         "NetworkPorts": [
           {
             "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/1"
@@ -3356,11 +3582,24 @@
           }
         ],
         "NetworkTechnology": "Ethernet",
+        "PortNumber": 4,
+        "Position": "Outboard",
+        "SlotNumber": 20,
+        "State": "Enabled",
         "VenderID": 5555
       }
+    },
+    "PartNumber": "V000S4N03X               ",
+    "SKU": null,
+    "SerialNumber": "serial-a0a00ad2f368dd6fbcfe99c5",
+    "Status": {
+      "Health": "OK",
+      "HealthRollup": "OK",
+      "State": "Enabled"
     }
   },
   "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/1": {
+    "@odata.context": "/redfish/v1/$metadata#NetworkPort.NetworkPort",
     "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/1",
     "@odata.type": "#NetworkPort.v1_4_1.NetworkPort",
     "AssociatedNetworkAddresses": [
@@ -3373,11 +3612,20 @@
       "Public": {
         "@odata.type": "#PublicNetworkPort.v1_0_0.Public",
         "BDF": "0000/2d/00/00",
-        "LinkSpeed": "NotLinked"
+        "BroadcomLLDP": null,
+        "HcaIb": 0,
+        "IntelLLDP": null,
+        "LinkSpeed": "NotLinked",
+        "MellanoxLLDPDCBX": "Disabled",
+        "MellanoxLLDPRX": "OFF",
+        "MellanoxLLDPTX": "OFF",
+        "PortType": ""
       }
-    }
+    },
+    "PhysicalPortNumber": "1"
   },
   "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/2": {
+    "@odata.context": "/redfish/v1/$metadata#NetworkPort.NetworkPort",
     "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/2",
     "@odata.type": "#NetworkPort.v1_4_1.NetworkPort",
     "AssociatedNetworkAddresses": [
@@ -3390,11 +3638,20 @@
       "Public": {
         "@odata.type": "#PublicNetworkPort.v1_0_0.Public",
         "BDF": "0000/2d/00/00",
-        "LinkSpeed": "NotLinked"
+        "BroadcomLLDP": null,
+        "HcaIb": 0,
+        "IntelLLDP": null,
+        "LinkSpeed": "NotLinked",
+        "MellanoxLLDPDCBX": "Disabled",
+        "MellanoxLLDPRX": "OFF",
+        "MellanoxLLDPTX": "OFF",
+        "PortType": ""
       }
-    }
+    },
+    "PhysicalPortNumber": "2"
   },
   "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/3": {
+    "@odata.context": "/redfish/v1/$metadata#NetworkPort.NetworkPort",
     "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/3",
     "@odata.type": "#NetworkPort.v1_4_1.NetworkPort",
     "AssociatedNetworkAddresses": [
@@ -3406,11 +3663,20 @@
     "Oem": {
       "Public": {
         "@odata.type": "#PublicNetworkPort.v1_0_0.Public",
-        "BDF": "0000/2d/00/00"
+        "BDF": "0000/2d/00/00",
+        "BroadcomLLDP": null,
+        "HcaIb": 0,
+        "IntelLLDP": null,
+        "MellanoxLLDPDCBX": null,
+        "MellanoxLLDPRX": null,
+        "MellanoxLLDPTX": null,
+        "PortType": ""
       }
-    }
+    },
+    "PhysicalPortNumber": "3"
   },
   "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/4": {
+    "@odata.context": "/redfish/v1/$metadata#NetworkPort.NetworkPort",
     "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/4",
     "@odata.type": "#NetworkPort.v1_4_1.NetworkPort",
     "AssociatedNetworkAddresses": [
@@ -3422,9 +3688,17 @@
     "Oem": {
       "Public": {
         "@odata.type": "#PublicNetworkPort.v1_0_0.Public",
-        "BDF": "0000/2d/00/00"
+        "BDF": "0000/2d/00/00",
+        "BroadcomLLDP": null,
+        "HcaIb": 0,
+        "IntelLLDP": null,
+        "MellanoxLLDPDCBX": null,
+        "MellanoxLLDPRX": null,
+        "MellanoxLLDPTX": null,
+        "PortType": ""
       }
-    }
+    },
+    "PhysicalPortNumber": "4"
   },
   "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkDeviceFunctions": {
     "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkDeviceFunctions",
@@ -3447,8 +3721,96 @@
     "Name": "Network Device Function View"
   },
   "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard11": {
+    "@odata.context": "/redfish/v1/$metadata#NetworkAdapter.NetworkAdapter",
     "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard11",
     "@odata.type": "#NetworkAdapter.v1_4_0.NetworkAdapter",
+    "Controllers": [
+      {
+        "ControllerCapabilities": {
+          "NetworkPortCount": 1,
+          "VirtualizationOffload": {
+            "SRIOV": {
+              "SRIOVVEPACapable": null
+            }
+          }
+        },
+        "FirmwarePackageVersion": null,
+        "Links": {
+          "NetworkPorts": [
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard11/NetworkPorts/1"
+            }
+          ],
+          "PCIeDevices": [
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe0"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe1"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe3"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe7"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe11"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe12"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe15"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe18"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe19"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe22"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe23"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe27"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe28"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe29"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe32"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe33"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe35"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe38"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe39"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe42"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe43"
+            }
+          ],
+          "PCIeDevices@odata.count": 21
+        }
+      }
+    ],
+    "Description": "outboardPCIeCard11",
     "Id": "outboardPCIeCard11",
     "Manufacturer": "NVIDIA",
     "Model": "ConnectX8",
@@ -3462,22 +3824,39 @@
     "Oem": {
       "Public": {
         "@odata.type": "#PublicNetworkAdatper.v1_0_0.PublicNetworkAdatper",
+        "CardManufacturer": "NVIDIA",
         "CardModel": "ConnectX8",
+        "CurrentLinkSpeed": "Gen6",
+        "CurrentPower": null,
         "DeviceLocator": "CPU0_PE2",
+        "FirmwareVersion": null,
         "NetworkPorts": [
           {
             "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard11/NetworkPorts/1"
           }
         ],
-        "NetworkTechnology": "Ethernet"
+        "NetworkTechnology": "Ethernet",
+        "PortNumber": 1,
+        "Position": "Outboard",
+        "SlotNumber": 21,
+        "State": "Enabled"
       }
+    },
+    "PartNumber": "MLX000647                ",
+    "SKU": null,
+    "SerialNumber": "serial-a0a00ad2f368dd6fbcfe99c5",
+    "Status": {
+      "Health": "OK",
+      "HealthRollup": "OK",
+      "State": "Enabled"
     }
   },
   "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard11/NetworkPorts/1": {
+    "@odata.context": "/redfish/v1/$metadata#NetworkPort.NetworkPort",
     "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard11/NetworkPorts/1",
     "@odata.type": "#NetworkPort.v1_4_1.NetworkPort",
     "AssociatedNetworkAddresses": [
-      "02:2b:b3:80:52:07"
+      "02:c6:09:51:8c:5d"
     ],
     "Id": "1",
     "LinkStatus": null,
@@ -3485,13 +3864,112 @@
     "Oem": {
       "Public": {
         "@odata.type": "#PublicNetworkPort.v1_0_0.Public",
-        "BDF": "0000/3f/00/00"
+        "BDF": "0000/3f/00/00",
+        "BroadcomLLDP": null,
+        "HcaIb": 0,
+        "IntelLLDP": null,
+        "MellanoxLLDPDCBX": null,
+        "MellanoxLLDPRX": null,
+        "MellanoxLLDPTX": null,
+        "PortType": "OpticalPort"
       }
-    }
+    },
+    "PhysicalPortNumber": "1"
   },
   "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard15": {
+    "@odata.context": "/redfish/v1/$metadata#NetworkAdapter.NetworkAdapter",
     "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard15",
     "@odata.type": "#NetworkAdapter.v1_4_0.NetworkAdapter",
+    "Controllers": [
+      {
+        "ControllerCapabilities": {
+          "NetworkPortCount": 2,
+          "VirtualizationOffload": {
+            "SRIOV": {
+              "SRIOVVEPACapable": null
+            }
+          }
+        },
+        "FirmwarePackageVersion": null,
+        "Links": {
+          "NetworkPorts": [
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard15/NetworkPorts/1"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard15/NetworkPorts/2"
+            }
+          ],
+          "PCIeDevices": [
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe0"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe1"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe3"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe7"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe11"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe12"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe15"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe18"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe19"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe22"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe23"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe27"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe28"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe29"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe32"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe33"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe35"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe38"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe39"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe42"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe43"
+            }
+          ],
+          "PCIeDevices@odata.count": 21
+        }
+      }
+    ],
+    "Description": "outboardPCIeCard15",
     "Id": "outboardPCIeCard15",
     "Manufacturer": "NVIDIA",
     "Model": "MCX623106AN-CDAT",
@@ -3505,8 +3983,12 @@
     "Oem": {
       "Public": {
         "@odata.type": "#PublicNetworkAdatper.v1_0_0.PublicNetworkAdatper",
+        "CardManufacturer": "NVIDIA",
         "CardModel": "MCX623106AN-CDAT",
+        "CurrentLinkSpeed": "Gen4",
+        "CurrentPower": null,
         "DeviceLocator": "CPU0_PE3_F_Slot12",
+        "FirmwareVersion": "22.50.1002",
         "NetworkPorts": [
           {
             "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard15/NetworkPorts/1"
@@ -3516,32 +3998,54 @@
           }
         ],
         "NetworkTechnology": "Ethernet",
+        "PortNumber": 2,
+        "Position": "Outboard",
+        "SlotNumber": 38,
+        "State": "Enabled",
         "VenderID": 5555
       }
+    },
+    "PartNumber": "MCX623106AN-CDAT         ",
+    "SKU": null,
+    "SerialNumber": "serial-185b8b95104ecf5ec635798c",
+    "Status": {
+      "Health": "OK",
+      "HealthRollup": "OK",
+      "State": "Enabled"
     }
   },
   "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard15/NetworkPorts/1": {
+    "@odata.context": "/redfish/v1/$metadata#NetworkPort.NetworkPort",
     "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard15/NetworkPorts/1",
     "@odata.type": "#NetworkPort.v1_4_1.NetworkPort",
     "AssociatedNetworkAddresses": [
-      "02:b2:0d:1c:f1:ff"
+      "02:1e:d5:0d:47:61"
     ],
     "Id": "1",
-    "LinkStatus": "Down",
+    "LinkStatus": "Up",
     "Name": "1",
     "Oem": {
       "Public": {
         "@odata.type": "#PublicNetworkPort.v1_0_0.Public",
         "BDF": "0000/4c/00/00",
-        "LinkSpeed": "NotLinked"
+        "BroadcomLLDP": null,
+        "HcaIb": 0,
+        "IntelLLDP": null,
+        "LinkSpeed": "100 Gbps",
+        "MellanoxLLDPDCBX": "Disabled",
+        "MellanoxLLDPRX": "OFF",
+        "MellanoxLLDPTX": "OFF",
+        "PortType": "OpticalPort"
       }
-    }
+    },
+    "PhysicalPortNumber": "1"
   },
   "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard15/NetworkPorts/2": {
+    "@odata.context": "/redfish/v1/$metadata#NetworkPort.NetworkPort",
     "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard15/NetworkPorts/2",
     "@odata.type": "#NetworkPort.v1_4_1.NetworkPort",
     "AssociatedNetworkAddresses": [
-      "02:0f:d2:13:51:f5"
+      "02:5c:1a:f3:d6:59"
     ],
     "Id": "2",
     "LinkStatus": "Up",
@@ -3550,13 +4054,109 @@
       "Public": {
         "@odata.type": "#PublicNetworkPort.v1_0_0.Public",
         "BDF": "0000/4c/00/00",
-        "LinkSpeed": "100 Gbps"
+        "BroadcomLLDP": null,
+        "HcaIb": 0,
+        "IntelLLDP": null,
+        "LinkSpeed": "100 Gbps",
+        "MellanoxLLDPDCBX": "Disabled",
+        "MellanoxLLDPRX": "OFF",
+        "MellanoxLLDPTX": "OFF",
+        "PortType": "OpticalPort"
       }
-    }
+    },
+    "PhysicalPortNumber": "2"
   },
   "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard18": {
+    "@odata.context": "/redfish/v1/$metadata#NetworkAdapter.NetworkAdapter",
     "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard18",
     "@odata.type": "#NetworkAdapter.v1_4_0.NetworkAdapter",
+    "Controllers": [
+      {
+        "ControllerCapabilities": {
+          "NetworkPortCount": 1,
+          "VirtualizationOffload": {
+            "SRIOV": {
+              "SRIOVVEPACapable": null
+            }
+          }
+        },
+        "FirmwarePackageVersion": null,
+        "Links": {
+          "NetworkPorts": [
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard18/NetworkPorts/1"
+            }
+          ],
+          "PCIeDevices": [
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe0"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe1"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe3"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe7"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe11"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe12"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe15"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe18"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe19"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe22"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe23"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe27"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe28"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe29"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe32"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe33"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe35"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe38"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe39"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe42"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe43"
+            }
+          ],
+          "PCIeDevices@odata.count": 21
+        }
+      }
+    ],
+    "Description": "outboardPCIeCard18",
     "Id": "outboardPCIeCard18",
     "Manufacturer": "NVIDIA",
     "Model": "ConnectX8",
@@ -3570,22 +4170,39 @@
     "Oem": {
       "Public": {
         "@odata.type": "#PublicNetworkAdatper.v1_0_0.PublicNetworkAdatper",
+        "CardManufacturer": "NVIDIA",
         "CardModel": "ConnectX8",
+        "CurrentLinkSpeed": "Gen6",
+        "CurrentPower": null,
         "DeviceLocator": "CPU0_PE4",
+        "FirmwareVersion": null,
         "NetworkPorts": [
           {
             "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard18/NetworkPorts/1"
           }
         ],
-        "NetworkTechnology": "Ethernet"
+        "NetworkTechnology": "Ethernet",
+        "PortNumber": 1,
+        "Position": "Outboard",
+        "SlotNumber": 40,
+        "State": "Enabled"
       }
+    },
+    "PartNumber": "MLX000647                ",
+    "SKU": null,
+    "SerialNumber": "serial-a0a00ad2f368dd6fbcfe99c5",
+    "Status": {
+      "Health": "OK",
+      "HealthRollup": "OK",
+      "State": "Enabled"
     }
   },
   "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard18/NetworkPorts/1": {
+    "@odata.context": "/redfish/v1/$metadata#NetworkPort.NetworkPort",
     "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard18/NetworkPorts/1",
     "@odata.type": "#NetworkPort.v1_4_1.NetworkPort",
     "AssociatedNetworkAddresses": [
-      "02:e5:8c:40:e9:16"
+      "02:05:76:49:d8:7e"
     ],
     "Id": "1",
     "LinkStatus": null,
@@ -3593,13 +4210,109 @@
     "Oem": {
       "Public": {
         "@odata.type": "#PublicNetworkPort.v1_0_0.Public",
-        "BDF": "0000/62/00/00"
+        "BDF": "0000/62/00/00",
+        "BroadcomLLDP": null,
+        "HcaIb": 0,
+        "IntelLLDP": null,
+        "MellanoxLLDPDCBX": null,
+        "MellanoxLLDPRX": null,
+        "MellanoxLLDPTX": null,
+        "PortType": "OpticalPort"
       }
-    }
+    },
+    "PhysicalPortNumber": "1"
   },
   "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard22": {
+    "@odata.context": "/redfish/v1/$metadata#NetworkAdapter.NetworkAdapter",
     "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard22",
     "@odata.type": "#NetworkAdapter.v1_4_0.NetworkAdapter",
+    "Controllers": [
+      {
+        "ControllerCapabilities": {
+          "NetworkPortCount": 1,
+          "VirtualizationOffload": {
+            "SRIOV": {
+              "SRIOVVEPACapable": null
+            }
+          }
+        },
+        "FirmwarePackageVersion": null,
+        "Links": {
+          "NetworkPorts": [
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard22/NetworkPorts/1"
+            }
+          ],
+          "PCIeDevices": [
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe0"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe1"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe3"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe7"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe11"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe12"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe15"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe18"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe19"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe22"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe23"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe27"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe28"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe29"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe32"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe33"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe35"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe38"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe39"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe42"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe43"
+            }
+          ],
+          "PCIeDevices@odata.count": 21
+        }
+      }
+    ],
+    "Description": "outboardPCIeCard22",
     "Id": "outboardPCIeCard22",
     "Manufacturer": "NVIDIA",
     "Model": "ConnectX8",
@@ -3613,22 +4326,39 @@
     "Oem": {
       "Public": {
         "@odata.type": "#PublicNetworkAdatper.v1_0_0.PublicNetworkAdatper",
+        "CardManufacturer": "NVIDIA",
         "CardModel": "ConnectX8",
+        "CurrentLinkSpeed": "Gen6",
+        "CurrentPower": null,
         "DeviceLocator": "CPU0_PE5",
+        "FirmwareVersion": null,
         "NetworkPorts": [
           {
             "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard22/NetworkPorts/1"
           }
         ],
-        "NetworkTechnology": "Ethernet"
+        "NetworkTechnology": "Ethernet",
+        "PortNumber": 1,
+        "Position": "Outboard",
+        "SlotNumber": 41,
+        "State": "Enabled"
       }
+    },
+    "PartNumber": "MLX000647                ",
+    "SKU": null,
+    "SerialNumber": "serial-a0a00ad2f368dd6fbcfe99c5",
+    "Status": {
+      "Health": "OK",
+      "HealthRollup": "OK",
+      "State": "Enabled"
     }
   },
   "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard22/NetworkPorts/1": {
+    "@odata.context": "/redfish/v1/$metadata#NetworkPort.NetworkPort",
     "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard22/NetworkPorts/1",
     "@odata.type": "#NetworkPort.v1_4_1.NetworkPort",
     "AssociatedNetworkAddresses": [
-      "02:1b:77:4e:f7:b3"
+      "02:8a:e3:74:df:53"
     ],
     "Id": "1",
     "LinkStatus": null,
@@ -3636,13 +4366,109 @@
     "Oem": {
       "Public": {
         "@odata.type": "#PublicNetworkPort.v1_0_0.Public",
-        "BDF": "0000/72/00/00"
+        "BDF": "0000/72/00/00",
+        "BroadcomLLDP": null,
+        "HcaIb": 0,
+        "IntelLLDP": null,
+        "MellanoxLLDPDCBX": null,
+        "MellanoxLLDPRX": null,
+        "MellanoxLLDPTX": null,
+        "PortType": "OpticalPort"
       }
-    }
+    },
+    "PhysicalPortNumber": "1"
   },
   "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard27": {
+    "@odata.context": "/redfish/v1/$metadata#NetworkAdapter.NetworkAdapter",
     "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard27",
     "@odata.type": "#NetworkAdapter.v1_4_0.NetworkAdapter",
+    "Controllers": [
+      {
+        "ControllerCapabilities": {
+          "NetworkPortCount": 1,
+          "VirtualizationOffload": {
+            "SRIOV": {
+              "SRIOVVEPACapable": null
+            }
+          }
+        },
+        "FirmwarePackageVersion": null,
+        "Links": {
+          "NetworkPorts": [
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard27/NetworkPorts/1"
+            }
+          ],
+          "PCIeDevices": [
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe0"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe1"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe3"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe7"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe11"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe12"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe15"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe18"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe19"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe22"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe23"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe27"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe28"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe29"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe32"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe33"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe35"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe38"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe39"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe42"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe43"
+            }
+          ],
+          "PCIeDevices@odata.count": 21
+        }
+      }
+    ],
+    "Description": "outboardPCIeCard27",
     "Id": "outboardPCIeCard27",
     "Manufacturer": "NVIDIA",
     "Model": "ConnectX8",
@@ -3656,22 +4482,39 @@
     "Oem": {
       "Public": {
         "@odata.type": "#PublicNetworkAdatper.v1_0_0.PublicNetworkAdatper",
+        "CardManufacturer": "NVIDIA",
         "CardModel": "ConnectX8",
+        "CurrentLinkSpeed": "Gen6",
+        "CurrentPower": null,
         "DeviceLocator": "CPU1_PE0",
+        "FirmwareVersion": null,
         "NetworkPorts": [
           {
             "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard27/NetworkPorts/1"
           }
         ],
-        "NetworkTechnology": "Ethernet"
+        "NetworkTechnology": "Ethernet",
+        "PortNumber": 1,
+        "Position": "Outboard",
+        "SlotNumber": 77,
+        "State": "Enabled"
       }
+    },
+    "PartNumber": "MLX000647                ",
+    "SKU": null,
+    "SerialNumber": "serial-a0a00ad2f368dd6fbcfe99c5",
+    "Status": {
+      "Health": "OK",
+      "HealthRollup": "OK",
+      "State": "Enabled"
     }
   },
   "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard27/NetworkPorts/1": {
+    "@odata.context": "/redfish/v1/$metadata#NetworkPort.NetworkPort",
     "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard27/NetworkPorts/1",
     "@odata.type": "#NetworkPort.v1_4_1.NetworkPort",
     "AssociatedNetworkAddresses": [
-      "02:99:76:a1:c0:54"
+      "02:c8:9c:9e:32:d2"
     ],
     "Id": "1",
     "LinkStatus": null,
@@ -3679,13 +4522,109 @@
     "Oem": {
       "Public": {
         "@odata.type": "#PublicNetworkPort.v1_0_0.Public",
-        "BDF": "0000/9a/00/00"
+        "BDF": "0000/9a/00/00",
+        "BroadcomLLDP": null,
+        "HcaIb": 0,
+        "IntelLLDP": null,
+        "MellanoxLLDPDCBX": null,
+        "MellanoxLLDPRX": null,
+        "MellanoxLLDPTX": null,
+        "PortType": "OpticalPort"
       }
-    }
+    },
+    "PhysicalPortNumber": "1"
   },
   "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard32": {
+    "@odata.context": "/redfish/v1/$metadata#NetworkAdapter.NetworkAdapter",
     "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard32",
     "@odata.type": "#NetworkAdapter.v1_4_0.NetworkAdapter",
+    "Controllers": [
+      {
+        "ControllerCapabilities": {
+          "NetworkPortCount": 1,
+          "VirtualizationOffload": {
+            "SRIOV": {
+              "SRIOVVEPACapable": null
+            }
+          }
+        },
+        "FirmwarePackageVersion": null,
+        "Links": {
+          "NetworkPorts": [
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard32/NetworkPorts/1"
+            }
+          ],
+          "PCIeDevices": [
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe0"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe1"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe3"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe7"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe11"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe12"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe15"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe18"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe19"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe22"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe23"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe27"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe28"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe29"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe32"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe33"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe35"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe38"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe39"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe42"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe43"
+            }
+          ],
+          "PCIeDevices@odata.count": 21
+        }
+      }
+    ],
+    "Description": "outboardPCIeCard32",
     "Id": "outboardPCIeCard32",
     "Manufacturer": "NVIDIA",
     "Model": "ConnectX8",
@@ -3699,22 +4638,39 @@
     "Oem": {
       "Public": {
         "@odata.type": "#PublicNetworkAdatper.v1_0_0.PublicNetworkAdatper",
+        "CardManufacturer": "NVIDIA",
         "CardModel": "ConnectX8",
+        "CurrentLinkSpeed": "Gen6",
+        "CurrentPower": null,
         "DeviceLocator": "CPU1_PE2",
+        "FirmwareVersion": null,
         "NetworkPorts": [
           {
             "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard32/NetworkPorts/1"
           }
         ],
-        "NetworkTechnology": "Ethernet"
+        "NetworkTechnology": "Ethernet",
+        "PortNumber": 1,
+        "Position": "Outboard",
+        "SlotNumber": 49,
+        "State": "Enabled"
       }
+    },
+    "PartNumber": "MLX000647                ",
+    "SKU": null,
+    "SerialNumber": "serial-a0a00ad2f368dd6fbcfe99c5",
+    "Status": {
+      "Health": "OK",
+      "HealthRollup": "OK",
+      "State": "Enabled"
     }
   },
   "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard32/NetworkPorts/1": {
+    "@odata.context": "/redfish/v1/$metadata#NetworkPort.NetworkPort",
     "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard32/NetworkPorts/1",
     "@odata.type": "#NetworkPort.v1_4_1.NetworkPort",
     "AssociatedNetworkAddresses": [
-      "02:85:17:9d:f4:fd"
+      "02:c2:4d:af:97:c3"
     ],
     "Id": "1",
     "LinkStatus": null,
@@ -3722,13 +4678,112 @@
     "Oem": {
       "Public": {
         "@odata.type": "#PublicNetworkPort.v1_0_0.Public",
-        "BDF": "0000/bd/00/00"
+        "BDF": "0000/bd/00/00",
+        "BroadcomLLDP": null,
+        "HcaIb": 0,
+        "IntelLLDP": null,
+        "MellanoxLLDPDCBX": null,
+        "MellanoxLLDPRX": null,
+        "MellanoxLLDPTX": null,
+        "PortType": "OpticalPort"
       }
-    }
+    },
+    "PhysicalPortNumber": "1"
   },
   "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard35": {
+    "@odata.context": "/redfish/v1/$metadata#NetworkAdapter.NetworkAdapter",
     "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard35",
     "@odata.type": "#NetworkAdapter.v1_4_0.NetworkAdapter",
+    "Controllers": [
+      {
+        "ControllerCapabilities": {
+          "NetworkPortCount": 2,
+          "VirtualizationOffload": {
+            "SRIOV": {
+              "SRIOVVEPACapable": null
+            }
+          }
+        },
+        "FirmwarePackageVersion": null,
+        "Links": {
+          "NetworkPorts": [
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard35/NetworkPorts/1"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard35/NetworkPorts/2"
+            }
+          ],
+          "PCIeDevices": [
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe0"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe1"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe3"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe7"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe11"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe12"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe15"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe18"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe19"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe22"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe23"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe27"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe28"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe29"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe32"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe33"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe35"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe38"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe39"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe42"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe43"
+            }
+          ],
+          "PCIeDevices@odata.count": 21
+        }
+      }
+    ],
+    "Description": "outboardPCIeCard35",
     "Id": "outboardPCIeCard35",
     "Manufacturer": "NVIDIA",
     "Model": "MCX623106AN-CDAT",
@@ -3742,8 +4797,12 @@
     "Oem": {
       "Public": {
         "@odata.type": "#PublicNetworkAdatper.v1_0_0.PublicNetworkAdatper",
+        "CardManufacturer": "NVIDIA",
         "CardModel": "MCX623106AN-CDAT",
+        "CurrentLinkSpeed": "Gen4",
+        "CurrentPower": null,
         "DeviceLocator": "CPU1_PE3_F_Slot1",
+        "FirmwareVersion": "22.50.1002",
         "NetworkPorts": [
           {
             "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard35/NetworkPorts/1"
@@ -3753,15 +4812,28 @@
           }
         ],
         "NetworkTechnology": "Ethernet",
+        "PortNumber": 2,
+        "Position": "Outboard",
+        "SlotNumber": 96,
+        "State": "Enabled",
         "VenderID": 5555
       }
+    },
+    "PartNumber": "MCX623106AN-CDAT         ",
+    "SKU": null,
+    "SerialNumber": "serial-9cfe8b8fefce3a79b6337c76",
+    "Status": {
+      "Health": "OK",
+      "HealthRollup": "OK",
+      "State": "Enabled"
     }
   },
   "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard35/NetworkPorts/1": {
+    "@odata.context": "/redfish/v1/$metadata#NetworkPort.NetworkPort",
     "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard35/NetworkPorts/1",
     "@odata.type": "#NetworkPort.v1_4_1.NetworkPort",
     "AssociatedNetworkAddresses": [
-      "02:69:66:5d:5f:5d"
+      "02:11:8f:0c:a7:a3"
     ],
     "Id": "1",
     "LinkStatus": "Up",
@@ -3770,30 +4842,135 @@
       "Public": {
         "@odata.type": "#PublicNetworkPort.v1_0_0.Public",
         "BDF": "0000/c9/00/00",
-        "LinkSpeed": "100 Gbps"
+        "BroadcomLLDP": null,
+        "HcaIb": 0,
+        "IntelLLDP": null,
+        "LinkSpeed": "100 Gbps",
+        "MellanoxLLDPDCBX": "Disabled",
+        "MellanoxLLDPRX": "OFF",
+        "MellanoxLLDPTX": "OFF",
+        "PortType": "OpticalPort"
       }
-    }
+    },
+    "PhysicalPortNumber": "1"
   },
   "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard35/NetworkPorts/2": {
+    "@odata.context": "/redfish/v1/$metadata#NetworkPort.NetworkPort",
     "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard35/NetworkPorts/2",
     "@odata.type": "#NetworkPort.v1_4_1.NetworkPort",
     "AssociatedNetworkAddresses": [
-      "02:b0:c0:94:65:99"
+      "02:3a:c0:bd:f4:b2"
     ],
     "Id": "2",
-    "LinkStatus": "Down",
+    "LinkStatus": "Up",
     "Name": "2",
     "Oem": {
       "Public": {
         "@odata.type": "#PublicNetworkPort.v1_0_0.Public",
         "BDF": "0000/c9/00/00",
-        "LinkSpeed": "NotLinked"
+        "BroadcomLLDP": null,
+        "HcaIb": 0,
+        "IntelLLDP": null,
+        "LinkSpeed": "100 Gbps",
+        "MellanoxLLDPDCBX": "Disabled",
+        "MellanoxLLDPRX": "OFF",
+        "MellanoxLLDPTX": "OFF",
+        "PortType": "OpticalPort"
       }
-    }
+    },
+    "PhysicalPortNumber": "2"
   },
   "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard38": {
+    "@odata.context": "/redfish/v1/$metadata#NetworkAdapter.NetworkAdapter",
     "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard38",
     "@odata.type": "#NetworkAdapter.v1_4_0.NetworkAdapter",
+    "Controllers": [
+      {
+        "ControllerCapabilities": {
+          "NetworkPortCount": 1,
+          "VirtualizationOffload": {
+            "SRIOV": {
+              "SRIOVVEPACapable": null
+            }
+          }
+        },
+        "FirmwarePackageVersion": null,
+        "Links": {
+          "NetworkPorts": [
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard38/NetworkPorts/1"
+            }
+          ],
+          "PCIeDevices": [
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe0"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe1"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe3"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe7"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe11"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe12"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe15"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe18"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe19"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe22"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe23"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe27"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe28"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe29"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe32"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe33"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe35"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe38"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe39"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe42"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe43"
+            }
+          ],
+          "PCIeDevices@odata.count": 21
+        }
+      }
+    ],
+    "Description": "outboardPCIeCard38",
     "Id": "outboardPCIeCard38",
     "Manufacturer": "NVIDIA",
     "Model": "ConnectX8",
@@ -3807,22 +4984,39 @@
     "Oem": {
       "Public": {
         "@odata.type": "#PublicNetworkAdatper.v1_0_0.PublicNetworkAdatper",
+        "CardManufacturer": "NVIDIA",
         "CardModel": "ConnectX8",
+        "CurrentLinkSpeed": "Gen6",
+        "CurrentPower": null,
         "DeviceLocator": "CPU1_PE4",
+        "FirmwareVersion": null,
         "NetworkPorts": [
           {
             "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard38/NetworkPorts/1"
           }
         ],
-        "NetworkTechnology": "Ethernet"
+        "NetworkTechnology": "Ethernet",
+        "PortNumber": 1,
+        "Position": "Outboard",
+        "SlotNumber": 97,
+        "State": "Enabled"
       }
+    },
+    "PartNumber": "MLX000647                ",
+    "SKU": null,
+    "SerialNumber": "serial-a0a00ad2f368dd6fbcfe99c5",
+    "Status": {
+      "Health": "OK",
+      "HealthRollup": "OK",
+      "State": "Enabled"
     }
   },
   "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard38/NetworkPorts/1": {
+    "@odata.context": "/redfish/v1/$metadata#NetworkPort.NetworkPort",
     "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard38/NetworkPorts/1",
     "@odata.type": "#NetworkPort.v1_4_1.NetworkPort",
     "AssociatedNetworkAddresses": [
-      "02:a7:ea:0d:18:7c"
+      "02:e1:49:eb:2c:10"
     ],
     "Id": "1",
     "LinkStatus": null,
@@ -3830,13 +5024,109 @@
     "Oem": {
       "Public": {
         "@odata.type": "#PublicNetworkPort.v1_0_0.Public",
-        "BDF": "0000/df/00/00"
+        "BDF": "0000/df/00/00",
+        "BroadcomLLDP": null,
+        "HcaIb": 0,
+        "IntelLLDP": null,
+        "MellanoxLLDPDCBX": null,
+        "MellanoxLLDPRX": null,
+        "MellanoxLLDPTX": null,
+        "PortType": "OpticalPort"
       }
-    }
+    },
+    "PhysicalPortNumber": "1"
   },
   "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard42": {
+    "@odata.context": "/redfish/v1/$metadata#NetworkAdapter.NetworkAdapter",
     "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard42",
     "@odata.type": "#NetworkAdapter.v1_4_0.NetworkAdapter",
+    "Controllers": [
+      {
+        "ControllerCapabilities": {
+          "NetworkPortCount": 1,
+          "VirtualizationOffload": {
+            "SRIOV": {
+              "SRIOVVEPACapable": null
+            }
+          }
+        },
+        "FirmwarePackageVersion": null,
+        "Links": {
+          "NetworkPorts": [
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard42/NetworkPorts/1"
+            }
+          ],
+          "PCIeDevices": [
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe0"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe1"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe3"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe7"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe11"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe12"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe15"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe18"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe19"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe22"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe23"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe27"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe28"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe29"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe32"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe33"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe35"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe38"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe39"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe42"
+            },
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/PCIe43"
+            }
+          ],
+          "PCIeDevices@odata.count": 21
+        }
+      }
+    ],
+    "Description": "outboardPCIeCard42",
     "Id": "outboardPCIeCard42",
     "Manufacturer": "NVIDIA",
     "Model": "ConnectX8",
@@ -3850,22 +5140,39 @@
     "Oem": {
       "Public": {
         "@odata.type": "#PublicNetworkAdatper.v1_0_0.PublicNetworkAdatper",
+        "CardManufacturer": "NVIDIA",
         "CardModel": "ConnectX8",
+        "CurrentLinkSpeed": "Gen6",
+        "CurrentPower": null,
         "DeviceLocator": "CPU1_PE5",
+        "FirmwareVersion": null,
         "NetworkPorts": [
           {
             "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard42/NetworkPorts/1"
           }
         ],
-        "NetworkTechnology": "Ethernet"
+        "NetworkTechnology": "Ethernet",
+        "PortNumber": 1,
+        "Position": "Outboard",
+        "SlotNumber": 98,
+        "State": "Enabled"
       }
+    },
+    "PartNumber": "MLX000647                ",
+    "SKU": null,
+    "SerialNumber": "serial-a0a00ad2f368dd6fbcfe99c5",
+    "Status": {
+      "Health": "OK",
+      "HealthRollup": "OK",
+      "State": "Enabled"
     }
   },
   "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard42/NetworkPorts/1": {
+    "@odata.context": "/redfish/v1/$metadata#NetworkPort.NetworkPort",
     "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard42/NetworkPorts/1",
     "@odata.type": "#NetworkPort.v1_4_1.NetworkPort",
     "AssociatedNetworkAddresses": [
-      "02:26:51:8c:e6:c6"
+      "02:70:c8:c7:0f:44"
     ],
     "Id": "1",
     "LinkStatus": null,
@@ -3873,8 +5180,268 @@
     "Oem": {
       "Public": {
         "@odata.type": "#PublicNetworkPort.v1_0_0.Public",
-        "BDF": "0000/ef/00/00"
+        "BDF": "0000/ef/00/00",
+        "BroadcomLLDP": null,
+        "HcaIb": 0,
+        "IntelLLDP": null,
+        "MellanoxLLDPDCBX": null,
+        "MellanoxLLDPRX": null,
+        "MellanoxLLDPTX": null,
+        "PortType": "OpticalPort"
       }
+    },
+    "PhysicalPortNumber": "1"
+  },
+  "/redfish/v1/Managers/1/EthernetInterfaces": {
+    "@odata.id": "/redfish/v1/Managers/1/EthernetInterfaces",
+    "@odata.type": "#EthernetInterfaceCollection.EthernetInterfaceCollection",
+    "Description": "Collection of EthernetInterfaces for this Manager",
+    "Members": [
+      {
+        "@odata.id": "/redfish/v1/Managers/1/EthernetInterfaces/eth0",
+        "type": "dedicated"
+      },
+      {
+        "@odata.id": "/redfish/v1/Managers/1/EthernetInterfaces/eth1",
+        "type": "shared"
+      }
+    ],
+    "Members@odata.count": 2,
+    "Name": "Ethernet Network Interface Collection",
+    "Oem": {
+      "Public": {
+        "@odata.type": "#PublicEthernetInterface.v1_0_0.EthernetInterface",
+        "DNSEnabled": true,
+        "NCSI": {
+          "Interface": "OCP0",
+          "Mode": "AutoFailover",
+          "Port": 0,
+          "Support": [
+            {
+              "Interface": "OCP0",
+              "PortNumber": 2
+            },
+            {
+              "Interface": "OCP1",
+              "PortNumber": 2
+            },
+            {
+              "Interface": "OCP2/Front PCIe",
+              "PortNumber": 2
+            },
+            {
+              "Interface": "Rear PCIe",
+              "PortNumber": 2
+            }
+          ]
+        },
+        "mDNSEnabled": false
+      }
+    }
+  },
+  "/redfish/v1/Managers/1/EthernetInterfaces/eth0": {
+    "@odata.context": "/redfish/v1/$metadata#EthernetInterface.EthernetInterface",
+    "@odata.id": "/redfish/v1/Managers/1/EthernetInterfaces/eth0",
+    "@odata.type": "#EthernetInterface.v1_11_0.EthernetInterface",
+    "DHCPv4": {
+      "DHCPEnabled": true,
+      "UseDNSServers": true,
+      "UseDomainName": true,
+      "UseNTPServers": false
+    },
+    "DHCPv6": {
+      "OperatingMode": "Stateful",
+      "UseDNSServers": true,
+      "UseDomainName": true,
+      "UseNTPServers": false
+    },
+    "Description": "Management Network Interface",
+    "HostName": "<redacted>",
+    "IPv4Addresses": [
+      {
+        "Address": "<redacted>",
+        "AddressOrigin": "DHCP",
+        "Gateway": "192.0.2.1",
+        "SubnetMask": "192.0.2.1"
+      }
+    ],
+    "IPv4StaticAddresses": [],
+    "IPv6AddressPolicyTable": [],
+    "IPv6Addresses": [
+      {
+        "Address": "2001:db8::1",
+        "AddressOrigin": "LinkLocal",
+        "PrefixLength": 64
+      }
+    ],
+    "IPv6DefaultGateway": "",
+    "IPv6StaticAddresses": [],
+    "IPv6StaticDefaultGateways": [
+      {
+        "Address": null,
+        "PrefixLength": null
+      },
+      {
+        "Address": null,
+        "PrefixLength": null
+      },
+      {
+        "Address": null,
+        "PrefixLength": null
+      },
+      {
+        "Address": null,
+        "PrefixLength": null
+      }
+    ],
+    "Id": "eth0",
+    "InterfaceEnabled": true,
+    "LinkStatus": "LinkUp",
+    "MACAddress": "02:c1:1c:a1:a1:47",
+    "Name": "Manager Ethernet Interface",
+    "NameServers": [],
+    "Oem": {
+      "Public": {
+        "@odata.id": "/redfish/v1/Managers/1/EthernetInterfaces/eth0#/Oem/Public",
+        "@odata.type": "#OemEthernetInterface.EthernetInterface",
+        "DNS": {
+          "DomainManual": false,
+          "DomainName": "",
+          "HostNameAutoConfigedEnable": "<redacted>",
+          "Manual": false,
+          "NsupdateEnable": false,
+          "Priority": "IPv4",
+          "RegistionEnabled": true,
+          "RegistionOption": "",
+          "mDNSEnable": false
+        },
+        "EnableStatus": "both",
+        "IPv6DefaultGateways": [
+          {
+            "Address": null
+          },
+          {
+            "Address": null
+          },
+          {
+            "Address": null
+          },
+          {
+            "Address": null
+          }
+        ]
+      }
+    },
+    "PermanentMACAddress": "02:c1:1c:a1:a1:47",
+    "SpeedMbps": 1000,
+    "StaticNameServers": [],
+    "Status": {
+      "Health": "OK",
+      "HealthRollup": "OK",
+      "State": "Enabled"
+    },
+    "VLAN": {
+      "VLANEnable": false,
+      "VLANId": 0
+    },
+    "VLANs": {
+      "@odata.id": "/redfish/v1/Managers/1/EthernetInterfaces/eth0/VLANs"
+    }
+  },
+  "/redfish/v1/Managers/1/EthernetInterfaces/eth1": {
+    "@odata.context": "/redfish/v1/$metadata#EthernetInterface.EthernetInterface",
+    "@odata.id": "/redfish/v1/Managers/1/EthernetInterfaces/eth1",
+    "@odata.type": "#EthernetInterface.v1_11_0.EthernetInterface",
+    "DHCPv4": {
+      "DHCPEnabled": true,
+      "UseDNSServers": true,
+      "UseDomainName": true,
+      "UseNTPServers": false
+    },
+    "DHCPv6": {
+      "OperatingMode": "Stateful",
+      "UseDNSServers": true,
+      "UseDomainName": true,
+      "UseNTPServers": false
+    },
+    "Description": "Management Network Interface",
+    "HostName": "<redacted>",
+    "IPv4Addresses": [],
+    "IPv4StaticAddresses": [],
+    "IPv6AddressPolicyTable": [],
+    "IPv6Addresses": [],
+    "IPv6DefaultGateway": "",
+    "IPv6StaticAddresses": [],
+    "IPv6StaticDefaultGateways": [
+      {
+        "Address": null,
+        "PrefixLength": null
+      },
+      {
+        "Address": null,
+        "PrefixLength": null
+      },
+      {
+        "Address": null,
+        "PrefixLength": null
+      },
+      {
+        "Address": null,
+        "PrefixLength": null
+      }
+    ],
+    "Id": "eth1",
+    "InterfaceEnabled": true,
+    "LinkStatus": "LinkDown",
+    "MACAddress": "02:4a:f6:5b:9e:e3",
+    "Name": "Manager Ethernet Interface",
+    "NameServers": [],
+    "Oem": {
+      "Public": {
+        "@odata.id": "/redfish/v1/Managers/1/EthernetInterfaces/eth1#/Oem/Public",
+        "@odata.type": "#OemEthernetInterface.EthernetInterface",
+        "DNS": {
+          "DomainManual": false,
+          "DomainName": "",
+          "HostNameAutoConfigedEnable": "<redacted>",
+          "Manual": false,
+          "NsupdateEnable": false,
+          "Priority": "IPv4",
+          "RegistionEnabled": true,
+          "RegistionOption": "",
+          "mDNSEnable": false
+        },
+        "EnableStatus": "both",
+        "IPv6DefaultGateways": [
+          {
+            "Address": null
+          },
+          {
+            "Address": null
+          },
+          {
+            "Address": null
+          },
+          {
+            "Address": null
+          }
+        ]
+      }
+    },
+    "PermanentMACAddress": "02:4a:f6:5b:9e:e3",
+    "SpeedMbps": 0,
+    "StaticNameServers": [],
+    "Status": {
+      "Health": "OK",
+      "HealthRollup": "OK",
+      "State": "Enabled"
+    },
+    "VLAN": {
+      "VLANEnable": false,
+      "VLANId": 0
+    },
+    "VLANs": {
+      "@odata.id": "/redfish/v1/Managers/1/EthernetInterfaces/eth1/VLANs"
     }
   }
 }

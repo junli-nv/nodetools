@@ -24,7 +24,7 @@ _INFO_READ_ACTIONS = {
     "bootorder": (None,),
     "eventlog": (None, "bmc", "hmc", "alarm"),
     "inventory": (None,),
-    "macs": (None, "bmc"),
+    "macs": (None,),
     "netboot": (None, "list", "status", "mac", "net"),
     "power": (None,),
     "vm": (None,),
@@ -388,8 +388,6 @@ class InfoRunner(_BatchRunner):
                 or self.options.action not in _INFO_READ_ACTIONS.get(self.subject, ())
                 or not host.get("platform") or not host.get("oem")):
             return True
-        if self.subject == "macs" and self.options.action == "bmc":
-            return False
         device = model.Device(host)
         if host.role != "compute":
             return not getattr(oem.for_device(device), "read_management_fixed", False)

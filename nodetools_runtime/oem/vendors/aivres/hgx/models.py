@@ -294,73 +294,52 @@ class AivresRedfish(Oem):
         return [self._label(device, row) for row in rows]
 
     # -- NIC / MAC inventory (nodemacs.avr) -----------------------------
-    def _compute_mac_rows(self, device, validated=False):
-        from nodetools_runtime.subjects import boot_nics
-
+    def _compute_mac_rows(self, device):
+        """Inventory preserves raw rows; PXE eligibility is checked separately."""
+        from nodetools_runtime.subjects import firmware
+        chassis = device.vars.get("chassis_id") or "1"
+        base = firmware.link("/redfish/v1/Chassis/" + chassis + "/NetworkAdapters")
         lines = []
-        chassis = device.vars.get("chassis_id")
-        base = "/redfish/v1/Chassis/" + chassis if chassis else _CHASSIS
-        adapters = common.resource(device, base + "/NetworkAdapters", required=validated)
-        for path in common.member_ids(adapters):
-            adapter = common.resource(device, path, required=validated)
-            if not adapter:
-                continue
-            pub = (adapter.get("Oem") or {}).get("Public") or {}
-            card = ",".join(
-                _jq_r(pub.get(field, ""))
-                for field in ("CardModel", "DeviceLocator", "NetworkTechnology")
-            )
-            ports = pub.get("NetworkPorts")
-            links = common.member_ids(ports)
+        for path, adapter in firmware.collection(device, base, required=True):
+            public = (adapter.get("Oem") or {}).get("Public") or {}
+            card = [_jq_r(public.get(key)) for key in
+                    ("CardModel", "DeviceLocator", "NetworkTechnology")]
+            ports = public.get("NetworkPorts")
             if isinstance(ports, list):
-                links = [entry.get("@odata.id") for entry in ports if isinstance(entry, dict) and entry.get("@odata.id")]
-            if not links:
-                resource = adapter.get("NetworkPorts") or {}
-                collection = resource.get("@odata.id") or path + "/NetworkPorts"
-                links = common.member_ids(common.resource(device, collection))
-            port_count = 0
-            for oid in links:
-                port = common.resource(device, oid, required=validated)
-                if not port.get("AssociatedNetworkAddresses"):
-                    continue
-                port_count += 1
-                ppub = (port.get("Oem") or {}).get("Public") or {}
-                values = port.get("AssociatedNetworkAddresses") or []
-                if validated:
-                    values = [boot_nics.format_mac(value) for value in values if boot_nics.mac(value)]
-                    if not values:
-                        port_count -= 1
-                        continue
-                addresses = ",".join(_jq_r(value) for value in values)
-                lines.append(
-                    ",".join(
-                        (
-                            _jq_r(ppub.get("BDF", "")).replace("-", ":"),
-                            _jq_r(port.get("VendorId") or pub.get("VenderID") or ""),
-                            addresses,
-                            _jq_r(port.get("LinkStatus", "")),
-                            _jq_r(port.get("CurrentLinkSpeedMbps") or ppub.get("LinkSpeed") or ""),
-                            card,
-                        )
-                    )
-                )
-            if not port_count:
-                resource = adapter.get("NetworkDeviceFunctions") or {}
-                collection = resource.get("@odata.id") or path + "/NetworkDeviceFunctions"
-                functions = common.resource(device, collection)
-                for oid in common.member_ids(functions):
-                    entry = common.resource(device, oid, required=validated)
-                    eth = entry.get("Ethernet") or {}
-                    mac = eth.get("PermanentMACAddress") or eth.get("MACAddress")
-                    if validated and not boot_nics.mac(mac):
-                        mac = eth.get("MACAddress")
-                    if mac and (not validated or boot_nics.mac(mac)):
-                        address = boot_nics.format_mac(mac) if validated else mac
-                        lines.append("{},{},{},,,{}".format(entry.get("Id", ""), pub.get("VenderID", ""), address, card))
+                resources = [(firmware.link(item.get("@odata.id")), None) for item in ports]
+            else:
+                collection = (adapter.get("NetworkPorts") or {}).get("@odata.id") or path + "/NetworkPorts"
+                resources = list(firmware.collection(device, collection))
+            has_address = False
+            for port_path, port in resources:
+                if port is None:
+                    port = common.resource(device, port_path, required=True)
+                extra = (port.get("Oem") or {}).get("Public") or {}
+                addresses = port.get("AssociatedNetworkAddresses")
+                if not isinstance(addresses, list) or not addresses:
+                    addresses = [None]
+                has_address = has_address or any(isinstance(value, str) and value for value in addresses)
+                for address in addresses:
+                    fields = [_jq_r(extra.get("BDF")).replace("-", ":"),
+                              _jq_r(port.get("VendorId")), _jq_r(address).replace("-", ":"),
+                              _jq_r(port.get("LinkStatus")),
+                              _jq_r(port.get("CurrentLinkSpeedMbps")), *card]
+                    lines.append(",".join(fields))
+            if not resources or not has_address:
+                functions = (adapter.get("NetworkDeviceFunctions") or {}).get("@odata.id") or path + "/NetworkDeviceFunctions"
+                for _, entry in firmware.collection(device, functions, required=not resources):
+                    ethernet = entry.get("Ethernet") or {}
+                    address = ethernet.get("PermanentMACAddress")
+                    if address in (None, ""):
+                        address = ethernet.get("MACAddress")
+                    lines.append(",".join([_jq_r(entry.get("Id")),
+                                 _jq_r(public.get("VenderID")), _jq_r(address),
+                                 _jq_r(entry.get("LinkStatus")),
+                                 _jq_r(ethernet.get("SpeedMbps")), *card]))
         return lines
 
     def macs(self, device, action):
-        return [self._label(device, line) for line in self._compute_mac_rows(device)]
+        return [self._label(device, line) for line in self._compute_mac_rows(device)] + self.bmc_macs(device)
 
     # -- virtual media (nodevm.avr) -------------------------------------
     vm_protocols = ("nfs",)
@@ -455,18 +434,13 @@ class AivresRedfish(Oem):
         return netboot.plan(device, path, adapters, filters, family, action)
 
     def bmc_macs(self, device):
-        from nodetools_runtime.subjects import firmware, boot_nics
-        from nodetools_runtime.errors import TransportError
-        manager = device.vars.get("manager_id") or "1"
+        """Render every manager interface using this OEM's legacy fields."""
+        from nodetools_runtime.subjects import firmware
+        manager = device.vars.get("manager_id") or '1'
         base = firmware.link("/redfish/v1/Managers/" + manager + "/EthernetInterfaces")
-        lines = []
-        for path, row in firmware.collection(device, base, required=True):
-            address = row.get("MACAddress")
-            if not boot_nics.mac(address):
-                raise TransportError("invalid BMC MAC address at " + path)
-            lines.append(self._label(device, str(row.get("Id") or path.rsplit("/", 1)[-1])
-                                     + "\t" + address))
-        return lines
+        from nodetools_runtime.oem.base import _jq_r
+        return [self._label(device, ','.join(_jq_r(row.get(key)) for key in ('Id', 'Name', 'PermanentMACAddress', 'LinkStatus', 'SpeedMbps')))
+                for _, row in firmware.collection(device, base, required=True)]
 
 
 class Aivres(AivresRedfish):

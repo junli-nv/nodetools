@@ -223,7 +223,7 @@ Compute-only subjects dispatch through adapter interfaces. Proprietary endpoints
 
 - `nodeboot`: one-time override, IPMI by default; explicit Redfish checks the selected System and supported targets.
 - `nodebootorder`: persistent order and option names/paths; pending and one-time overrides remain distinct.
-- `nodemacs`: physical host ports with valid MACs; exclude BMC management interfaces. Complete coverage is model-specific.
+- `nodemacs`: enumerate complete NIC/port MAC records, preserving OEM fields, default scope and device order; follow [CAP-MAC](BMC-ADAPTATION-STANDARD.en.md#CAP-MAC).
 - `nodebios`: active/pending queries; set/base/opt are separate controls with capability/registry checks, staging and complete readback.
 - `nodenetboot`: read-only PXE listing by default; prefer preflights the selection and checks conflicts/readback. Common Plan defines read/request/description/comparison; SMC/Aivres own vendor plans.
 - `nodevm`: status is read-only; every mount/insert first completes vendor vm_prepare, confirming an active service and safe slot. Enable/mount/eject are writes; ambiguous responses do not permit blind retries.
@@ -339,8 +339,7 @@ Account operations, full telemetry, BF3 previews and log actions also dispatch t
 common dispatch does not interpret vendor fields. See the [per-file migration map](OEM-CROSSWALK.md#hgx-current).
 
 
-Legacy read review restores OEM-owned `bmc_macs()` through `nodemacs NODE bmc`,
-accessing the selected Manager directly and preserving certified default host requests. Explicit `--no-cache` retains discovery semantics. Gigabyte owns the Manager-to-fan-chassis rule
+Each OEM owns the default `nodemacs` query and vendor format; `bmc_macs()` may organize management reads internally. One default invocation retains the legacy host and BMC records. Preserve explicit resource selection and `--no-cache` semantics. Gigabyte owns the Manager-to-fan-chassis rule
 in its `fan.py`; the shared fan collector calls the optional `fan_read(device)` hook.
 The optional `monitor_power_fallback(device)` runs after the preferred OEM Redfish power
 read misses and before generic discovery. Gigabyte owns SYS_POWER, units, numeric validation
@@ -1032,25 +1031,21 @@ Mark cases without hardware as pending real-hardware validation.
 
 #### Compute tray MAC acceptance
 
-Run `nodemacs` for each compute tray model, generation, and BMC
-firmware combination. Verify port identifiers and MAC addresses. Exclude BMC
-management interfaces and all-zero or broadcast placeholders. Record the NIC
-configuration, row count, and any missing, failed, or unverified resources.
-Only BMC access is required, so run this check before OS deployment.
+Verify each compute model, generation and BMC firmware under [CAP-MAC](BMC-ADAPTATION-STANDARD.en.md#CAP-MAC). For a new model, inspect the actual NIC/port list first. Keep MAC, interface identity and available model, slot, BDF, link and speed fields in its OEM implementation; formats may differ by vendor. Compare actual CLI output row by row, field by field and in order against raw responses or validated legacy output, retaining default management records and Down ports. Record evidence, missing resources and unverified scope. Only BMC access is needed; verification may precede OS deployment.
 
 ```bash
 ./nodemacs 'HGX[390,654]'
 ```
 
-| B300 model | Verified BMC firmware | Compute MAC rows / GETs | `nodemon` GETs |
+| B300 model | Verified BMC firmware | Default MAC records / GETs | `nodemon` GETs |
 | --- | --- | ---: | ---: |
-| Supermicro SYS-822GS-NB3RT | 01.07.04.00, 01.12.02.03, 01.12.05.00 | 6 / 1 | 3 |
-| Aivres/KAYTUS KR9288-X3-A0-F0-01 | 2.03.ee, 2.03.ef | 12 / 30 | 1 |
+| Supermicro SYS-822GS-NB3RT | 01.07.04.00, 01.12.02.03, 01.12.05.00 | 9 / 11 | 3 |
+| Aivres/KAYTUS KR9288-X3-A0-F0-01 | 2.03.ee, 2.03.ef | 18 / 31 | 1 |
 | Dell PowerEdge XE9780 | 1.30.60.52 | 4 / 1 | 4 |
 
 Supermicro reads system EthernetInterfaces. Aivres/KAYTUS reads ports and
 device functions from chassis NetworkAdapters. See `certified-reads.json` for
-per-firmware request sequences, row counts and sanitized fixtures. Use the system vendor, `platform=hgx` and `gpu=b300` for these three models. See `inventory.example.ini`. Dell identifies two dual-port cards in any slots by interface ID. Cross-check physical ports for other layouts and reject invalid or duplicate MACs. Follow all SEL pages. Submit BIOS and PSU changes once, check asynchronous tasks and read back the target values.
+per-firmware request sequences, row counts and sanitized fixtures. Use the system vendor, `platform=hgx` and `gpu=b300` for these three models. See `inventory.example.ini`. Dell identifies two dual-port cards in any slots by interface ID. Cross-check each interface and MAC for other layouts, retaining device values and order. Follow all SEL pages. Submit BIOS and PSU changes once, check asynchronous tasks and read back the target values.
 
 The BCM inventory contains 254 confirmed nodes. Fan and PSU completeness
 checks each passed on 253 nodes. HGX169 reported Absent for all six fan

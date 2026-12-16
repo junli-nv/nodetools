@@ -529,8 +529,6 @@
         "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/2",
         "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/3",
         "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/4",
-        "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkDeviceFunctions",
-        "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkDeviceFunctions/1",
         "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard11",
         "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard11/NetworkPorts/1",
         "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard15",
@@ -550,11 +548,14 @@
         "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard38",
         "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard38/NetworkPorts/1",
         "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard42",
-        "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard42/NetworkPorts/1"
+        "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard42/NetworkPorts/1",
+        "/redfish/v1/Managers/1/EthernetInterfaces",
+        "/redfish/v1/Managers/1/EthernetInterfaces/eth0",
+        "/redfish/v1/Managers/1/EthernetInterfaces/eth1"
       ],
-      "request_count": 30,
-      "expected_rows": 12,
-      "interpretation": "BMC-published compute Ethernet MACs",
+      "request_count": 31,
+      "expected_rows": 18,
+      "interpretation": "Complete OEM legacy NIC/port and default BMC interface records in device order",
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_kaytus_203ef",
       "test": "tests/test_direct_read_contract.py",
@@ -564,7 +565,8 @@
         "writes",
         "unlisted firmware and topology",
         "host interfaces not exposed by Redfish"
-      ]
+      ],
+      "migration_evidence": "Read-only matching-layout response comparison; preserves Down, zero and null records"
     },
     {
       "id": "hgx_b300_kaytus_203ee_fan",
@@ -739,8 +741,6 @@
         "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/2",
         "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/3",
         "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/4",
-        "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkDeviceFunctions",
-        "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkDeviceFunctions/1",
         "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard11",
         "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard11/NetworkPorts/1",
         "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard15",
@@ -760,11 +760,14 @@
         "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard38",
         "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard38/NetworkPorts/1",
         "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard42",
-        "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard42/NetworkPorts/1"
+        "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard42/NetworkPorts/1",
+        "/redfish/v1/Managers/1/EthernetInterfaces",
+        "/redfish/v1/Managers/1/EthernetInterfaces/eth0",
+        "/redfish/v1/Managers/1/EthernetInterfaces/eth1"
       ],
-      "request_count": 30,
-      "expected_rows": 12,
-      "interpretation": "BMC-published compute Ethernet MACs",
+      "request_count": 31,
+      "expected_rows": 18,
+      "interpretation": "Complete OEM legacy NIC/port and default BMC interface records in device order",
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_kaytus_203ee",
       "test": "tests/test_direct_read_contract.py",
@@ -774,7 +777,8 @@
         "writes",
         "unlisted firmware and topology",
         "host interfaces not exposed by Redfish"
-      ]
+      ],
+      "migration_evidence": "Read-only matching-layout response comparison; preserves Down, zero and null records"
     },
     {
       "id": "hgx_b300_smc_01120203_fan",
@@ -950,11 +954,21 @@
       "command": "nodemacs",
       "capability": "macs",
       "direct_requests": [
-        "/redfish/v1/Systems/1/EthernetInterfaces?$expand=."
+        "/redfish/v1/Systems/1/EthernetInterfaces?$expand=.",
+        "/redfish/v1/Systems/1/EthernetInterfaces/1",
+        "/redfish/v1/Systems/1/EthernetInterfaces/2",
+        "/redfish/v1/Systems/1/EthernetInterfaces/3",
+        "/redfish/v1/Systems/1/EthernetInterfaces/4",
+        "/redfish/v1/Systems/1/EthernetInterfaces/5",
+        "/redfish/v1/Systems/1/EthernetInterfaces/6",
+        "/redfish/v1/Systems/1/EthernetInterfaces/ToManager",
+        "/redfish/v1/Managers/1/EthernetInterfaces",
+        "/redfish/v1/Managers/1/EthernetInterfaces/1",
+        "/redfish/v1/Managers/1/EthernetInterfaces/ToHost"
       ],
-      "request_count": 1,
-      "expected_rows": 6,
-      "interpretation": "BMC-published compute Ethernet MACs",
+      "request_count": 11,
+      "expected_rows": 9,
+      "interpretation": "Complete OEM legacy NIC/port and default BMC interface records in device order",
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_smc_01120203",
       "test": "tests/test_direct_read_contract.py",
@@ -964,7 +978,8 @@
         "writes",
         "unlisted firmware and topology",
         "host interfaces not exposed by Redfish"
-      ]
+      ],
+      "migration_evidence": "Read-only matching-layout response comparison; preserves Down, zero and null records"
     },
     {
       "id": "hgx_b300_smc_01070400_fan",
@@ -1140,11 +1155,21 @@
       "command": "nodemacs",
       "capability": "macs",
       "direct_requests": [
-        "/redfish/v1/Systems/1/EthernetInterfaces?$expand=."
+        "/redfish/v1/Systems/1/EthernetInterfaces?$expand=.",
+        "/redfish/v1/Systems/1/EthernetInterfaces/1",
+        "/redfish/v1/Systems/1/EthernetInterfaces/2",
+        "/redfish/v1/Systems/1/EthernetInterfaces/3",
+        "/redfish/v1/Systems/1/EthernetInterfaces/4",
+        "/redfish/v1/Systems/1/EthernetInterfaces/5",
+        "/redfish/v1/Systems/1/EthernetInterfaces/6",
+        "/redfish/v1/Systems/1/EthernetInterfaces/ToManager",
+        "/redfish/v1/Managers/1/EthernetInterfaces",
+        "/redfish/v1/Managers/1/EthernetInterfaces/1",
+        "/redfish/v1/Managers/1/EthernetInterfaces/ToHost"
       ],
-      "request_count": 1,
-      "expected_rows": 6,
-      "interpretation": "BMC-published compute Ethernet MACs",
+      "request_count": 11,
+      "expected_rows": 9,
+      "interpretation": "Complete OEM legacy NIC/port and default BMC interface records in device order",
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_smc_01070400",
       "test": "tests/test_direct_read_contract.py",
@@ -1154,7 +1179,8 @@
         "writes",
         "unlisted firmware and topology",
         "host interfaces not exposed by Redfish"
-      ]
+      ],
+      "migration_evidence": "Read-only matching-layout response comparison; preserves Down, zero and null records"
     },
     {
       "id": "hgx_b300_smc_01120500_fan",
@@ -1330,11 +1356,21 @@
       "command": "nodemacs",
       "capability": "macs",
       "direct_requests": [
-        "/redfish/v1/Systems/1/EthernetInterfaces?$expand=."
+        "/redfish/v1/Systems/1/EthernetInterfaces?$expand=.",
+        "/redfish/v1/Systems/1/EthernetInterfaces/1",
+        "/redfish/v1/Systems/1/EthernetInterfaces/2",
+        "/redfish/v1/Systems/1/EthernetInterfaces/3",
+        "/redfish/v1/Systems/1/EthernetInterfaces/4",
+        "/redfish/v1/Systems/1/EthernetInterfaces/5",
+        "/redfish/v1/Systems/1/EthernetInterfaces/6",
+        "/redfish/v1/Systems/1/EthernetInterfaces/ToManager",
+        "/redfish/v1/Managers/1/EthernetInterfaces",
+        "/redfish/v1/Managers/1/EthernetInterfaces/1",
+        "/redfish/v1/Managers/1/EthernetInterfaces/ToHost"
       ],
-      "request_count": 1,
-      "expected_rows": 6,
-      "interpretation": "BMC-published compute Ethernet MACs",
+      "request_count": 11,
+      "expected_rows": 9,
+      "interpretation": "Complete OEM legacy NIC/port and default BMC interface records in device order",
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_smc_01120500",
       "test": "tests/test_direct_read_contract.py",
@@ -1344,7 +1380,8 @@
         "writes",
         "unlisted firmware and topology",
         "host interfaces not exposed by Redfish"
-      ]
+      ],
+      "migration_evidence": "Read-only matching-layout response comparison; preserves Down, zero and null records"
     },
     {
       "id": "wistron_gb300_fan",
@@ -1560,7 +1597,7 @@
       ],
       "request_count": 1,
       "expected_rows": 7,
-      "interpretation": "Seven unique IPv4 PXE MAC records from the host system",
+      "interpretation": "Seven IPv4 network boot records in device order; explicit MAC from UEFI path or display text, NA when not reported; retain name and available UEFI path",
       "fallback": "On unavailable expansion, read the same system's plain BootOptions collection. Honor explicit system_id.",
       "fixture": "nvl_gb300_wistron_0105260305",
       "test": "tests/test_direct_read_contract.py",
@@ -1570,7 +1607,16 @@
         "writes",
         "other firmware"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.wistron.nvl.gb300.compute_tray.WistronGb300"
+      "adapter": "nodetools_runtime.oem.vendors.wistron.nvl.gb300.compute_tray.WistronGb300",
+      "current_archive_review": {
+        "archive": "wistron-nvl-gb300-gb300-bianca-pdb-bmc-01.05.26.0305-20261214-r2.redfish.json.gz",
+        "network_records": 7,
+        "reported_mac_addresses": 6,
+        "missing_address_records": [
+          "Boot000C / Intel I210-T1"
+        ],
+        "scope": "Saved response lacks the I210 MAC. No new live inspection. Earlier structured-path evidence remains historical."
+      }
     },
     {
       "id": "nvidia_n5500_1961_psu",

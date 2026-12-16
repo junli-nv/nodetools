@@ -36,7 +36,7 @@ within its original scope; no additional whole-system or three-role certificatio
 
 Compared all nine Gigabyte scripts and cross-checked MAC workflows from eight HGX vendor directories.
 Restored the BMC MAC subflow, GB300 Manager-derived fan reads and the HGX SYS_POWER fallback.
-Use `nodemacs NODE bmc` for management interfaces; default host reads retain their scope.
+`nodemacs NODE` returns host and BMC interfaces by default, retaining OEM fields and device order.
 
 Prefer valid Redfish system power. If absent, read legacy `sdr get SYS_POWER`, retain zero
 and require watts. Explicit system, manager or chassis selectors disable the unscoped host-IPMI fallback.

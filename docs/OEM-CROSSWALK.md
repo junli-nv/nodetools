@@ -33,7 +33,7 @@ NVL 参数对照见 `tests/fixtures/nvl_fan_commands.json`，本表 HGX 文件�
 ### 旧读取复核的补齐项
 
 Gigabyte 九个旧脚本已逐项复核，并横向核对八个旧 HGX 厂商目录的 MAC 子流程。
-此前遗漏的 BMC MAC 现通过 `nodemacs NODE bmc` 提供，各 OEM 保存自己的 Manager 路径。
+BMC MAC 按旧脚本由默认 `nodemacs NODE` 返回；各 OEM 保存自己的 Manager 路径、字段和格式。
 默认主机 MAC 请求及既有认证保留。源文件及 SHA256 见
 `tests/fixtures/hgx_bmc_mac_baseline.json`。
 

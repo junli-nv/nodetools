@@ -30,7 +30,7 @@ do not automatically create a hardware report.
 | [ARCH-01](BMC-ADAPTATION-STANDARD.en.md#ARCH-01) | Independent model entrypoint and declared scope/capabilities; share vendor workflows, not another concrete model. |
 | [ROUTE-01](BMC-ADAPTATION-STANDARD.en.md#ROUTE-01) | Check consistent read/write selection, explicit IDs, cache conflicts and scoped fallback. |
 | [CATALOG-01](BMC-ADAPTATION-STANDARD.en.md#CATALOG-01) | Account for required/expected/enhancement and other existing capabilities; keep every gap explicit. |
-| [CAP-MAC](BMC-ADAPTATION-STANDARD.en.md#CAP-MAC) | Query complete physical host port addresses/mapping; verify sources and pages. |
+| [CAP-MAC](BMC-ADAPTATION-STANDARD.en.md#CAP-MAC) | OEM-owned fields and format; check each actual NIC/port MAC, identifying fields, management source, order and pages. Compare real CLI output with raw or legacy evidence; cover Down, zero and null values; record gaps. |
 | [CAP-FAN](BMC-ADAPTATION-STANDARD.en.md#CAP-FAN) | Read readings/health/configuration by default; authorized max/auto, stable readback and agreed restoration separately. Verify fixed model units, missing RPM with PWM still present and all channels with `--details`. |
 | [CAP-PSU](BMC-ADAPTATION-STANDARD.en.md#CAP-PSU) | Pair with fan checks; identify physical PSU versus HSC proxies; unknown is not healthy. |
 | [CAP-POWER](BMC-ADAPTATION-STANDARD.en.md#CAP-POWER) | Default is state query only; separate on/off implementation, automated tests and hardware evidence. |

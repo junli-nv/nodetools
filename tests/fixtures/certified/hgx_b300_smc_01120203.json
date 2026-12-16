@@ -1038,6 +1038,7 @@
     "@odata.type": "#EthernetInterfaceCollection.EthernetInterfaceCollection",
     "@odata.id": "/redfish/v1/Systems/1/EthernetInterfaces",
     "Name": "Ethernet Network Interface Collection",
+    "Description": "Simple Network Collection",
     "Members@odata.count": 7,
     "Members": [
       {
@@ -1045,60 +1046,268 @@
         "@odata.id": "/redfish/v1/Systems/1/EthernetInterfaces/1",
         "Id": "1",
         "Name": "AOC LAN 1",
+        "Description": "( MCX755106AS-HEAT #1)",
+        "InterfaceEnabled": null,
         "LinkStatus": "LinkUp",
-        "MACAddress": "02:22:ee:62:85:a2"
+        "Status": {
+          "State": "Enabled",
+          "Health": "OK"
+        },
+        "MACAddress": "02:3d:85:3e:70:cb",
+        "SpeedMbps": 100000,
+        "FQDN": "<redacted>",
+        "HostName": "<redacted>",
+        "NameServers": [],
+        "IPv4Addresses": [
+          {
+            "Address": null,
+            "SubnetMask": null,
+            "Gateway": null,
+            "AddressOrigin": null
+          }
+        ],
+        "VLANs": {
+          "@odata.id": "/redfish/v1/Systems/1/EthernetInterfaces/1/VLANs"
+        },
+        "Links": {
+          "NetworkDeviceFunctions": [
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/1/NetworkDeviceFunctions/1"
+            }
+          ]
+        },
+        "@odata.etag": "\"f8a9ed2a31309aa2aa8dafaaae78846b\""
       },
       {
         "@odata.type": "#EthernetInterface.v1_12_4.EthernetInterface",
         "@odata.id": "/redfish/v1/Systems/1/EthernetInterfaces/2",
         "Id": "2",
         "Name": "AOC LAN 2",
+        "Description": "( MCX755106AS-HEAT #2)",
+        "InterfaceEnabled": null,
         "LinkStatus": "LinkUp",
-        "MACAddress": "02:c5:ff:65:02:fa"
+        "Status": {
+          "State": "Enabled",
+          "Health": "OK"
+        },
+        "MACAddress": "02:e2:c8:30:dd:dd",
+        "SpeedMbps": 100000,
+        "FQDN": "<redacted>",
+        "HostName": "<redacted>",
+        "NameServers": [],
+        "IPv4Addresses": [
+          {
+            "Address": null,
+            "SubnetMask": null,
+            "Gateway": null,
+            "AddressOrigin": null
+          }
+        ],
+        "VLANs": {
+          "@odata.id": "/redfish/v1/Systems/1/EthernetInterfaces/2/VLANs"
+        },
+        "Links": {
+          "NetworkDeviceFunctions": [
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/1/NetworkDeviceFunctions/2"
+            }
+          ]
+        },
+        "@odata.etag": "\"2ae6a00a040586013730d09fe26959c6\""
       },
       {
         "@odata.type": "#EthernetInterface.v1_12_4.EthernetInterface",
         "@odata.id": "/redfish/v1/Systems/1/EthernetInterfaces/3",
         "Id": "3",
         "Name": "AOC LAN 3",
+        "Description": "( MCX755106AS-HEAT #3)",
+        "InterfaceEnabled": null,
         "LinkStatus": "LinkUp",
-        "MACAddress": "02:cd:ec:1e:66:2c"
+        "Status": {
+          "State": "Enabled",
+          "Health": "OK"
+        },
+        "MACAddress": "02:2f:1b:15:ea:66",
+        "SpeedMbps": 100000,
+        "FQDN": "<redacted>",
+        "HostName": "<redacted>",
+        "NameServers": [],
+        "IPv4Addresses": [
+          {
+            "Address": null,
+            "SubnetMask": null,
+            "Gateway": null,
+            "AddressOrigin": null
+          }
+        ],
+        "VLANs": {
+          "@odata.id": "/redfish/v1/Systems/1/EthernetInterfaces/3/VLANs"
+        },
+        "Links": {
+          "NetworkDeviceFunctions": [
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/2/NetworkDeviceFunctions/1"
+            }
+          ]
+        },
+        "@odata.etag": "\"3231490bc0fd3930e220fdfb27b89654\""
       },
       {
         "@odata.type": "#EthernetInterface.v1_12_4.EthernetInterface",
         "@odata.id": "/redfish/v1/Systems/1/EthernetInterfaces/4",
         "Id": "4",
         "Name": "AOC LAN 4",
+        "Description": "( MCX755106AS-HEAT #4)",
+        "InterfaceEnabled": null,
         "LinkStatus": "LinkUp",
-        "MACAddress": "02:0f:e8:0b:bc:66"
+        "Status": {
+          "State": "Enabled",
+          "Health": "OK"
+        },
+        "MACAddress": "02:5c:1e:96:5b:79",
+        "SpeedMbps": 100000,
+        "FQDN": "<redacted>",
+        "HostName": "<redacted>",
+        "NameServers": [],
+        "IPv4Addresses": [
+          {
+            "Address": null,
+            "SubnetMask": null,
+            "Gateway": null,
+            "AddressOrigin": null
+          }
+        ],
+        "VLANs": {
+          "@odata.id": "/redfish/v1/Systems/1/EthernetInterfaces/4/VLANs"
+        },
+        "Links": {
+          "NetworkDeviceFunctions": [
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/2/NetworkDeviceFunctions/2"
+            }
+          ]
+        },
+        "@odata.etag": "\"ce09edf528a89a221f6e4588d508d090\""
       },
       {
         "@odata.type": "#EthernetInterface.v1_12_4.EthernetInterface",
         "@odata.id": "/redfish/v1/Systems/1/EthernetInterfaces/5",
         "Id": "5",
         "Name": "AOC LAN 5",
+        "Description": "( AOM-GP805-IO #5)",
+        "InterfaceEnabled": null,
         "LinkStatus": "LinkDown",
-        "MACAddress": "02:39:78:df:17:6b"
+        "Status": {
+          "State": "Enabled",
+          "Health": "OK"
+        },
+        "MACAddress": "02:19:70:60:9a:b5",
+        "SpeedMbps": 0,
+        "FQDN": "<redacted>",
+        "HostName": "<redacted>",
+        "NameServers": [],
+        "IPv4Addresses": [
+          {
+            "Address": null,
+            "SubnetMask": null,
+            "Gateway": null,
+            "AddressOrigin": null
+          }
+        ],
+        "Links": {
+          "NetworkDeviceFunctions": [
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/3/NetworkDeviceFunctions/1"
+            }
+          ]
+        },
+        "@odata.etag": "\"366713c330a4858b05d209eeae9f1f64\""
       },
       {
         "@odata.type": "#EthernetInterface.v1_12_4.EthernetInterface",
         "@odata.id": "/redfish/v1/Systems/1/EthernetInterfaces/6",
         "Id": "6",
         "Name": "AOC LAN 6",
+        "Description": "( AOM-GP805-IO #6)",
+        "InterfaceEnabled": null,
         "LinkStatus": "LinkDown",
-        "MACAddress": "02:3c:72:a3:99:6e"
+        "Status": {
+          "State": "Enabled",
+          "Health": "OK"
+        },
+        "MACAddress": "02:44:88:63:ed:a1",
+        "SpeedMbps": 0,
+        "FQDN": "<redacted>",
+        "HostName": "<redacted>",
+        "NameServers": [],
+        "IPv4Addresses": [
+          {
+            "Address": null,
+            "SubnetMask": null,
+            "Gateway": null,
+            "AddressOrigin": null
+          }
+        ],
+        "Links": {
+          "NetworkDeviceFunctions": [
+            {
+              "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/3/NetworkDeviceFunctions/2"
+            }
+          ]
+        },
+        "@odata.etag": "\"2e334e2152f7604b70f75d7b7900b023\""
       },
       {
         "@odata.type": "#EthernetInterface.v1_12_4.EthernetInterface",
         "@odata.id": "/redfish/v1/Systems/1/EthernetInterfaces/ToManager",
         "Id": "ToManager",
         "Name": "Host Ethernet Interface",
+        "Description": "Host Network Interface",
+        "Status": {
+          "State": "Enabled",
+          "Health": "OK"
+        },
+        "InterfaceEnabled": true,
         "PermanentMACAddress": "00:00:00:00:00:00",
         "MACAddress": "00:00:00:00:00:00",
-        "Oem": {},
-        "LinkStatus": "LinkUp"
+        "SpeedMbps": 100,
+        "AutoNeg": true,
+        "FullDuplex": true,
+        "MTUSize": 1500,
+        "HostName": "<redacted>",
+        "FQDN": "<redacted>",
+        "IPv4Addresses": [
+          {
+            "Address": "192.0.2.1",
+            "SubnetMask": "192.0.2.1",
+            "AddressOrigin": "Static",
+            "Gateway": "192.0.2.1"
+          }
+        ],
+        "IPv4StaticAddresses": [
+          {
+            "Address": "192.0.2.1",
+            "SubnetMask": "192.0.2.1",
+            "Gateway": "192.0.2.1"
+          }
+        ],
+        "NameServers": [],
+        "Links": {
+          "HostInterface": {
+            "@odata.id": "/redfish/v1/Managers/1/HostInterfaces/1"
+          }
+        },
+        "Oem": {
+          "Supermicro": {
+            "@odata.type": "#SmcEthernetInterfaceExtensions.v1_0_1.EthernetInterface",
+            "USBConnection": "RNDIS"
+          }
+        },
+        "LinkStatus": "LinkUp",
+        "@odata.etag": "\"5e045d8f71035b7ef528b992d76b390f\""
       }
-    ]
+    ],
+    "@odata.etag": "\"2265772abe2fa619938dd670b0a4b2ca\""
   },
   "/redfish/v1/Chassis/HGX_Chassis_0/Sensors/HGX_Chassis_0_TotalGPU_Power_0": {
     "@odata.id": "/redfish/v1/Chassis/HGX_Chassis_0/Sensors/HGX_Chassis_0_TotalGPU_Power_0",
@@ -1121,5 +1330,453 @@
       "HealthRollup": "OK",
       "State": "Enabled"
     }
+  },
+  "/redfish/v1/Systems/1/EthernetInterfaces/1": {
+    "@odata.type": "#EthernetInterface.v1_12_4.EthernetInterface",
+    "@odata.id": "/redfish/v1/Systems/1/EthernetInterfaces/1",
+    "Id": "1",
+    "Name": "AOC LAN 1",
+    "Description": "( MCX755106AS-HEAT #1)",
+    "InterfaceEnabled": null,
+    "LinkStatus": "LinkUp",
+    "Status": {
+      "State": "Enabled",
+      "Health": "OK"
+    },
+    "MACAddress": "02:3d:85:3e:70:cb",
+    "SpeedMbps": 100000,
+    "FQDN": "<redacted>",
+    "HostName": "<redacted>",
+    "NameServers": [],
+    "IPv4Addresses": [
+      {
+        "Address": null,
+        "SubnetMask": null,
+        "Gateway": null,
+        "AddressOrigin": null
+      }
+    ],
+    "VLANs": {
+      "@odata.id": "/redfish/v1/Systems/1/EthernetInterfaces/1/VLANs"
+    },
+    "Links": {
+      "NetworkDeviceFunctions": [
+        {
+          "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/1/NetworkDeviceFunctions/1"
+        }
+      ]
+    },
+    "@odata.etag": "\"f8a9ed2a31309aa2aa8dafaaae78846b\""
+  },
+  "/redfish/v1/Systems/1/EthernetInterfaces/2": {
+    "@odata.type": "#EthernetInterface.v1_12_4.EthernetInterface",
+    "@odata.id": "/redfish/v1/Systems/1/EthernetInterfaces/2",
+    "Id": "2",
+    "Name": "AOC LAN 2",
+    "Description": "( MCX755106AS-HEAT #2)",
+    "InterfaceEnabled": null,
+    "LinkStatus": "LinkUp",
+    "Status": {
+      "State": "Enabled",
+      "Health": "OK"
+    },
+    "MACAddress": "02:e2:c8:30:dd:dd",
+    "SpeedMbps": 100000,
+    "FQDN": "<redacted>",
+    "HostName": "<redacted>",
+    "NameServers": [],
+    "IPv4Addresses": [
+      {
+        "Address": null,
+        "SubnetMask": null,
+        "Gateway": null,
+        "AddressOrigin": null
+      }
+    ],
+    "VLANs": {
+      "@odata.id": "/redfish/v1/Systems/1/EthernetInterfaces/2/VLANs"
+    },
+    "Links": {
+      "NetworkDeviceFunctions": [
+        {
+          "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/1/NetworkDeviceFunctions/2"
+        }
+      ]
+    },
+    "@odata.etag": "\"2ae6a00a040586013730d09fe26959c6\""
+  },
+  "/redfish/v1/Systems/1/EthernetInterfaces/3": {
+    "@odata.type": "#EthernetInterface.v1_12_4.EthernetInterface",
+    "@odata.id": "/redfish/v1/Systems/1/EthernetInterfaces/3",
+    "Id": "3",
+    "Name": "AOC LAN 3",
+    "Description": "( MCX755106AS-HEAT #3)",
+    "InterfaceEnabled": null,
+    "LinkStatus": "LinkUp",
+    "Status": {
+      "State": "Enabled",
+      "Health": "OK"
+    },
+    "MACAddress": "02:2f:1b:15:ea:66",
+    "SpeedMbps": 100000,
+    "FQDN": "<redacted>",
+    "HostName": "<redacted>",
+    "NameServers": [],
+    "IPv4Addresses": [
+      {
+        "Address": null,
+        "SubnetMask": null,
+        "Gateway": null,
+        "AddressOrigin": null
+      }
+    ],
+    "VLANs": {
+      "@odata.id": "/redfish/v1/Systems/1/EthernetInterfaces/3/VLANs"
+    },
+    "Links": {
+      "NetworkDeviceFunctions": [
+        {
+          "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/2/NetworkDeviceFunctions/1"
+        }
+      ]
+    },
+    "@odata.etag": "\"3231490bc0fd3930e220fdfb27b89654\""
+  },
+  "/redfish/v1/Systems/1/EthernetInterfaces/4": {
+    "@odata.type": "#EthernetInterface.v1_12_4.EthernetInterface",
+    "@odata.id": "/redfish/v1/Systems/1/EthernetInterfaces/4",
+    "Id": "4",
+    "Name": "AOC LAN 4",
+    "Description": "( MCX755106AS-HEAT #4)",
+    "InterfaceEnabled": null,
+    "LinkStatus": "LinkUp",
+    "Status": {
+      "State": "Enabled",
+      "Health": "OK"
+    },
+    "MACAddress": "02:5c:1e:96:5b:79",
+    "SpeedMbps": 100000,
+    "FQDN": "<redacted>",
+    "HostName": "<redacted>",
+    "NameServers": [],
+    "IPv4Addresses": [
+      {
+        "Address": null,
+        "SubnetMask": null,
+        "Gateway": null,
+        "AddressOrigin": null
+      }
+    ],
+    "VLANs": {
+      "@odata.id": "/redfish/v1/Systems/1/EthernetInterfaces/4/VLANs"
+    },
+    "Links": {
+      "NetworkDeviceFunctions": [
+        {
+          "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/2/NetworkDeviceFunctions/2"
+        }
+      ]
+    },
+    "@odata.etag": "\"ce09edf528a89a221f6e4588d508d090\""
+  },
+  "/redfish/v1/Systems/1/EthernetInterfaces/5": {
+    "@odata.type": "#EthernetInterface.v1_12_4.EthernetInterface",
+    "@odata.id": "/redfish/v1/Systems/1/EthernetInterfaces/5",
+    "Id": "5",
+    "Name": "AOC LAN 5",
+    "Description": "( AOM-GP805-IO #5)",
+    "InterfaceEnabled": null,
+    "LinkStatus": "LinkDown",
+    "Status": {
+      "State": "Enabled",
+      "Health": "OK"
+    },
+    "MACAddress": "02:19:70:60:9a:b5",
+    "SpeedMbps": 0,
+    "FQDN": "<redacted>",
+    "HostName": "<redacted>",
+    "NameServers": [],
+    "IPv4Addresses": [
+      {
+        "Address": null,
+        "SubnetMask": null,
+        "Gateway": null,
+        "AddressOrigin": null
+      }
+    ],
+    "Links": {
+      "NetworkDeviceFunctions": [
+        {
+          "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/3/NetworkDeviceFunctions/1"
+        }
+      ]
+    },
+    "@odata.etag": "\"366713c330a4858b05d209eeae9f1f64\""
+  },
+  "/redfish/v1/Systems/1/EthernetInterfaces/6": {
+    "@odata.type": "#EthernetInterface.v1_12_4.EthernetInterface",
+    "@odata.id": "/redfish/v1/Systems/1/EthernetInterfaces/6",
+    "Id": "6",
+    "Name": "AOC LAN 6",
+    "Description": "( AOM-GP805-IO #6)",
+    "InterfaceEnabled": null,
+    "LinkStatus": "LinkDown",
+    "Status": {
+      "State": "Enabled",
+      "Health": "OK"
+    },
+    "MACAddress": "02:44:88:63:ed:a1",
+    "SpeedMbps": 0,
+    "FQDN": "<redacted>",
+    "HostName": "<redacted>",
+    "NameServers": [],
+    "IPv4Addresses": [
+      {
+        "Address": null,
+        "SubnetMask": null,
+        "Gateway": null,
+        "AddressOrigin": null
+      }
+    ],
+    "Links": {
+      "NetworkDeviceFunctions": [
+        {
+          "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/3/NetworkDeviceFunctions/2"
+        }
+      ]
+    },
+    "@odata.etag": "\"2e334e2152f7604b70f75d7b7900b023\""
+  },
+  "/redfish/v1/Systems/1/EthernetInterfaces/ToManager": {
+    "@odata.type": "#EthernetInterface.v1_12_4.EthernetInterface",
+    "@odata.id": "/redfish/v1/Systems/1/EthernetInterfaces/ToManager",
+    "Id": "ToManager",
+    "Name": "Host Ethernet Interface",
+    "Description": "Host Network Interface",
+    "Status": {
+      "State": "Enabled",
+      "Health": "OK"
+    },
+    "InterfaceEnabled": true,
+    "PermanentMACAddress": "00:00:00:00:00:00",
+    "MACAddress": "00:00:00:00:00:00",
+    "SpeedMbps": 100,
+    "AutoNeg": true,
+    "FullDuplex": true,
+    "MTUSize": 1500,
+    "HostName": "<redacted>",
+    "FQDN": "<redacted>",
+    "IPv4Addresses": [
+      {
+        "Address": "192.0.2.1",
+        "SubnetMask": "192.0.2.1",
+        "AddressOrigin": "Static",
+        "Gateway": "192.0.2.1"
+      }
+    ],
+    "IPv4StaticAddresses": [
+      {
+        "Address": "192.0.2.1",
+        "SubnetMask": "192.0.2.1",
+        "Gateway": "192.0.2.1"
+      }
+    ],
+    "NameServers": [],
+    "Links": {
+      "HostInterface": {
+        "@odata.id": "/redfish/v1/Managers/1/HostInterfaces/1"
+      }
+    },
+    "Oem": {
+      "Supermicro": {
+        "@odata.type": "#SmcEthernetInterfaceExtensions.v1_0_1.EthernetInterface",
+        "USBConnection": "RNDIS"
+      }
+    },
+    "LinkStatus": "LinkUp",
+    "@odata.etag": "\"5e045d8f71035b7ef528b992d76b390f\""
+  },
+  "/redfish/v1/Managers/1/EthernetInterfaces": {
+    "@odata.type": "#EthernetInterfaceCollection.EthernetInterfaceCollection",
+    "@odata.id": "/redfish/v1/Managers/1/EthernetInterfaces",
+    "Name": "Schema Repository",
+    "Description": "Collection of EthernetInterfaces for this Manager",
+    "Members@odata.count": 2,
+    "Members": [
+      {
+        "@odata.id": "/redfish/v1/Managers/1/EthernetInterfaces/1"
+      },
+      {
+        "@odata.id": "/redfish/v1/Managers/1/EthernetInterfaces/ToHost"
+      }
+    ],
+    "@odata.etag": "\"15e8539f18e7fd1fe652208cae3febf3\""
+  },
+  "/redfish/v1/Managers/1/EthernetInterfaces/1": {
+    "@odata.type": "#EthernetInterface.v1_12_4.EthernetInterface",
+    "@odata.id": "/redfish/v1/Managers/1/EthernetInterfaces/1",
+    "Id": "1",
+    "Name": "Manager Ethernet Interface",
+    "Description": "Management Network Interface",
+    "Status": {
+      "State": "Enabled",
+      "Health": "OK"
+    },
+    "InterfaceEnabled": true,
+    "LinkStatus": "LinkUp",
+    "MACAddress": "02:6d:ce:1f:75:ef",
+    "SpeedMbps": 1000,
+    "AutoNeg": true,
+    "FullDuplex": true,
+    "MTUSize": 1500,
+    "HostName": "<redacted>",
+    "Oem": {
+      "Supermicro": {
+        "@odata.type": "#SmcEthernetInterfaceExtensions.v1_0_1.EthernetInterface",
+        "IPProtocolStatus": "Dual",
+        "DUID": null,
+        "LANInterface": "Failover",
+        "LANInterface@Redfish.AllowableValues": [
+          "Dedicated",
+          "Shared",
+          "Failover",
+          "Shared-Onboard",
+          "Failover-Onboard"
+        ],
+        "ActiveInterface": "Dedicated"
+      }
+    },
+    "FQDN": "<redacted>",
+    "MaxIPv6StaticAddresses": 5,
+    "VLAN": {
+      "VLANEnable": false,
+      "VLANId": 1
+    },
+    "DHCPv4": {
+      "DHCPEnabled": true,
+      "UseDNSServers": true,
+      "UseGateway": false,
+      "UseNTPServers": false,
+      "UseStaticRoutes": false,
+      "UseDomainName": false,
+      "FallbackAddress": "None"
+    },
+    "IPv4Addresses": [
+      {
+        "Address": "<redacted>",
+        "SubnetMask": "192.0.2.1",
+        "AddressOrigin": "DHCP",
+        "Gateway": "192.0.2.1"
+      }
+    ],
+    "IPv4StaticAddresses": [
+      {
+        "Address": null,
+        "Gateway": null,
+        "SubnetMask": null
+      }
+    ],
+    "StatelessAddressAutoConfig": {
+      "IPv4AutoConfigEnabled": false,
+      "IPv6AutoConfigEnabled": true
+    },
+    "DHCPv6": {
+      "OperatingMode@Redfish.AllowableValues": [
+        "Enabled",
+        "Disabled"
+      ],
+      "OperatingMode": "Disabled",
+      "UseDNSServers": false,
+      "UseDomainName": false,
+      "UseNTPServers": false,
+      "UseRapidCommit": false
+    },
+    "IPv6Addresses": [
+      {
+        "Address": "2001:db8::1",
+        "PrefixLength": 64,
+        "AddressOrigin": "LinkLocal",
+        "AddressState": "Preferred"
+      }
+    ],
+    "IPv6StaticAddresses": [
+      {
+        "Address": "2001:db8::1",
+        "PrefixLength": 64
+      },
+      {
+        "Address": "2001:db8::1",
+        "PrefixLength": 64
+      },
+      {
+        "Address": "2001:db8::1",
+        "PrefixLength": 64
+      },
+      {
+        "Address": "2001:db8::1",
+        "PrefixLength": 64
+      },
+      {
+        "Address": "2001:db8::1",
+        "PrefixLength": 64
+      }
+    ],
+    "IPv6StaticDefaultGateways": [],
+    "IPv6DefaultGateway": null,
+    "NameServers": [
+      "192.0.2.1",
+      "192.0.2.1"
+    ],
+    "StaticNameServers": [],
+    "@odata.etag": "\"dcdde8a841824b4eb0fab09d256ec128\""
+  },
+  "/redfish/v1/Managers/1/EthernetInterfaces/ToHost": {
+    "@odata.type": "#EthernetInterface.v1_12_4.EthernetInterface",
+    "@odata.id": "/redfish/v1/Managers/1/EthernetInterfaces/ToHost",
+    "Id": "ToHost",
+    "Name": "Manager Ethernet Interface",
+    "Description": "Management Network Interface",
+    "Status": {
+      "State": "Enabled",
+      "Health": "OK"
+    },
+    "InterfaceEnabled": true,
+    "PermanentMACAddress": "02:e9:ab:4c:65:99",
+    "MACAddress": "02:e9:ab:4c:65:99",
+    "SpeedMbps": 100,
+    "AutoNeg": true,
+    "FullDuplex": true,
+    "MTUSize": 1500,
+    "HostName": "<redacted>",
+    "FQDN": "<redacted>",
+    "IPv4Addresses": [
+      {
+        "Address": "192.0.2.1",
+        "SubnetMask": "192.0.2.1",
+        "AddressOrigin": "Static",
+        "Gateway": "192.0.2.1"
+      }
+    ],
+    "IPv4StaticAddresses": [
+      {
+        "Address": "192.0.2.1",
+        "SubnetMask": "192.0.2.1",
+        "Gateway": "192.0.2.1"
+      }
+    ],
+    "NameServers": [],
+    "Links": {
+      "HostInterface": {
+        "@odata.id": "/redfish/v1/Managers/1/HostInterfaces/1"
+      }
+    },
+    "Oem": {
+      "Supermicro": {
+        "@odata.type": "#SmcEthernetInterfaceExtensions.v1_0_1.EthernetInterface",
+        "USBConnection": "RNDIS"
+      }
+    },
+    "LinkStatus": "LinkUp",
+    "@odata.etag": "\"9e3dbb59f3bde9729ab9bbf1135a0679\""
   }
 }

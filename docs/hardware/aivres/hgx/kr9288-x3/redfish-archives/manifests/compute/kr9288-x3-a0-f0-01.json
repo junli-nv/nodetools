@@ -58,7 +58,7 @@
         },
         {
           "capability": "macs",
-          "readings": 12,
+          "readings": 18,
           "exact_get_paths": [
             "/redfish/v1/Chassis/1/NetworkAdapters",
             "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard0",
@@ -68,8 +68,6 @@
             "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/2",
             "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/3",
             "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/4",
-            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkDeviceFunctions",
-            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkDeviceFunctions/1",
             "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard11",
             "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard11/NetworkPorts/1",
             "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard15",
@@ -89,7 +87,10 @@
             "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard38",
             "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard38/NetworkPorts/1",
             "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard42",
-            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard42/NetworkPorts/1"
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard42/NetworkPorts/1",
+            "/redfish/v1/Managers/1/EthernetInterfaces",
+            "/redfish/v1/Managers/1/EthernetInterfaces/eth0",
+            "/redfish/v1/Managers/1/EthernetInterfaces/eth1"
           ]
         }
       ],
@@ -122,7 +123,7 @@
           "nodeinventory/gpu": 8,
           "nodebootorder": 12,
           "nodenetboot": 12,
-          "nodemacs": 12,
+          "nodemacs": 18,
           "nodebios": 560,
           "nodebios/pending": 1,
           "nodevm": 5,
@@ -164,7 +165,45 @@
           "commit": "448e53315afedce3aa652db98436c039a1602946",
           "sha256": "1ba8ba7f45f56134caba3d3aa5a32e9f107c2ca671496c7cc44103b7d4398bf0"
         }
-      ]
+      ],
+      "mac_output_review": {
+        "scope": "complete OEM default fields and records",
+        "rows": 18,
+        "exact_get_paths": [
+          "/redfish/v1/Chassis/1/NetworkAdapters",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard0",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard0/NetworkPorts/1",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/1",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/2",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/3",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/4",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard11",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard11/NetworkPorts/1",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard15",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard15/NetworkPorts/1",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard15/NetworkPorts/2",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard18",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard18/NetworkPorts/1",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard22",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard22/NetworkPorts/1",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard27",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard27/NetworkPorts/1",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard32",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard32/NetworkPorts/1",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard35",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard35/NetworkPorts/1",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard35/NetworkPorts/2",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard38",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard38/NetworkPorts/1",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard42",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard42/NetworkPorts/1",
+          "/redfish/v1/Managers/1/EthernetInterfaces",
+          "/redfish/v1/Managers/1/EthernetInterfaces/eth0",
+          "/redfish/v1/Managers/1/EthernetInterfaces/eth1"
+        ],
+        "verification": "matching raw responses compared field by field with legacy mappings"
+      }
     },
     {
       "file": "aivres-kaytus-hgx-b300-kr9288-x3-bmc-2.03.ee.redfish.json.gz",
@@ -177,7 +216,7 @@
         "transport_errors": 0,
         "stop_reason": "capability-scoped live retest; not a whole-device export"
       },
-      "resource_count": 55,
+      "resource_count": 58,
       "verified_replays": [
         {
           "capability": "fan",
@@ -216,7 +255,7 @@
         },
         {
           "capability": "macs",
-          "readings": 12,
+          "readings": 18,
           "exact_get_paths": [
             "/redfish/v1/Chassis/1/NetworkAdapters",
             "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard0",
@@ -226,8 +265,6 @@
             "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/2",
             "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/3",
             "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/4",
-            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkDeviceFunctions",
-            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkDeviceFunctions/1",
             "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard11",
             "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard11/NetworkPorts/1",
             "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard15",
@@ -247,7 +284,10 @@
             "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard38",
             "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard38/NetworkPorts/1",
             "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard42",
-            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard42/NetworkPorts/1"
+            "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard42/NetworkPorts/1",
+            "/redfish/v1/Managers/1/EthernetInterfaces",
+            "/redfish/v1/Managers/1/EthernetInterfaces/eth0",
+            "/redfish/v1/Managers/1/EthernetInterfaces/eth1"
           ]
         }
       ],
@@ -268,7 +308,7 @@
           "nodeinventory/gpu": 8,
           "nodebootorder": 13,
           "nodenetboot": 12,
-          "nodemacs": 12,
+          "nodemacs": 18,
           "nodebios": 560,
           "nodebios/pending": 1,
           "nodevm": 3,
@@ -298,7 +338,45 @@
         "5953",
         "6360",
         "6548"
-      ]
+      ],
+      "mac_output_review": {
+        "scope": "complete OEM default fields and records",
+        "rows": 18,
+        "exact_get_paths": [
+          "/redfish/v1/Chassis/1/NetworkAdapters",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard0",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard0/NetworkPorts/1",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/1",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/2",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/3",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard7/NetworkPorts/4",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard11",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard11/NetworkPorts/1",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard15",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard15/NetworkPorts/1",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard15/NetworkPorts/2",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard18",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard18/NetworkPorts/1",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard22",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard22/NetworkPorts/1",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard27",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard27/NetworkPorts/1",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard32",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard32/NetworkPorts/1",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard35",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard35/NetworkPorts/1",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard35/NetworkPorts/2",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard38",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard38/NetworkPorts/1",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard42",
+          "/redfish/v1/Chassis/1/NetworkAdapters/outboardPCIeCard42/NetworkPorts/1",
+          "/redfish/v1/Managers/1/EthernetInterfaces",
+          "/redfish/v1/Managers/1/EthernetInterfaces/eth0",
+          "/redfish/v1/Managers/1/EthernetInterfaces/eth1"
+        ],
+        "verification": "matching raw responses compared field by field with legacy mappings"
+      }
     }
   ],
   "missing_archives": [],

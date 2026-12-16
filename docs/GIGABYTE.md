@@ -33,7 +33,7 @@ B300 的 auto/max 来源于用户提供的厂商 RD 回复；GB300 的旧风扇�
 
 逐项复核 Gigabyte 九个旧脚本，并横查八个旧 HGX 厂商目录中的 MAC 入口。
 补齐 BMC MAC 子流程、GB300 的 Manager 派生风扇读取，以及 HGX 监控的 SYS_POWER 回退。
-`nodemacs NODE bmc` 单独查询 BMC，默认主机查询保留原有范围。
+`nodemacs NODE` 默认返回主机及 BMC 接口，保留厂商字段和设备顺序。
 
 HGX 监控优先使用有效的 Redfish 整机功耗，缺失时按旧脚本读取 `sdr get SYS_POWER`，
 保留零值并要求瓦特单位。选择了 `system_id`、`manager_id` 或 `chassis_id` 时，

@@ -693,7 +693,7 @@ def test_compal_bios_status_filters_and_sorts():
     assert bios.collect(device, "status", None) == ["cp-01: NumaEnable=Enabled"]
 
 
-def test_compal_macs_reads_system_only():
+def test_compal_macs_reads_system_and_manager():
     from nodetools_runtime.oem.vendors.compal.hgx import Compal
 
     sys_eth = "/redfish/v1/Systems/Self/EthernetInterfaces"
@@ -708,6 +708,7 @@ def test_compal_macs_reads_system_only():
     device = _device(redfish=FakeRedfish(data), odm=Compal())
     assert macs(device, None, None) == [
         "cp-01: eth0\tAA:BB:CC:DD:EE:FF\tPciRoot",
+        "cp-01: b0\t11:22:33:44:55:66",
     ]
 
 

@@ -120,7 +120,9 @@ HTTP 2xx, acceptance or staging alone does not prove success or activation.
 | --- | --- | --- | --- | --- | --- |
 | | | | | | |
 
-- Format, unicast/nonzero/nonbroadcast, uniqueness, empty ports and complete pagination:
+- OEM implementation and vendor format; available model, slot and PCI/BDF:
+- Row, field and order comparison of actual NIC/ports with default CLI output; raw evidence:
+- Down, zero, null, multiple-address and pagination regressions; expected/observed ports, gaps and unverified scope:
 - Evidence separating BMC management, physical host and boot-entry MACs:
 
 ### Boot order and settings

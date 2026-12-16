@@ -370,3 +370,14 @@ Repeated commands appear in run order with unchanged concurrency and node deadli
 The successful default run used 180 ThermalMetrics and 74 SSD state requests. Each tray needed ten summary GETs plus four or six checks for null readings. Uncached runs added 90 identity requests. The default UPHY deadline covered all 1,296 ports. A prior explicit 22-second limit left unknowns on every switch. A 52-second retry read all ports.
 
 Archive r2 retains the December 14 capture date and adds four SSD responses with timestamps from the existing individual sensor sample. Each previous_capture links to the preceding file, commit and SHA256.
+
+
+### nodemacs default-output correction (2026-12-16)
+
+Reviewed the ten legacy HGX vendor directories: Aivres, AMI, BYD, Compal, Dell, DGX, Gigabyte, Lenovo, Netweb and SMC. SMC restores ID, name, description, MAC, link and speed. Aivres/KAYTUS restores every port, original fields and address format, and management interfaces. AMI, BYD, Compal, DGX, Gigabyte and Netweb restore management interfaces in the default invocation; Dell restores link and speed. Each OEM owns paths, fields and formatting, retaining device-returned order.
+
+Read-only comparison covered seven existing representative nodes: SMC SYS-822GS-NB3RT with three BMC versions and two BIOS layouts, and KAYTUS KR9288-X3 with two BMC versions. SMC returned 9 rows per node; Aivres/KAYTUS returned 18. Raw responses were compared item by item using the legacy field expressions. Six matching machine snapshots received scoped MAC-response supplements, retaining resource times and prior revision/checksum references. Offline CLI regressions verify complete output and exact requests: 11 GETs for SMC and 31 for Aivres/KAYTUS. No device writes were performed. Other HGX vendors were checked against legacy source and offline regressions, without new hardware acceptance.
+
+The two saved SMC SYS-822GS-NBRT B200 snapshots contain sensor evidence without NIC resources; MAC replay remains an evidence gap. Two Wistron temperature-only exception snapshots also lack MAC scope; use their full machine snapshot. Snapshot replay and new-model acceptance remain separate. This review does not broaden live inspection.
+
+The current Wistron GB300 snapshot has a MAC-field gap: six of seven IPv4 network boot entries carry an address; Boot000C (Intel I210-T1) stores only a name. The Wistron OEM now parses structured UEFI paths or display text, retaining each record, name and available path; an unreported address is explicit NA. Historical structured-path and current text-path responses are tested separately. The seventh address remains unconfirmed in the current snapshot; no historical address was substituted and no new live query was made.

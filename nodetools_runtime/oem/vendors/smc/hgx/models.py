@@ -95,12 +95,12 @@ class SmcRedfish(Oem):
 
     # -- boot-family overrides ------------------------------------------
     def macs(self, device, action):
-        path = "/redfish/v1/Systems/1/EthernetInterfaces"
-        lines = []
-        for data in self._iface_members(device, path):
-            row = ",".join(_jq_r(data.get(field, "")) for field in _MAC_FIELDS)
-            lines.append(self._label(device, row))
-        return lines
+        from nodetools_runtime.subjects import firmware
+        system = device.vars.get("system_id") or getattr(self, "read_system_id", "1")
+        base = firmware.link("/redfish/v1/Systems/" + system + "/EthernetInterfaces")
+        lines = [self._label(device, ",".join(_jq_r(row.get(key)) for key in _MAC_FIELDS))
+                 for _, row in firmware.collection(device, base, required=True, expand=True)]
+        return lines + self.bmc_macs(device)
 
     def bios_setup_boot_mode(self, device):
         if generation_for(device) == "b300":
@@ -286,18 +286,13 @@ class SmcRedfish(Oem):
         return netboot.plan(device, path, system, fixed, options, adapters, filters, family, action, names)
 
     def bmc_macs(self, device):
-        from nodetools_runtime.subjects import firmware, boot_nics
-        from nodetools_runtime.errors import TransportError
-        manager = device.vars.get("manager_id") or "1"
+        """Render every manager interface using this OEM's legacy fields."""
+        from nodetools_runtime.subjects import firmware
+        manager = device.vars.get("manager_id") or '1'
         base = firmware.link("/redfish/v1/Managers/" + manager + "/EthernetInterfaces")
-        lines = []
-        for path, row in firmware.collection(device, base, required=True):
-            address = row.get("MACAddress")
-            if not boot_nics.mac(address):
-                raise TransportError("invalid BMC MAC address at " + path)
-            lines.append(self._label(device, str(row.get("Id") or path.rsplit("/", 1)[-1])
-                                     + "\t" + address))
-        return lines
+        from nodetools_runtime.oem.base import _jq_r
+        return [self._label(device, ','.join(_jq_r(row.get(key)) for key in ('Id', 'Name', 'Description', 'MACAddress', 'LinkStatus', 'SpeedMbps')))
+                for _, row in firmware.collection(device, base, required=True)]
 
 
 class Smc(SmcRedfish):
@@ -316,12 +311,4 @@ class SmcB300(SmcRedfish):
     read_management_fixed = True
 
     def macs(self, device, action):
-        from nodetools_runtime.subjects import boot_nics
-
-        system = device.vars.get("system_id") or self.read_system_id
-        base = f"/redfish/v1/Systems/{system}/EthernetInterfaces"
-        lines = []
-        for _, data in boot_nics.members(device, base, required=True):
-            for mac in sorted(boot_nics.addresses(data)):
-                lines.append(self._label(device, f"{data.get('Id') or '-'}, {boot_nics.format_mac(mac)}"))
-        return lines
+        return super().macs(device, action)

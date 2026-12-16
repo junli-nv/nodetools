@@ -280,19 +280,20 @@ def test_sensor_trace(policy_device):
         dell.XE9780.diagnostic_read(d, "trace")
 
 
-@pytest.mark.parametrize("bad", ["00:00:00:00:00:00", "FF:FF:FF:FF:FF:FF", "missing"])
-def test_incomplete_ethernet(monkeypatch, bad):
+@pytest.mark.parametrize("value", ["00:00:00:00:00:00", "FF:FF:FF:FF:FF:FF", None])
+def test_inventory_preserves_reported_ethernet_address(monkeypatch, value):
     runner, host, t = replay(next(r for r in CASES if r["capability"] == "macs"), monkeypatch)
-    data = t.records[dell.MACS]["body"]
-    if bad == "missing":
-        data["Members"].pop()
-        data["Members@odata.count"] -= 1
-    else:
-        data["Members"][0]["MACAddress"] = bad
+    t.records[dell.MACS]["body"]["Members"][0]["MACAddress"] = value
+    result = runner._one(host)
+    assert result["error"] is None and len(result["lines"]) == 4
+    assert result["lines"][0].split(chr(9))[1] == ("null" if value is None else value)
+
+
+def test_incomplete_ethernet_collection_is_not_success(monkeypatch):
+    runner, host, t = replay(next(r for r in CASES if r["capability"] == "macs"), monkeypatch)
+    t.records[dell.MACS]["body"]["Members"].pop()
     result = runner._one(host)
     assert result["error"] and not result["lines"]
-    if bad == "missing":
-        assert "physical Ethernet ports" in result["error"]
 
 
 def test_dell_sel_paging():

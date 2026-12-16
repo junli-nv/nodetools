@@ -106,34 +106,21 @@ class Lenovo(AmiVirtualMedia, Oem):
 
     # -- boot-family overrides ------------------------------------------
     def macs(self, device, action):
+        from nodetools_runtime.subjects import firmware
+        chassis = device.vars.get("chassis_id") or "1"
+        base = firmware.link("/redfish/v1/Chassis/" + chassis + "/NetworkAdapters")
         lines = []
-        for adapter in self._iface_members(
-            device, "/redfish/v1/Chassis/1/NetworkAdapters"
-        ):
-            head = "{},{}".format(
-                _jq_r(adapter.get("Model", "")), _jq_r(adapter.get("Name", ""))
-            )
+        for _, adapter in firmware.collection(device, base, required=True):
+            head = [_jq_r(adapter.get("Model")), _jq_r(adapter.get("Name"))]
             for controller in adapter.get("Controllers") or []:
-                links = controller.get("Links") if isinstance(controller, dict) else None
-                for port in (links or {}).get("Ports") or []:
-                    oid = port.get("@odata.id") if isinstance(port, dict) else None
-                    if not oid:
-                        continue
-                    data = device.redfish.get(oid)
-                    if not isinstance(data, dict) or "error" in data:
-                        continue
-                    parts = [
-                        _jq_r(data.get("@odata.id", "")),
-                        _jq_r(
-                            ((data.get("Oem") or {}).get("Lenovo") or {}).get(
-                                "PermanentAddress", ""
-                            )
-                        ),
-                        _jq_r(data.get("LinkNetworkTechnology", "")),
-                        _jq_r(data.get("LinkStatus", "")),
-                        _jq_r(data.get("CurrentSpeedGbps", "")),
-                    ]
-                    lines.append(self._label(device, "{},{}".format(head, ",".join(parts))))
+                for port in (controller.get("Links") or {}).get("Ports") or []:
+                    path = firmware.link(port.get("@odata.id"))
+                    row = common.resource(device, path, required=True)
+                    permanent = ((row.get("Oem") or {}).get("Lenovo") or {}).get("PermanentAddress")
+                    values = [row.get("@odata.id", path), permanent,
+                              row.get("LinkNetworkTechnology"), row.get("LinkStatus"),
+                              row.get("CurrentSpeedGbps")]
+                    lines.append(self._label(device, ",".join(head + [_jq_r(value) for value in values])))
         return lines
 
     def bmc_account(self, device, operation, name=None, value=None):

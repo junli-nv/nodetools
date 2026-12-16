@@ -19,7 +19,7 @@
         "transport_errors": 0,
         "stop_reason": "capability-scoped live retest; not a whole-device export"
       },
-      "resource_count": 191,
+      "resource_count": 200,
       "verified_replays": [
         {
           "capability": "fan",
@@ -67,9 +67,19 @@
         },
         {
           "capability": "macs",
-          "readings": 6,
+          "readings": 9,
           "exact_get_paths": [
-            "/redfish/v1/Systems/1/EthernetInterfaces?$expand=."
+            "/redfish/v1/Systems/1/EthernetInterfaces?$expand=.",
+            "/redfish/v1/Systems/1/EthernetInterfaces/1",
+            "/redfish/v1/Systems/1/EthernetInterfaces/2",
+            "/redfish/v1/Systems/1/EthernetInterfaces/3",
+            "/redfish/v1/Systems/1/EthernetInterfaces/4",
+            "/redfish/v1/Systems/1/EthernetInterfaces/5",
+            "/redfish/v1/Systems/1/EthernetInterfaces/6",
+            "/redfish/v1/Systems/1/EthernetInterfaces/ToManager",
+            "/redfish/v1/Managers/1/EthernetInterfaces",
+            "/redfish/v1/Managers/1/EthernetInterfaces/1",
+            "/redfish/v1/Managers/1/EthernetInterfaces/ToHost"
           ]
         }
       ],
@@ -113,7 +123,7 @@
           "nodeinventory/gpu": 8,
           "nodebootorder": 14,
           "nodenetboot": 12,
-          "nodemacs": 6,
+          "nodemacs": 9,
           "nodebios": 832,
           "nodebios/pending": 855,
           "nodevm": 3,
@@ -150,7 +160,25 @@
           "sha256": "155fae30305033b1114ecb638aacffb02bd044780904913bf9bc2c3801fb563f"
         }
       ],
-      "layout": "bios-1.5"
+      "layout": "bios-1.5",
+      "mac_output_review": {
+        "scope": "complete OEM default fields and records",
+        "rows": 9,
+        "exact_get_paths": [
+          "/redfish/v1/Systems/1/EthernetInterfaces?$expand=.",
+          "/redfish/v1/Systems/1/EthernetInterfaces/1",
+          "/redfish/v1/Systems/1/EthernetInterfaces/2",
+          "/redfish/v1/Systems/1/EthernetInterfaces/3",
+          "/redfish/v1/Systems/1/EthernetInterfaces/4",
+          "/redfish/v1/Systems/1/EthernetInterfaces/5",
+          "/redfish/v1/Systems/1/EthernetInterfaces/6",
+          "/redfish/v1/Systems/1/EthernetInterfaces/ToManager",
+          "/redfish/v1/Managers/1/EthernetInterfaces",
+          "/redfish/v1/Managers/1/EthernetInterfaces/1",
+          "/redfish/v1/Managers/1/EthernetInterfaces/ToHost"
+        ],
+        "verification": "matching raw responses compared field by field with legacy mappings"
+      }
     },
     {
       "file": "supermicro-hgx-b300-sys-822gs-nb3rt-bmc-01.12.02.03-20261216.redfish.json.gz",
@@ -163,7 +191,7 @@
         "transport_errors": 0,
         "stop_reason": "capability-scoped live retest; not a whole-device export"
       },
-      "resource_count": 201,
+      "resource_count": 210,
       "verified_replays": [
         {
           "capability": "fan",
@@ -211,9 +239,19 @@
         },
         {
           "capability": "macs",
-          "readings": 6,
+          "readings": 9,
           "exact_get_paths": [
-            "/redfish/v1/Systems/1/EthernetInterfaces?$expand=."
+            "/redfish/v1/Systems/1/EthernetInterfaces?$expand=.",
+            "/redfish/v1/Systems/1/EthernetInterfaces/1",
+            "/redfish/v1/Systems/1/EthernetInterfaces/2",
+            "/redfish/v1/Systems/1/EthernetInterfaces/3",
+            "/redfish/v1/Systems/1/EthernetInterfaces/4",
+            "/redfish/v1/Systems/1/EthernetInterfaces/5",
+            "/redfish/v1/Systems/1/EthernetInterfaces/6",
+            "/redfish/v1/Systems/1/EthernetInterfaces/ToManager",
+            "/redfish/v1/Managers/1/EthernetInterfaces",
+            "/redfish/v1/Managers/1/EthernetInterfaces/1",
+            "/redfish/v1/Managers/1/EthernetInterfaces/ToHost"
           ]
         }
       ],
@@ -257,7 +295,7 @@
           "nodeinventory/gpu": 8,
           "nodebootorder": 13,
           "nodenetboot": 12,
-          "nodemacs": 6,
+          "nodemacs": 9,
           "nodebios": 1067,
           "nodebios/pending": 1047,
           "nodevm": 3,
@@ -293,7 +331,25 @@
           "commit": "448e53315afedce3aa652db98436c039a1602946",
           "sha256": "9c7fcd63d8cead1a8119eff5683ab35692cad05fe0723c74d3f1109c4eeb254d"
         }
-      ]
+      ],
+      "mac_output_review": {
+        "scope": "complete OEM default fields and records",
+        "rows": 9,
+        "exact_get_paths": [
+          "/redfish/v1/Systems/1/EthernetInterfaces?$expand=.",
+          "/redfish/v1/Systems/1/EthernetInterfaces/1",
+          "/redfish/v1/Systems/1/EthernetInterfaces/2",
+          "/redfish/v1/Systems/1/EthernetInterfaces/3",
+          "/redfish/v1/Systems/1/EthernetInterfaces/4",
+          "/redfish/v1/Systems/1/EthernetInterfaces/5",
+          "/redfish/v1/Systems/1/EthernetInterfaces/6",
+          "/redfish/v1/Systems/1/EthernetInterfaces/ToManager",
+          "/redfish/v1/Managers/1/EthernetInterfaces",
+          "/redfish/v1/Managers/1/EthernetInterfaces/1",
+          "/redfish/v1/Managers/1/EthernetInterfaces/ToHost"
+        ],
+        "verification": "matching raw responses compared field by field with legacy mappings"
+      }
     },
     {
       "file": "supermicro-hgx-b300-sys-822gs-nb3rt-bmc-01.07.04.00-bios-2.0.redfish.json.gz",
@@ -306,7 +362,7 @@
         "transport_errors": 0,
         "stop_reason": "capability-scoped live retest; not a whole-device export"
       },
-      "resource_count": 141,
+      "resource_count": 151,
       "verified_replays": [
         {
           "capability": "fan",
@@ -354,9 +410,19 @@
         },
         {
           "capability": "macs",
-          "readings": 6,
+          "readings": 9,
           "exact_get_paths": [
-            "/redfish/v1/Systems/1/EthernetInterfaces?$expand=."
+            "/redfish/v1/Systems/1/EthernetInterfaces?$expand=.",
+            "/redfish/v1/Systems/1/EthernetInterfaces/1",
+            "/redfish/v1/Systems/1/EthernetInterfaces/2",
+            "/redfish/v1/Systems/1/EthernetInterfaces/3",
+            "/redfish/v1/Systems/1/EthernetInterfaces/4",
+            "/redfish/v1/Systems/1/EthernetInterfaces/5",
+            "/redfish/v1/Systems/1/EthernetInterfaces/6",
+            "/redfish/v1/Systems/1/EthernetInterfaces/ToManager",
+            "/redfish/v1/Managers/1/EthernetInterfaces",
+            "/redfish/v1/Managers/1/EthernetInterfaces/1",
+            "/redfish/v1/Managers/1/EthernetInterfaces/ToHost"
           ]
         }
       ],
@@ -377,7 +443,7 @@
           "nodeinventory/gpu": 8,
           "nodebootorder": 13,
           "nodenetboot": 12,
-          "nodemacs": 6,
+          "nodemacs": 9,
           "nodebios": 1067,
           "nodebios/pending": 1047,
           "nodevm": 3,
@@ -407,7 +473,25 @@
         "11400",
         "16380"
       ],
-      "layout": "bios-2.0"
+      "layout": "bios-2.0",
+      "mac_output_review": {
+        "scope": "complete OEM default fields and records",
+        "rows": 9,
+        "exact_get_paths": [
+          "/redfish/v1/Systems/1/EthernetInterfaces?$expand=.",
+          "/redfish/v1/Systems/1/EthernetInterfaces/1",
+          "/redfish/v1/Systems/1/EthernetInterfaces/2",
+          "/redfish/v1/Systems/1/EthernetInterfaces/3",
+          "/redfish/v1/Systems/1/EthernetInterfaces/4",
+          "/redfish/v1/Systems/1/EthernetInterfaces/5",
+          "/redfish/v1/Systems/1/EthernetInterfaces/6",
+          "/redfish/v1/Systems/1/EthernetInterfaces/ToManager",
+          "/redfish/v1/Managers/1/EthernetInterfaces",
+          "/redfish/v1/Managers/1/EthernetInterfaces/1",
+          "/redfish/v1/Managers/1/EthernetInterfaces/ToHost"
+        ],
+        "verification": "matching raw responses compared field by field with legacy mappings"
+      }
     },
     {
       "file": "supermicro-hgx-b300-sys-822gs-nb3rt-bmc-01.12.05.00.redfish.json.gz",
@@ -420,7 +504,7 @@
         "transport_errors": 0,
         "stop_reason": "capability-scoped live retest; not a whole-device export"
       },
-      "resource_count": 143,
+      "resource_count": 153,
       "verified_replays": [
         {
           "capability": "fan",
@@ -468,9 +552,19 @@
         },
         {
           "capability": "macs",
-          "readings": 6,
+          "readings": 9,
           "exact_get_paths": [
-            "/redfish/v1/Systems/1/EthernetInterfaces?$expand=."
+            "/redfish/v1/Systems/1/EthernetInterfaces?$expand=.",
+            "/redfish/v1/Systems/1/EthernetInterfaces/1",
+            "/redfish/v1/Systems/1/EthernetInterfaces/2",
+            "/redfish/v1/Systems/1/EthernetInterfaces/3",
+            "/redfish/v1/Systems/1/EthernetInterfaces/4",
+            "/redfish/v1/Systems/1/EthernetInterfaces/5",
+            "/redfish/v1/Systems/1/EthernetInterfaces/6",
+            "/redfish/v1/Systems/1/EthernetInterfaces/ToManager",
+            "/redfish/v1/Managers/1/EthernetInterfaces",
+            "/redfish/v1/Managers/1/EthernetInterfaces/1",
+            "/redfish/v1/Managers/1/EthernetInterfaces/ToHost"
           ]
         }
       ],
@@ -491,7 +585,7 @@
           "nodeinventory/gpu": 8,
           "nodebootorder": 14,
           "nodenetboot": 12,
-          "nodemacs": 6,
+          "nodemacs": 9,
           "nodebios": 1067,
           "nodebios/pending": 1048,
           "nodevm": 3,
@@ -520,7 +614,25 @@
         "6913",
         "11600",
         "15960"
-      ]
+      ],
+      "mac_output_review": {
+        "scope": "complete OEM default fields and records",
+        "rows": 9,
+        "exact_get_paths": [
+          "/redfish/v1/Systems/1/EthernetInterfaces?$expand=.",
+          "/redfish/v1/Systems/1/EthernetInterfaces/1",
+          "/redfish/v1/Systems/1/EthernetInterfaces/2",
+          "/redfish/v1/Systems/1/EthernetInterfaces/3",
+          "/redfish/v1/Systems/1/EthernetInterfaces/4",
+          "/redfish/v1/Systems/1/EthernetInterfaces/5",
+          "/redfish/v1/Systems/1/EthernetInterfaces/6",
+          "/redfish/v1/Systems/1/EthernetInterfaces/ToManager",
+          "/redfish/v1/Managers/1/EthernetInterfaces",
+          "/redfish/v1/Managers/1/EthernetInterfaces/1",
+          "/redfish/v1/Managers/1/EthernetInterfaces/ToHost"
+        ],
+        "verification": "matching raw responses compared field by field with legacy mappings"
+      }
     }
   ],
   "missing_archives": [],

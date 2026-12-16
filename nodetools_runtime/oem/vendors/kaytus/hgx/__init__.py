@@ -40,7 +40,7 @@ class KaytusKr9288(AivresRedfish):
         return super().bios(device, action)
 
     def macs(self, device, action):
-        return [self._label(device, line) for line in self._compute_mac_rows(device, validated=True)]
+        return super().macs(device, action)
 
     def power(self, device, action):
         resets = {

@@ -181,11 +181,11 @@
     "nvidia/nvl/gb300/nvswitch_tray/read-exceptions/switch-temp.redfish.json.gz": "1c61cfc2981a8ea7b56ac1f9d9f0d720b12d44399310c4db143167bac47ff21a",
     "nvidia/nvl/gb300/nvswitch_tray/nvos/n5500-ld-25.02.4347.json": "f8c79d89836905c9bd358498a9d3d0b20a54436ef602a00fdf4a7f196a205926",
     "dell/hgx/poweredge-xe9780/redfish-archives/xe9780-1.30.60.52.redfish.json.gz": "3e76dfdfbdc080b02a8a1215d79f13e032bea5334931909c518f11b6288a7f0b",
-    "aivres/hgx/kr9288-x3/redfish-archives/aivres-kaytus-hgx-b300-kr9288-x3-bmc-2.03.ee.redfish.json.gz": "d326b7371d34970b9fcb740e511b20af14595281caca2467cce65d88f0555968",
-    "smc/hgx/sys-822gs-nb3rt/redfish-archives/supermicro-hgx-b300-sys-822gs-nb3rt-bmc-01.07.04.00-bios-2.0.redfish.json.gz": "c0cee238d18b5f3fce3276dca21bc989090d7883c3b64d63d4b86a50db486034",
-    "smc/hgx/sys-822gs-nb3rt/redfish-archives/supermicro-hgx-b300-sys-822gs-nb3rt-bmc-01.12.05.00.redfish.json.gz": "3c7e7458977b96efbd6dbc730742b0ea9eece01bb6471bc2ef119e96739d687a",
-    "aivres/hgx/kr9288-x3/redfish-archives/aivres-kaytus-hgx-b300-kr9288-x3-a0-f0-01-bmc-2.03.ef-20261216.redfish.json.gz": "ff2fe072f5c36d1b38dd50ce88bc84ad3ce1bb2a72299658f5a97da7c0c1ab17",
-    "smc/hgx/sys-822gs-nb3rt/redfish-archives/supermicro-hgx-b300-sys-822gs-nb3rt-bmc-01.07.04.00-20261216.redfish.json.gz": "aab0d82ae4d6856255f995feb9f7e5223290ae2ec4e0123162ae57b927d77782",
-    "smc/hgx/sys-822gs-nb3rt/redfish-archives/supermicro-hgx-b300-sys-822gs-nb3rt-bmc-01.12.02.03-20261216.redfish.json.gz": "fb425055e92ae29ce16aaf42581e437cc9042685d47a79609481fe26fe780c27"
+    "aivres/hgx/kr9288-x3/redfish-archives/aivres-kaytus-hgx-b300-kr9288-x3-bmc-2.03.ee.redfish.json.gz": "b14348ce7aa417a06d190c00549bf65721db7de330ee759cee31aad9050bb6a1",
+    "smc/hgx/sys-822gs-nb3rt/redfish-archives/supermicro-hgx-b300-sys-822gs-nb3rt-bmc-01.07.04.00-bios-2.0.redfish.json.gz": "c23fe6ae33450235cbf87668e41bfb7c3763fa62691ab31c9e9deffae53c50cd",
+    "smc/hgx/sys-822gs-nb3rt/redfish-archives/supermicro-hgx-b300-sys-822gs-nb3rt-bmc-01.12.05.00.redfish.json.gz": "fdd075274019217948cd8a48c01a97d88958d4541be12eb09a29558eb80384d2",
+    "aivres/hgx/kr9288-x3/redfish-archives/aivres-kaytus-hgx-b300-kr9288-x3-a0-f0-01-bmc-2.03.ef-20261216.redfish.json.gz": "42731e9538ad1dec7a8a3f643fa49af7b52cb228f5a07ca0c00f103a31733522",
+    "smc/hgx/sys-822gs-nb3rt/redfish-archives/supermicro-hgx-b300-sys-822gs-nb3rt-bmc-01.07.04.00-20261216.redfish.json.gz": "a9527a7606f640a19245137d650d5b334195fc91307a9091b871a52da9f63dad",
+    "smc/hgx/sys-822gs-nb3rt/redfish-archives/supermicro-hgx-b300-sys-822gs-nb3rt-bmc-01.12.02.03-20261216.redfish.json.gz": "3ec134e5972eeefbfcf8e5bf84904b4ea19734fc0ab6ba636d86f51f2fd334bc"
   }
 }

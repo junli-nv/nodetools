@@ -102,11 +102,13 @@ capabilities to new hard gates; they must still be accounted for.
 
 ### CAP-MAC: Physical addresses
 
-Distinguish BMC management, physical host, virtual and BootOptions sources.
-Check validity, nonzero/nonbroadcast addresses, uniqueness among physical ports,
-complete pagination and port mapping. Apply other network types' own address
-semantics; do not fabricate Ethernet MACs. Report missing ports rather than
-substituting management addresses.
+`nodemacs` enumerates NIC and port MAC addresses completely while retaining each address-to-interface association. For a new model, inspect the NIC, port and management resources actually exposed by the device. Implement paths, field interpretation and output formatting in that vendor's OEM adapter. Common code handles dispatch, transport and result delivery; formats may differ by vendor.
+
+Include at least the MAC and its NIC or port identifier. Include reported model, slot and PCI/BDF information when available; retain link state and speed as supporting information. Distinguish physical host, BMC management, virtual and boot-entry sources. Represent missing fields honestly without inventing values. Preserve other network types' address semantics.
+
+Emit NICs, ports and addresses in device-returned order and read every page. Preserve reported values and records without sorting, deduplication, Up/Down filtering or removal of ports with zero, null or placeholder addresses. A migration retains the legacy fields, records and default query scope; host and BMC information previously returned together remains available in one default invocation. PXE address eligibility belongs to boot selection, not inventory-output filtering.
+
+Acceptance compares each actual NIC and port, source resource, MAC mapping, field value and output order through the real Runner/CLI against matching raw responses or validated legacy output. Regressions cover Down ports, zero values, null fields, multiple addresses, virtual or management interfaces and pagination. Nonempty output, row counts and passing-test totals do not replace item-by-item completeness checks. Record evidence, expected and observed ports, missing resources and unverified scope. Reuse existing snapshots and collect only confirmed gaps affecting this verification.
 
 <a id="CAP-FAN"></a>
 

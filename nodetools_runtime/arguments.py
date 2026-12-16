@@ -95,7 +95,7 @@ _COMMAND_HELP = {
                Use --dry-run to see the complete proposed boot order.
   pxe          Legacy OEM action without a port selector.
 """,
-    "macs": "Read host network MAC addresses. Use bmc to read management interfaces on supported HGX OEMs.",
+    "macs": "Read complete network interface records, including management interfaces provided by the OEM.",
     "bios": """Read or change BIOS settings.
   status   Read active settings (default).
   jobs     List BIOS configuration jobs (XE9780).
@@ -605,8 +605,7 @@ def build_parser():
             if role == "compute":
                 examples.append("nodeinventory dgx01 --sensors")
         elif subject == "macs":
-            examples = [f"{name} {hosts}", "nodemacs smc-gpu02 bmc",
-                        "nodemacs 'HGX[390-394]' bmc"]
+            examples = [f"{name} {hosts}", "nodemacs 'HGX[390-394]'"]
         elif subject == "bios":
             examples = ["nodebios dell01 bf3 --dry-run", "nodebios dell01 bf3", "nodebios lenovo01 bf3-status", "nodebios lenovo01 bf3 --dry-run", "nodebios lenovo01 bf3", f"{name} {hosts} status", "nodebios HGX390 pending", "nodebios node01 bf3-status", "nodebios HGX504 base", "nodebios xe9780-01 base --dry-run",
                         "nodebios xe9780-01 apply --dry-run", "nodebios xe9780-01 apply", "nodebios xe9780-01 jobs",

@@ -35,70 +35,6 @@ def node(vendor,rf,**variables):
     return device
 
 
-@pytest.mark.parametrize("record",RECORDS,ids=lambda row:row["oem"])
-@pytest.mark.parametrize("selected",(None,"SelectedBMC"))
-def test_bmc_macs_uses_exact_legacy_or_explicit_manager(record,selected):
-    base=record["collection"] if selected is None else "/redfish/v1/Managers/SelectedBMC/EthernetInterfaces"
-    child=base+"/eth0"
-    rf=RF({base:{"Members":[{"@odata.id":child}],"Members@odata.count":1},
-           child:{"Id":"eth0","MACAddress":"02:00:00:00:00:01"}})
-    device=node(record["oem"],rf,**({"manager_id":selected} if selected else {}))
-    assert subjects.macs(device,"bmc",None)==["offline: eth0\t02:00:00:00:00:01"]
-    assert rf.requests==[base,child]
-    assert not rf.writes and not device.ipmi.mock_calls
-
-
-def test_bmc_mac_pagination_is_complete_and_invalid_rows_fail():
-    base="/redfish/v1/Managers/1/EthernetInterfaces"
-    rf=RF({
-        base:{"Members":[{"@odata.id":base+"/a"}],"Members@odata.count":2,
-              "Members@odata.nextLink":base+"?$skip=1"},
-        base+"/a":{"Id":"a","MACAddress":"02:00:00:00:00:01"},
-        base+"?$skip=1":{"Members":[{"@odata.id":base+"/b"}],"Members@odata.count":2},
-        base+"/b":{"Id":"b","MACAddress":"02:00:00:00:00:02"},
-    })
-    device=node("smc",rf)
-    assert len(subjects.macs(device,"bmc",None))==2
-    assert rf.requests==[base,base+"/a",base+"?$skip=1",base+"/b"]
-    rf.data[base+"/b"]["MACAddress"]=None
-    with pytest.raises(TransportError,match="invalid BMC MAC"):
-        subjects.macs(device,"bmc",None)
-
-
-@pytest.mark.parametrize("vendor",("dell","lenovo"))
-def test_unimplemented_bmc_mac_has_no_guessed_requests(vendor):
-    rf=RF({});device=node(vendor,rf)
-    with pytest.raises(NodetoolsError):
-        subjects.macs(device,"bmc",None)
-    assert not rf.requests and not rf.writes
-
-
-def test_kaytus_uses_aivres_bmc_reader():
-    base="/redfish/v1/Managers/1/EthernetInterfaces"
-    rf=RF({base:{"Members":[{"@odata.id":base+"/eth0"}]},
-           base+"/eth0":{"Id":"eth0","MACAddress":"02:00:00:00:00:01"}})
-    assert "02:00" in subjects.macs(node("kaytus",rf),"bmc",None)[0]
-
-
-@pytest.mark.parametrize("record",RECORDS,ids=lambda row:row["oem"])
-def test_bmc_action_through_real_cli(tmp_path,monkeypatch,capsys,record):
-    path=tmp_path/"inventory.ini"
-    path.write_text("[all:vars]\noem="+record["oem"]+"\nplatform=hgx\n"+
-                    "bmc_username=fixture\nbmc_password=fixture\n"+
-                    "ipmi_bmc_username=fixture\nipmi_bmc_password=fixture\n"+
-                    "[compute]\noffline host=192.0.2.1\n")
-    base=record["collection"]
-    rf=RF({base:{"Members":[{"@odata.id":base+"/eth0"}]},
-           base+"/eth0":{"Id":"eth0","MACAddress":"02:00:00:00:00:01"}})
-    rf.set_deadline=lambda *args:None
-    rf.close=lambda:None
-    monkeypatch.setattr(runtime,"Redfish",lambda *args,**kwargs:rf)
-    monkeypatch.setattr(runtime,"Ipmi",lambda *args,**kwargs:Mock())
-    assert cli.main(["nodemacs","offline","bmc","-i",str(path)])==0
-    assert "02:00:00:00:00:01" in capsys.readouterr().out
-    assert rf.requests==[base,base+"/eth0"]
-
-
 def test_gigabyte_gb300_fan_check_uses_host_manager_chassis():
     manager="/redfish/v1/Managers"
     base="/redfish/v1/Chassis/BMC_0/ThermalSubsystem/Fans"
@@ -158,8 +94,10 @@ def test_gigabyte_bios_boot_and_host_mac_honor_selected_system():
     device=node("gigabyte",rf,system_id="Selected")
     assert "CPU_Mode=Default" in device.odm.bios(device,None)[0]
     assert "PXE IPv4" in device.odm.bootorder(device,None)[0]
+    manager="/redfish/v1/Managers/1/EthernetInterfaces"
+    rf.data[manager]={"Members":[]}
     assert "02:00:00:00:00:01" in device.odm.macs(device,None)[0]
-    assert all(path.startswith(system) for path in rf.requests)
+    assert all(path.startswith(system) or path == manager for path in rf.requests)
     assert not any("?$select" in path for path in rf.requests)
 
 

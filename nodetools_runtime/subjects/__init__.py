@@ -14,10 +14,9 @@ def bootorder(device, action, options):
 
 
 def macs(device, action, options):
-    lines = (device.odm.bmc_macs(device) if action == "bmc"
-             else device.odm.macs(device, action))
+    lines = device.odm.macs(device, action)
     if not lines:
-        raise CapUnsupported("BMC did not expose " + ("management" if action == "bmc" else "compute tray") + " MAC addresses")
+        raise CapUnsupported("BMC did not expose network interfaces")
     return lines
 
 

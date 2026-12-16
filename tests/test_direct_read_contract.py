@@ -157,7 +157,7 @@ def test_certified_read_uses_exact_runtime_request_contract(record, monkeypatch)
         vendor = record["configuration"]["oem"]
         counts[record["id"]] = {
             "fan": 1, "temp": 1, "inlet": 1, "psu": 8 if vendor == "smc" else 1,
-            "monitor": 3 if vendor == "smc" else 1, "macs": 1 if vendor == "smc" else 30,
+            "monitor": 3 if vendor == "smc" else 1, "macs": 11 if vendor == "smc" else 31,
         }[record["capability"]]
     key = record["fixture"] if record["id"].startswith("liteon_pf1333_7rb_") else record["id"]
     assert record["request_count"] == counts[key]
@@ -166,8 +166,12 @@ def test_certified_read_uses_exact_runtime_request_contract(record, monkeypatch)
     if record["capability"] == "psu":
         assert all(r.get("input_watts") is not None for r in result["readings"])
     elif record["capability"] == "macs":
-        assert all("/Managers/" not in path for path in transport.requests)
-        assert all(re.search(r"(?:[0-9a-f]{2}:){5}[0-9a-f]{2}", row) for row in rows)
+        assert all(re.search(r"(?:[0-9a-f]{2}:){5}[0-9a-f]{2}", row, re.I) for row in rows)
+        if record["fixture"].startswith("hgx_b300_"):
+            assert "/redfish/v1/Managers/1/EthernetInterfaces" in transport.requests
+            expected_fields = 6 if record["configuration"]["oem"] == "smc" else 8
+            assert all(len(row.split(": ", 1)[1].split(",")) == expected_fields for row in rows[:-2])
+            assert len(rows) == (9 if expected_fields == 6 else 18)
     elif record["fixture"].startswith("hgx_b300_") and record["capability"] == "fan":
         assert all(row.get("unit") == "RPM" for row in rows)
     elif not record["fixture"].startswith("hgx_b300_") and record["capability"] in ("fan", "temp"):
@@ -320,12 +324,12 @@ def test_compute_macs_incomplete_collection_fails(monkeypatch):
                   and r["configuration"]["oem"] == "smc")
     runner, host, transport = prepare(record, monkeypatch)
     first = record["direct_requests"][0]
-    second = first + "&$skip=2"
+    second = first.split("?")[0] + "?$skip=2"
     transport.data[first]["Members@odata.nextLink"] = second
     result = runner._one(host)
     assert not result["lines"]
-    assert "incomplete EthernetInterfaces collection" in result["error"]
-    assert transport.requests == [first, second]
+    assert "no data at" in result["error"] or "collection" in result["error"]
+    assert transport.requests == [*record["direct_requests"][:8], second + "&$expand=.", second]
 
 
 def test_compute_macs_falls_back_to_unexpanded_ethernet_collection(monkeypatch):
@@ -340,8 +344,9 @@ def test_compute_macs_falls_back_to_unexpanded_ethernet_collection(monkeypatch):
     transport.data[member] = {"Id": "1", "MACAddress": "02:00:00:00:00:11"}
     result = runner._one(host)
     assert result["error"] is None
-    assert result["lines"] == ["fixture-01: 1, 02:00:00:00:00:11"]
-    assert transport.requests == [expanded, base, member]
+    assert result["lines"][0] == "fixture-01: 1,null,null,02:00:00:00:00:11,null,null"
+    assert len(result["lines"]) == 3
+    assert transport.requests == [expanded, base, member, *record["direct_requests"][-3:]]
 
 
 def test_kaytus_compute_macs_fails_when_advertised_port_is_unreadable(monkeypatch):
@@ -423,7 +428,10 @@ def test_wistron_default_mac_uses_scoped_boot_options_fallback(selected, monkeyp
         host.vars["system_id"] = selected
     target = expanded.replace("/system/", "/" + (selected or "system") + "/")
     plain = target.split("?", 1)[0]
-    transport.data[plain] = transport.data.pop(expanded)
+    payload = transport.data.pop(expanded)
+    if selected:
+        payload = json.loads(json.dumps(payload).replace("/Systems/system/", "/Systems/" + selected + "/"))
+    transport.data[plain] = payload
     result = runner._one(host)
     assert result["error"] is None
     assert len(result["lines"]) == 7

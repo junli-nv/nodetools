@@ -49,9 +49,13 @@ class Gigabyte(AmiVirtualMedia, Oem):
         return list((data.get("Boot") or {}).get("BootOrder") or [])
 
     def macs(self, device, action):
+        from nodetools_runtime.subjects import firmware
+        from nodetools_runtime.oem.base import _jq_r
         base = self._boot_system_path(device) + "/EthernetInterfaces"
-        return [self._label(device, row) for row in self._iface_rows(
-            device, base, ("Id", "MACAddress", "UefiDevicePath"))]
+        lines = [self._label(device, "	".join(_jq_r(row.get(key)) for key in
+                 ("Id", "MACAddress", "UefiDevicePath")))
+                 for _, row in firmware.collection(device, base, required=True)]
+        return lines + self.bmc_macs(device)
 
     def monitor_power_fallback(self, device):
         if not device.ipmi or any(device.vars.get(key) for key in
@@ -101,18 +105,13 @@ class Gigabyte(AmiVirtualMedia, Oem):
         ]
 
     def bmc_macs(self, device):
-        from nodetools_runtime.subjects import firmware, boot_nics
-        from nodetools_runtime.errors import TransportError
-        manager = device.vars.get("manager_id") or "1"
+        """Render every manager interface using this OEM's legacy fields."""
+        from nodetools_runtime.subjects import firmware
+        manager = device.vars.get("manager_id") or '1'
         base = firmware.link("/redfish/v1/Managers/" + manager + "/EthernetInterfaces")
-        lines = []
-        for path, row in firmware.collection(device, base, required=True):
-            address = row.get("MACAddress")
-            if not boot_nics.mac(address):
-                raise TransportError("invalid BMC MAC address at " + path)
-            lines.append(self._label(device, str(row.get("Id") or path.rsplit("/", 1)[-1])
-                                     + "\t" + address))
-        return lines
+        from nodetools_runtime.oem.base import _jq_r
+        return [self._label(device, '\t'.join(_jq_r(row.get(key)) for key in ('Id', 'MACAddress')))
+                for _, row in firmware.collection(device, base, required=True)]
 
     def fan_read(self, device):
         from nodetools_runtime.oem.vendors.gigabyte.fan import read

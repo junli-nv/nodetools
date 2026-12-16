@@ -537,16 +537,11 @@ can override either value, and a local file can supply its own `[DEFAULT]`.
 
 ### Host and BMC MAC addresses
 
-`nodemacs NODE` retains host interface reads. `nodemacs NODE bmc` reads management interfaces
-for AMI, BYD, Compal, DGX, Gigabyte, Netweb, SMC and Aivres HGX; KAYTUS uses the Aivres implementation.
-An explicit `manager_id` selects the controller. The new action restores the management portion
-of the legacy commands while retaining certified default host requests.
-Collection paging and MAC validation detect incomplete or failed reads.
+`nodemacs NODE` displays NIC/port MAC records in the OEM format, including BMC interfaces in the original default scope. Preserve device order without sorting, deduplication or Up/Down filtering. SMC retains ID, name, description, MAC, link and speed. Aivres/KAYTUS retains BDF, VendorId, MAC, link, speed, model, slot and network type, with management-specific fields. Each OEM owns its query and format.
 
 ```bash
 ./nodemacs smc-gpu02
-./nodemacs smc-gpu02 bmc
-./nodemacs 'HGX[390-394]' bmc
+./nodemacs 'HGX[390-394]'
 ```
 
 ### Gigabyte B300 and GB300 fans

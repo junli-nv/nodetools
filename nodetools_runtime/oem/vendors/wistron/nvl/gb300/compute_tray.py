@@ -29,6 +29,33 @@ class WistronGb300(WistronRedfish):
         for sensor_id, name in Wistron.monitor_hsc_sensors.values()
     )
 
+
+    def macs(self, device, action):
+        """Retain each IPv4 network boot record, even when its MAC is unreported."""
+        import re
+        from nodetools_runtime.subjects import boot_nics
+
+        base = netboot.system_path(device) + "/BootOptions"
+        lines = []
+        for _, option in boot_nics.members(device, base, required=True):
+            name = str(option.get("DisplayName") or "")
+            path = str(option.get("UefiDevicePath") or "")
+            if "PXEv4" not in name + path and not re.search(r"PXE.*IPv4", name + path, re.I):
+                continue
+            match = re.search(r"MAC\(([0-9a-fA-F]{12})(?:,|\))", path)
+            if match:
+                raw = match.group(1)
+                address = ":".join(raw[i:i+2] for i in range(0, 12, 2))
+            else:
+                match = re.search(r"(?<![0-9a-fA-F])(?:[0-9a-fA-F]{2}[:-]){5}[0-9a-fA-F]{2}(?![0-9a-fA-F])", name + " " + path)
+                address = match.group().replace("-", ":") if match else "NA"
+            reference = str(option.get("BootOptionReference") or option.get("Id") or "NA")
+            row = "OS {} {} {}".format(reference, address, name)
+            if path and path != name:
+                row += " uefi=" + path
+            lines.append("{}:{}".format(device.name, row))
+        return lines
+
     def eventlog(self, device, action):
         if action != "bmc":
             return super().eventlog(device, action)

@@ -1,0 +1,143 @@
+{
+  "source": "Validated legacy nodemacs.smc and nodemacs.avr field expressions applied to matching sanitized raw responses",
+  "cases": [
+    {
+      "archive": "docs/hardware/aivres/hgx/kr9288-x3/redfish-archives/aivres-kaytus-hgx-b300-kr9288-x3-a0-f0-01-bmc-2.03.ef-20261216.redfish.json.gz",
+      "identity": {
+        "bios": "04.00.07",
+        "bmc_fw": "2.03.ef(2026-05-29 19:25:53)",
+        "manufacturer": "KAYTUS",
+        "model": "KR9288-X3-A0-F0-01"
+      },
+      "lines": [
+        "snapshot: 0000/19/00/00,null,02:f0:4a:dc:b8:47,null,null,ConnectX8,CPU0_PE0,Ethernet",
+        "snapshot: 0000/2d/00/00,null,00:00:00:00:00:00,Down,null,MCX713106AS-VEAT,CPU0_PE1_H_NVLINK,Ethernet",
+        "snapshot: 0000/2d/00/00,null,00:00:00:00:00:00,Down,null,MCX713106AS-VEAT,CPU0_PE1_H_NVLINK,Ethernet",
+        "snapshot: 0000/2d/00/00,null,00:00:00:00:00:00,null,null,MCX713106AS-VEAT,CPU0_PE1_H_NVLINK,Ethernet",
+        "snapshot: 0000/2d/00/00,null,00:00:00:00:00:00,null,null,MCX713106AS-VEAT,CPU0_PE1_H_NVLINK,Ethernet",
+        "snapshot: 0000/3f/00/00,null,02:c6:09:51:8c:5d,null,null,ConnectX8,CPU0_PE2,Ethernet",
+        "snapshot: 0000/4c/00/00,null,02:1e:d5:0d:47:61,Up,null,MCX623106AN-CDAT,CPU0_PE3_F_Slot12,Ethernet",
+        "snapshot: 0000/4c/00/00,null,02:5c:1a:f3:d6:59,Up,null,MCX623106AN-CDAT,CPU0_PE3_F_Slot12,Ethernet",
+        "snapshot: 0000/62/00/00,null,02:05:76:49:d8:7e,null,null,ConnectX8,CPU0_PE4,Ethernet",
+        "snapshot: 0000/72/00/00,null,02:8a:e3:74:df:53,null,null,ConnectX8,CPU0_PE5,Ethernet",
+        "snapshot: 0000/9a/00/00,null,02:c8:9c:9e:32:d2,null,null,ConnectX8,CPU1_PE0,Ethernet",
+        "snapshot: 0000/bd/00/00,null,02:c2:4d:af:97:c3,null,null,ConnectX8,CPU1_PE2,Ethernet",
+        "snapshot: 0000/c9/00/00,null,02:11:8f:0c:a7:a3,Up,null,MCX623106AN-CDAT,CPU1_PE3_F_Slot1,Ethernet",
+        "snapshot: 0000/c9/00/00,null,02:3a:c0:bd:f4:b2,Up,null,MCX623106AN-CDAT,CPU1_PE3_F_Slot1,Ethernet",
+        "snapshot: 0000/df/00/00,null,02:e1:49:eb:2c:10,null,null,ConnectX8,CPU1_PE4,Ethernet",
+        "snapshot: 0000/ef/00/00,null,02:70:c8:c7:0f:44,null,null,ConnectX8,CPU1_PE5,Ethernet",
+        "snapshot: eth0,Manager Ethernet Interface,02:c1:1c:a1:a1:47,LinkUp,1000",
+        "snapshot: eth1,Manager Ethernet Interface,02:4a:f6:5b:9e:e3,LinkDown,0"
+      ]
+    },
+    {
+      "archive": "docs/hardware/aivres/hgx/kr9288-x3/redfish-archives/aivres-kaytus-hgx-b300-kr9288-x3-bmc-2.03.ee.redfish.json.gz",
+      "identity": {
+        "bios": "04.00.07",
+        "bmc_fw": "2.03.ee(2026-04-01 14:47:04)",
+        "manufacturer": "KAYTUS",
+        "model": "KR9288-X3-A0-F0-01"
+      },
+      "lines": [
+        "snapshot: 0000/19/00/00,null,02:f2:df:c3:51:f2,null,null,ConnectX8,CPU0_PE0,Ethernet",
+        "snapshot: 0000/2d/00/00,null,00:00:00:00:00:00,Down,null,MCX713106AS-VEAT,CPU0_PE1_H_NVLINK,Ethernet",
+        "snapshot: 0000/2d/00/00,null,00:00:00:00:00:00,Down,null,MCX713106AS-VEAT,CPU0_PE1_H_NVLINK,Ethernet",
+        "snapshot: 0000/2d/00/00,null,00:00:00:00:00:00,null,null,MCX713106AS-VEAT,CPU0_PE1_H_NVLINK,Ethernet",
+        "snapshot: 0000/2d/00/00,null,00:00:00:00:00:00,null,null,MCX713106AS-VEAT,CPU0_PE1_H_NVLINK,Ethernet",
+        "snapshot: 0000/3f/00/00,null,02:b0:35:20:97:80,null,null,ConnectX8,CPU0_PE2,Ethernet",
+        "snapshot: 0000/4c/00/00,null,02:d6:23:74:e9:62,Up,null,MCX623106AN-CDAT,CPU0_PE3_F_Slot12,Ethernet",
+        "snapshot: 0000/4c/00/00,null,02:15:2d:9d:ca:aa,Up,null,MCX623106AN-CDAT,CPU0_PE3_F_Slot12,Ethernet",
+        "snapshot: 0000/62/00/00,null,02:dc:64:f4:fa:ec,null,null,ConnectX8,CPU0_PE4,Ethernet",
+        "snapshot: 0000/72/00/00,null,02:7c:3a:6e:80:44,null,null,ConnectX8,CPU0_PE5,Ethernet",
+        "snapshot: 0000/9a/00/00,null,02:13:bf:c1:bd:1f,null,null,ConnectX8,CPU1_PE0,Ethernet",
+        "snapshot: 0000/bd/00/00,null,02:95:fb:c3:16:7d,null,null,ConnectX8,CPU1_PE2,Ethernet",
+        "snapshot: 0000/c9/00/00,null,02:24:bf:ea:1d:ce,Up,null,MCX623106AN-CDAT,CPU1_PE3_F_Slot1,Ethernet",
+        "snapshot: 0000/c9/00/00,null,02:53:af:e3:18:2c,Up,null,MCX623106AN-CDAT,CPU1_PE3_F_Slot1,Ethernet",
+        "snapshot: 0000/df/00/00,null,02:09:ab:89:e5:a7,null,null,ConnectX8,CPU1_PE4,Ethernet",
+        "snapshot: 0000/ef/00/00,null,02:21:5e:48:8c:a5,null,null,ConnectX8,CPU1_PE5,Ethernet",
+        "snapshot: eth0,Manager Ethernet Interface,02:b5:8b:cd:37:7e,LinkUp,1000",
+        "snapshot: eth1,Manager Ethernet Interface,02:64:12:01:3e:64,LinkDown,0"
+      ]
+    },
+    {
+      "archive": "docs/hardware/smc/hgx/sys-822gs-nb3rt/redfish-archives/supermicro-hgx-b300-sys-822gs-nb3rt-bmc-01.07.04.00-20261216.redfish.json.gz",
+      "identity": {
+        "bios": "BIOS Date: 02/05/2026 Ver 1.5",
+        "bmc_fw": "01.07.04.00",
+        "manufacturer": "Supermicro",
+        "model": "SYS-822GS-NB3RT"
+      },
+      "lines": [
+        "snapshot: 1,AOC LAN 1,( MCX623106AN-CDAT #1),02:8d:5c:95:28:af,LinkUp,100000",
+        "snapshot: 2,AOC LAN 2,( MCX623106AN-CDAT #2),02:91:e5:73:62:de,LinkUp,100000",
+        "snapshot: 3,AOC LAN 3,( MCX623106AN-CDAT #3),02:21:67:b6:ca:56,LinkUp,100000",
+        "snapshot: 4,AOC LAN 4,( MCX623106AN-CDAT #4),02:52:51:a2:1f:75,LinkUp,100000",
+        "snapshot: 5,AOC LAN 5,( AOM-GP805-IO #5),02:4c:6e:1d:94:2a,LinkDown,0",
+        "snapshot: 6,AOC LAN 6,( AOM-GP805-IO #6),02:7f:67:b3:5a:b7,LinkDown,0",
+        "snapshot: ToManager,Host Ethernet Interface,Host Network Interface,00:00:00:00:00:00,LinkUp,100",
+        "snapshot: 1,Manager Ethernet Interface,Management Network Interface,02:fb:af:08:71:2c,LinkUp,1000",
+        "snapshot: ToHost,Manager Ethernet Interface,Management Network Interface,02:6f:d7:f9:16:44,LinkUp,100"
+      ]
+    },
+    {
+      "archive": "docs/hardware/smc/hgx/sys-822gs-nb3rt/redfish-archives/supermicro-hgx-b300-sys-822gs-nb3rt-bmc-01.07.04.00-bios-2.0.redfish.json.gz",
+      "identity": {
+        "bios": "BIOS Date: 08/27/2026 Ver 2.0",
+        "bmc_fw": "01.07.04.00",
+        "manufacturer": "Supermicro",
+        "model": "SYS-822GS-NB3RT"
+      },
+      "lines": [
+        "snapshot: 1,AOC LAN 1,( MCX755106AS-HEAT #1),02:15:3e:4d:55:b1,LinkUp,100000",
+        "snapshot: 2,AOC LAN 2,( MCX755106AS-HEAT #2),02:42:f2:85:10:f0,LinkUp,100000",
+        "snapshot: 3,AOC LAN 3,( MCX755106AS-HEAT #3),02:b3:41:17:71:9e,LinkUp,100000",
+        "snapshot: 4,AOC LAN 4,( MCX755106AS-HEAT #4),02:21:7b:5a:d0:3e,LinkUp,100000",
+        "snapshot: 5,AOC LAN 5,( AOM-GP805-IO #5),02:89:e0:af:60:a0,LinkDown,0",
+        "snapshot: 6,AOC LAN 6,( AOM-GP805-IO #6),02:52:69:b2:ff:a8,LinkDown,0",
+        "snapshot: ToManager,Host Ethernet Interface,Host Network Interface,00:00:00:00:00:00,LinkUp,100",
+        "snapshot: 1,Manager Ethernet Interface,Management Network Interface,02:7c:ca:29:a1:8c,LinkUp,1000",
+        "snapshot: ToHost,Manager Ethernet Interface,Management Network Interface,02:b6:6a:bb:a2:ba,LinkUp,100"
+      ]
+    },
+    {
+      "archive": "docs/hardware/smc/hgx/sys-822gs-nb3rt/redfish-archives/supermicro-hgx-b300-sys-822gs-nb3rt-bmc-01.12.02.03-20261216.redfish.json.gz",
+      "identity": {
+        "bios": "BIOS Date: 08/27/2026 Ver 2.0",
+        "bmc_fw": "01.12.02.03",
+        "manufacturer": "Supermicro",
+        "model": "SYS-822GS-NB3RT"
+      },
+      "lines": [
+        "snapshot: 1,AOC LAN 1,( MCX755106AS-HEAT #1),02:3d:85:3e:70:cb,LinkUp,100000",
+        "snapshot: 2,AOC LAN 2,( MCX755106AS-HEAT #2),02:e2:c8:30:dd:dd,LinkUp,100000",
+        "snapshot: 3,AOC LAN 3,( MCX755106AS-HEAT #3),02:2f:1b:15:ea:66,LinkUp,100000",
+        "snapshot: 4,AOC LAN 4,( MCX755106AS-HEAT #4),02:5c:1e:96:5b:79,LinkUp,100000",
+        "snapshot: 5,AOC LAN 5,( AOM-GP805-IO #5),02:19:70:60:9a:b5,LinkDown,0",
+        "snapshot: 6,AOC LAN 6,( AOM-GP805-IO #6),02:44:88:63:ed:a1,LinkDown,0",
+        "snapshot: ToManager,Host Ethernet Interface,Host Network Interface,00:00:00:00:00:00,LinkUp,100",
+        "snapshot: 1,Manager Ethernet Interface,Management Network Interface,02:6d:ce:1f:75:ef,LinkUp,1000",
+        "snapshot: ToHost,Manager Ethernet Interface,Management Network Interface,02:e9:ab:4c:65:99,LinkUp,100"
+      ]
+    },
+    {
+      "archive": "docs/hardware/smc/hgx/sys-822gs-nb3rt/redfish-archives/supermicro-hgx-b300-sys-822gs-nb3rt-bmc-01.12.05.00.redfish.json.gz",
+      "identity": {
+        "bios": "BIOS Date: 08/27/2026 Ver 2.0",
+        "bmc_fw": "01.12.05.00",
+        "manufacturer": "Supermicro",
+        "model": "SYS-822GS-NB3RT"
+      },
+      "lines": [
+        "snapshot: 1,AOC LAN 1,( MCX755106AS-HEAT #1),02:d8:fb:dc:f8:34,LinkUp,100000",
+        "snapshot: 2,AOC LAN 2,( MCX755106AS-HEAT #2),02:ee:96:d7:18:74,LinkUp,100000",
+        "snapshot: 3,AOC LAN 3,( MCX755106AS-HEAT #3),02:70:ef:96:b7:78,LinkUp,100000",
+        "snapshot: 4,AOC LAN 4,( MCX755106AS-HEAT #4),02:f2:3a:7d:62:fd,LinkUp,100000",
+        "snapshot: 5,AOC LAN 5,( AOM-GP805-IO #5),02:e5:ab:ec:28:a5,LinkDown,0",
+        "snapshot: 6,AOC LAN 6,( AOM-GP805-IO #6),02:68:be:09:4b:e4,LinkDown,0",
+        "snapshot: ToManager,Host Ethernet Interface,Host Network Interface,00:00:00:00:00:00,LinkUp,100",
+        "snapshot: 1,Manager Ethernet Interface,Management Network Interface,02:3b:b5:5c:be:96,LinkUp,1000",
+        "snapshot: ToHost,Manager Ethernet Interface,Management Network Interface,02:a6:44:6b:34:88,LinkUp,100"
+      ]
+    }
+  ]
+}

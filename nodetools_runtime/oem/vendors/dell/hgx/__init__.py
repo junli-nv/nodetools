@@ -189,35 +189,22 @@ class Dell(Oem):
         return [self._label(device, line) for line in lines]
 
     def macs(self, device, action):
+        from nodetools_runtime.subjects import firmware
+        from nodetools_runtime.oem.base import _jq_r
         path = common.system_path(device, device.vars.get("system_id") or _HOST_ID)
         base = path + "/EthernetInterfaces"
-
-        def valid(rows, count):
-            return (isinstance(rows, list) and len(rows) == count and count > 0
-                    and all(isinstance(r, dict) and r.get("Id") and r.get("UefiDevicePath")
-                            and r.get("@odata.id") == base + "/" + r["Id"]
-                            and re.fullmatch(r"(?:[0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}",
-                                             r.get("MACAddress") or "")
-                            and r["MACAddress"] != "00:00:00:00:00:00"
-                            and not int(r["MACAddress"][:2], 16) & 1 for r in rows)
-                    and len({r["Id"] for r in rows}) == count
-                    and len({r["MACAddress"].lower() for r in rows}) == count)
-
         data = common.resource(device, base + "?$expand=*($levels=1)")
-        rows = data.get("Members")
-        if data.get("Members@odata.nextLink") or not valid(rows, data.get("Members@odata.count")):
-            listing = common.resource(device, base, required=True)
-            if listing.get("Members@odata.nextLink"):
-                raise TransportError("incomplete paged EthernetInterfaces")
-            ids = common.member_ids(listing)
-            if not all(p.startswith(base + "/") and "/" not in p[len(base)+1:] for p in ids):
-                raise TransportError("invalid EthernetInterface link")
-            rows = [common.resource(device, p, required=True) for p in ids]
-            if not valid(rows, listing.get("Members@odata.count")):
-                raise TransportError("incomplete or duplicate EthernetInterfaces")
-        self._validate_ports(device, path, rows)
-        return sorted(self._label(device, "\t".join(r[k] for k in
-                      ("Id", "MACAddress", "UefiDevicePath"))) for r in rows)
+        members = data.get("Members")
+        count = data.get("Members@odata.count")
+        if (isinstance(members, list) and count == len(members)
+                and not data.get("Members@odata.nextLink")
+                and all(isinstance(row, dict) and len(row) > 1 for row in members)):
+            rows = members
+        else:
+            rows = [row for _, row in firmware.collection(device, base, required=True)]
+        return [self._label(device, "\t".join(_jq_r(row.get(key)) for key in
+                      ("Id", "MACAddress", "UefiDevicePath", "LinkStatus", "SpeedMbps")))
+                for row in rows]
 
     def _validate_ports(self, device, path, rows):
         """Models with known physical layouts can check for missing ports."""

@@ -199,7 +199,7 @@ eventlog 的 BMC/HMC 带 `[BMC]`/`[HMC]` 前缀），`report.render` 检测到�
 
 - `nodeboot`：一次性覆盖，默认 IPMI；显式 Redfish 校验所选 System 和支持目标。
 - `nodebootorder`：持久顺序和启动项名称/路径，pending 与一次性覆盖分别处理。
-- `nodemacs`：查询有效主机物理端口地址，排除 BMC 管理口，完整覆盖按机型证据验收。
+- `nodemacs`：完整查询网卡与端口 MAC，保留厂商字段、默认范围和设备返回顺序；执行 [CAP-MAC](BMC-ADAPTATION-STANDARD.md#CAP-MAC)。
 - `nodebios`：查询 active/pending；set/base/opt 独立控制，校验能力/注册表、暂存并完整回读。
 - `nodenetboot`：默认只读列 PXE；prefer 整批预检、检查冲突并回读。通用 Plan 声明读取/请求/描述/比较，SMC/Aivres 在厂商目录实现计划。
 - `nodevm`：status 只读，每次 mount/insert 先完成厂商 vm_prepare，确认服务生效和槽位可用。enable/mount/eject 是写操作，响应不明时不盲目重试。
@@ -307,8 +307,7 @@ BF3 预览和日志动作同样通过适配器扩展；公共派发不解释厂�
 本次逐文件范围、保留行为和回归入口见[旧功能对照](OEM-CROSSWALK.md#hgx-current)。
 
 
-本次旧读取复核将 BMC MAC 查询放在各 OEM 的 `bmc_macs()`，通过 `nodemacs NODE bmc`
-分派，直接查询所选 Manager，保留默认主机读取及其已认证请求。显式 `--no-cache` 保留原有发现语义。Gigabyte 的 Manager→风扇机箱规则位于自己的
+各 OEM 实现默认 `nodemacs` 查询及厂商格式，内部可用 `bmc_macs()` 组织管理接口读取。一次默认调用保留旧脚本已有的主机和 BMC 记录。保留显式资源选择及 `--no-cache` 语义。Gigabyte 的 Manager→风扇机箱规则位于自己的
 `fan.py`，公共风扇层通过 `fan_read(device)` 调用。`monitor_power_fallback(device)` 在
 厂商首选 Redfish 功耗缺失后、通用发现前调用；Gigabyte 自己负责 SYS_POWER 命令、
 单位、数值校验及资源范围限制。其他厂商未声明这些接口时保持原有读取。
@@ -910,24 +909,22 @@ NVSwitch 和 Power Shelf 选至少一台代表设备，各跑一遍适用的只�
 
 #### 计算托盘 MAC 验收
 
-每种计算托盘的机型、代际及 BMC 固件组合都必须验证 `nodemacs`。核对端口标识和 MAC，
-排除 BMC 管理口及全零和广播占位地址。记录网卡配置及实测数量，区分缺失、读取失败和暂未验证。
-验收只需访问 BMC，可在安装操作系统前进行。
+每种计算托盘的机型、代际和 BMC 固件组合都必须按 [CAP-MAC](BMC-ADAPTATION-STANDARD.md#CAP-MAC) 验证 `nodemacs`。新机型先核对实际网卡和端口清单；在厂商适配器中保留 MAC、接口标识及可用的型号、槽位、BDF、链路、速率字段，各厂商格式分别维护。通过真实 CLI 与原始响应或已验证旧输出逐行、逐字段、逐顺序比较，保留默认管理接口和 Down 端口。记录证据、缺失和未验证范围。仅需访问 BMC，可在安装操作系统前执行。
 
 ```bash
 ./nodemacs 'HGX[390,654]'
 ```
 
-| B300 机型 | 已验收 BMC 固件 | 计算托盘 MAC 行数 / GET | `nodemon` GET |
+| B300 机型 | 已验收 BMC 固件 | 默认 MAC 记录行数 / GET | `nodemon` GET |
 | --- | --- | ---: | ---: |
-| Supermicro SYS-822GS-NB3RT | 01.07.04.00、01.12.02.03、01.12.05.00 | 6 / 1 | 3 |
-| Aivres/KAYTUS KR9288-X3-A0-F0-01 | 2.03.ee、2.03.ef | 12 / 30 | 1 |
+| Supermicro SYS-822GS-NB3RT | 01.07.04.00、01.12.02.03、01.12.05.00 | 9 / 11 | 3 |
+| Aivres/KAYTUS KR9288-X3-A0-F0-01 | 2.03.ee、2.03.ef | 18 / 31 | 1 |
 | Dell PowerEdge XE9780 | 1.30.60.52 | 4 / 1 | 4 |
 
 Supermicro 使用系统 EthernetInterfaces，Aivres/KAYTUS 使用机箱 NetworkAdapters 的端口及设备功能。
 每个固件组合的 GET 顺序、读数和脱敏 fixture 见 `certified-reads.json`。这三款 B300 可以用
 inventory 中的 `oem`、`platform=hgx` 和 `gpu=b300` 启用机型直读，参见 `inventory.example.ini`。
-Dell 从接口 ID 识别任意两个槽位的双口卡。其他布局交叉核对物理端口，拒绝无效或重复 MAC。SEL 必须读完所有分页。BIOS 和 PSU 写入仅提交一次，检查异步任务并回读目标值。
+Dell 从接口 ID 识别任意两个槽位的双口卡。其他布局逐项核对接口与 MAC，保留设备原值和顺序。SEL 必须读完所有分页。BIOS 和 PSU 写入仅提交一次，检查异步任务并回读目标值。
 
 BCM 实际库存覆盖 254 台已识别节点。批量风扇与 PSU 各有 253 台通过完整性检查。
 HGX169 的 6 个风扇读数都标为 Absent，HGX613 的 BMC 只报告 5 个 PSU；单独复测结果一致。

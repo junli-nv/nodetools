@@ -44,7 +44,14 @@ class Byd(AmiVirtualMedia, Oem):
         return _FAN_PROFILE
 
     def macs(self, device, action):
-        return self._system_macs(device, "Self")
+        from nodetools_runtime.subjects import firmware
+        from nodetools_runtime.oem.base import _jq_r
+        system = device.vars.get("system_id") or 'Self'
+        base = firmware.link("/redfish/v1/Systems/" + system + "/EthernetInterfaces")
+        lines = [self._label(device, "	".join(_jq_r(row.get(key)) for key in
+                 ("Id", "MACAddress", "UefiDevicePath")))
+                 for _, row in firmware.collection(device, base, required=True)]
+        return lines + self.bmc_macs(device)
 
     def bios(self, device, action):
         rows = self._bios_rows(device, self._BIOS_EXCLUDES, sort=True)
@@ -59,15 +66,10 @@ class Byd(AmiVirtualMedia, Oem):
         return self._sel_lines(device)
 
     def bmc_macs(self, device):
-        from nodetools_runtime.subjects import firmware, boot_nics
-        from nodetools_runtime.errors import TransportError
-        manager = device.vars.get("manager_id") or "Self"
+        """Render every manager interface using this OEM's legacy fields."""
+        from nodetools_runtime.subjects import firmware
+        manager = device.vars.get("manager_id") or 'Self'
         base = firmware.link("/redfish/v1/Managers/" + manager + "/EthernetInterfaces")
-        lines = []
-        for path, row in firmware.collection(device, base, required=True):
-            address = row.get("MACAddress")
-            if not boot_nics.mac(address):
-                raise TransportError("invalid BMC MAC address at " + path)
-            lines.append(self._label(device, str(row.get("Id") or path.rsplit("/", 1)[-1])
-                                     + "\t" + address))
-        return lines
+        from nodetools_runtime.oem.base import _jq_r
+        return [self._label(device, '\t'.join(_jq_r(row.get(key)) for key in ('Id', 'MACAddress')))
+                for _, row in firmware.collection(device, base, required=True)]

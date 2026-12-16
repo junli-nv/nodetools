@@ -376,6 +376,15 @@
         "gaps": {
           "nodepower": "ipmi"
         }
+      },
+      "mac_field_coverage": {
+        "records": 7,
+        "reported_addresses": 6,
+        "missing_address_records": [
+          "Boot000C / Intel I210-T1"
+        ],
+        "reason": "The saved BootOptions response contains display text instead of a structured UEFI path for this entry; no reliable address association is stored.",
+        "verification": "Offline actual CLI; current response and historical structured-path fixture checked independently."
       }
     }
   ]
