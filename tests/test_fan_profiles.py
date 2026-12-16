@@ -29,7 +29,7 @@ for action, duty in (("low", 50), ("opt", 80), ("max", 100)):
     ("netweb", NETWEB),
     ("wistron", COMMON),
 ))
-def test_bundled_sequences_match_existing_adapter_actions(adapter, expected):
+def test_oem_sequences_match_existing_adapter_actions(adapter, expected):
     module = oem.get(adapter)
     for action, rows in expected.items():
         sent = []
@@ -153,7 +153,7 @@ def test_lenovo_gb300_fan_control(fail_duty):
 def test_hgx_profiles_are_owned_by_oem_and_match_legacy(record, monkeypatch):
     def forbidden():
         pytest.fail("HGX fan control must not load a central vendor sequence")
-    monkeypatch.setattr(fan_profiles, "bundled", forbidden)
+    monkeypatch.setattr(fan_profiles, "_read_ini", lambda *args: forbidden())
     adapter = oem.get(record["oem"])
     for action, expected in record["actions"].items():
         sent = []
@@ -165,3 +165,32 @@ def test_hgx_profiles_are_owned_by_oem_and_match_legacy(record, monkeypatch):
         assert len(plan) == len(expected)
         for line, row in zip(plan, expected):
             assert line.endswith("ipmitool raw " + " ".join(f"0x{value:02x}" for value in row))
+
+
+
+@pytest.mark.parametrize("record", json.loads(
+    (Path(__file__).parent / "fixtures/nvl_fan_commands.json").read_text()
+)["records"], ids=lambda record: record["oem"])
+def test_nvl_oem_execution_and_preview_match_pre_migration_baseline(record, monkeypatch):
+    def forbidden(*args):
+        pytest.fail("built-in NVL fan control must not read a central INI")
+    monkeypatch.setattr(fan_profiles, "_read_ini", forbidden)
+    for product in record["products"]:
+        host = Host("offline", variables={"platform":"nvl", "oem":record["oem"], "gpu":product},
+                    groups=["compute"])
+        device = model.Device(host)
+        adapter = oem.for_device(device)
+        assert adapter.fan_control_profile().name == record["profile"]
+        for action, expected in record["actions"].items():
+            sent = []
+            device.ipmi = SimpleNamespace(raw=lambda *row: sent.append(list(row)))
+            assert adapter.fan_control(device, action) == "ok"
+            assert sent == expected
+            assert device.ipmi.retry_interval == record["ipmi_timeout"]
+            assert device.ipmi.retries == record["ipmi_retries"]
+            plan = runtime.Runner("fan", SimpleNamespace(
+                action=action, fan_dry_run=True))._control(device, adapter)
+            assert len(plan) == len(expected)
+            for line, row in zip(plan, expected):
+                assert line.endswith("ipmitool raw " + " ".join(f"0x{x:02x}" for x in row))
+            assert sent == expected

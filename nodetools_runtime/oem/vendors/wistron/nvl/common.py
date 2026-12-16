@@ -2,6 +2,7 @@
 
 import time
 
+from nodetools_runtime.fan_profiles import Profile
 from nodetools_runtime.errors import CapUnsupported
 from nodetools_runtime.errors import TransportError
 from nodetools_runtime.subjects import common
@@ -12,11 +13,27 @@ from nodetools_runtime.subjects.boot_nics import members
 from nodetools_runtime.oem.vendors.nvidia.nvl.tray import GbTray
 
 
+_FAN_PROFILE = Profile(
+    name='wistron-nvl', match=(),
+    actions={
+        'auto': (
+            (0x3c, 0x73, 0x00,),
+        ),
+        'max': (
+            (0x3c, 0x73, 0x01,),
+            (0x3c, 0x74, 0x64,),
+        ),
+    },
+    ipmi_timeout=8, ipmi_retries=3,
+)
+
+
 class WistronRedfish(GbTray):
     vm_write_supported = True
     name = "wistron"
     family = "nvl"
     fan_profile = "wistron-nvl"
+
     fan_chassis = ("Chassis_0",)
     fan_subsystem_chassis = fan_chassis
     fan_subsystem_count = 16
@@ -36,6 +53,9 @@ class WistronRedfish(GbTray):
     vm_protocols = ("smb",)
     vm_mount_steps = ("insert",)
     vm_extra_actions = ()
+
+    def fan_control_profile(self):
+        return _FAN_PROFILE
 
     def bios_path(self, device):
         return netboot.system_path(device) + "/Bios"

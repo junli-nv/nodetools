@@ -333,7 +333,7 @@ Complete migration against the confirmed baseline when hardware is unavailable; 
 reproduction is not a delivery prerequisite. Document conversion of obsolete interfaces, implicit resets
 and site credentials to the agreed contracts.
 
-HGX OEMs own fan parameters and steps through `fan_control_profile()` or `fan_control()`.
+HGX and NVL OEMs own fan parameters and steps through `fan_control_profile()` or `fan_control()`.
 Preview and execution use the same profile. Common code handles interfaces, transport and budgets.
 Account operations, full telemetry, BF3 previews and log actions also dispatch through adapter hooks;
 common dispatch does not interpret vendor fields. See the [per-file migration map](OEM-CROSSWALK.md#hgx-current).

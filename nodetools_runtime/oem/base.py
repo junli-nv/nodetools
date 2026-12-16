@@ -100,8 +100,6 @@ class Oem:
         raise CapUnsupported("IPMI over LAN changes unsupported for " + self.name)
 
     def fan_control_profile(self):
-        if self.fan_profile:
-            return fan_profiles.bundled()[self.fan_profile]
         return None
 
     def fan_control(self, device, action):

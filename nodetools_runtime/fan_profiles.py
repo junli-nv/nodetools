@@ -2,7 +2,6 @@
 
 from configparser import ConfigParser, Error
 from dataclasses import dataclass
-from functools import lru_cache
 from pathlib import Path
 import re
 
@@ -12,7 +11,6 @@ from .errors import CapUnsupported, NodetoolsError, TransportError
 ACTIONS = ("auto", "max", "low", "opt")
 MATCH = ("platform", "oem", "role", "model")
 IPMI_OPTIONS = ("ipmi_timeout", "ipmi_retries")
-BUILTIN = Path(__file__).with_name("fan-profiles.ini")
 BYTE = re.compile(r"(?:0[xX][0-9a-fA-F]{1,2}|[0-9]{1,3})")
 
 
@@ -47,7 +45,6 @@ def load(path, local=False):
     parser = _read_ini(path)
     if not parser.sections():
         raise NodetoolsError("{} requires profile sections".format(path))
-    inherited = _read_ini(BUILTIN).defaults() if local else {}
     profiles = {}
     seen = set()
     for section in parser.sections():
@@ -62,8 +59,8 @@ def load(path, local=False):
             raise NodetoolsError("{} [{}]: invalid or duplicate model match".format(path, section))
         seen.add(bindings)
         try:
-            ipmi_timeout = int(values.get("ipmi_timeout", inherited.get("ipmi_timeout", 8)))
-            ipmi_retries = int(values.get("ipmi_retries", inherited.get("ipmi_retries", 1)))
+            ipmi_timeout = int(values.get("ipmi_timeout", 8))
+            ipmi_retries = int(values.get("ipmi_retries", 1))
             if ipmi_timeout < 1 or ipmi_retries < 1:
                 raise ValueError
         except ValueError:
@@ -94,11 +91,6 @@ def load(path, local=False):
             raise NodetoolsError("{} [{}]: no actions".format(path, section))
         profiles[name] = Profile(name, bindings, actions, ipmi_timeout, ipmi_retries)
     return profiles
-
-
-@lru_cache(maxsize=1)
-def bundled():
-    return load(BUILTIN)
 
 
 def for_model(device, profiles):

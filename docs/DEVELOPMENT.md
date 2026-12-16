@@ -301,7 +301,7 @@ eventlog 的 BMC/HMC 带 `[BMC]`/`[HMC]` 前缀），`report.render` 检测到�
 设备不可用时，按已确认基线完成代码迁移，不将重复真机复现作为交付前提。
 与现行规范冲突的旧接口、隐式重启和现场凭据，按既定接口迁移并明确记录差异。
 
-HGX 风扇参数和步骤归各 OEM 的 `fan_control_profile()` 或 `fan_control()`。
+HGX、NVL 风扇参数和步骤归各 OEM 的 `fan_control_profile()` 或 `fan_control()`。
 预览和执行使用同一配置，公共层保留接口、传输和预算执行。新增的账号、完整遥测、
 BF3 预览和日志动作同样通过适配器扩展；公共派发不解释厂商字段。
 本次逐文件范围、保留行为和回归入口见[旧功能对照](OEM-CROSSWALK.md#hgx-current)。

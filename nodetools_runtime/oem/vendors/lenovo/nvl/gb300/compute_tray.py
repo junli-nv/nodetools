@@ -3,6 +3,7 @@
 import time
 from functools import lru_cache
 
+from nodetools_runtime.fan_profiles import Profile
 from nodetools_runtime.errors import CapUnsupported
 from nodetools_runtime.errors import TransportError
 from nodetools_runtime.subjects import boot_nics
@@ -15,8 +16,24 @@ from nodetools_runtime.oem.redfish import ReadOnlyCompute
 from nodetools_runtime.oem.vendors.ami.media import AmiVirtualMedia
 
 
+_FAN_PROFILE = Profile(
+    name='lenovo-gb300-nvl', match=(),
+    actions={
+        'auto': (
+            (0x3a, 0x05, 0x00,),
+        ),
+        'max': (
+            (0x3a, 0x05, 0x01,),
+            (0x3a, 0x03, 0xff, 0x64,),
+        ),
+    },
+    ipmi_timeout=8, ipmi_retries=1,
+)
+
+
 class LenovoNvl(ReadOnlyCompute):
     fan_profile = "lenovo-gb300-nvl"
+
     fan_actions = ("auto", "max")
     monitor_chassis = "Chassis_0"
     fan_read_chassis = (monitor_chassis,)
@@ -30,6 +47,9 @@ class LenovoNvl(ReadOnlyCompute):
     vm_protocols = ("nfs", "cifs", "smb", "https")
     vm_mount_steps = ("enable", "insert")
     vm_extra_actions = ("enable", "stop")
+
+    def fan_control_profile(self):
+        return _FAN_PROFILE
 
     def __init__(self):
         super().__init__(name="lenovo", system_id="System_0")

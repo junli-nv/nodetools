@@ -3,6 +3,7 @@
 import json
 import time
 
+from nodetools_runtime.fan_profiles import Profile
 from nodetools_runtime.errors import CapUnsupported
 from nodetools_runtime.oem.base import _body_lines
 from nodetools_runtime.subjects import common
@@ -23,15 +24,34 @@ BF3_ATTRIBUTES = {
 }
 
 
+_FAN_PROFILE = Profile(
+    name='gb200-nvl', match=(),
+    actions={
+        'auto': (
+            (0x3c, 0x73, 0x00,),
+        ),
+        'max': (
+            (0x3c, 0x73, 0x01,),
+            (0x3c, 0x74, 0x64,),
+        ),
+    },
+    ipmi_timeout=8, ipmi_retries=1,
+)
+
+
 class NvidiaNvl(AmiVirtualMedia, GbTray):
     vm_write_supported = True
     name = "gb200"
     family = "nvl"
     fan_profile = "gb200-nvl"
+
     fan_chassis = ("Chassis_0", "BMC_0")
 
     legacy_infrastructure = True
     nvswitch_system = "System_0"
+
+    def fan_control_profile(self):
+        return _FAN_PROFILE
 
     def _reset_lines(self, device, base, action):
         _, body = common.post(device, base + "/Actions/ComputerSystem.Reset",

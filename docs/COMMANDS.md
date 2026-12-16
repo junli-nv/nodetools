@@ -467,10 +467,12 @@ DGX B100/B200 固件更新保留 `nvfwupd` 路径，HGX 和主板使用各自官
 
 ### IPMI 风扇预设
 
-HGX 的内置 IPMI raw 参数、动作顺序和回读步骤保存在各自 OEM 适配器。
+HGX 和 NVL 的内置 IPMI raw 参数、动作顺序和回读步骤保存在各自 OEM 适配器。
 AMI、BYD、Compal、Gigabyte、Netweb 和 DGX 分别维护控制配置；
 SMC、Aivres、Lenovo 和 Dell 保留各自控制流程。公共层负责预览、预算和传输执行。
-`fan-profiles.ini` 保留既有 NVL 配置及本地文件的格式和默认值。
+NVL 的 NVIDIA、Wistron 和 Lenovo GB300 也由各自厂商实现维护。
+仓库不再提供集中式 `fan-profiles.ini`。显式 `--fan-profiles FILE` 仍可读取本地模型配置，
+默认 `ipmi_timeout=8`、`ipmi_retries=1`，可在文件或单个配置中覆盖。
 
 ```bash
 ./nodefan NODE max --dry-run

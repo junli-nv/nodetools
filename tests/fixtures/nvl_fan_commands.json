@@ -1,0 +1,104 @@
+{
+  "source_commit": "4d31de8cc10efe1d33be874262b98b7a86e9b9d1",
+  "source": "nodetools_runtime/fan-profiles.ini",
+  "source_sha256": "b7d1187d51ebb9cc484619dbe8316fc3463acf389714e0118c686c24e336b1a7",
+  "scope": "Preserve existing NVL fan commands, order and retry options; no new hardware claim.",
+  "records": [
+    {
+      "oem": "nvidia",
+      "products": [
+        "gb200",
+        "gb300"
+      ],
+      "profile": "gb200-nvl",
+      "implementation": "nodetools_runtime/oem/vendors/nvidia/nvl/common.py",
+      "actions": {
+        "auto": [
+          [
+            60,
+            115,
+            0
+          ]
+        ],
+        "max": [
+          [
+            60,
+            115,
+            1
+          ],
+          [
+            60,
+            116,
+            100
+          ]
+        ]
+      },
+      "ipmi_timeout": 8,
+      "ipmi_retries": 1
+    },
+    {
+      "oem": "lenovo",
+      "products": [
+        "gb300"
+      ],
+      "profile": "lenovo-gb300-nvl",
+      "implementation": "nodetools_runtime/oem/vendors/lenovo/nvl/gb300/compute_tray.py",
+      "actions": {
+        "auto": [
+          [
+            58,
+            5,
+            0
+          ]
+        ],
+        "max": [
+          [
+            58,
+            5,
+            1
+          ],
+          [
+            58,
+            3,
+            255,
+            100
+          ]
+        ]
+      },
+      "ipmi_timeout": 8,
+      "ipmi_retries": 1
+    },
+    {
+      "oem": "wistron",
+      "products": [
+        "gb200",
+        "gb300"
+      ],
+      "profile": "wistron-nvl",
+      "implementation": "nodetools_runtime/oem/vendors/wistron/nvl/common.py",
+      "actions": {
+        "auto": [
+          [
+            60,
+            115,
+            0
+          ]
+        ],
+        "max": [
+          [
+            60,
+            115,
+            1
+          ],
+          [
+            60,
+            116,
+            100
+          ]
+        ]
+      },
+      "ipmi_timeout": 8,
+      "ipmi_retries": 3
+    }
+  ]
+}

@@ -55,7 +55,7 @@ include = ["nodetools_runtime*"]
 namespaces = false
 
 [tool.setuptools.package-data]
-nodetools_runtime = ["fan-profiles.ini", "support-evidence.json"]
+nodetools_runtime = ["support-evidence.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

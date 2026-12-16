@@ -25,7 +25,9 @@
 
 公共层新增的是适配器接口、命令派发和协议原语。HGX raw 序列、BF3 属性、账号步骤、
 Compal Web 协议及 DGX 更新器参数均归各 OEM。AMI 任务扩展字段也移入 AMI 实现。
-既有 NVL 风扇 INI 配置保持原有内容，本次不迁移 `gb200/`。
+HGX 迁移后，NVL 内置风扇配置也已移入 NVIDIA、Wistron 和 Lenovo 各自实现，
+集中式 `fan-profiles.ini` 已删除；原控制参数、顺序、重试和 Lenovo 恢复流程保持一致。
+NVL 参数对照见 `tests/fixtures/nvl_fan_commands.json`，本表 HGX 文件统计不包含 `gb200/`。
 
 ### 明确保留的接口差异
 

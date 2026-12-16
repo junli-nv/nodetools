@@ -510,11 +510,14 @@ Verify installed versions and arrange activation separately.
 
 ### IPMI fan presets
 
-HGX OEM adapters own raw parameters, command order and readback steps.
+HGX and NVL OEM adapters own raw parameters, command order and readback steps.
 AMI, BYD, Compal, Gigabyte, Netweb and DGX maintain separate profiles.
 SMC, Aivres, Lenovo and Dell retain their own control workflows.
 Common code handles preview, budgets and transport execution.
-`fan-profiles.ini` retains existing NVL profiles and local-file defaults.
+NVIDIA NVL, Wistron NVL and Lenovo GB300 also maintain their profiles in their own adapters.
+The repository no longer ships a central `fan-profiles.ini`. Explicit `--fan-profiles FILE`
+still loads local model profiles, with defaults `ipmi_timeout=8` and `ipmi_retries=1`.
+File defaults and individual profiles can override them.
 
 ```bash
 ./nodefan NODE max --dry-run
