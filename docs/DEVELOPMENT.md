@@ -26,6 +26,10 @@
 - 直接写明支持范围、限制和处理方式。验证状态使用“已验证”“待验证”“不支持”等明确表述，并注明机型、固件、能力和证据范围。
 - 实现、离线回归、实机读取、写入生效和性能分别记录。事实、推测及待确认事项须明确区分，中英文保持一致。
 
+### README 的内容范围
+
+README 仅维护项目用途、安装与最小配置、常用查询和文档入口。命令参数与完整流程归入命令参考，实现和机型适配细节归入开发指南，支持范围归入支持目录，实测结果及历史结论归入验证记录。仅在项目用途或快速上手流程变化时更新中英文 README；其他变更更新相应专题文档。
+
 ## 1. 背景与目标
 
 早期 GB200/GB300 管理脚本按 OEM 分别维护，例如 `nodefan.*`、`nodepsu.*`、
@@ -504,6 +508,8 @@ Lenovo GB300 的 `nodefan` 是已落地的只读示例。inventory 指定 `platf
 `oem=lenovo`、`role=compute` 时，适配器通过 `inventory_fixed_caps` 声明
 `fan` 可以跳过启动探测，一次 GET 读取 `/redfish/v1/Chassis/<chassis_id>/Thermal`。
 默认机箱为 `Chassis_0`，同一次响应提供 8 路 PWM 和 16 路 RPM。
+
+Wistron GB300 计算托盘的 `nodefru` 使用 Redfish ID 区分多个系统。`nodemon` 在型号缺失时使用清单中的厂商及 GPU 信息。`nodetemp` 在确认 SSD 传感器缺席后，将对应空温度显示为 NA。相关实测范围见[验证记录](HARDWARE-VALIDATION.md#wistron-gb300-20261216)。
 
 ### 直读认证的完成条件
 

@@ -269,8 +269,11 @@ Common management queries retain their own target scope; nodefru also reads
 explicitly selected powershelf chassis, as documented in COMMANDS.
 
 Documentation entry point: [docs/README.md](docs/README.md).
-Update both READMEs, affected bilingual guides, standard/checklist/template references,
-inventory and evidence links in the implementation change. Keep methods, normative
+Update affected bilingual guides, standard/checklist/template references, inventory
+and evidence links with the implementation change. Keep both root READMEs focused
+on project purpose, installation/minimal configuration, common queries and document
+links. Update them when those introductory workflows change; maintain command
+details, adapter behavior, model coverage and validation history in their topic guides. Keep methods, normative
 requirements, current work and historical observations separate. Preserve useful
 operator instructions and historical evidence when reorganizing. Check links,
 versions and obsolete paths; document actual validation and remaining gaps.

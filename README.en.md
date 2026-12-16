@@ -1,34 +1,35 @@
 # nodetools
 
-[中文](README.md) · [Command reference](docs/COMMANDS.en.md) · [Documentation](docs/README.md)
+[中文](README.md) · [Documentation index](docs/README.md)
 
-Manage servers and NVL systems over Redfish, IPMI and SSH.
-Sensor and role-status commands use `node*` for compute, `nvsw*` for NVSwitch and `ps*` for shelves. Common management queries follow their own target scope; `nodefru` can also read shelves.
+Manage generic servers, HGX servers and NVL systems over Redfish, IPMI and SSH. Query sensors, power state, hardware inventory and event logs, and manage boot settings, BIOS, virtual media and consoles.
 
 ## Quick start
 
-Use the repository launchers with Python 3.8+ and requests 2.20+, or install with `python3 -m pip install .` in a virtual environment.
+Requires Python 3.8+. From the repository root, create a virtual environment and install:
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install .
+```
+
+### Inventory
+
+Create a local inventory on first use:
 
 ```bash
 cp -n inventory.example.ini inventory.ini
 chmod 600 inventory.ini
 ```
 
-## Inventory
+Edit `inventory.ini` using the [example](inventory.example.ini). Keep the groups you need, replace sample addresses and credentials, and configure the vendor, platform and applicable role. Reuse an existing inventory where available.
 
-Copy the groups you need from [inventory.example.ini](inventory.example.ini) into your private `inventory.ini`. Replace all sample addresses and credentials before connecting.
-
-- Set `oem` to the system vendor and `platform` to `generic`, `hgx` or `nvl`.
-- For NVL, specify `role` as `compute`, `nvswitch` or `powershelf`.
-- `gpu` is optional and recommended. It can select a registered model without changing the platform.
-- Set Redfish `bmc_username` and `bmc_password`. Compute nodes also require explicit `ipmi_bmc_username` and `ipmi_bmc_password`, even when identical.
-- NVSwitch and power shelves may omit both IPMI fields; otherwise provide the pair. NVOS/OS SSH uses separate `os_user` and `os_password`, not BMC overrides.
-
-For BCM or existing `hosts.list` and `passwd.sh` files, see [inventory import](docs/COMMANDS.en.md#inventory-import-and-selection).
+See [inventory configuration and import](docs/COMMANDS.en.md#inventory-import-and-selection) for field definitions, inventory migration, BCM and host-list imports.
 
 ## Read examples
 
-Replace `NODE` with an inventory hostname. No scan is required.
+Replace `NODE`, `SWITCH` and `SHELF` with inventory hostnames for the corresponding roles.
 
 ```bash
 ./nodelist --by-group
@@ -36,20 +37,19 @@ Replace `NODE` with an inventory hostname. No scan is required.
 ./nodefan NODE check
 ./nodepsu NODE --details
 ./nodemon NODE
-./nodebios --help
+./nodebootorder NODE
+./nvswtemp SWITCH
+./pspsu SHELF
 ```
 
-For older inventories, see [migration steps](docs/COMMANDS.en.md#migrating-an-existing-inventory).
-Use **nodebootorder NODE** to read the boot order. **nodeboot NODE** requires an explicit target (pxe, disk, bios or cdrom) and rejects an omitted action before accessing the device.
+Use commands such as `./nodebios --help` for usage. After installation, commands are also available as `nodebios` or through `nodetools nodebios`.
 
-On Wistron GB300 trays, **nodefru** distinguishes multiple systems by Redfish ID. **nodemon** falls back to the configured OEM and GPU when the model is unavailable. **nodetemp** displays NA for null SSD temperatures after confirming the sensor is absent.
+## Documentation
 
-## Verified models
-
-| Platform | Selected hardware-verified reads by model |
+| Purpose | Document |
 | --- | --- |
-| Generic | HPE ProLiant DL325 Gen10 Plus, DL380 Gen11 |
-| HGX | Dell PowerEdge XE9780, SMC SYS-822GS-NB3RT, KAYTUS KR9288-X3-A0-F0-01 |
-| NVL | SMC GB NVL, Wistron GB300 Bianca PDB |
-
-Verification applies to specific capabilities and firmware. See the [support catalog](docs/SUPPORTED_PLATFORMS.md) for details and the [GB300 record](docs/NVL-VALIDATION.en.md) for prior Lenovo, SMC and Wistron role checks.
+| Commands, options and operating procedures | [Command reference](docs/COMMANDS.en.md) |
+| Supported models, firmware and capabilities | [Support catalog](docs/SUPPORTED_PLATFORMS.md) |
+| Hardware validation results and pending checks | [Validation records](docs/HARDWARE-VALIDATION.en.md) |
+| Architecture, adaptation and development requirements | [Developer guide](docs/DEVELOPMENT.en.md) |
+| All documentation and evidence | [Documentation index](docs/README.md) |

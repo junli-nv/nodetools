@@ -31,6 +31,10 @@ Use stable product models for directory/adapter names; retain raw reported ident
 - State supported scope, limitations and required actions explicitly. Use clear validation states such as “verified”, “pending validation” and “unsupported”, with the applicable model, firmware, capability and evidence scope.
 - Record implementation, offline regression, hardware reads, write activation and performance separately. Distinguish facts, hypotheses and open questions, and keep both languages consistent.
 
+### README scope
+
+Keep the README focused on project purpose, installation and minimal configuration, common queries and documentation links. Maintain command options and complete workflows in the command reference, implementation and model adaptation details in the developer guide, support coverage in the support catalog, and hardware results and historical conclusions in validation records. Update both READMEs when the project purpose or quick-start workflow changes; update the relevant topic documents for other changes.
+
 ## 1. Background and goals
 
 Early GB200/GB300 management scripts were maintained separately by OEM,
@@ -563,6 +567,8 @@ Lenovo GB300 `nodefan` is an implemented read-only example. With `platform=nvl g
 `inventory_fixed_caps` to skip startup discovery for `fan` and sends one GET
 to `/redfish/v1/Chassis/<chassis_id>/Thermal`. The default is `Chassis_0`.
 One response supplies all eight PWM and sixteen RPM readings.
+
+On Wistron GB300 compute trays, `nodefru` uses Redfish IDs to distinguish multiple systems. When the model is unavailable, `nodemon` uses the configured OEM and GPU. `nodetemp` displays null SSD temperatures as NA after confirming that the sensor is absent. See the [validation record](HARDWARE-VALIDATION.en.md#wistron-gb300-20261216) for hardware coverage.
 
 ### Direct-read certification completion criteria
 
