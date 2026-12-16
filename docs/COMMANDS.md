@@ -497,6 +497,8 @@ NVL 的 NVIDIA、Wistron 和 Lenovo GB300 也由各自厂商实现维护。
 ./nodemacs 'HGX[390-394]'
 ```
 
+Dell XE9780 使用 `接口编号,MAC,UEFI路径,链路,速率` 五列 CSV；UEFI 路径含逗号时使用引号。SMC GB300 使用 `来源,启动项,MAC,位置标识,启动项名称,完整UEFI路径`，保留 BootOptions 返回顺序；nodebootorder 按实际启动顺序显示编号、名称和路径。BF3 的物理归属需要明确关联证据，当前待补项见机型清单。
+
 ### Gigabyte B300 与 GB300 风扇
 
 | 范围 | 库存配置 | 实现依据 |

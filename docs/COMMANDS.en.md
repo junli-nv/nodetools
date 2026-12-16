@@ -544,6 +544,8 @@ can override either value, and a local file can supply its own `[DEFAULT]`.
 ./nodemacs 'HGX[390-394]'
 ```
 
+Dell XE9780 uses five CSV fields: interface ID, MAC, UEFI path, link and speed, quoting paths that contain commas. SMC GB300 uses source, boot reference, MAC, location label, display name and full UEFI path in BootOptions order. Its nodebootorder shows reference, name and path in active boot order. Physical BF3 associations require explicit evidence; current gaps are listed in the model manifest.
+
 ### Gigabyte B300 and GB300 fans
 
 | Scope | Inventory | Source |

@@ -202,9 +202,16 @@ class Dell(Oem):
             rows = members
         else:
             rows = [row for _, row in firmware.collection(device, base, required=True)]
-        return [self._label(device, "\t".join(_jq_r(row.get(key)) for key in
-                      ("Id", "MACAddress", "UefiDevicePath", "LinkStatus", "SpeedMbps")))
-                for row in rows]
+        import csv
+        import io
+        lines = []
+        for row in rows:
+            output = io.StringIO()
+            csv.writer(output, lineterminator="").writerow(
+                _jq_r(row.get(key)) for key in
+                ("Id", "MACAddress", "UefiDevicePath", "LinkStatus", "SpeedMbps"))
+            lines.append(self._label(device, output.getvalue()))
+        return lines
 
     def _validate_ports(self, device, path, rows):
         """Models with known physical layouts can check for missing ports."""

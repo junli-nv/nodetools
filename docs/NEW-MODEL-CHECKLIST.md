@@ -24,7 +24,7 @@
 | [ARCH-01](BMC-ADAPTATION-STANDARD.md#ARCH-01) | 独立机型入口、共用厂商流程及明确能力；不从另一具体机型继承。 |
 | [ROUTE-01](BMC-ADAPTATION-STANDARD.md#ROUTE-01) | 核对读写入口一致、显式资源、缓存冲突和能力范围内回退。 |
 | [CATALOG-01](BMC-ADAPTATION-STANDARD.md#CATALOG-01) | 分别核对必须/基础应具备/增强项及其他已有能力，标出全部缺口。 |
-| [CAP-MAC](BMC-ADAPTATION-STANDARD.md#CAP-MAC) | 厂商 OEM 实现字段和格式；逐项核对实际 NIC/端口 MAC、定位字段、管理来源、顺序及分页。真实 CLI 比对原始响应或旧输出，覆盖 Down、零值和空字段，记录证据与缺项。 |
+| [CAP-MAC](BMC-ADAPTATION-STANDARD.md#CAP-MAC) | 厂商 OEM 实现字段和格式；逐项核对实际 NIC/端口 MAC、定位字段、管理来源、顺序及分页。真实 CLI 比对原始响应或旧输出，覆盖 Down、零值和空字段，记录证据与缺项。 逐端口证据及采集字段按 [MAC 快照采集与验收](DEVELOPMENT.md#mac-快照采集与验收) 检查。 |
 | [CAP-FAN](BMC-ADAPTATION-STANDARD.md#CAP-FAN) | 默认只读转速/健康/配置；授权后才做 max/auto、稳定回读及约定恢复。 核对 机型固定单位、RPM 缺失时不切换到 PWM及 `--details` 全部通道。 |
 | [CAP-PSU](BMC-ADAPTATION-STANDARD.md#CAP-PSU) | 与 fan 成对检查物理 PSU 或明确 HSC 代理；未知不当健康。 |
 | [CAP-POWER](BMC-ADAPTATION-STANDARD.md#CAP-POWER) | 默认仅查状态；开机/关机实现、自动回归及实际操作证据分开。 |

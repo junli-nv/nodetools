@@ -907,6 +907,36 @@ NVSwitch 和 Power Shelf 选至少一台代表设备，各跑一遍适用的只�
 
 [历史实机记录](HARDWARE-VALIDATION.md#hgx-只读命令实机记录).
 
+#### MAC 快照采集与验收
+
+MAC 采集的交付对象是可重复验证的“网卡—端口—MAC—物理位置”映射。先列明本机型实现所依赖的资源，复用匹配快照，沿相关链接补齐必要响应。完整性以功能所需字段和关联为准，不遍历无关 Redfish 资源。
+
+| 资料 | 必须保留的内容 | 用途 |
+| --- | --- | --- |
+| 身份与布局 | 厂商、机型、角色、BIOS/BMC 版本、所选 System/Manager/Chassis ID | 确认样本适用范围，保留原始上报身份 |
+| 主机 EthernetInterfaces | 完整集合、分页及各成员；Id、Name、Description、MACAddress、PermanentMACAddress、UEFI 路径、已提供的链路/速率和关联链接 | 保留物理口、虚拟口、未接线端口及现有字段 |
+| NetworkAdapters | 完整相关网卡成员；型号、厂商、部件号、位置，以及 Ports/NetworkPorts、NetworkDeviceFunctions、Controllers 和 PCIe 关联 | 确认实际网卡清单，识别 BF3/CX 系列及实际卡数 |
+| Ports/NetworkPorts | 集合、分页和端口详情；端口编号、全部关联地址、链路、速率及物理端口/功能关联 | 保留每个端口及地址，不以 Up/Down 决定是否采集 |
+| NetworkDeviceFunctions | 功能成员、Ethernet 当前/永久 MAC、物理端口分配和 PCIeFunction 链接 | 补齐地址来源并关联物理网卡 |
+| 相关 PCIeDevice/PCIeFunction 与位置 | 型号、槽位、ServiceLabel、已有 segment/domain、bus、device、function、BDF 和关联链接 | 将 MAC 对应到具体网卡、槽位和 PCI 位置 |
+| BootOptions 与当前启动顺序 | 每项 Id/BootOptionReference、DisplayName、Description、完整 UefiDevicePath；当前 BootOrder | 保留旧 GB200 的启动项、MAC、PCI/UEFI 路径信息；支持与 nodebootorder 交叉核对 |
+| Manager EthernetInterfaces | 完整集合、分页和成员详情；接口编号、名称、MAC/永久 MAC 及已有辅助字段 | 保留旧默认 BMC 输出，区分管理口、hostusb/hmcusb 等接口 |
+| 机型网络拓扑依据 | 实际 BF3 数量、每张卡的端口、MAC/PCI 对应和厂商或已有实测依据 | 识别南北向网卡；方向标识须有明确依据 |
+
+按实际固件选择地址字段和关联路径，保存代码使用的原始响应。集合中的链接不是成员详情；网卡型号、启动项 MAC、PCI 位置分别存在时，必须保留足以连接三者的资料。GB200/GB300 按实际设备核对 BF3，一张或两张都应覆盖，不能硬编码卡数、MAC 行数或仅保留启动项编号。
+
+新增或迁移机型时执行以下验收：
+
+1. 建立端口对照表：资源 ID → 网卡型号/卡标识 → 端口 → MAC → 槽位/PCI → 实际输出行。列明主机、BMC、虚拟接口及 BootOptions 来源；同一张卡的多个端口分别核对。
+2. 对照已验证旧脚本的实际输出表达式。旧 GB200 的 OS 记录包含启动项、MAC 和 PCI/UEFI 路径，BMC 记录包含接口编号和 MAC。迁移须逐项保留这些信息；新增厂商字段由 OEM 自行维护。
+3. 用真实 Runner/CLI 在快照上运行默认 nodemacs 和相关 nodebootorder 查询，逐行、逐字段、逐顺序核对。缺少网卡身份或定位信息时，不能仅凭“MAC 已返回”通过。BF3 端口无法对应到卡或 PCI 时，明确标为关联缺口。
+4. 验证 Down、零地址、空字段、多地址、完整分页及物理/管理/虚拟接口。原值和记录保留，MAC 查询不使用 PXE 选口的过滤或去重规则。
+5. 脱敏保留 JSON 类型、资源链接、PCI/UEFI 路径结构和跨资源关联。各处同一地址使用一致替代值，覆盖结构化字段及启动项文本中的地址。不能以 DisplayName 替换 UefiDevicePath，也不能为脱敏删除定位字段。脱敏后重新执行相同回归。
+6. 在机型清单中记录已覆盖端口、所用响应和具体缺项：缺哪条 URI、哪个字段、哪种卡/端口关联，以及影响哪个命令。区分“尚未采集”和“设备确认未提供”；预算结束、快照已保存或部分回放通过均不表示完整。
+7. 所需关联和字段核对完成后才声明 MAC 范围验收完成。存在缺项时保留可用资料和输出，明确未完成项；以后有设备时仅补相应 URI，不要求整批重测。
+
+上述清单限定在本次 MAC/启动项验证所需范围。其他 BIOS、传感器、日志或固件数据按各自任务确定采集范围。
+
 #### 计算托盘 MAC 验收
 
 每种计算托盘的机型、代际和 BMC 固件组合都必须按 [CAP-MAC](BMC-ADAPTATION-STANDARD.md#CAP-MAC) 验证 `nodemacs`。新机型先核对实际网卡和端口清单；在厂商适配器中保留 MAC、接口标识及可用的型号、槽位、BDF、链路、速率字段，各厂商格式分别维护。通过真实 CLI 与原始响应或已验证旧输出逐行、逐字段、逐顺序比较，保留默认管理接口和 Down 端口。记录证据、缺失和未验证范围。仅需访问 BMC，可在安装操作系统前执行。

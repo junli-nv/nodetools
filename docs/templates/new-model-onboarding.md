@@ -123,6 +123,8 @@
 - Down、零值、空字段、多地址及完整分页回归；预期与实际端口、缺失和未验证项：
 - BMC 管理口、主机物理口与启动项 MAC 的区分依据：
 
+- MAC 资料验收：逐端口证据表、BF3 实际卡数及每卡端口、MAC/PCI/型号关联、完整 BootOptions/UEFI 路径、默认 BMC 成员详情、脱敏后默认 CLI 与 nodebootorder 对照；具体缺项见机型清单。
+
 ### 启动顺序及设置
 
 - 当前 UEFI/Legacy、持久顺序、一次性覆盖、pending：

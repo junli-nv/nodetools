@@ -125,6 +125,8 @@ HTTP 2xx, acceptance or staging alone does not prove success or activation.
 - Down, zero, null, multiple-address and pagination regressions; expected/observed ports, gaps and unverified scope:
 - Evidence separating BMC management, physical host and boot-entry MACs:
 
+- MAC evidence acceptance: per-port evidence map, actual BF3/card-port counts, MAC/PCI/model association, full BootOptions/UEFI paths, default BMC member bodies, and post-sanitization default CLI/nodebootorder comparisons; keep specific gaps in the model manifest.
+
 ### Boot order and settings
 
 - Current UEFI/Legacy mode, persistent order, one-time override and pending state:

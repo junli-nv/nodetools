@@ -1029,6 +1029,36 @@ Mark cases without hardware as pending real-hardware validation.
 
 [Historical hardware record](HARDWARE-VALIDATION.en.md#hgx-read-only-hardware-results).
 
+#### MAC snapshot collection and acceptance
+
+The deliverable is a reproducible NIC–port–MAC–physical-location mapping. Identify the resources required by the model implementation, reuse matching snapshots and follow only relevant links. Completeness is defined by required fields and associations, not a whole-tree crawl.
+
+| Evidence | Required contents | Purpose |
+| --- | --- | --- |
+| Identity and layout | Vendor, model, role, BIOS/BMC versions and selected System/Manager/Chassis IDs | Establish sample scope while retaining reported identity |
+| Host EthernetInterfaces | Complete collections, pages and member bodies; ID, name, description, current/permanent MAC, UEFI path, reported link/speed and related links | Retain physical, virtual and disconnected interfaces |
+| NetworkAdapters | Relevant adapter members, model, manufacturer, part number, location, Ports/NetworkPorts, functions, controllers and PCIe links | Establish the actual NIC inventory and BF3/CX card count |
+| Ports/NetworkPorts | Collections, pages and member bodies; port IDs, all addresses, link/speed and port/function associations | Preserve each port regardless of Up/Down state |
+| NetworkDeviceFunctions | Function members, current/permanent Ethernet MAC, physical assignments and PCIeFunction links | Resolve address sources and physical-card associations |
+| Related PCIe devices/functions and location | Model, slot, ServiceLabel, available segment/domain, bus, device, function, BDF and links | Associate each address with its NIC, slot and PCI location |
+| BootOptions and active order | Every ID/reference, DisplayName, Description and full UefiDevicePath, plus active BootOrder | Preserve legacy GB200 boot-reference/MAC/PCI-path information and cross-check nodebootorder |
+| Manager EthernetInterfaces | Complete collections, pages and member bodies; ID, name, current/permanent MAC and reported supporting fields | Retain default legacy BMC records and distinguish management/hostusb/hmcusb interfaces |
+| Model topology evidence | Actual BF3 count, per-card ports, MAC/PCI mappings and vendor or prior hardware evidence | Identify north/south NICs with an explicit basis |
+
+Choose fields and links from actual firmware responses. A member link is not a member body. When model, MAC and PCI location are reported separately, retain the evidence connecting them. Check the actual BF3 count on GB200/GB300, including one- and two-card configurations; do not hard-code counts or retain only boot identifiers.
+
+For new models and migrations:
+
+1. Build a port map: resource ID → card model/identity → port → MAC → slot/PCI → output row. Distinguish host, manager, virtual and boot-option sources, checking every port of each card.
+2. Compare the validated legacy script's actual output expressions. Legacy GB200 OS records include boot reference, MAC and PCI/UEFI path; BMC records include interface ID and MAC. Preserve those fields. Each OEM owns additional vendor fields and formatting.
+3. Run default nodemacs and relevant nodebootorder queries through the real Runner/CLI against the snapshot. Compare every row, field and its order. Returning MACs alone does not pass when NIC identity or location is missing. Unresolved BF3-to-port/PCI relationships remain explicit association gaps.
+4. Cover Down, zero, null, multiple addresses, complete pages and physical/management/virtual interfaces. Preserve records and values without applying PXE eligibility or deduplication rules.
+5. Sanitization preserves JSON types, resource links, PCI/UEFI structure and cross-resource relationships. Use consistent address replacements in structured fields and boot text. Never replace UefiDevicePath with DisplayName or delete locating fields for sanitization. Repeat the same regressions after sanitization.
+6. Record covered ports, response evidence and specific gaps in the model manifest: URI, field, card/port association and affected command. Distinguish not collected from confirmed not exposed. Budget exhaustion, a saved file or partial replay success does not establish completeness.
+7. Declare MAC-scope acceptance only after required fields and mappings are checked. Preserve useful evidence and output when gaps remain, identifying unfinished work. When hardware returns, collect only the missing URIs instead of repeating a fleet audit.
+
+This checklist is scoped to the MAC/boot evidence needed for the task. Other BIOS, sensor, event or firmware resources follow their own task scope.
+
 #### Compute tray MAC acceptance
 
 Verify each compute model, generation and BMC firmware under [CAP-MAC](BMC-ADAPTATION-STANDARD.en.md#CAP-MAC). For a new model, inspect the actual NIC/port list first. Keep MAC, interface identity and available model, slot, BDF, link and speed fields in its OEM implementation; formats may differ by vendor. Compare actual CLI output row by row, field by field and in order against raw responses or validated legacy output, retaining default management records and Down ports. Record evidence, missing resources and unverified scope. Only BMC access is needed; verification may precede OS deployment.

@@ -117,8 +117,8 @@ def test_dell_keeps_link_fields_in_device_order():
        dict(Id="9",MACAddress="00:00:00:00:00:00",UefiDevicePath="PciRoot",LinkStatus="Down",SpeedMbps=0),
        dict(Id="2",MACAddress="02:00:00:00:00:02")]}}
     assert subjects.macs(device("dell",RF(data)),None,None)==[
-       "offline: 9\t00:00:00:00:00:00\tPciRoot\tDown\t0",
-       "offline: 2\t02:00:00:00:00:02\tnull\tnull\tnull"]
+       "offline: 9,00:00:00:00:00:00,PciRoot,Down,0",
+       "offline: 2,02:00:00:00:00:02,null,null,null"]
 
 
 def test_lenovo_retains_legacy_fields_and_port_order():
@@ -197,3 +197,49 @@ def test_aivres_retains_port_without_address_and_function_mac_fallback():
     assert subjects.macs(d,None,None)==[
         "offline: 0000/19/00/00,null,null,Down,0,CX8,Slot1,null",
         "offline: function1,null,02:00:00:00:00:09,null,null,CX8,Slot1,null"]
+
+
+def test_dell_csv_quotes_uefi_commas():
+    import csv
+    base="/redfish/v1/Systems/System.Embedded.1/EthernetInterfaces"
+    path="PciRoot(0x13)/Pci(0x2,0x0)/MAC(020000000001,0x1)"
+    data={base+"?$expand=*($levels=1)":{"Members@odata.count":1,"Members":[
+        dict(Id="NIC.Slot.1-1-1",MACAddress="02:00:00:00:00:01",
+             UefiDevicePath=path,LinkStatus="Down",SpeedMbps=0)]}}
+    row=subjects.macs(device("dell",RF(data)),None,None)[0].split(": ",1)[1]
+    assert list(csv.reader([row]))==[["NIC.Slot.1-1-1","02:00:00:00:00:01",path,"Down","0"]]
+
+def smc_gb300_archive():
+    from pathlib import Path
+    return next((Path(__file__).resolve().parents[1]/"docs/hardware/smc/nvl/gb300/compute_tray/redfish-archives").glob("*.redfish.json.gz"))
+
+def test_smc_gb300_keeps_all_mac_pci_and_boot_fields(capsys):
+    import csv
+    from nodetools_runtime import redfish_snapshot
+    archive=smc_gb300_archive()
+    snapshot=redfish_snapshot.load(archive)
+    base="/redfish/v1/Systems/System_0/BootOptions?$expand=."
+    assert cli.main(["redfish","replay",str(archive),"nodemacs","--expect-rows","7","--expect-path",base])==0
+    output=capsys.readouterr()
+    rows=[next(csv.reader([line.split(": ",1)[1]])) for line in output.out.splitlines()]
+    options=[row for row in snapshot["resources"][base]["body"]["Members"] if "MAC(" in row.get("UefiDevicePath","")]
+    assert [row[1] for row in rows]==[option["Id"] for option in options]
+    assert [row[3] for row in rows]==["S0/B3/D0/F0","S2/B3/D0/F0","S5/B9/D0/F0",
+                                    "S16/B3/D0/F0","S18/B3/D0/F0","S22/B1/D0/F0","S22/B1/D0/F1"]
+    for row,option in zip(rows,options):
+        assert len(row)==6 and row[0]=="OS"
+        assert row[4:]==[option["DisplayName"],option["UefiDevicePath"]]
+        assert row[2].replace(":","").lower() in row[5].lower()
+    assert "not captured" not in output.err
+
+def test_smc_gb300_bootorder_retains_descriptions_and_pci(capsys):
+    import csv
+    from nodetools_runtime import redfish_snapshot
+    archive=smc_gb300_archive();snapshot=redfish_snapshot.load(archive)
+    assert cli.main(["redfish","replay",str(archive),"nodebootorder"])==0
+    output=capsys.readouterr()
+    rows=[next(csv.reader([line.split(": ",1)[1]])) for line in output.out.splitlines()]
+    order=snapshot["resources"]["/redfish/v1/Systems/System_0"]["body"]["Boot"]["BootOrder"]
+    assert [row[0] for row in rows]==order
+    assert all(len(row)==3 and row[1]!="null" and row[2]!="null" for row in rows)
+    assert rows[0][0]=="Boot0009" and "PciRoot(0x16)" in rows[0][2]

@@ -281,6 +281,8 @@ versions and obsolete paths; document actual validation and remaining gaps.
 
 Use stable product models for names/directories, with raw BMC identity and BIOS/BMC versions in separate metadata. Follow MODEL-01; audit all vendors rather than special-casing one example. Never broaden evidence by normalizing a directory name.
 
+For MAC work, use the developer guide section "MAC snapshot collection and acceptance" and CAP-MAC. Review the model-specific port map and unresolved response dependencies before marking the MAC scope complete.
+
 ## Capability-scoped evidence collection
 
 Follow the scoped-evidence sections in both developer guides. Check existing

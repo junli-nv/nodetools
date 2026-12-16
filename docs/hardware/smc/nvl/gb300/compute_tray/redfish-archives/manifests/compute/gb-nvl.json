@@ -142,6 +142,50 @@
           "nodebios/pending": "missing",
           "nodevm": "missing"
         }
+      },
+      "mac_scope_acceptance": {
+        "status": "incomplete",
+        "verified_scope": "Offline existing snapshot: seven OS MAC records with boot ID, segment/bus/device/function label, display name and full UEFI path; active boot order retains descriptions and paths.",
+        "mac_get_paths": [
+          "/redfish/v1/Systems/System_0/BootOptions?$expand=."
+        ],
+        "bootorder_get_paths": [
+          "/redfish/v1/Systems/System_0",
+          "/redfish/v1/Systems/System_0/BootOptions?$expand=."
+        ],
+        "reported_bf3_adapter": {
+          "id": "Riser_Slot1_BlueField_3_Card",
+          "model": "BlueField-3 DPU",
+          "part_number": "900-9D3B6-00CN-PA0"
+        },
+        "gaps": [
+          {
+            "capability": "MAC-to-physical-card association",
+            "reason": "Saved adapter identity and boot MAC/PCI paths are present, but the explicit port/function or PCI association between them is not captured.",
+            "required_resources": [
+              "/redfish/v1/Chassis/Riser_Slot1_BlueField_3_Card/NetworkAdapters/Riser_Slot1_BlueField_3_Card/Ports",
+              "/redfish/v1/Chassis/Riser_Slot1_BlueField_3_Card/PCIeDevices",
+              "/redfish/v1/Chassis/Riser_Slot1_BlueField_3_Card/PCIeSlots",
+              "/redfish/v1/Chassis/IO_Board_0/NetworkAdapters/IO_Board_0_CX8_0/Ports",
+              "/redfish/v1/Chassis/IO_Board_0/NetworkAdapters/IO_Board_0_CX8_1/Ports",
+              "/redfish/v1/Chassis/IO_Board_1/NetworkAdapters/IO_Board_1_CX8_0/Ports",
+              "/redfish/v1/Chassis/IO_Board_1/NetworkAdapters/IO_Board_1_CX8_1/Ports"
+            ],
+            "follow_links": "Collect relevant port members, functions and PCI associations until each reported MAC is mapped; use actual IDs if another configuration contains a second BF3."
+          },
+          {
+            "capability": "Legacy default BMC MAC output",
+            "reason": "Manager collection is saved; interface member bodies and matching SMC default-output implementation remain to be completed.",
+            "required_resources": [
+              "/redfish/v1/Managers/BMC_0/EthernetInterfaces/eth0",
+              "/redfish/v1/Managers/BMC_0/EthernetInterfaces/eth1",
+              "/redfish/v1/Managers/BMC_0/EthernetInterfaces/hmcusb0",
+              "/redfish/v1/Managers/BMC_0/EthernetInterfaces/hostusb0"
+            ]
+          }
+        ],
+        "next_validation": "When this hardware is available, collect only the listed scope, complete OEM associations/default management output and replay per-port fields. No fleet-wide retest or writes.",
+        "hardware_scope": "No live queries or writes in this follow-up."
       }
     }
   ]

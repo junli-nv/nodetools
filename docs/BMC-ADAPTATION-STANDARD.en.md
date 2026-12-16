@@ -110,6 +110,9 @@ Emit NICs, ports and addresses in device-returned order and read every page. Pre
 
 Acceptance compares each actual NIC and port, source resource, MAC mapping, field value and output order through the real Runner/CLI against matching raw responses or validated legacy output. Regressions cover Down ports, zero values, null fields, multiple addresses, virtual or management interfaces and pagination. Nonempty output, row counts and passing-test totals do not replace item-by-item completeness checks. Record evidence, expected and observed ports, missing resources and unverified scope. Reuse existing snapshots and collect only confirmed gaps affecting this verification.
 
+
+For each new model, use the developer guide MAC snapshot checklist for adapter/port/function bodies, PCI associations, full boot options and management members. Submit per-port evidence mapping. Unchecked BF3 count, port identity or MAC/PCI association is an explicit gap and prevents a complete MAC-scope claim.
+
 <a id="CAP-FAN"></a>
 
 ### CAP-FAN: Readings and controls

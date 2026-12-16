@@ -286,7 +286,7 @@ def test_inventory_preserves_reported_ethernet_address(monkeypatch, value):
     t.records[dell.MACS]["body"]["Members"][0]["MACAddress"] = value
     result = runner._one(host)
     assert result["error"] is None and len(result["lines"]) == 4
-    assert result["lines"][0].split(chr(9))[1] == ("null" if value is None else value)
+    assert result["lines"][0].split(",")[1] == ("null" if value is None else value)
 
 
 def test_incomplete_ethernet_collection_is_not_success(monkeypatch):
