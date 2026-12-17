@@ -40,7 +40,7 @@ For mixed Redfish/NVOS audits, `--user` and `--password-env` override only
 BMC credentials. NVOS uses the configured OS credentials; `--os-user` and
 `--os-password-env` provide separate optional overrides. Password-env options
 take environment variable names, not expanded password values. OS passwords
-are omitted from audit diagnostics. Redfish curl diagnostics omit passwords; supply credentials separately when reproducing a request. Keep endpoint, account and site details in private debug records.
+are omitted from audit diagnostics. Redfish curl commands include the BMC password on terminal stderr. Redirect stderr to omit the password from saved diagnostics. Keep endpoint, account and site details in private debug records.
 
 Switch health/monitor wrappers and both gen_* helpers also support debug.
 The credential-template generator logs only its destination and permissions,

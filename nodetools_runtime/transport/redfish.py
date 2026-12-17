@@ -100,7 +100,10 @@ class Redfish:
             argv.append("-k")
         argv.append("-s")
         if auth:
-            argv.extend(["--user", auth[0].split(":", 1)[0]])
+            login = auth[0].split(":", 1)[0]
+            if self._session.auth and sys.stderr.isatty() and auth[1] is not None:
+                login += ":" + auth[1]
+            argv.extend(["--user", login])
         argv.append("--globoff")
         if follow_redirects:
             argv.append("-L")

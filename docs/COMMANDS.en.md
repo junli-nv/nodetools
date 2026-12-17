@@ -313,7 +313,7 @@ reachable=$(./nodeping --long cp[01-18] \
 | `--reconnect-attempts` / `--reconnect-delay` | tries/interval (default 3 / 5s) |
 | `--no-cache` | skip the scan-map cache |
 | `--help-full` | Show full help for the current command, including common options hidden in concise help. |
-| `-x`, `--debug` | Backend, endpoint, username and status on stderr. Redfish and IPMI traces omit passwords. Supply credentials separately for replay. Review logs before sharing. |
+| `-x`, `--debug` | Backend, endpoint, username and status on stderr. When stderr is a terminal, copy from `curl` onward to replay Redfish requests with the BMC password. Terminal recordings and shell history may retain it. Redirected stderr and IPMI traces omit passwords. |
 
 ## Inventory
 

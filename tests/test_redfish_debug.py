@@ -1,5 +1,6 @@
 import json
 import shlex
+import sys
 import subprocess
 import pytest
 from requests import Response
@@ -8,7 +9,9 @@ from nodetools_runtime.transport.redfish import Redfish
 
 @pytest.mark.parametrize("label", ["compute-01", "nvlsw-01", "powershelf-01"])
 @pytest.mark.parametrize("method", ["GET", "POST", "PATCH"])
-def test_curl_reproduces_request(label, method, monkeypatch, capsys):
+@pytest.mark.parametrize("terminal", [False, True])
+def test_curl_reproduces_request(label, method, monkeypatch, capsys, terminal):
+    monkeypatch.setattr(sys.stderr, "isatty", lambda: terminal)
     password = "p' $(printf unsafe);$HOME&\""
     client = Redfish("example.test", "root", password)
     client.debug_label = label
@@ -32,8 +35,9 @@ def test_curl_reproduces_request(label, method, monkeypatch, capsys):
         command = lines[0].split("] ", 1)[1]
         argv = shlex.split(command)
         assert argv[:3] == ["curl", "-k", "-s"]
-        assert argv[argv.index("--user") + 1] == "root"
-        assert "unsafe)" not in captured.err.split("--globoff")[0]
+        assert argv[argv.index("--user") + 1] == ("root:" + password if terminal else "root")
+        if not terminal:
+            assert "unsafe)" not in captured.err.split("--globoff")[0]
         assert argv[-1] == client.url(path)
         assert "--globoff" in argv
         replay = subprocess.run(

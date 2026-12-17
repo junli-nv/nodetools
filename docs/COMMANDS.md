@@ -284,7 +284,7 @@ reachable=$(./nodeping --long cp[01-18] \
 | `--reconnect-attempts` / `--reconnect-delay` | 重连次数/间隔（默认 3 / 5s） |
 | `--no-cache` | 跳过扫描映射缓存 |
 | `--help-full` | 显示当前命令的完整帮助，包括简洁版隐藏的通用参数。 |
-| `-x`, `--debug` | 在 stderr 显示后端、目标、用户名和请求状态。Redfish 和 IPMI 调试命令省略密码，复现时单独提供凭据。分享前检查日志。 |
+| `-x`, `--debug` | 在 stderr 显示后端、目标、用户名和请求状态。stderr 连接终端时，Redfish curl 命令包含 BMC 登录密码，可从 `curl` 开始复制执行。终端记录和 Shell 历史可能保存密码。重定向 stderr 或使用 IPMI 时省略密码。 |
 
 ## Inventory
 
