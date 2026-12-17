@@ -110,12 +110,9 @@ def entries(device, path, page_size=None, *, require_members=False):
     collection inlines its entries. When a vendor returns references instead,
     the member is fetched so output is the same either way.
     """
-    if require_members:
-        members = _log_members(device, path)
-    else:
-        members = paged_members(device, path, page_size) if page_size else None
-        if members is None:
-            members = resource(device, path, required=True).get("Members") or []
+    members = paged_members(device, path, page_size) if page_size and not require_members else None
+    if members is None:
+        members = collection_members(path, lambda uri: resource(device, uri, required=True))
     out = []
     for member in members:
         if isinstance(member, dict) and len(member) > 1:
@@ -128,39 +125,53 @@ def entries(device, path, page_size=None, *, require_members=False):
                 raise TransportError("invalid event log member at " + path)
             out.append(resource(device, oid, required=True))
         elif oid:
-            detail = device.redfish.get(oid)
-            if isinstance(detail, dict):
-                out.append(detail)
+            out.append(resource(device, oid, required=True))
+        else:
+            out.append(member)
     return out
 
 
-def _log_members(device, path):
-    members = []
-    pages = set()
+def collection_members(path, fetch, *, first=None):
+    """Follow server cursors in order, without deduplicating data fields."""
+    base = path.partition("?")[0]
     page = path
+    pages = set()
+    identities = set()
     total = None
+    size = 0
     while page:
         if page in pages:
-            raise TransportError("repeated event log page at " + path)
+            raise TransportError("repeated collection page at " + base)
+        data = first if not pages and first is not None else fetch(page)
         pages.add(page)
-        data = resource(device, page, required=True)
-        rows = data.get("Members")
-        if not isinstance(rows, list):
-            raise TransportError("invalid event log collection at " + path)
+        if not isinstance(data, dict) or "error" in data or not isinstance(data.get("Members"), list):
+            raise TransportError("invalid collection at " + page)
         count = data.get("Members@odata.count")
-        if len(pages) == 1 and type(count) is int:
+        if count is not None:
+            if type(count) is not int or count < 0 or (total is not None and total != count):
+                raise TransportError("invalid or changed collection count at " + base)
             total = count
-        members.extend(rows)
-        page = data.get("Members@odata.nextLink")
+        rows = data["Members"]
+        for row in rows:
+            if not isinstance(row, dict) or not row:
+                raise TransportError("invalid collection member at " + page)
+            key = row.get("@odata.id")
+            if key is not None:
+                if not isinstance(key, str) or not key or key in identities:
+                    raise TransportError("invalid or repeated collection member at " + page)
+                identities.add(key)
+            size += 1
+            yield row
+        page = data.get("Members@odata.nextLink") or data.get("@odata.nextLink")
         if page:
-            if not isinstance(page, str) or not page.startswith(path + "?") or not rows:
-                raise TransportError("invalid event log page link at " + path)
-            parsed = urlsplit(page)
-            if parsed.path != path or not parsed.query or parsed.fragment:
-                raise TransportError("invalid event log page link at " + path)
-    if total is not None and total != len(members):
-        raise TransportError("incomplete event log collection at " + path)
-    return members
+            if not rows or not isinstance(page, str):
+                raise TransportError("invalid collection page link at " + base)
+            if page.startswith("?"):
+                page = base + page
+            if not page.startswith(base + "?") or "#" in page or not urlsplit(page).query:
+                raise TransportError("invalid collection page link at " + base)
+    if total is not None and size != total:
+        raise TransportError("incomplete collection at " + base)
 
 
 def log_lines(device, path, sep=" ", page_size=None, *, require_members=False):

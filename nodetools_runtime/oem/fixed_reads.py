@@ -66,22 +66,6 @@ class FixedManagementReads:
 
     def macs(self, device, action):
         system = self._system(device)
-        if getattr(self, "macs_from_boot_options", False):
-            from ..subjects import netboot, boot_nics
-            boot = system.get("Boot") or {}
-            path = self._link(boot, "BootOptions")
-            rows = {}
-            for _, item in boot_nics.members(device, path, required=True):
-                mac = netboot.address(str(item.get("DisplayName") or ""),
-                                      str(item.get("UefiDevicePath") or ""))
-                if mac:
-                    rows.setdefault(mac, "UEFI/" + str(item.get("BootOptionReference") or item.get("Id")))
-            if not rows:
-                raise CapUnsupported("BMC BootOptions did not expose Ethernet MAC addresses")
-            return self._label_lines(device, [
-                "{},{}".format(label, ":".join(mac[i:i+2] for i in range(0, 12, 2)))
-                for mac, label in rows.items()
-            ])
         link = system.get('EthernetInterfaces')
         if isinstance(link, dict) and link.get('@odata.id'):
             return super().macs(device, action)

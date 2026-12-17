@@ -1,5 +1,4 @@
 """Physical host MAC and persistent boot-order reads for HPE iLO 6."""
-import re
 
 from nodetools_runtime.errors import CapUnsupported
 from nodetools_runtime.subjects import firmware
@@ -9,18 +8,13 @@ from nodetools_runtime.oem.vendors.hpe.generic.controls import resource
 
 def macs(device):
     uri = path(device, "Systems", "system_id", "/EthernetInterfaces")
-    rows, seen, ids = [], set(), set()
+    rows = []
     for member, data in firmware.collection(device, uri, required=True):
-        ident = data.get("Id")
-        mac = data.get("PermanentMACAddress") or data.get("MACAddress")
-        raw = re.sub("[:-]", "", str(mac or "")).lower()
-        if (not re.fullmatch("[0-9a-f]{12}", raw) or raw in ("0"*12, "f"*12)
-                or int(raw[:2], 16) & 1 or raw in seen or not ident or ident in ids
-                or str(data.get("@odata.id", member)).rstrip("/") != member.rstrip("/")):
-            raise CapUnsupported("invalid or duplicate HPE host Ethernet interface/MAC")
-        seen.add(raw)
-        ids.add(ident)
-        rows.append(str(ident) + "," + ":".join(raw[i:i+2] for i in range(0,12,2)))
+        if str(data.get("@odata.id", member)).rstrip("/") != member.rstrip("/"):
+            raise CapUnsupported("mismatched HPE host Ethernet resource")
+        ident = data.get("Id") or member.rsplit("/", 1)[-1]
+        mac = data.get("PermanentMACAddress") or data.get("MACAddress") or "NA"
+        rows.append(f"{ident},{mac}")
     if not rows:
         raise CapUnsupported("HPE returned no physical host Ethernet interfaces")
     return rows

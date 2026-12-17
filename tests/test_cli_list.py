@@ -99,3 +99,28 @@ def test_ping_default_all(tmp_path, capsys, monkeypatch):
         "----------------\nvdc1-t10-gpu-cp-02,vdc1-t10-gpu-pwr-01\n----------------\n"
         "BMC unreachable" in out.out
     )
+
+
+def test_ping_reports_fast_host_before_slow_host(tmp_path, monkeypatch, capsys):
+    from threading import Event
+    import builtins
+    original = builtins.print
+    for flag in ("--long", "--json"):
+        released = Event()
+
+        def emit(*args, **kwargs):
+            original(*args, **kwargs)
+            if "gpu-cp-02" in str(args) and kwargs.get("flush"):
+                released.set()
+
+        def probe(ip, timeout):
+            if ip == "10.0.0.1":
+                assert released.wait(3), "output was held until the slow host completed"
+                return False
+            return True
+
+        monkeypatch.setattr(cli, "print", emit, raising=False)
+        monkeypatch.setattr(cli.reach, "ping", probe)
+        assert cli.main(["ping", "compute", "-i", _inv(tmp_path), "--jobs", "2", flag]) == 0
+        rows = capsys.readouterr().out.splitlines()
+        assert len(rows) == 2 and "gpu-cp-02" in rows[0] and "gpu-cp-01" in rows[1]

@@ -252,8 +252,7 @@ class LenovoNvl(ReadOnlyCompute):
         rows = []
         for iface in interfaces:
             address = iface.get("MACAddress") or iface.get("PermanentMACAddress")
-            if not address:
-                continue
+            address = address or "NA"
             ident = iface.get("Id") or iface.get("Name") or "-"
             function = read(boot_nics.linked(iface, "NetworkDeviceFunction"))
             iface_macs = boot_nics.addresses(iface)

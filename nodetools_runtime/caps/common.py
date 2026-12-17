@@ -11,7 +11,7 @@ import concurrent.futures
 import math
 import re
 
-from ..errors import NodetoolsError
+from ..errors import NodetoolsError, TransportError
 
 _NUM = re.compile(r"^[+-]?\d+(\.\d+)?")
 
@@ -240,21 +240,20 @@ def enumerate_collection(redfish, path, expand_only=False, *, retry_expanded_tim
     slow, so when expansion is unavailable they are skipped rather than walked.
     """
     sep = "&" if "?" in path else "?"
+    from ..subjects.common import collection_members
     expanded_path = path + sep + "$expand=."
     data = redfish.get(expanded_path)
     if (retry_expanded_timeout and data is None and getattr(redfish, "timeout_reason", None)
             and not getattr(redfish, "read_error", None)):
         data = redfish.get(expanded_path)
-    members = data.get("Members") if isinstance(data, dict) else None
-    if not isinstance(members, list):
+    first_path = expanded_path
+    if not isinstance(data, dict) or not isinstance(data.get("Members"), list):
+        first_path = path
         data = redfish.get(path)
-        members = data.get("Members") if isinstance(data, dict) else None
-    if not isinstance(members, list):
+    if not isinstance(data, dict) or not isinstance(data.get("Members"), list):
         return []
     details = []
-    for member in members:
-        if not isinstance(member, dict):
-            continue
+    for member in collection_members(first_path, redfish.get, first=data):
         if _inlined(member):
             details.append(member)
             continue
@@ -262,10 +261,12 @@ def enumerate_collection(redfish, path, expand_only=False, *, retry_expanded_tim
             continue
         oid = member.get("@odata.id")
         if not oid:
+            details.append(member)
             continue
         detail = redfish.get(oid)
-        if isinstance(detail, dict):
-            details.append(detail)
+        if not isinstance(detail, dict) or not detail or "error" in detail:
+            raise TransportError("missing collection member at " + oid)
+        details.append(detail)
     return details
 
 

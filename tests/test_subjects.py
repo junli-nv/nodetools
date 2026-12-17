@@ -451,7 +451,7 @@ def test_lenovo_nvl_macs_reports_vendor_model_and_link_from_linked_hardware():
     )
 
 
-def test_macs_base_uses_boot_options_for_compute_only():
+def test_macs_base_preserves_boot_and_manager_records():
     expand = "/redfish/v1/Systems/system/BootOptions?$expand=."
     bmc = "/redfish/v1/Managers/BMC_0/EthernetInterfaces"
     data = {
@@ -468,6 +468,7 @@ def test_macs_base_uses_boot_options_for_compute_only():
     lines = macs(_device(odm=oem.get("gb200"), redfish=FakeRedfish(data)), None, None)
     assert lines == [
         "cp-01:OS Boot0001 A0:88:C2:12:34:56 PciRoot(0x16)/Pci(1|0)",
+        "cp-01:BMC eth0 AA:BB:CC:DD:EE:FF",
     ]
 
 
@@ -1771,3 +1772,17 @@ def test_lenovo_host_bmc_and_virtual_media_readback(monkeypatch):
     assert "Ejected VirtualMedia slot CD1" in vm.collect(device, "eject", options)[0]
     assert "Remote Media disabled" in vm.collect(device, "stop", options)[0]
     assert state["RMediaStatus"] == "Disabled" and not collection["Members"]
+
+
+def test_lenovo_macs_keeps_empty_and_repeated_addresses_across_pages():
+    from nodetools_runtime.oem.vendors.lenovo.nvl.gb300.compute_tray import LenovoNvl
+    system = "/redfish/v1/Systems/System_0"
+    path = system + "/EthernetInterfaces"
+    mac = "02:00:00:00:00:01"
+    rf = FakeRedfish({
+        system: {"EthernetInterfaces": {"@odata.id": path}},
+        path: {"Members": [{"Id": "9", "MACAddress": mac}], "Members@odata.nextLink": path+"?p=2"},
+        path+"?p=2": {"Members": [{"Id": "2"}, {"Id": "1", "MACAddress": mac}]},
+    })
+    rows = macs(_device(redfish=rf, odm=LenovoNvl()), None, None)
+    assert [r.split("  ")[0] for r in rows] == ["cp-01: 9,"+mac, "cp-01: 2,NA", "cp-01: 1,"+mac]

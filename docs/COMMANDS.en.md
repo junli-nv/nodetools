@@ -348,6 +348,8 @@ instead of hanging the run. Both overrides work with `nodefru`, `nodetask`, `nod
 
 If a read-only text query times out without a value, stdout retains a line such as `HGX390: NA` and stderr reports the reason. Other nodes continue and the command keeps a failing exit status. CSV and JSON retain their existing representations for missing data.
 
+`nodeping --long` and `nodeping --json` print each result as the host finishes. The default summary waits for all hosts.
+
 For `nodeping`, `--timeout` is an alias for `--ping-timeout`. Switch checks and monitoring apply `--timeout` per switch per round. `redfish dump` accepts `--node-timeout` as an alias for `--seconds`. `nodeconsole --timeout` bounds SOL deactivation requests. Firmware uploads use vendor-specific timeouts.
 
 Use `redfish_timeout` for response reads and `redfish_connect_timeout` for

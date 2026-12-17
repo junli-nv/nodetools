@@ -1031,6 +1031,10 @@ Mark cases without hardware as pending real-hardware validation.
 
 #### MAC snapshot collection and acceptance
 
+Use the capture date for the new filename and add a revision for same-day updates. Include the previous filename, commit, SHA256 and full previous_capture chain in the model manifest. Update references and checksums. For each new compute snapshot, check OEM fields and record order in tests/test_nodemacs_legacy.py or document the limited scope of a targeted sample. Run these checks before committing.
+
+    python -m pytest -q tests/test_hardware_material_layout.py tests/test_nodemacs_legacy.py tests/test_collection_integrity.py
+
 The deliverable is a reproducible NIC–port–MAC–physical-location mapping. Identify the resources required by the model implementation, reuse matching snapshots and follow only relevant links. Completeness is defined by required fields and associations, not a whole-tree crawl.
 
 | Evidence | Required contents | Purpose |

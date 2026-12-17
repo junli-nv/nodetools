@@ -29,7 +29,6 @@ class SmcGb300(FixedManagementReads, SmcNvl):
     gpu_reports_module_serials = True
     gpu_inventory_systems = ("HGX_Baseboard_0",)
     probe_fixed_boot_order = False
-    macs_from_boot_options = True
     read_nic_inventory = False
     network_inventory_chassis = (
         "IO_Board_0", "IO_Board_1", "Riser_Slot1_BlueField_3_Card",

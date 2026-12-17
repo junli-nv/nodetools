@@ -144,8 +144,7 @@ class ReadOnlyCompute(RedfishDiscovery):
         lines = []
         for iface in common.entries(device, path):
             mac = iface.get("MACAddress") or iface.get("PermanentMACAddress")
-            if mac:
-                lines.append("{},{}".format(iface.get("Id") or iface.get("Name") or "-", mac))
+            lines.append("{},{}".format(iface.get("Id") or iface.get("Name") or "-", mac or "NA"))
         return self._label_lines(device, lines)
 
     def eventlog(self, device, action):

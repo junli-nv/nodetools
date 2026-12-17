@@ -62,7 +62,6 @@ class HpeDl325(HpeIlo):
     }
 
     def macs(self, device, action):
-        import re
         from nodetools_runtime.errors import CapUnsupported
         from nodetools_runtime.subjects import firmware
         ident = device.vars.get("system_id") or self.read_system_id
@@ -73,14 +72,11 @@ class HpeDl325(HpeIlo):
             if not isinstance(ports, list) or not ports:
                 raise CapUnsupported("HPE adapter reports no physical Ethernet ports")
             for port in ports:
-                mac = str(port.get("MacAddress") or "")
-                raw = re.sub(":|-", "", mac).lower()
-                if not re.fullmatch("[0-9a-f]{12}", raw) or raw in ("0"*12, "f"*12):
-                    raise CapUnsupported("HPE Ethernet port has no valid MAC address")
-                rows.append((resource.rsplit("/", 1)[-1] + "/" + str(port.get("Name") or len(rows)),
-                             ":".join(raw[i:i+2] for i in range(0, 12, 2))))
-        if not rows or len({mac for _, mac in rows}) != len(rows):
-            raise CapUnsupported("HPE physical Ethernet port list is empty or duplicated")
+                mac = port.get("MacAddress") or port.get("PermanentMACAddress") or "NA"
+                label = resource.rsplit("/", 1)[-1] + "/" + str(port.get("Name") or len(rows))
+                rows.append((label, str(mac)))
+        if not rows:
+            raise CapUnsupported("HPE physical Ethernet port list is empty")
         return self._label_lines(device, [label + "," + mac for label, mac in rows])
 
 

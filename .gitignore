@@ -1,5 +1,7 @@
 # Real inventory (contains per-site BMC addresses/credentials)
 inventory.ini
+.t1
+.env
 hosts.list
 
 # Python
@@ -26,5 +28,5 @@ hosts.bcm.list
 inventory.generated.ini
 
 # Private raw revalidation evidence; only sanitized hardware archives are published
-/logs/revalidation-20261213-smc-aivres/
+/.health-run.*
 /logs/

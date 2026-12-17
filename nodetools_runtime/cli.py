@@ -250,18 +250,19 @@ def _cmd_ping(args):
         return host, "BMC pingable" if reachable else "BMC unreachable"
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
+        if args.format == "json" or args.long:
+            pending = [pool.submit(probe, host) for host in hosts]
+            for future in concurrent.futures.as_completed(pending):
+                host, message = future.result()
+                if args.format == "json":
+                    state = "no_data" if not host.address else "ok" if message == "BMC pingable" else "unreachable"
+                    _write_json(_record("nodeping", host.name, host.role, state,
+                                        reachable=None if state == "no_data" else state == "ok"))
+                else:
+                    print("{}: {}".format(host.name, message), flush=True)
+            return 0
         results = list(pool.map(probe, hosts))
 
-    if args.format == "json":
-        for host, message in results:
-            state = "no_data" if not host.address else "ok" if message == "BMC pingable" else "unreachable"
-            _write_json(_record("nodeping", host.name, host.role, state,
-                                reachable=None if state == "no_data" else state == "ok"))
-        return 0
-    if args.long:
-        for host, message in results:
-            print("{}: {}".format(host.name, message))
-        return 0
     groups = {}
     for host, message in results:
         groups.setdefault(message, []).append(host.name)

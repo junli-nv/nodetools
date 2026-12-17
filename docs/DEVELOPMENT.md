@@ -909,6 +909,10 @@ NVSwitch 和 Power Shelf 选至少一台代表设备，各跑一遍适用的只�
 
 #### MAC 快照采集与验收
 
+补录快照使用本次采集日期命名，同日再次更新时增加修订号。将上一版文件名、提交、SHA256 和完整的 previous_capture 历史链写入机型清单，同步更新引用及校验文件。新增计算节点快照时，在 tests/test_nodemacs_legacy.py 中核对各 OEM 的默认输出字段和顺序，专项样本注明覆盖范围。提交前执行以下检查。
+
+    python -m pytest -q tests/test_hardware_material_layout.py tests/test_nodemacs_legacy.py tests/test_collection_integrity.py
+
 MAC 采集的交付对象是可重复验证的“网卡—端口—MAC—物理位置”映射。先列明本机型实现所依赖的资源，复用匹配快照，沿相关链接补齐必要响应。完整性以功能所需字段和关联为准，不遍历无关 Redfish 资源。
 
 | 资料 | 必须保留的内容 | 用途 |

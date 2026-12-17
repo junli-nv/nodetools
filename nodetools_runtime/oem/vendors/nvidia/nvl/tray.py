@@ -4,13 +4,7 @@ import re
 
 from nodetools_runtime.errors import CapUnsupported
 from nodetools_runtime.oem.base import Oem
-from nodetools_runtime.subjects import common
-
-
-def _format_mac(mac_a):
-    """``query_gb200_macs`` MAC rendering: chars 4..16 colon-separated, cut to 17."""
-    body = mac_a[4:16]
-    return ":".join(body[i : i + 2] for i in range(0, len(body), 2))[:17]
+from nodetools_runtime.subjects import boot_nics, common, firmware
 
 
 class GbTray(Oem):
@@ -67,15 +61,31 @@ class GbTray(Oem):
     # -- MAC addresses (nodemacs) ---------------------------------------
     def macs(self, device, action):
         lines = []
-        for row in self._boot_option_rows(device):
-            if "PXEv4" not in row and not re.search("PXE.*IPv4", row):
+        system = common.system_path(device, device.vars.get("system_id") or self.system_id)
+        for _, item in boot_nics.members(device, system + "/BootOptions", required=True):
+            name = str(item.get("DisplayName") or "")
+            path = str(item.get("UefiDevicePath") or "")
+            if not re.search(r"PXEv4|PXE.*IPv4", name + " " + path, re.I):
                 continue
-            sed = row.replace("/MAC", '"MAC').replace("/IPv4", '"IPv4')
-            parts = sed.split('"')
-            boot = parts[1] if len(parts) > 1 else ""
-            bus_b = parts[5] if len(parts) > 5 else ""
-            mac_a = parts[6] if len(parts) > 6 else ""
-            lines.append("OS {} {} {}".format(boot, _format_mac(mac_a), bus_b))
+            match = re.search(r"MAC\(([0-9a-f]{12})(?:,|\))", path, re.I)
+            if match:
+                raw = match.group(1)
+                mac = ":".join(raw[i:i+2] for i in range(0, 12, 2))
+                location = path[:match.start()].rstrip("/")
+            else:
+                match = re.search(r"(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}", name + " " + path, re.I)
+                mac = match.group() if match else "NA"
+                location = path
+            boot = item.get("BootOptionReference") or item.get("Id") or "NA"
+            lines.append(f"OS {boot} {mac} {location or name or 'NA'}")
+        manager = device.vars.get("manager_id") or self.bmc_id
+        if "/" in manager:
+            raise CapUnsupported("invalid manager_id")
+        base = firmware.link("/redfish/v1/Managers/" + manager) + "/EthernetInterfaces"
+        for uri, item in boot_nics.members(device, base):
+            ident = item.get("Id") or uri.rsplit("/", 1)[-1]
+            mac = item.get("MACAddress") or item.get("PermanentMACAddress") or "NA"
+            lines.append(f"BMC {ident} {mac}")
         return ["{}:{}".format(device.name, line) for line in lines]
 
     # -- BIOS settings (nodebios) ---------------------------------------

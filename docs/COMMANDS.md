@@ -316,6 +316,8 @@ ipmi_bmc_password=CHANGE_ME
 
 只读文本查询超时且没有取到值时，标准输出保留 `HGX390: NA` 这样的行，具体错误写入标准错误。批量中的其他节点继续查询，退出码仍表示有失败。CSV 和 JSON 保留各自的缺测格式。
 
+`nodeping --long` 和 `nodeping --json` 按节点完成顺序逐条输出。默认汇总模式等待全部节点完成。
+
 `nodeping` 的 `--timeout` 是 `--ping-timeout` 的别名。交换机检查和监控的 `--timeout` 按每台交换机每轮计算。`redfish dump` 的 `--seconds` 也可写作 `--node-timeout`。`nodeconsole --timeout` 限制 SOL 清理请求，固件上传使用厂商专用时限。
 
 Redfish 读响应设 `redfish_timeout`（秒），建连设 `redfish_connect_timeout`（秒）。

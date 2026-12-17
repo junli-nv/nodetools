@@ -142,11 +142,13 @@ def test_actual_hardware_media_write_sequences(protocol,control):
     assert any(r["method"]=="GET" and r["bytes"]>0 for r in row["image_requests"])
 
 
-@pytest.mark.parametrize("value", ["00:00:00:00:00:00","ff:ff:ff:ff:ff:ff","01:00:5e:00:00:01","bad"])
-def test_invalid_physical_mac_is_rejected(value,control):
+@pytest.mark.parametrize("value", ["00:00:00:00:00:00","ff:ff:ff:ff:ff:ff","01:00:5e:00:00:01","bad",None,"02:45:d0:93:d5:38"])
+def test_reported_mac_is_preserved(value,control,capsys):
     rf,run=control
     rf.data[SYSTEM+"/EthernetInterfaces/9"]["body"]["MACAddress"]=value
-    assert run("nodemacs")==1
+    assert run("nodemacs")==0
+    rows = capsys.readouterr().out.splitlines()
+    assert len(rows) == 6 and any(row.endswith("9," + (value or "NA")) for row in rows)
 
 
 def test_published_media_write_evidence_matches_manifest():

@@ -314,3 +314,54 @@ def test_smc_gb300_cx8_sample_identity():
         assert option["DisplayName"].startswith(f"(S{seg}/B{bus}/D{dev}/F{fn})")
         mac = re.search(r"MAC\(([0-9a-fA-F]{12})", option["UefiDevicePath"])[1]
         assert int(mac, 16) - int(row["vpd_v3"][-12:], 16) == row["mac_delta"]
+
+
+def test_compute_archive_mac_coverage(capsys):
+    """Every compute archive needs a field-level replay or a documented limited scope."""
+    import csv
+    from pathlib import Path
+    from nodetools_runtime import redfish_snapshot
+    root = Path(__file__).resolve().parents[1]
+    limited = {
+        "supermicro-hgx-b200-sys-822gs-nbrt-bmc-01.07.07.00-20261205-absent-fans.redfish.json.gz",
+        "supermicro-hgx-b200-sys-822gs-nbrt-bmc-01.07.07.00-20261205-active.redfish.json.gz",
+        "individual-temp.redfish.json.gz", "ssd-absent.redfish.json.gz",
+    }
+    covered = {root / case["archive"] for case in archive_cases()}
+    for vendor in ("smc", "wistron"):
+        path = root / "docs/hardware" / vendor / "nvl/gb300/compute_tray/redfish-archives"
+        archive, = path.glob("*.redfish.json.gz")
+        covered.add(archive)  # dedicated full BootOptions and Manager tests above
+    for archive in sorted((root / "docs/hardware").rglob("*.redfish.json.gz")):
+        data = redfish_snapshot.load(str(archive))
+        if data["device"].get("role") != "compute" or archive in covered:
+            continue
+        resources = data["resources"]
+        if archive.name in limited:
+            assert not any("/EthernetInterfaces/" in uri or "/BootOptions?" in uri for uri in resources)
+            continue
+        assert cli.main(["redfish", "replay", str(archive), "nodemacs"]) == 0, archive
+        lines = capsys.readouterr().out.splitlines()
+        actual = list(csv.reader(line.split(": ", 1)[1] for line in lines))
+        expected = []
+        if archive.name.startswith("xe9780-"):
+            fields = ("Id", "MACAddress", "UefiDevicePath", "LinkStatus", "SpeedMbps")
+            body, = [v["body"] for k, v in resources.items()
+                     if "/Systems/" in k and "/EthernetInterfaces?$expand=" in k]
+            for row in body["Members"]:
+                expected.append(["null" if row.get(k) is None else str(row[k]) for k in fields])
+        elif archive.name.startswith("hpe-generic-"):
+            base = "/redfish/v1/Systems/1/"
+            physical = "dl325" in archive.name
+            path = base + ("BaseNetworkAdapters" if physical else "EthernetInterfaces")
+            for ref in resources[path]["body"]["Members"]:
+                item = resources[ref["@odata.id"]]["body"]
+                if physical:
+                    for port in item["PhysicalPorts"]:
+                        name = port.get("Name") or str(len(expected))
+                        expected.append([item["Id"] + "/" + name, port["MacAddress"]])
+                else:
+                    expected.append([item["Id"], item.get("PermanentMACAddress") or item["MACAddress"]])
+        else:
+            pytest.fail(f"Add OEM field and order checks for {archive}")
+        assert expected and actual == expected, archive
