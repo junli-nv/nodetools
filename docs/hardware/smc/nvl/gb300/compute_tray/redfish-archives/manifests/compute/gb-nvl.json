@@ -20,7 +20,7 @@
         "seconds": 24.0,
         "stop_reason": "time budget"
       },
-      "resource_count": 168,
+      "resource_count": 172,
       "verified_replays": [
         {
           "capability": "psu",
@@ -104,14 +104,9 @@
         "original_archive_sha256": "489c18c9d1f791479027d2f89407010c0f1cc4b484aff4e27749957b24d1fd0f"
       },
       "previous_capture": {
-        "commit": "558d8c78c3a7ea4f0a73477cf56da343cce401ed",
-        "file": "smc-nvl-gb300-gb-nvl-bmc-70.02.02.01-20261214.redfish.json.gz",
-        "sha256": "753710407fcbf86b136af5eadd7c1bf09041f29f64b9f276dd1cfce375ee32a7",
-        "previous_capture": {
-          "commit": "34c18af322f89db8c6644cb4e67cea4f12524cc4",
-          "file": "smc-nvl-gb300-gb-nvl-bmc-70.02.02.01-20261128.redfish.json.gz",
-          "sha256": "489c18c9d1f791479027d2f89407010c0f1cc4b484aff4e27749957b24d1fd0f"
-        }
+        "commit": "9bf6871d3235ed963bb55c9d16f07b4468496442",
+        "file": "smc-nvl-gb300-gb-nvl-bmc-70.02.02.01-20261216.redfish.json.gz",
+        "sha256": "bea141744d1f6b72e325928f519d17b3bdd6247418805809d9c2e3e9f782da65"
       },
       "monitor_csv": [
         "26",
@@ -149,8 +144,8 @@
         }
       },
       "mac_scope_acceptance": {
-        "status": "partial",
-        "verified_scope": "Seven OS records and four BMC interfaces. BF3 physical association verified on one host only.",
+        "status": "verified_sample",
+        "verified_scope": "Seven OS records and four BMC interfaces. BF3 physical association verified on one host only. Four CX8 PCI functions on the same sample.",
         "mac_get_paths": [
           "/redfish/v1/Systems/System_0/BootOptions?$expand=.",
           "/redfish/v1/Managers/BMC_0/EthernetInterfaces?$expand=."
@@ -164,13 +159,8 @@
           "model": "BlueField-3 DPU",
           "part_number": "900-9D3B6-00CN-PA0"
         },
-        "gaps": [
-          {
-            "capability": "CX8 controller index",
-            "reason": "No address on Ports, empty PCIeDevices, NetworkDeviceFunctions returned 404. Both controllers share board VPD."
-          }
-        ],
-        "next_validation": "CX8 VPD distinguishes IO boards but not the two controllers on each board. No automatic card labels.",
+        "gaps": [],
+        "next_validation": "Repeat on layout changes. Without IRoT UUIDs leave the controller index unresolved.",
         "hardware_scope": "2026-12-16, BIOS 2.4b. Read-only Redfish and same-host PCI VPD, permanent MAC and phys_port_name comparison.",
         "capture": {
           "date": "2026-12-16",
@@ -259,7 +249,46 @@
               "p1"
             ]
           }
-        }
+        },
+        "cx8_verified": [
+          {
+            "bdf": "0000:03:00.0",
+            "boot": "Boot0002",
+            "vpd_v3": "0000000000004000800002a81ae66fb0",
+            "irot": "/redfish/v1/Chassis/IRoT_CX8_0",
+            "firmware": "/redfish/v1/UpdateService/FirmwareInventory/CX8_0",
+            "adapter": "/redfish/v1/Chassis/IO_Board_0/NetworkAdapters/IO_Board_0_CX8_0",
+            "mac_delta": 0
+          },
+          {
+            "bdf": "0002:03:00.0",
+            "boot": "Boot0003",
+            "vpd_v3": "00000000000040008000020a282904ed",
+            "irot": "/redfish/v1/Chassis/IRoT_CX8_1",
+            "firmware": "/redfish/v1/UpdateService/FirmwareInventory/CX8_1",
+            "adapter": "/redfish/v1/Chassis/IO_Board_0/NetworkAdapters/IO_Board_0_CX8_1",
+            "mac_delta": 16
+          },
+          {
+            "bdf": "0010:03:00.0",
+            "boot": "Boot0005",
+            "vpd_v3": "0000000000004000800002785e715d9d",
+            "irot": "/redfish/v1/Chassis/IRoT_CX8_2",
+            "firmware": "/redfish/v1/UpdateService/FirmwareInventory/CX8_2",
+            "adapter": "/redfish/v1/Chassis/IO_Board_1/NetworkAdapters/IO_Board_1_CX8_0",
+            "mac_delta": 0
+          },
+          {
+            "bdf": "0012:03:00.0",
+            "boot": "Boot0006",
+            "vpd_v3": "00000000000040008000028c6c652f36",
+            "irot": "/redfish/v1/Chassis/IRoT_CX8_3",
+            "firmware": "/redfish/v1/UpdateService/FirmwareInventory/CX8_3",
+            "adapter": "/redfish/v1/Chassis/IO_Board_1/NetworkAdapters/IO_Board_1_CX8_1",
+            "mac_delta": 16
+          }
+        ],
+        "cx8_method": "2026-12-17. Match full PCI VPD V3 to IRoT UUID, pair same-number CX8 firmware inventory by name, check RelatedItem and ContainedBy. UUID and V3 are synthetic, retaining observed UEFI MAC offsets. Two more BMCs showed consistent offsets. One lacked all four IRoT resources. No runtime inference."
       }
     }
   ]

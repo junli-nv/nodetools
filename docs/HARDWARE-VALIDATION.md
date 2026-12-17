@@ -437,3 +437,15 @@ SMC SYS-822GS-NBRT B200 的两份已存快照仅覆盖传感器范围，缺少�
 
 
 SMC GB300 定位字段复核：现存快照已提供七个网络启动项的 MAC、位置标识、名称及完整 PCI/UEFI 路径；此前默认输出仅保留启动项编号和 MAC，属于代码丢字段。SMC OEM 已恢复这些字段，nodebootorder 同时显示实际启动顺序、名称和路径。2026-12-16 在两台托盘逐字段核对 7 条 OS、4 条 BMC（eth0、eth1、hmcusb0、hostusb0）和当前启动顺序。70.02.02.01 / BIOS 2.4b 快照已补齐清单 11 条 URI。单台通过 VPD 序列号和永久 MAC 核对 BF3 p0、p1 对应 0016:01:00.0、.1。CX8 只确认到 IO 板，同板两个控制器共享序列号。运行时不推断卡名。Dell XE9780 改为五列逗号分隔，UEFI 路径内的逗号按 CSV 规则加引号。
+
+
+### 2026-12-17 SMC GB300 CX8
+
+同板共享序列号。在一台托盘上，四个 PCI VPD V3 分别与四个 IRoT UUID 完整匹配。按 CX8 同编号固件项的 RelatedItem 确认控制器，核对 ContainedBy 和启动项 PCI 位置。另两台 BMC 的启动地址偏移一致，一台同固件未公开 IRoT。仅记录样本，运行时不推断。
+
+| PCI BDF | Boot | NetworkAdapter |
+|---|---|---|
+| 0000:03:00.0 | Boot0002 | IO_Board_0_CX8_0 |
+| 0002:03:00.0 | Boot0003 | IO_Board_0_CX8_1 |
+| 0010:03:00.0 | Boot0005 | IO_Board_1_CX8_0 |
+| 0012:03:00.0 | Boot0006 | IO_Board_1_CX8_1 |

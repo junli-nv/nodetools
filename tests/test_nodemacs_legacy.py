@@ -285,3 +285,32 @@ def test_wistron_bmc_members_preserve_order_and_unavailable_addresses():
         "offline:BMC a NA permanent=02:00:00:00:00:02",
     ]
     assert rf.requests == [base + "?$expand=.", base, base + "/z", more]
+
+
+def test_smc_gb300_cx8_sample_identity():
+    import json
+    import re
+    from nodetools_runtime import redfish_snapshot
+
+    archive = smc_gb300_archive()
+    manifest = archive.parent / "manifests/compute/gb-nvl.json"
+    sample = json.loads(manifest.read_text())["samples"][0]
+    rows = sample["mac_scope_acceptance"]["cx8_verified"]
+    rf = redfish_snapshot.Replay(redfish_snapshot.load(archive))
+    opts = rf.get("/redfish/v1/Systems/System_0/BootOptions?$expand=.")["Members"]
+    assert len(rows) == 4
+    for key in ("bdf", "boot", "vpd_v3", "irot", "firmware", "adapter"):
+        assert len({row[key] for row in rows}) == 4
+    for row in rows:
+        chip = rf.get(row["irot"])
+        assert chip["UUID"].replace("-", "") == row["vpd_v3"]
+        assert row["irot"].endswith("/IRoT_" + row["firmware"].split("/")[-1])
+        assert rf.get(row["firmware"])["RelatedItem"] == [{"@odata.id": row["adapter"]}]
+        board = chip["Links"]["ContainedBy"]["@odata.id"]
+        assert row["adapter"].startswith(board + "/NetworkAdapters/")
+        assert rf.get(row["adapter"] + "/Ports")["Members@odata.count"] == 1
+        option, = [t for t in opts if t["Id"] == row["boot"]]
+        seg, bus, dev, fn = (int(x, 16) for x in re.split("[:.]", row["bdf"]))
+        assert option["DisplayName"].startswith(f"(S{seg}/B{bus}/D{dev}/F{fn})")
+        mac = re.search(r"MAC\(([0-9a-fA-F]{12})", option["UefiDevicePath"])[1]
+        assert int(mac, 16) - int(row["vpd_v3"][-12:], 16) == row["mac_delta"]

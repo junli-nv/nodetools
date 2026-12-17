@@ -384,3 +384,15 @@ The two saved SMC SYS-822GS-NBRT B200 snapshots contain sensor evidence without 
 
 
 SMC GB300 locating-field review: the saved snapshot already contains seven network boot entries with MAC, location label, name and full PCI/UEFI path. The previous default output retained only boot ID and MAC, a code-level field loss. The SMC OEM now preserves those fields; nodebootorder also displays active order, names and paths. 2026-12-16 follow-up on two trays verified seven OS and four BMC rows (eth0, eth1, hmcusb0, hostusb0) and active boot order field by field. The 70.02.02.01 / BIOS 2.4b sample includes all eleven requested URIs. On one tray, VPD serials and permanent MACs matched BF3 p0/p1 to 0016:01:00.0/.1. CX8 VPD identifies each board but cannot distinguish the two controllers on it. No runtime card labels are inferred. Dell XE9780 now uses five comma-separated fields with CSV quoting for commas inside UEFI paths.
+
+
+### 2026-12-17 SMC GB300 CX8
+
+On one tray all four PCI VPD V3 values matched distinct IRoT UUIDs. Pair each IRoT with the same-numbered CX8 firmware entry and check RelatedItem, ContainedBy and boot PCI labels. Two more BMCs showed consistent MAC offsets. One lacked IRoT. Sample only, no runtime inference.
+
+| PCI BDF | Boot | NetworkAdapter |
+|---|---|---|
+| 0000:03:00.0 | Boot0002 | IO_Board_0_CX8_0 |
+| 0002:03:00.0 | Boot0003 | IO_Board_0_CX8_1 |
+| 0010:03:00.0 | Boot0005 | IO_Board_1_CX8_0 |
+| 0012:03:00.0 | Boot0006 | IO_Board_1_CX8_1 |
