@@ -161,13 +161,26 @@ def test_wistron_current_machine_snapshot_retains_all_boot_records(capsys):
     root=Path(__file__).resolve().parents[1]
     archive=next((root/"docs/hardware/wistron/nvl/gb300/compute_tray/redfish-archives").glob("*.redfish.json.gz"))
     path="/redfish/v1/Systems/system/BootOptions?$expand=."
+    import gzip, json
+    base = "/redfish/v1/Managers/BMC_0/EthernetInterfaces"
     assert cli.main(["redfish","replay",str(archive),"nodemacs",
-                    "--expect-rows","7","--expect-path",path])==0
-    output=capsys.readouterr()
-    rows=output.out.splitlines()
-    assert len(rows)==7
+                     "--expect-rows","10","--expect-path",path,
+                     "--expect-path",base+"?$expand=."]) == 0
+    rows = capsys.readouterr().out.splitlines()
+    assert len(rows) == 10
     assert sum(bool(re.search(r"^snapshot:OS Boot\w+ (?:[0-9a-f]{2}:){5}[0-9a-f]{2} ",row,re.I)) for row in rows)==6
-    assert rows[-1]=="snapshot:OS Boot000C NA UEFI: PXE IPv4 Intel(R) Ethernet Server Adapter I210-T1"
+    assert rows[6]=="snapshot:OS Boot000C NA UEFI: PXE IPv4 Intel(R) Ethernet Server Adapter I210-T1"
+    with gzip.open(archive) as stream:
+        data = json.load(stream)["resources"]
+    for index, name in enumerate(("eth0", "eth1", "hostusb0"), 7):
+        item = data[base+"/"+name]["body"]
+        assert rows[index] == (f"snapshot:BMC {name} {item['MACAddress']} "
+                               f"link={item['LinkStatus']} speed_mbps={item['SpeedMbps']}")
+    sample = json.loads(next(archive.parent.rglob("gb300-bianca-pdb.json")).read_text())["samples"][0]
+    proof = sample["mac_field_coverage"]["host_evidence"]
+    assert proof["boot"] == "Boot000C" and proof["permanent"].replace(":", "") in proof["uefi"]
+    assert all(proof["permanent"] not in row for row in rows)
+
 
 def test_wistron_structured_uefi_path_preserves_mac_name_and_path():
     from nodetools_runtime.oem.vendors.wistron.nvl.gb300.compute_tray import WistronGb300
@@ -178,9 +191,11 @@ def test_wistron_structured_uefi_path_preserves_mac_name_and_path():
         "Members@odata.count":1}})
     d=device("smc",rf,system_id="Selected")
     d.odm=WistronGb300()
+    manager="/redfish/v1/Managers/BMC_0/EthernetInterfaces?$expand=."
+    rf.data[manager]={"Members":[],"Members@odata.count":0}
     assert subjects.macs(d,None,None)==[
         "offline:OS Boot000C 02:AB:CD:EF:12:34 UEFI: PXE IPv4 Intel I210 uefi="+path]
-    assert rf.requests==[base+"?$expand=."]
+    assert rf.requests==[base+"?$expand=.",manager]
 
 
 def test_aivres_retains_port_without_address_and_function_mac_fallback():
@@ -250,3 +265,23 @@ def test_smc_gb300_bootorder_retains_descriptions_and_pci(capsys):
     assert [row[0] for row in rows]==order
     assert all(len(row)==3 and row[1]!="null" and row[2]!="null" for row in rows)
     assert rows[0][0]=="Boot0007" and "PciRoot(0x16)" in rows[0][2]
+
+
+def test_wistron_bmc_members_preserve_order_and_unavailable_addresses():
+    from nodetools_runtime.oem.vendors.wistron.nvl.gb300.compute_tray import WistronGb300
+    base = "/redfish/v1/Managers/Selected/EthernetInterfaces"
+    more = base + "?page=2"
+    rf = RF({
+        base: {"Members": [{"@odata.id": base + "/z"}], "Members@odata.count": 2,
+               "Members@odata.nextLink": more},
+        base + "/z": {"Id": "z", "MACAddress": "00:00:00:00:00:00",
+                      "LinkStatus": "LinkDown", "SpeedMbps": 0},
+        more: {"Members": [{"@odata.id": base + "/a", "Id": "a", "MACAddress": None,
+                            "PermanentMACAddress": "02:00:00:00:00:02"}]},
+    })
+    d = device("smc", rf, manager_id="Selected")
+    assert list(WistronGb300().bmc_macs(d)) == [
+        "offline:BMC z 00:00:00:00:00:00 link=LinkDown speed_mbps=0",
+        "offline:BMC a NA permanent=02:00:00:00:00:02",
+    ]
+    assert rf.requests == [base + "?$expand=.", base, base + "/z", more]

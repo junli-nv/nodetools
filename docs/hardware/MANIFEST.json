@@ -171,7 +171,7 @@
     "smc/hgx/sys-822gs-nbrt/bios-profiles/sys-822gs-nbrt-opt-read.json": "a378d2b71d8467fe089a1a7b5d9b75139c62cb1c135bed6b2151de7a5172c986",
     "smc/hgx/sys-822gs-nbrt/bios-profiles/sys-822gs-nbrt-hgx125-opt-validation.json": "012d1db07b54a42d7c69b7b5df736e198b318689efb6635931c583a405b6999d",
     "smc/nvl/gb300/compute_tray/redfish-archives/smc-nvl-gb300-gb-nvl-bmc-70.02.02.01-20261216.redfish.json.gz": "bea141744d1f6b72e325928f519d17b3bdd6247418805809d9c2e3e9f782da65",
-    "wistron/nvl/gb300/compute_tray/redfish-archives/wistron-nvl-gb300-gb300-bianca-pdb-bmc-01.05.26.0305-20261214-r2.redfish.json.gz": "0a33a3fc3879d1a70eb383761dc63eacf1358fdae627c95e51d66fc764535bdc",
+    "wistron/nvl/gb300/compute_tray/redfish-archives/wistron-nvl-gb300-gb300-bianca-pdb-bmc-01.05.26.0305-20261217.redfish.json.gz": "bd3b754c1976bc811f208630ce82533dac49d215b1ac8d1f33af2844672f3988",
     "nvidia/nvl/gb300/nvswitch_tray/redfish-archives/nvidia-nvl-gb300-nvswitch-n5500-ld-bmc-88.0002.1961-20261214.redfish.json.gz": "334aa6bf7705a41632f41272985e0f66744d1ee492459f09e505e6cdffdd1d4d",
     "wistron/nvl/gb300/powershelf/redfish-archives/delta-nvl-gb300-powershelf-nvidia-pmc-bmc-3.1.6-20261214.redfish.json.gz": "417ed6c77ecf48b01cd546102cc27e7143983d18edc4d80dd565686ab4ecf898",
     "wistron/nvl/gb300/powershelf/read-exceptions/shelf-a.redfish.json.gz": "00af9eaf7d737df306e3ce14feb87b6e913e9d1c190a1876fcccb95b54396c6b",

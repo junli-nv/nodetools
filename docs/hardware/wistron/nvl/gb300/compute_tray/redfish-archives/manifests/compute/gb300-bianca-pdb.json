@@ -8,7 +8,7 @@
   "model": "GB300 Bianca PDB",
   "samples": [
     {
-      "file": "wistron-nvl-gb300-gb300-bianca-pdb-bmc-01.05.26.0305-20261214-r2.redfish.json.gz",
+      "file": "wistron-nvl-gb300-gb300-bianca-pdb-bmc-01.05.26.0305-20261217.redfish.json.gz",
       "oem": "wistron",
       "role": "compute",
       "model": "GB300 Bianca PDB",
@@ -20,7 +20,7 @@
         "stop_reason": "time budget",
         "transport_errors": 4
       },
-      "resource_count": 160,
+      "resource_count": 165,
       "verified_replays": [
         {
           "capability": "fan",
@@ -56,9 +56,10 @@
         },
         {
           "capability": "macs",
-          "readings": 7,
+          "readings": 10,
           "exact_get_paths": [
-            "/redfish/v1/Systems/system/BootOptions?$expand=."
+            "/redfish/v1/Systems/system/BootOptions?$expand=.",
+            "/redfish/v1/Managers/BMC_0/EthernetInterfaces?$expand=."
           ]
         },
         {
@@ -233,7 +234,13 @@
           "/redfish/v1/Chassis/StorageBackplane_0/Sensors/StorageBackplane_0_SSD_1_Temp_0": 1797251901.7684693,
           "/redfish/v1/Chassis/StorageBackplane_0/Sensors/StorageBackplane_0_SSD_3_Temp_0": 1797251902.7497652,
           "/redfish/v1/Chassis/StorageBackplane_1/Sensors/StorageBackplane_1_SSD_1_Temp_0": 1797251903.7237086,
-          "/redfish/v1/Chassis/StorageBackplane_1/Sensors/StorageBackplane_1_SSD_3_Temp_0": 1797251903.780653
+          "/redfish/v1/Chassis/StorageBackplane_1/Sensors/StorageBackplane_1_SSD_3_Temp_0": 1797251903.780653,
+          "/redfish/v1/Managers/BMC_0/EthernetInterfaces": 1797508449.6787684,
+          "/redfish/v1/Managers/BMC_0/EthernetInterfaces?$expand=.": 1797508450.6595504,
+          "/redfish/v1/Managers/BMC_0/EthernetInterfaces/eth0": 1797508451.2996812,
+          "/redfish/v1/Managers/BMC_0/EthernetInterfaces/eth1": 1797508452.0976682,
+          "/redfish/v1/Managers/BMC_0/EthernetInterfaces/hostusb0": 1797508452.4057922,
+          "/redfish/v1/Systems/system/BootOptions/Boot000C": 1797508452.6804004
         },
         "scope": "Read-only samples matched by model and firmware. Only listed paths refreshed. Other resources retain their original provenance."
       },
@@ -299,7 +306,7 @@
           },
           "nodemacs": {
             "case": "nodemacs",
-            "rows": 7
+            "rows": 10
           },
           "nodemon": {
             "case": "nodemon",
@@ -333,13 +340,18 @@
         "monitor_requests": 4
       },
       "previous_capture": {
-        "commit": "482fb6960e4c25c318c83a69d93db38eda02b510",
-        "file": "wistron-nvl-gb300-gb300-bianca-pdb-bmc-01.05.26.0305-20261214.redfish.json.gz",
-        "sha256": "7e310573d35b87ce1f7f90e8926f513d6240bced132d689d4612346b1b6448a5",
+        "commit": "92a0d41ecdbb2fedd28711166b0bae075fac002e",
+        "file": "wistron-nvl-gb300-gb300-bianca-pdb-bmc-01.05.26.0305-20261214-r2.redfish.json.gz",
+        "sha256": "0a33a3fc3879d1a70eb383761dc63eacf1358fdae627c95e51d66fc764535bdc",
         "previous_capture": {
-          "commit": "34c18af322f89db8c6644cb4e67cea4f12524cc4",
-          "file": "wistron-nvl-gb300-gb300-bianca-pdb-bmc-01.05.26.0305-20261128.redfish.json.gz",
-          "sha256": "ca8a64dc840ca38cf612af5680a962f5e26d549515a0db01cc3fb7e4635fa016"
+          "commit": "482fb6960e4c25c318c83a69d93db38eda02b510",
+          "file": "wistron-nvl-gb300-gb300-bianca-pdb-bmc-01.05.26.0305-20261214.redfish.json.gz",
+          "sha256": "7e310573d35b87ce1f7f90e8926f513d6240bced132d689d4612346b1b6448a5",
+          "previous_capture": {
+            "commit": "34c18af322f89db8c6644cb4e67cea4f12524cc4",
+            "file": "wistron-nvl-gb300-gb300-bianca-pdb-bmc-01.05.26.0305-20261128.redfish.json.gz",
+            "sha256": "ca8a64dc840ca38cf612af5680a962f5e26d549515a0db01cc3fb7e4635fa016"
+          }
         }
       },
       "monitor_csv": [
@@ -364,7 +376,7 @@
           "nodeinventory/gpu": 4,
           "nodebootorder": 9,
           "nodenetboot": 7,
-          "nodemacs": 7,
+          "nodemacs": 10,
           "nodebios": 19,
           "nodebios/pending": 19,
           "nodevm": 5,
@@ -378,13 +390,29 @@
         }
       },
       "mac_field_coverage": {
-        "records": 7,
-        "reported_addresses": 6,
+        "records": 10,
+        "reported_addresses": 9,
         "missing_address_records": [
           "Boot000C / Intel I210-T1"
         ],
         "reason": "The saved BootOptions response contains display text instead of a structured UEFI path for this entry; no reliable address association is stored.",
-        "verification": "Offline actual CLI; current response and historical structured-path fixture checked independently."
+        "verification": "Two trays, Redfish CLI and independent host checks. Host data is not a Redfish fallback.",
+        "bmc_interfaces": [
+          "eth0",
+          "eth1",
+          "hostusb0"
+        ],
+        "host_evidence": {
+          "source": "Host efibootmgr -v, sysfs and ethtool -P, independent of Redfish",
+          "date": "2026-12-17",
+          "interface": "enP5p9s0",
+          "pci": "0005:09:00.0",
+          "pci_id": "8086:1533",
+          "boot": "Boot000C",
+          "name": "UEFI: PXE IPv4 Intel(R) Ethernet Server Adapter I210-T1",
+          "permanent": "02:f5:55:92:fc:2a",
+          "uefi": "VenHw(1e5a432c-0466-4d31-b009-d4d9239271d3)/MemoryMapped(11,0x14120000,0x14121fff)/PciRoot(0x5)/Pci(0x0,0x0)/Pci(0x0,0x0)/Pci(0x6,0x0)/Pci(0x0,0x0)/MAC(02f55592fc2a,1)/IPv4(0.0.0.00.0.0.0,0,0)0000424f"
+        }
       }
     }
   ]

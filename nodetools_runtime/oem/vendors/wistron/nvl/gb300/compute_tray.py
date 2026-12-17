@@ -54,7 +54,25 @@ class WistronGb300(WistronRedfish):
             if path and path != name:
                 row += " uefi=" + path
             lines.append("{}:{}".format(device.name, row))
+        lines.extend(self.bmc_macs(device))
         return lines
+
+    def bmc_macs(self, device):
+        from nodetools_runtime.subjects import boot_nics
+
+        manager = device.vars.get("manager_id") or "BMC_0"
+        if "/" in manager or not local_link({"@odata.id": "/redfish/v1/Managers/" + manager}):
+            raise CapUnsupported("invalid Redfish manager_id")
+        path = f"/redfish/v1/Managers/{manager}/EthernetInterfaces"
+        for uri, interface in boot_nics.members(device, path, required=True):
+            ident = interface.get("Id") or uri.rsplit("/", 1)[-1]
+            address = interface.get("MACAddress") or "NA"
+            row = f"{device.name}:BMC {ident} {address}"
+            for field, label in (("PermanentMACAddress", "permanent"), ("LinkStatus", "link"),
+                                 ("SpeedMbps", "speed_mbps")):
+                if interface.get(field) is not None:
+                    row += f" {label}={interface[field]}"
+            yield row
 
     def eventlog(self, device, action):
         if action != "bmc":

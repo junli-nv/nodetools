@@ -147,7 +147,7 @@ def test_certified_read_uses_exact_runtime_request_contract(record, monkeypatch)
         "liteon_pf1333_fan": 1, "liteon_pf1333_temp": 1,
         "wistron_gb300_fan": 1, "wistron_gb300_psu": 2,
         "wistron_gb300_inlet": 1, "wistron_gb300_monitor": 4,
-        "delta_gb300_fan": 1, "delta_gb300_psu": 13, "wistron_gb300_macs": 1,
+        "delta_gb300_fan": 1, "delta_gb300_psu": 13, "wistron_gb300_macs": 2,
         "nvidia_n5500_1961_psu": 1, "nvidia_n5500_1961_temp": 1,
         "wistron_gb300_inventory": 45, "wistron_gb300_temp": 14, "wistron_gb300_eventlog": 1,
         "delta_gb300_temp": 1, "delta_gb300_power": 1,
@@ -434,8 +434,8 @@ def test_wistron_default_mac_uses_scoped_boot_options_fallback(selected, monkeyp
     transport.data[plain] = payload
     result = runner._one(host)
     assert result["error"] is None
-    assert len(result["lines"]) == 7
-    assert transport.requests == [target, plain]
+    assert len(result["lines"]) == 10
+    assert transport.requests == [target, plain, record["direct_requests"][1]]
 
 
 def test_wistron_fan_retries_direct_path_before_scoped_fallback(monkeypatch):

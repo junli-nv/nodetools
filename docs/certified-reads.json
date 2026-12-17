@@ -1593,15 +1593,16 @@
       "command": "nodemacs",
       "capability": "macs",
       "direct_requests": [
-        "/redfish/v1/Systems/system/BootOptions?$expand=."
+        "/redfish/v1/Systems/system/BootOptions?$expand=.",
+        "/redfish/v1/Managers/BMC_0/EthernetInterfaces?$expand=."
       ],
-      "request_count": 1,
-      "expected_rows": 7,
-      "interpretation": "Seven IPv4 network boot records in device order; explicit MAC from UEFI path or display text, NA when not reported; retain name and available UEFI path",
+      "request_count": 2,
+      "expected_rows": 10,
+      "interpretation": "Seven IPv4 boot entries followed by three manager interfaces in device order. Preserve NA when Redfish lacks the address.",
       "fallback": "On unavailable expansion, read the same system's plain BootOptions collection. Honor explicit system_id.",
       "fixture": "nvl_gb300_wistron_0105260305",
       "test": "tests/test_direct_read_contract.py",
-      "live_validation": "2026-11-28: seven records from an exact GET using Systems/system; the default path uses the same resource.",
+      "live_validation": "2026-12-17: two Wistron GB300 trays. Boot000C address verified separately in host UEFI and ethtool.",
       "unverified_scope": [
         "remaining commands",
         "writes",
@@ -1609,13 +1610,13 @@
       ],
       "adapter": "nodetools_runtime.oem.vendors.wistron.nvl.gb300.compute_tray.WistronGb300",
       "current_archive_review": {
-        "archive": "wistron-nvl-gb300-gb300-bianca-pdb-bmc-01.05.26.0305-20261214-r2.redfish.json.gz",
+        "archive": "wistron-nvl-gb300-gb300-bianca-pdb-bmc-01.05.26.0305-20261217.redfish.json.gz",
         "network_records": 7,
         "reported_mac_addresses": 6,
         "missing_address_records": [
           "Boot000C / Intel I210-T1"
         ],
-        "scope": "Saved response lacks the I210 MAC. No new live inspection. Earlier structured-path evidence remains historical."
+        "scope": "OS boot entries only. Redfish lacks the I210 address. Three additional BMC interfaces have MACs."
       }
     },
     {

@@ -492,6 +492,8 @@ NVL 的 NVIDIA、Wistron 和 Lenovo GB300 也由各自厂商实现维护。
 
 `nodemacs NODE` 按厂商格式显示网卡和端口 MAC，并保留原默认范围中的 BMC 接口。按设备返回顺序显示，不排序、不去重、不按 Up/Down 筛选。SMC 保留接口编号、名称、描述、MAC、链路和速率；Aivres/KAYTUS 保留 BDF、VendorId、MAC、链路、速率、型号、槽位和网络类型，管理接口使用对应字段。各厂商自行维护查询与格式。
 
+Wistron GB300 的 nodemacs 按设备顺序读取 Redfish BootOptions 和 Manager EthernetInterfaces。未上报的 MAC 显示 NA，不访问主机操作系统。
+
 ```bash
 ./nodemacs smc-gpu02
 ./nodemacs 'HGX[390-394]'

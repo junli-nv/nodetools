@@ -539,6 +539,8 @@ can override either value, and a local file can supply its own `[DEFAULT]`.
 
 `nodemacs NODE` displays NIC/port MAC records in the OEM format, including BMC interfaces in the original default scope. Preserve device order without sorting, deduplication or Up/Down filtering. SMC retains ID, name, description, MAC, link and speed. Aivres/KAYTUS retains BDF, VendorId, MAC, link, speed, model, slot and network type, with management-specific fields. Each OEM owns its query and format.
 
+Wistron GB300 nodemacs reads Redfish BootOptions and Manager EthernetInterfaces in device order. It reports NA for an unreported MAC and never queries the host OS.
+
 ```bash
 ./nodemacs smc-gpu02
 ./nodemacs 'HGX[390-394]'

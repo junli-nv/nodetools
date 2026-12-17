@@ -40,7 +40,7 @@ existing boot override retained its original value.
 
 #### Wistron GB300 default direct reads
 
-Set platform=nvl gpu=gb300, oem=wistron and role=compute for the compute tray. The default host system is Systems/system. An explicit system_id takes precedence. MAC collection uses one GET for seven IPv4 PXE records and falls back to the plain BootOptions collection on the same system if expansion is unavailable.
+Set platform=nvl gpu=gb300, oem=wistron and role=compute for the compute tray. The default host system is Systems/system. An explicit system_id takes precedence. MAC collection uses two GETs for seven IPv4 PXE entries and three BMC interfaces and falls back to the plain BootOptions collection on the same system if expansion is unavailable.
 
 Verified normal request counts and rows are 1/16 for Wistron fans, 2/2 for HSC input power, 1/1 for inlet, and 4/4 for monitoring. The Delta 3.1.6 shelf uses 1/12 for fans and 13/6 for PSUs. NVIDIA N5500_LD 88.0002.1961 uses one NVOS query each for HSC power and temperature. Wistron nodepsu --details retains the extended HSC telemetry.
 
@@ -380,7 +380,7 @@ Read-only comparison covered seven existing representative nodes: SMC SYS-822GS-
 
 The two saved SMC SYS-822GS-NBRT B200 snapshots contain sensor evidence without NIC resources; MAC replay remains an evidence gap. Two Wistron temperature-only exception snapshots also lack MAC scope; use their full machine snapshot. Snapshot replay and new-model acceptance remain separate. This review does not broaden live inspection.
 
-The current Wistron GB300 snapshot has a MAC-field gap: six of seven IPv4 network boot entries carry an address; Boot000C (Intel I210-T1) stores only a name. The Wistron OEM now parses structured UEFI paths or display text, retaining each record, name and available path; an unreported address is explicit NA. Historical structured-path and current text-path responses are tested separately. The seventh address remains unconfirmed in the current snapshot; no historical address was substituted and no new live query was made.
+2026-12-17 · Wistron GB300 nodemacs reads Redfish BootOptions and Manager EthernetInterfaces in device order. It reports NA for an unreported MAC and never queries the host OS. Two trays matched all 20 CLI lines. BMC_0 returned eth0, eth1 and hostusb0. Redfish Boot000C has only the Intel I210-T1 name. Host UEFI and ethtool independently agreed on the permanent address of enP5p9s0 at 0005:09:00.0. The manifest stores masked host evidence separately.
 
 
 SMC GB300 locating-field review: the saved snapshot already contains seven network boot entries with MAC, location label, name and full PCI/UEFI path. The previous default output retained only boot ID and MAC, a code-level field loss. The SMC OEM now preserves those fields; nodebootorder also displays active order, names and paths. 2026-12-16 follow-up on two trays verified seven OS and four BMC rows (eth0, eth1, hmcusb0, hostusb0) and active boot order field by field. The 70.02.02.01 / BIOS 2.4b sample includes all eleven requested URIs. On one tray, VPD serials and permanent MACs matched BF3 p0/p1 to 0016:01:00.0/.1. CX8 VPD identifies each board but cannot distinguish the two controllers on it. No runtime card labels are inferred. Dell XE9780 now uses five comma-separated fields with CSV quoting for commas inside UEFI paths.
