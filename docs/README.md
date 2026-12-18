@@ -25,6 +25,7 @@
 | 实机验证 / Hardware validation | [验证记录](HARDWARE-VALIDATION.md) · [English](HARDWARE-VALIDATION.en.md) | 按验证日期记录机型、固件、结果及剩余缺口 |
 | 迁移历史 / Migration history | [阶段记录](MIGRATION-HISTORY.md) · [English](MIGRATION-HISTORY.en.md) | 保留阶段性实现与结论，废弃结构不再作为现行要求 |
 | 只读审计 / Read audits | [READ-AUDIT.md](READ-AUDIT.md) | 可重复工具用法、输出与凭据规则 |
+| 介质网络 / Media networking | [排障指南](VIRTUAL-MEDIA-NETWORK.md) · [English](VIRTUAL-MEDIA-NETWORK.en.md) | nodevm 只读诊断、NAT、回程路由建议及已验证案例 |
 | BMC 账号 / BMC users | [BMC-USERS.md](BMC-USERS.md) | 通过 OS SSH 管理账号的操作与验收边界 |
 
 ## 阅读顺序 / Reading order

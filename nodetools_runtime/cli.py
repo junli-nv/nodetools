@@ -69,6 +69,10 @@ class Options:
         self.sensors = getattr(args, "sensors", False)
         self.bios_dry_run = getattr(args, "dry_run", False)
         self.image = getattr(args, "image", None)
+        self.vm_capture = getattr(args, "vm_capture", None)
+        self.vm_client_ip = getattr(args, "vm_client_ip", None)
+        self.vm_ingress = getattr(args, "vm_ingress", None)
+        self.vm_gateway = getattr(args, "vm_gateway", None)
         self.vm_user = getattr(args, "vm_user", None)
         self.vm_password = getattr(args, "vm_password", None)
         self.user = getattr(args, "user", None)
@@ -632,6 +636,14 @@ def _cmd_info(args):
             raise NodetoolsError("--dry-run requires nodenetboot prefer")
         if action == "pxe" and (options.netboot_filters or options.netboot_family):
             raise NodetoolsError("use prefer to select specific PXE ports")
+    if subject == "vm":
+        diagnosis_options = (options.vm_capture, options.vm_client_ip, options.vm_ingress, options.vm_gateway)
+        if action == "diagnose":
+            from .vm_diagnostics import validate
+            image_source(options, "http", "https")
+            validate(options)
+        elif any(value is not None for value in diagnosis_options):
+            raise NodetoolsError("network diagnosis options require nodevm NODE diagnose URL")
     if subject == "vm" and action in ("mount", "insert", "stop"):
         image_source(options)
     inv = Inventory.from_file(_inventory_path(args.inventory))
@@ -642,6 +654,8 @@ def _cmd_info(args):
         print("nodetools: no {} hosts selected".format(role), file=sys.stderr)
         return 1
 
+    if subject == "vm" and options.vm_capture is not None and len(hosts) != 1:
+        raise NodetoolsError("--capture requires exactly one node")
     if subject == "bios" and action == "apply" and len(hosts) != 1:
         raise NodetoolsError("nodebios apply requires exactly one node")
     if subject == "netboot":
@@ -666,7 +680,12 @@ def _cmd_info(args):
         plan = result.get("netboot_plan")
         if plan is not None:
             plans[result["name"]] = plan
-        if json_power:
+        if subject == "vm" and action == "diagnose":
+            for line in result.get("lines", []):
+                print(line, flush=True)
+            if result.get("error"):
+                print("{}: ERROR {}".format(result["name"], result["error"]), flush=True)
+        elif json_power:
             status, state = alive.power_status(result)
             if not args.errors_only or status != "ok":
                 _write_json(_record(command, result["name"], role, status,

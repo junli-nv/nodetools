@@ -477,3 +477,7 @@ NVMe_SSDB 温度为 Absent/NA，未伪造读数；补查 HMC 后 GPU 总功耗�
 补验：固件清单 81 行/7 GET；两个任务入口各 2 行/3 GET。活动范围快照含 139 条成功资源，22 项只读回放无依赖缺口。OS VPD 独立补齐 8 张 CX7、1 张 BF3 的完整 PCI 地址及 4 个物理以太网口永久 MAC。
 
 QuietBoot 和 PXE 暂存恢复通过，862 项当前/待生效属性及两组启动顺序与基线一致。PXE 旧组名 PATCH 返回 400，按动态组名重规划后恢复成功。SOL 主机登录提示、退出和占用释放通过；OS boot ID 未变，风扇恢复原 FullSpeed。介质两次均以连接失败结束，三槽均未插入，临时 HTTP 文件已删除；槽位 1 测试 URL 未清空（Image 只读、EjectMedia 返回 404），精确恢复未完成。详见[机型说明](hardware/smc/hgx/sys-822gs-nbrt/README.md)。
+
+### 2026-12-18 nodevm 回程诊断与 SMC B200 清理
+
+在基线 46d73d7 上直接 Redfish 复验：修正临时 HTTP 回程后，两个槽位成功挂载并弹出，最终三个槽位为空；启动设置未变，临时策略已撤销。无主机/BMC 重启，主机光驱可见性未验证。后续新 diagnose CLI 的实机只读检查覆盖默认探测、实际来源/接口建议、空观察窗口：15 次 GET，零设备写入，路由规则未变。新 CLI 的抓包与实际 BMC 挂载组合未重做；既有脱敏包头做离线回放。IPv6、HTTPS 和其他厂商网络诊断仅有自动测试或待实机验证，不转移此机的验收结论。见[机型及证据](hardware/smc/hgx/sys-822gs-nbrt/README.md)和[排障指南](VIRTUAL-MEDIA-NETWORK.md)。

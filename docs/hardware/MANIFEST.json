@@ -187,6 +187,9 @@
     "smc/hgx/sys-822gs-nb3rt/redfish-archives/supermicro-hgx-b300-sys-822gs-nb3rt-bmc-01.07.04.00-20261216.redfish.json.gz": "a9527a7606f640a19245137d650d5b334195fc91307a9091b871a52da9f63dad",
     "smc/hgx/sys-822gs-nb3rt/redfish-archives/supermicro-hgx-b300-sys-822gs-nb3rt-bmc-01.12.02.03-20261216.redfish.json.gz": "3ec134e5972eeefbfcf8e5bf84904b4ea19734fc0ab6ba636d86f51f2fd334bc",
     "smc/hgx/sys-822gs-nbrt/redfish-archives/supermicro-hgx-b200-sys-822gs-nbrt-bmc-01.07.07.00-20261218-active.redfish.json.gz": "a3df986668c42dc70b9aae18f607875122ede42fb1e1cae0d5dd9e77b6827674",
-    "smc/hgx/sys-822gs-nbrt/os-evidence/inventory.json": "5ad04795645f89d694e0319c21b8bb364d6a5650ede1a531cc32584f7076613f"
+    "smc/hgx/sys-822gs-nbrt/os-evidence/inventory.json": "5ad04795645f89d694e0319c21b8bb364d6a5650ede1a531cc32584f7076613f",
+    "smc/hgx/sys-822gs-nbrt/vm-evidence/cleared-slots.redfish.json.gz": "a2da9cb0006bc2260fa55bc85c64e036fe3c54db3113334a21d756ab18f9d2dd",
+    "smc/hgx/sys-822gs-nbrt/vm-evidence/recovery.json": "d99e5af349062d191bbf2aba429ac418cb443223eea7e6f0a234400de7a45b81",
+    "smc/hgx/sys-822gs-nbrt/vm-evidence/incoming-syn.txt": "882d14a9d334930a0ecbf38211681bac40e7580e8392237ee436f87a95f8c321"
   }
 }

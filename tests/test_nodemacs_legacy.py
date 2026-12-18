@@ -336,6 +336,12 @@ def test_compute_archive_mac_coverage(capsys):
         if data["device"].get("role") != "compute" or archive in covered:
             continue
         resources = data["resources"]
+        if data.get("capture", {}).get("capabilities") == ["vm"]:
+            assert archive.parent.name == "vm-evidence"
+            vm = "/redfish/v1/Managers/1/VirtualMedia"
+            assert set(resources) == {vm, *(vm + "/VirtualMedia" + str(i) for i in (1, 2, 3))}
+            assert not any("/EthernetInterfaces" in uri for uri in resources)
+            continue
         if archive.name in limited:
             assert not any("/EthernetInterfaces/" in uri or "/BootOptions?" in uri for uri in resources)
             continue

@@ -8,7 +8,7 @@
   "role": "compute",
   "model": "SYS-822GS-NBRT",
   "certification_status": "incomplete",
-  "scope": "Single-host reads, fan control, BIOS/PXE staging and restoration, SOL; virtual media failed. Model certification incomplete.",
+  "scope": "Single-host reads, fan, BIOS/PXE staging, SOL; later manual HTTP media recovery and read-only network diagnosis. Full model certification remains incomplete.",
   "fan_semantics": "Five aggregate RPM channels, not five physical fans. Per-rotor telemetry is not exposed by these responses.",
   "unverified_scope": [
     "firmware writes",
@@ -16,7 +16,8 @@
     "power control",
     "cluster-scale acceptance closure",
     "per-rotor RPM",
-    "virtual media mount and exact empty-URL restoration"
+    "virtual media host optical visibility",
+    "automatic nodevm recovery writes"
   ],
   "samples": [
     {
@@ -313,8 +314,10 @@
     "bios_staging": "passed; active and pending restored",
     "pxe_order": "passed; both order arrays restored using CLI replanning",
     "console": "passed SOL login prompt, detach exit 0 and occupancy released",
-    "virtual_media": "failed twice: terminal Connection Failure; all slots not inserted; test URL remains, Image PATCH rejected and EjectMedia returns 404",
+    "virtual_media": "HTTP mount/eject recovery passed on both configured slots after temporary server reply routing; all slots empty, boot unchanged and temporary policy removed. Host visibility unverified.",
     "power": "On verified; controls untested",
-    "firmware": "81 rows, seven GETs; writes untested"
-  }
+    "firmware": "81 rows, seven GETs; writes untested",
+    "virtual_media_history": "failed twice: terminal Connection Failure; all slots not inserted; test URL remains, Image PATCH rejected and EjectMedia returns 404"
+  },
+  "virtual_media_recovery_evidence": "../vm-evidence/recovery.json"
 }

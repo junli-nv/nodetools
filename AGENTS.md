@@ -328,3 +328,12 @@ comparison and offline migration regression without requiring repeated device re
 Preserve the prior validation within its scope. Record current device tests separately.
 This workflow completes migration; it does not certify a new model, firmware or control.
 See both developer guides and docs/OEM-CROSSWALK.md#hgx-current.
+
+## Virtual media network troubleshooting
+
+Before investigating nodevm Connection Failure, InvalidIndex or retained image URLs,
+read docs/VIRTUAL-MEDIA-NETWORK.md and its English counterpart, plus the model record.
+Distinguish CLI-host URL access, actual BMC fetching and host visibility. Correlate NAT
+sources and server reply routing before retrying media operations. Diagnose is read-only;
+printed route advice is not executed. Preserve the incident evidence and avoid repeating
+already documented ineffective clearing attempts or inferring success from HTTP 202.

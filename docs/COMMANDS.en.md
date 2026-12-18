@@ -692,3 +692,10 @@ Legacy dell entries join compute and retain a DELL group. Run `nodetools_runtime
 A mode writes immediately to one node. `nodepsu node01 policy nm` enables PSU redundancy. `nodepsu node01 policy max --dry-run` previews the change. Removing `--dry-run` disables redundancy. See the [Dell migration table](DELL-XE9780.md).
 
 On Aivres/KAYTUS, nodevm status can display readable standard slots while explicitly reporting an unavailable OEM service. Missing insertion state is NA. Mounting requires a separate service and slot readiness check.
+
+### Virtual media network diagnosis
+
+`nodevm NODE diagnose URL` reads HTTP/HTTPS media-service and server reply-path information.
+`--capture SECONDS` observes connection headers without mounting; use `--client-ip IP --ingress IFACE`
+for existing observations. Temporary route, verification and rollback suggestions are printed only.
+See [media networking](VIRTUAL-MEDIA-NETWORK.en.md) for usage, limits and the verified SMC incident.

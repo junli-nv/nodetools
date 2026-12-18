@@ -855,6 +855,8 @@ git check-ignore -v inventory.ini
 
 ### RemoteMedia 实机验收
 
+排查挂载失败和 URL 残留先按[介质网络指南](VIRTUAL-MEDIA-NETWORK.md)检查任务、实际来源、NAT 和回程。新增 `diagnose` 是公共只读动作，复用适配器 status；HTTP/网络逻辑不含厂商分支。DiagnosticReport 保留失败时的部分检查和非零退出码；不改变挂载准备或控制行为。
+
 新增或修改虚拟介质适配后，在代表性设备上按机型、BMC 固件和共享协议做一次挂载与弹出。
 
 1. 用 `nodevm HOST status` 记录起始槽位状态，选空槽和小型测试 ISO。

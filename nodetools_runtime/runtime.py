@@ -9,7 +9,7 @@ from . import caps, fan_profiles, model, oem, scan, subjects
 from .oem import nvos
 from .config import DEFAULT_REDFISH_CONNECT_TIMEOUT
 from .diagnostics import debug
-from .subjects import netboot
+from .subjects import netboot, vm
 from .errors import CapUnsupported, NodetoolsError
 from .transport.ipmi import Ipmi
 from .transport.redfish import Redfish
@@ -27,7 +27,7 @@ _INFO_READ_ACTIONS = {
     "macs": (None,),
     "netboot": (None, "list", "status", "mac", "net"),
     "power": (None,),
-    "vm": (None,),
+    "vm": (None, "diagnose"),
 }
 
 
@@ -441,6 +441,8 @@ class InfoRunner(_BatchRunner):
                 lines = netboot.apply(device, plans[host.name])
             else:
                 lines = self.handler(device, self.options.action, self.options)
+            if isinstance(lines, vm.DiagnosticReport):
+                return self._result(host, lines=lines, error=lines.error)
             if getattr(device.redfish, "read_error", None) is not None:
                 raise device.redfish.read_error
             if isinstance(lines, netboot.Plan):

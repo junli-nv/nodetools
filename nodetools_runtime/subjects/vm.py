@@ -9,6 +9,12 @@ from ..errors import CapUnsupported, NodetoolsError, TransportError
 from . import common
 
 
+class DiagnosticReport(list):
+    def __init__(self, lines, failed=False):
+        super().__init__(lines)
+        self.error = "media diagnosis found failures or unverified required checks" if failed else None
+
+
 def image_source(options, *schemes):
     """Return the explicit URL and its parsed components."""
     image = getattr(options, "image", None)
@@ -58,6 +64,9 @@ def post(device, path, body):
 def collect(device, action, options):
     action = (action or "status").strip().lower()
     odm = device.odm
+    if action == "diagnose":
+        from ..vm_diagnostics import diagnose
+        return diagnose(device, options)
     if action != "status" and not odm.vm_write_supported:
         raise CapUnsupported(
             "virtual media action {!r} has no verified adapter for {}/{}".format(

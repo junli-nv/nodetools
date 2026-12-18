@@ -636,3 +636,10 @@ Dell PowerEdge XE9780 单机可用 `./nodebmc HOST ipmi --set enable` 或
 指定模式立即写入单台节点。例如 `nodepsu node01 policy nm` 开启模块冗余。`nodepsu node01 policy max --dry-run` 仅预览，去掉 `--dry-run` 会关闭冗余。详见[旧脚本对照](DELL-XE9780.md)。
 
 Aivres/KAYTUS 的 nodevm status 在 OEM 服务不可用而标准槽位仍可读时显示槽位，并明确提示服务不可用；未报告的插入状态显示 NA。挂载操作须另行完成服务与槽位就绪检查。
+
+### 虚拟介质网络诊断
+
+`nodevm NODE diagnose URL` 只读检查 HTTP/HTTPS 介质服务及服务器回程路径。
+`--capture SECONDS` 有限时观察连接头，不执行挂载。已有抓包可用 `--client-ip IP --ingress IFACE`。
+发现异常会输出临时路由、验证及撤销建议，不自动执行。
+用法、边界和 SMC 已验证案例见[介质网络排障](VIRTUAL-MEDIA-NETWORK.md)。

@@ -28,14 +28,31 @@ PXE 使用 `nodenetboot NODE prefer --slot 9 --port 2 --family ipv4`，
 直接 PATCH 旧组名会返回 400。本次用生产 CLI 基于当前组名恢复成功。
 HTTP 202/ResetRequired 表示暂存受理，不能据此宣称实际 PXE 启动通过。
 
-## 虚拟介质未通过
+## 虚拟介质：历史失败与恢复复验
 
-仅含文本的 ISO，分别测试临时端口和现有 HTTP 80 服务，两次任务均以
-Connection Failure 结束，未确认 BMC 取回镜像或主机可见。
-三个槽位最终均 Inserted=false、NotConnected，临时 HTTP 文件已删除。
-槽位 1 仍保留测试 URL：Image PATCH 返回只读错误，公开 EjectMedia 动作返回 404。
-因此精确恢复为空 URL 尚未完成；不能把配置 URL 当作挂载成功。
-未执行 BMC 重置来清理。
+最初的文本 ISO 在临时端口和 HTTP 80 上均以 Connection Failure 结束。
+当时只有配置 URL，未确认取回镜像；Inserted=false 不代表配置已清空。
+Image PATCH 只读、EjectMedia 返回 404 的历史结果仍保留。
+
+2026-12-18 后续恢复使用当时槽位 1、2 已配置的同一 HTTP ISO：
+服务器收到 NAT 后的入站尝试，但回复走另一网口。临时限定该服务的
+HTTP 回包从管理网返回后，两次挂载任务均 Completed/100%，
+槽位均 Inserted=true、ConnectedVia=URI；随后 EjectMedia 均返回 200。
+最终三个槽位 Image=null、ImageName=null、Inserted=false、NotConnected。
+启动设置未变，未重启主机或 BMC，临时路由及策略已全部撤销。
+原有网络路由保持原状，持久化网络修复由管理员另行决定。
+
+SAA 1.5.0、推荐 1.5.0-p3 的卸载均未清掉当时残留；用户自行重置 BMC
+也未解决。成功挂载再弹出在本机有效，但固件内部原因未经源码确认。
+本次没有验证主机光驱可见性，没有新增自动 clear 或自动改路由功能。
+
+[通用排障顺序](../../../../VIRTUAL-MEDIA-NETWORK.md) ·
+[脱敏恢复证据](vm-evidence/recovery.json) ·
+[最终槽位快照](vm-evidence/cleared-slots.redfish.json.gz) ·
+[校验和](vm-evidence/SHA256SUMS)
+
+原有 139 资源归档中的介质状态属于恢复前历史捕获；
+最终槽位状态使用上述单独的四资源快照，不将不同时间视为同一次采集。
 
 ## 证据与边界
 

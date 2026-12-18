@@ -118,6 +118,7 @@ _COMMAND_HELP = {
            or NVL EGM/PCIe option-ROM settings. Reboot separately.""",
     "vm": """Inspect or control BMC virtual media.
   status            Show the selected or mounted image (default).
+  diagnose          Diagnose an HTTP/HTTPS image URL and server return routing.
   mount/insert URL  Attach an ISO. Supported URL schemes depend on the OEM.
                     Use an NFS or Samba server IP or hostname reachable from
                     the BMC. The BMC connects to the server to read the ISO.
@@ -144,9 +145,21 @@ XE9780 stages IPv4 ports in slot/port order on one node. Review nodebios NODE ap
 Other supported models keep matched entries in relative order. Reboot separately.""",
     "vm": """Examples
   nodevm HGX390 status
+  nodevm 'HGX[510-512]' status
+  nodevm HGX512 diagnose http://192.0.2.10/isos/probe.iso
+  nodevm HGX512 diagnose http://192.0.2.10/isos/probe.iso --capture 10
+  nodevm HGX512 diagnose http://192.0.2.10/isos/probe.iso --client-ip 198.51.100.7 --ingress mgmt0
   nodevm dl380 status
   nodevm dl380 mount http://files.example.com/probe.iso
   nodevm dl380 eject http://files.example.com/probe.iso
+
+Diagnose never mounts media or changes routes. Run it on the media server for
+server-side checks. --capture requires tcpdump privileges and one selected node;
+trigger one authorized mount separately during the observation window. NAT sources
+must be correlated to that mount. Suggested route/rule and rollback commands are
+printed only; ambiguous gateways require --gateway. BMC reachability remains
+unverified until the mount task completes and inserted state is read back.
+See docs/VIRTUAL-MEDIA-NETWORK.md for the troubleshooting procedure.
 
 Mount/insert checks service readiness first and may enable RemoteMedia.
 An enabled service is left enabled; an unconfirmed enable stops the mount.
@@ -306,6 +319,14 @@ def _add_info_opts(parser, subject, role):
         parser.add_argument("--backend", choices=("ipmi", "redfish"),
                             help="management backend (default ipmi)")
     if subject == "vm":
+        parser.add_argument("--capture", dest="vm_capture", type=float, metavar="SECONDS",
+                            help="diagnose: passively observe TCP headers for up to 60 seconds; no mount")
+        parser.add_argument("--client-ip", dest="vm_client_ip", metavar="IP",
+                            help="diagnose: actual source IP observed at the media server, including NAT")
+        parser.add_argument("--ingress", dest="vm_ingress", metavar="INTERFACE",
+                            help="diagnose: observed incoming interface; pair with --client-ip")
+        parser.add_argument("--gateway", dest="vm_gateway", metavar="IP",
+                            help="diagnose: confirmed ingress gateway when automatic inference is ambiguous")
         parser.add_argument(
             "image",
             nargs="?",

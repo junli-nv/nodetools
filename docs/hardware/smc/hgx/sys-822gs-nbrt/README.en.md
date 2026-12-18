@@ -21,13 +21,35 @@ not proof of a successful PXE boot.
 SOL returned the matching host login prompt. Ctrl-] detached with exit 0 and restored
 the free payload bitmap. No login or serial service changes were made.
 
-## Virtual media failure
+## Virtual media: earlier failure and recovery
 
-A text-only ISO failed through both an ephemeral HTTP port and existing HTTP port 80.
-Both tasks ended in Connection Failure. Image retrieval and host visibility were not
-verified. All three slots ended Inserted=false/NotConnected; temporary HTTP files were
-removed. Slot 1 retains the test URL: Image PATCH is read-only and advertised EjectMedia
-returns 404. Exact empty-URL restoration is incomplete. No BMC reset was attempted.
+The original text-only ISO failed with Connection Failure on both an ephemeral
+port and HTTP 80. A configured URL did not establish retrieval; Inserted=false
+did not establish cleared configuration. Keep the original read-only Image PATCH
+and EjectMedia HTTP 404 evidence as historical results.
+
+The 2026-12-18 recovery used the same HTTP ISO already configured in slots 1 and 2.
+NAT-translated attempts arrived on management networking while replies used another
+interface. A temporary HTTP reply policy enabled both mounts: Completed/100%,
+Inserted=true and ConnectedVia=URI. EjectMedia then returned 200 for both slots.
+All three final slots have Image=null, ImageName=null, Inserted=false/NotConnected.
+Boot settings were unchanged; neither host nor BMC was restarted during recovery.
+The temporary route and rule were removed. Original routing remains in place;
+an administrator separately decides persistent network correction.
+
+SAA 1.5.0 and recommended 1.5.0-p3 did not clear the residue; the operator's own
+BMC reset also did not resolve it. Successful mount then eject worked on this
+machine, but the internal firmware cause is not source-verified. Host optical
+visibility remains unverified. No automatic clear or route modification was added.
+
+[General procedure](../../../../VIRTUAL-MEDIA-NETWORK.en.md) ·
+[Sanitized recovery](vm-evidence/recovery.json) ·
+[Final-slot snapshot](vm-evidence/cleared-slots.redfish.json.gz) ·
+[Checksums](vm-evidence/SHA256SUMS)
+
+Media entries in the original 139-resource archive describe the earlier capture.
+The separate four-resource snapshot records the final slots without implying
+all resources were captured at the same time.
 
 ## Evidence and remaining scope
 

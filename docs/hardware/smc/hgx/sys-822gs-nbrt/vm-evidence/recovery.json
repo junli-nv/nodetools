@@ -1,0 +1,142 @@
+{
+  "schema": 1,
+  "date": "2026-12-18",
+  "model": "SYS-822GS-NBRT",
+  "bmc_firmware": "01.07.07.00",
+  "source_commit": "46d73d7cdab46bc07a1d7e1e8bc30f89369deec5",
+  "scope": "Authorized direct-Redfish recovery; not automatic nodevm clear",
+  "prior_failure": {
+    "mount_task": "Exception",
+    "message": "Connection Failure",
+    "eject_http": 404,
+    "message_id": "Base.1.10.InvalidIndex"
+  },
+  "network": {
+    "addresses_and_interfaces": "anonymized; raw evidence retained privately",
+    "media_server": "192.0.2.10",
+    "observed_source": "198.51.100.7",
+    "ingress": "mgmt0",
+    "original_reply_interface": "data0",
+    "temporary_http_source_port": 80,
+    "temporary_policy_removed": true,
+    "header_capture": "incoming-syn.txt"
+  },
+  "experiments": [
+    {
+      "slot": "VirtualMedia1",
+      "captured_at": "2026-12-18T12:45:25.202198+00:00",
+      "mount_http": 202,
+      "task": {
+        "TaskState": "Completed",
+        "TaskStatus": "OK",
+        "PercentComplete": 100,
+        "Messages": [
+          {
+            "MessageId": "Event.1.0.VmMounted",
+            "Severity": "OK",
+            "MessageSeverity": "OK",
+            "Message": "[MEL-0049] The VirtualMedia1 image was mounted successfully.",
+            "MessageArgs": [
+              ""
+            ],
+            "Resolution": "No resolution was required."
+          }
+        ]
+      },
+      "mounted": {
+        "Inserted": true,
+        "ConnectedVia": "URI"
+      },
+      "eject_http": 200,
+      "eject_response": {
+        "Success": {
+          "code": "Base.1.10.Success",
+          "message": "Successfully Completed Request. See ExtendedInfo for more information.",
+          "@Message.ExtendedInfo": [
+            {
+              "MessageId": "SMC.1.0.OemVmUnmounted",
+              "Severity": "OK",
+              "Resolution": "No resolution was required.",
+              "Message": "The Virtual Media was unmounted successfully.",
+              "MessageArgs": [
+                ""
+              ],
+              "RelatedProperties": [
+                ""
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slot": "VirtualMedia2",
+      "captured_at": "2026-12-18T12:46:11.472165+00:00",
+      "mount_http": 202,
+      "task": {
+        "TaskState": "Completed",
+        "TaskStatus": "OK",
+        "PercentComplete": 100,
+        "Messages": [
+          {
+            "MessageId": "Event.1.0.VmMounted",
+            "Severity": "OK",
+            "MessageSeverity": "OK",
+            "Message": "[MEL-0049] The VirtualMedia2 image was mounted successfully.",
+            "MessageArgs": [
+              ""
+            ],
+            "Resolution": "No resolution was required."
+          }
+        ]
+      },
+      "mounted": {
+        "Inserted": true,
+        "ConnectedVia": "URI"
+      },
+      "eject_http": 200,
+      "eject_response": {
+        "Success": {
+          "code": "Base.1.10.Success",
+          "message": "Successfully Completed Request. See ExtendedInfo for more information.",
+          "@Message.ExtendedInfo": [
+            {
+              "MessageId": "SMC.1.0.OemVmUnmounted",
+              "Severity": "OK",
+              "Resolution": "No resolution was required.",
+              "Message": "The Virtual Media was unmounted successfully.",
+              "MessageArgs": [
+                ""
+              ],
+              "RelatedProperties": [
+                ""
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "boot_settings_unchanged": true,
+  "host_power_state": "On",
+  "host_or_bmc_restarted_by_assistant": false,
+  "host_optical_visibility": "not verified",
+  "diagnose_validation": {
+    "read_only_http_gets": 15,
+    "routing_rules_unchanged": true,
+    "checks": [
+      "default",
+      "observed source and route suggestions",
+      "empty passive window"
+    ],
+    "capture_with_bmc_mount_using_new_cli": "not repeated; existing raw packet headers replayed",
+    "implementation_base_commit": "46d73d7cdab46bc07a1d7e1e8bc30f89369deec5",
+    "implementation_sha256": {
+      "nodetools_runtime/vm_diagnostics.py": "d9c0d71073851d5c707e126253fb5d8884415b06ed608e18fc144b827aa8d597",
+      "nodetools_runtime/arguments.py": "3299b06f90cd321e94ffb72e4f5241172a325474d8c2f05a4213b536335c1f54",
+      "nodetools_runtime/cli.py": "a50ab987753026e693dc565f29dabfee737d459a8128321fc2d1024b6cfa9f2b",
+      "nodetools_runtime/runtime.py": "d3111223f1beaf987194f6377dc01718a250664d575afa6ffa8fad841b8bae57",
+      "nodetools_runtime/subjects/vm.py": "499c55ab3e3756617ecc0ab96c9d8503128776fdcd705ab718d3f2a89cc8a687"
+    }
+  }
+}

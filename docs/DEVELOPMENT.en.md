@@ -964,6 +964,8 @@ Hardware validation includes the following steps.
 
 ### RemoteMedia hardware validation
 
+For mount failures or retained URLs, follow the [media network guide](VIRTUAL-MEDIA-NETWORK.en.md): tasks, observed source, NAT and reply routes first. Diagnose is a shared read-only action reusing adapter status; HTTP/network logic contains no OEM branches. DiagnosticReport preserves partial checks with nonzero failures without changing mount preparation or controls.
+
 After adding or changing a virtual media adapter, test a mount and eject on
 representative hardware for each model, BMC firmware version, and share protocol.
 
