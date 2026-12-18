@@ -324,7 +324,6 @@ def test_compute_archive_mac_coverage(capsys):
     root = Path(__file__).resolve().parents[1]
     limited = {
         "supermicro-hgx-b200-sys-822gs-nbrt-bmc-01.07.07.00-20261205-absent-fans.redfish.json.gz",
-        "supermicro-hgx-b200-sys-822gs-nbrt-bmc-01.07.07.00-20261205-active.redfish.json.gz",
         "individual-temp.redfish.json.gz", "ssd-absent.redfish.json.gz",
     }
     covered = {root / case["archive"] for case in archive_cases()}
@@ -350,6 +349,27 @@ def test_compute_archive_mac_coverage(capsys):
                      if "/Systems/" in k and "/EthernetInterfaces?$expand=" in k]
             for row in body["Members"]:
                 expected.append(["null" if row.get(k) is None else str(row[k]) for k in fields])
+        elif archive.name.startswith("supermicro-hgx-b200-"):
+            fields = ("Id", "Name", "Description", "MACAddress", "LinkStatus", "SpeedMbps")
+            host = "/redfish/v1/Systems/1/EthernetInterfaces"
+            manager = "/redfish/v1/Managers/1/EthernetInterfaces"
+            adapters = resources["/redfish/v1/Chassis/1/NetworkAdapters?$expand=."]["body"]["Members"]
+            layout = [(i, str(i + 1), "1", "-") for i in range(8)]
+            layout += [(8, "9", "1", "46:00.0"), (8, "9", "2", "46:00.1"),
+                       (9, "0", "1", "a2:00.0"), (9, "0", "2", "a2:00.1")]
+            host_refs = resources[host + "?$expand=."]["body"]["Members"]
+            manager_refs = resources[manager]["body"]["Members"]
+            for i, ref in enumerate(host_refs + manager_refs):
+                row = resources[ref["@odata.id"]]["body"]
+                cells = ["null" if row.get(k) is None else str(row[k]) for k in fields]
+                if i < 12:
+                    adapter, slot, port, pci = layout[i]
+                    cells += ["model=" + adapters[adapter]["Model"], "slot=" + slot,
+                              "port=" + port, "pci=" + pci, "source=host"]
+                else:
+                    scope = "bmc" if i == 13 else "virtual"
+                    cells += ["model=-", "slot=-", "port=-", "pci=-", "source=" + scope]
+                expected.append(cells)
         elif archive.name.startswith("hpe-generic-"):
             base = "/redfish/v1/Systems/1/"
             physical = "dl325" in archive.name

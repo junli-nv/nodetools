@@ -3110,6 +3110,175 @@
         "other layouts"
       ],
       "adapter": "nodetools_runtime.oem.vendors.dell.hgx.models.xe9780.XE9780"
+    },
+    {
+      "id": "hgx_b200_smc_01070700_fan",
+      "status": "verified",
+      "model": "SYS-822GS-NBRT",
+      "bmc_firmware": "01.07.07.00",
+      "configuration": {
+        "platform": "hgx",
+        "oem": "smc",
+        "role": "compute",
+        "gpu": "b200",
+        "generation": "b200"
+      },
+      "command": "nodefan",
+      "capability": "fan",
+      "direct_requests": [
+        "/redfish/v1/Chassis/1/ThermalSubsystem/Fans?$expand=."
+      ],
+      "request_count": 1,
+      "expected_rows": 5,
+      "interpretation": "Five aggregate RPM channels; six physical PSUs; preserve absent/zero readings. GPU watts use the measured HMC total-power sensor.",
+      "fallback": "Existing capability-scoped ladder after unavailable fixed endpoints; explicit resource IDs are preserved.",
+      "fixture": "supermicro-hgx-b200-sys-822gs-nbrt-bmc-01.07.07.00-20261218-active.redfish.json.gz",
+      "test": "tests/test_smc_b200_reads.py",
+      "adapter": "nodetools_runtime.oem.vendors.smc.hgx.b200.SmcB200",
+      "live_validation": "2026-12-18: production Runner with site defaults, model/firmware confirmed; per-capability requests and rows recorded.",
+      "unverified_scope": [
+        "other models/firmware",
+        "cluster-scale bulk",
+        "firmware and reboot-dependent controls",
+        "per-rotor RPM"
+      ]
+    },
+    {
+      "id": "hgx_b200_smc_01070700_psu",
+      "status": "verified",
+      "model": "SYS-822GS-NBRT",
+      "bmc_firmware": "01.07.07.00",
+      "configuration": {
+        "platform": "hgx",
+        "oem": "smc",
+        "role": "compute",
+        "gpu": "b200",
+        "generation": "b200"
+      },
+      "command": "nodepsu",
+      "capability": "psu",
+      "direct_requests": [
+        "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies?$expand=.",
+        "/redfish/v1/Chassis/1/Power",
+        "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/1/Metrics",
+        "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/2/Metrics",
+        "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/3/Metrics",
+        "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/4/Metrics",
+        "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/5/Metrics",
+        "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/6/Metrics"
+      ],
+      "request_count": 8,
+      "expected_rows": 6,
+      "interpretation": "Five aggregate RPM channels; six physical PSUs; preserve absent/zero readings. GPU watts use the measured HMC total-power sensor.",
+      "fallback": "Existing capability-scoped ladder after unavailable fixed endpoints; explicit resource IDs are preserved.",
+      "fixture": "supermicro-hgx-b200-sys-822gs-nbrt-bmc-01.07.07.00-20261218-active.redfish.json.gz",
+      "test": "tests/test_smc_b200_reads.py",
+      "adapter": "nodetools_runtime.oem.vendors.smc.hgx.b200.SmcB200",
+      "live_validation": "2026-12-18: production Runner with site defaults, model/firmware confirmed; per-capability requests and rows recorded.",
+      "unverified_scope": [
+        "other models/firmware",
+        "cluster-scale bulk",
+        "firmware and reboot-dependent controls",
+        "per-rotor RPM"
+      ]
+    },
+    {
+      "id": "hgx_b200_smc_01070700_temp",
+      "status": "verified",
+      "model": "SYS-822GS-NBRT",
+      "bmc_firmware": "01.07.07.00",
+      "configuration": {
+        "platform": "hgx",
+        "oem": "smc",
+        "role": "compute",
+        "gpu": "b200",
+        "generation": "b200"
+      },
+      "command": "nodetemp",
+      "capability": "temp",
+      "direct_requests": [
+        "/redfish/v1/Chassis/1/Thermal"
+      ],
+      "request_count": 1,
+      "expected_rows": 44,
+      "interpretation": "Five aggregate RPM channels; six physical PSUs; preserve absent/zero readings. GPU watts use the measured HMC total-power sensor.",
+      "fallback": "Existing capability-scoped ladder after unavailable fixed endpoints; explicit resource IDs are preserved.",
+      "fixture": "supermicro-hgx-b200-sys-822gs-nbrt-bmc-01.07.07.00-20261218-active.redfish.json.gz",
+      "test": "tests/test_smc_b200_reads.py",
+      "adapter": "nodetools_runtime.oem.vendors.smc.hgx.b200.SmcB200",
+      "live_validation": "2026-12-18: production Runner with site defaults, model/firmware confirmed; per-capability requests and rows recorded.",
+      "unverified_scope": [
+        "other models/firmware",
+        "cluster-scale bulk",
+        "firmware and reboot-dependent controls",
+        "per-rotor RPM"
+      ]
+    },
+    {
+      "id": "hgx_b200_smc_01070700_inlet",
+      "status": "verified",
+      "model": "SYS-822GS-NBRT",
+      "bmc_firmware": "01.07.07.00",
+      "configuration": {
+        "platform": "hgx",
+        "oem": "smc",
+        "role": "compute",
+        "gpu": "b200",
+        "generation": "b200"
+      },
+      "command": "nodeinlet",
+      "capability": "inlet",
+      "direct_requests": [
+        "/redfish/v1/Chassis/1/Thermal"
+      ],
+      "request_count": 1,
+      "expected_rows": 1,
+      "interpretation": "Five aggregate RPM channels; six physical PSUs; preserve absent/zero readings. GPU watts use the measured HMC total-power sensor.",
+      "fallback": "Existing capability-scoped ladder after unavailable fixed endpoints; explicit resource IDs are preserved.",
+      "fixture": "supermicro-hgx-b200-sys-822gs-nbrt-bmc-01.07.07.00-20261218-active.redfish.json.gz",
+      "test": "tests/test_smc_b200_reads.py",
+      "adapter": "nodetools_runtime.oem.vendors.smc.hgx.b200.SmcB200",
+      "live_validation": "2026-12-18: production Runner with site defaults, model/firmware confirmed; per-capability requests and rows recorded.",
+      "unverified_scope": [
+        "other models/firmware",
+        "cluster-scale bulk",
+        "firmware and reboot-dependent controls",
+        "per-rotor RPM"
+      ]
+    },
+    {
+      "id": "hgx_b200_smc_01070700_monitor",
+      "status": "verified",
+      "model": "SYS-822GS-NBRT",
+      "bmc_firmware": "01.07.07.00",
+      "configuration": {
+        "platform": "hgx",
+        "oem": "smc",
+        "role": "compute",
+        "gpu": "b200",
+        "generation": "b200"
+      },
+      "command": "nodemon",
+      "capability": "monitor",
+      "direct_requests": [
+        "/redfish/v1/Chassis/1/Thermal",
+        "/redfish/v1/Chassis/1/Power",
+        "/redfish/v1/Chassis/HGX_Chassis_0/Sensors/HGX_Chassis_0_TotalGPU_Power_0"
+      ],
+      "request_count": 3,
+      "expected_rows": 5,
+      "interpretation": "Five aggregate RPM channels; six physical PSUs; preserve absent/zero readings. GPU watts use the measured HMC total-power sensor.",
+      "fallback": "Existing capability-scoped ladder after unavailable fixed endpoints; explicit resource IDs are preserved.",
+      "fixture": "supermicro-hgx-b200-sys-822gs-nbrt-bmc-01.07.07.00-20261218-active.redfish.json.gz",
+      "test": "tests/test_smc_b200_reads.py",
+      "adapter": "nodetools_runtime.oem.vendors.smc.hgx.b200.SmcB200",
+      "live_validation": "2026-12-18: production Runner with site defaults, model/firmware confirmed; per-capability requests and rows recorded.",
+      "unverified_scope": [
+        "other models/firmware",
+        "cluster-scale bulk",
+        "firmware and reboot-dependent controls",
+        "per-rotor RPM"
+      ]
     }
   ],
   "legacy_baseline_commit": "f6373fe63f6ea7b162b13d82f2699c0aaa9968ec",

@@ -41,12 +41,12 @@ class TrayMonitor(unittest.TestCase):
                 self.assertIsNotNone(rows[2]["value"])
                 self.assertLessEqual(rows[3]["value"], rows[4]["value"])
                 tested += 1
-        self.assertEqual(tested, 7)
+        self.assertEqual(tested, 8)
 
     def test_partial(self):
         data = {"Fans": [{"Name": "A", "Reading": 0, "ReadingUnits": "RPM"},
                          {"Name": "B", "Reading": 800, "ReadingUnits": "RPM"}]}
-        get = Mock(side_effect=[data, None])
+        get = Mock(side_effect=[data, None, None])
         rows, error = mon.collect(SimpleNamespace(redfish=SimpleNamespace(get=get)), "smc200")
         self.assertIsNone(error)
         self.assertEqual([r["value"] for r in rows], [None, None, None, 0, 800])
@@ -66,8 +66,9 @@ class TrayMonitor(unittest.TestCase):
 def saved(name):
     return json.loads((ROOT / "tests/fixtures/certified" / (name + ".json")).read_text())
 
+@pytest.mark.parametrize("plan", ["smc200", "smc300"])
 @pytest.mark.parametrize("failure", ["missing", "null", "error", "wrong-unit", "wrong-id", "read-error"])
-def test_optional_gpu_unavailable_is_na_without_sample_error(failure):
+def test_optional_gpu_unavailable_is_na_without_sample_error(failure, plan):
     from nodetools_runtime.errors import NodetoolsError
     data = saved("hgx_b300_smc_01120203")
     if failure == "missing":
@@ -84,7 +85,7 @@ def test_optional_gpu_unavailable_is_na_without_sample_error(failure):
         if failure == "read-error" and path == GPU_PATH:
             raise NodetoolsError("optional GPU sensor unavailable")
         return data.get(path)
-    rows, error = mon.collect(SimpleNamespace(redfish=SimpleNamespace(get=get)), "smc300")
+    rows, error = mon.collect(SimpleNamespace(redfish=SimpleNamespace(get=get)), plan)
     assert error is None and rows[2]["value"] is None
     assert all(rows[i]["value"] is not None for i in [0, 1, 3, 4])
 

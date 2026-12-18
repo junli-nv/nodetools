@@ -240,3 +240,24 @@ def test_smc_pxe_mac_forms_share_one_replacement():
     assert raw.startswith("02")
     assert item["DisplayName"].endswith(f"{mac} - {raw}")
     assert item["UefiDevicePath"] == f"PciRoot(0x16)/MAC({raw},0x1)"
+
+def test_bios_and_fixed_order_mac_labels_share_redaction_mapping():
+    scrub = snapshots.Redactor(("https", "192.0.2.10"), ())
+    cleaned = scrub.clean({
+        "MACAddress": "AA:BB:CC:DD:EE:FF",
+        "UefiDevicePath": "PciRoot(0x16)/MAC(AABBCCDDEEFF,0x1)",
+        "UEFINetwork": ["PXE IPv4 Adapter (MAC:AABBCCDDEEFF)"],
+        "DisplayName": "UEFI PXE IPv4 Adapter (MAC:AABBCCDDEEFF)",
+        "Description": "UEFI PXE AABBCCDDEEFF",
+        "Attributes": {"UEFINETWORKBootOption_1": "UEFI PXE (MAC:AABBCCDDEEFF)"},
+        "FirmwareVersion": "01.07.07.00",
+    })
+    address = cleaned["MACAddress"].replace(":", "")
+    assert address != "aabbccddeeff"
+    assert address in cleaned["UefiDevicePath"]
+    assert address in cleaned["UEFINetwork"][0]
+    assert address in cleaned["DisplayName"]
+    assert address in cleaned["Description"]
+    assert address in cleaned["Attributes"]["UEFINETWORKBootOption_1"]
+    assert "aabbccddeeff" not in json.dumps(cleaned).lower()
+    assert cleaned["FirmwareVersion"] == "01.07.07.00"

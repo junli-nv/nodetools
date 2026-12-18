@@ -396,3 +396,35 @@ On one tray all four PCI VPD V3 values matched distinct IRoT UUIDs. Pair each IR
 | 0002:03:00.0 | Boot0003 | IO_Board_0_CX8_1 |
 | 0010:03:00.0 | Boot0005 | IO_Board_1_CX8_0 |
 | 0012:03:00.0 | Boot0006 | IO_Board_1_CX8_1 |
+
+### 2026-12-18 SMC HGX B200 read fixes
+
+One SYS-822GS-NBRT, BMC 01.07.07.00, BIOS 1.5; baseline 1e66a91 plus this
+working-tree change. The existing site inventory and 10-second request /
+30-second node defaults were retained. Neither host nor BMC was restarted.
+Four dynamic inventory workers read all 42 hardware resources in 18.145 seconds,
+with 42 HTTP 200 responses. Listing Chassis determines actual membership;
+no component range was removed or capped.
+
+| Read | GETs | Rows |
+| --- | --- | --- |
+| Temperature / inlet / fan / PSU / monitor | 1 / 1 / 1 / 8 / 3 | 44 / 1 / 5 / 6 / 5 |
+| GPU / BMC information / BMC time / FRU | 2 / 1 / 1 / 1 | 8 / 4 / 1 / 1 |
+| Host / BMC / HGX logs | 1 / 1 / 1 | 67 / 32 / 0 (valid empty collection) |
+| MAC / PXE | 52 / 36 | 15 / 8 |
+
+All twelve physical ports retain model, slot and port associations. The BF3 pair
+belongs to slot 9 and the onboard pair to slot 0; explicit boot B/D/F labels are
+preserved. Down, zero-address and virtual records remain in device order.
+These interfaces did not expose PCI addresses for the eight CX7 ports or PCI
+domains; none were inferred. NVMe_SSDB remains Absent/NA and the independently observed HMC GPU total is now about 1554 W.
+
+Earlier auto/max fan controls on this host changed actual RPM and restored the
+original FullSpeed mode, with healthy temperature/fan readback. The expanded
+active sample preserves prior evidence through previous_capture; the historical
+absent-fan sample remains independent. Event/task bodies remain restricted.
+Firmware writes, reboot-dependent activation, power control and closure of physical bulk gaps remain unverified. Model certification remains incomplete.
+
+Additional checks: firmware show 81 lines/seven GETs; both task entries two lines/three GETs. Scoped active archive: 139 successful resources, 22 read replays without dependency gaps. Separate OS VPD evidence joins eight CX7 and one BF3 to full PCI addresses; four physical Ethernet ports have permanent MACs.
+
+QuietBoot and PXE staging/restoration passed. All 862 active/pending BIOS attributes and both boot arrays match baseline; PXE rollback required replanning dynamic group labels after old-label PATCH returned 400. SOL verified the host login prompt, exit 0 and released occupancy. Host boot ID was unchanged; original FullSpeed restored. Both media tasks ended in Connection Failure. All slots are not inserted; temporary HTTP files removed. Slot 1 retains the test URL: Image is read-only and EjectMedia returns 404; exact restoration is incomplete. See [model notes](hardware/smc/hgx/sys-822gs-nbrt/README.en.md).

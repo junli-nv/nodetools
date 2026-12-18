@@ -1103,5 +1103,65 @@
     "model": "PowerEdge XE9780",
     "bmc_firmware": "1.30.60.52",
     "capability": "vm"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "smc",
+      "role": "compute",
+      "gpu": "b200",
+      "generation": "b200"
+    },
+    "model": "SYS-822GS-NBRT",
+    "bmc_firmware": "01.07.07.00",
+    "capability": "fan"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "smc",
+      "role": "compute",
+      "gpu": "b200",
+      "generation": "b200"
+    },
+    "model": "SYS-822GS-NBRT",
+    "bmc_firmware": "01.07.07.00",
+    "capability": "psu"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "smc",
+      "role": "compute",
+      "gpu": "b200",
+      "generation": "b200"
+    },
+    "model": "SYS-822GS-NBRT",
+    "bmc_firmware": "01.07.07.00",
+    "capability": "temp"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "smc",
+      "role": "compute",
+      "gpu": "b200",
+      "generation": "b200"
+    },
+    "model": "SYS-822GS-NBRT",
+    "bmc_firmware": "01.07.07.00",
+    "capability": "inlet"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "smc",
+      "role": "compute",
+      "gpu": "b200",
+      "generation": "b200"
+    },
+    "model": "SYS-822GS-NBRT",
+    "bmc_firmware": "01.07.07.00",
+    "capability": "monitor"
   }
 ]

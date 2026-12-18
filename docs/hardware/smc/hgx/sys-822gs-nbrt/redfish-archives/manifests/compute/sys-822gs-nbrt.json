@@ -1,39 +1,84 @@
 {
   "schema": 2,
-  "capture_date": "2026-12-05",
-  "revision": "dd6b0ca997d2974fd5fdb047e07bbf15eed656b0",
+  "capture_date": "2026-12-18",
+  "revision": "1e66a911ace518ddd4990e36c05541a7bfe98587",
   "platform": "hgx",
   "generation": "b200",
   "oem": "supermicro",
   "role": "compute",
   "model": "SYS-822GS-NBRT",
   "certification_status": "incomplete",
-  "scope": "Real-device paired fan/PSU evidence; not model/platform certification.",
+  "scope": "Single-host reads, fan control, BIOS/PXE staging and restoration, SOL; virtual media failed. Model certification incomplete.",
   "fan_semantics": "Five aggregate RPM channels, not five physical fans. Per-rotor telemetry is not exposed by these responses.",
   "unverified_scope": [
-    "other capabilities",
-    "writes",
-    "other firmware",
-    "unreachable or unauthorized nodes",
-    "per-rotor fan counts"
+    "firmware writes",
+    "reboot-dependent activation",
+    "power control",
+    "cluster-scale acceptance closure",
+    "per-rotor RPM",
+    "virtual media mount and exact empty-URL restoration"
   ],
   "samples": [
     {
-      "file": "supermicro-hgx-b200-sys-822gs-nbrt-bmc-01.07.07.00-20261205-active.redfish.json.gz",
+      "file": "supermicro-hgx-b200-sys-822gs-nbrt-bmc-01.07.07.00-20261218-active.redfish.json.gz",
       "oem": "supermicro",
       "model": "SYS-822GS-NBRT",
       "bmc_version": "01.07.07.00",
       "state": "active",
       "capture": {
         "complete": false,
-        "scope": "targeted identity, chassis, legacy thermal and paired fan/PSU; not a full BMC crawl",
         "pending": 0,
-        "transport_errors": 0,
         "seconds": null,
-        "stop_reason": "targeted capture; other capabilities not collected"
+        "stop_reason": "Capability-scoped BIOS registry, boot, media, sensors and firmware reads; private event/task bodies and full-tree backup excluded",
+        "transport_errors": 0
       },
-      "resource_count": 16,
-      "verified_replays": [],
+      "resource_count": 139,
+      "verified_replays": [
+        {
+          "capability": "fan",
+          "readings": 5,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/1/ThermalSubsystem/Fans?$expand=."
+          ]
+        },
+        {
+          "capability": "psu",
+          "readings": 6,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies?$expand=.",
+            "/redfish/v1/Chassis/1/Power",
+            "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/1/Metrics",
+            "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/2/Metrics",
+            "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/3/Metrics",
+            "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/4/Metrics",
+            "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/5/Metrics",
+            "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/6/Metrics"
+          ]
+        },
+        {
+          "capability": "temp",
+          "readings": 44,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/1/Thermal"
+          ]
+        },
+        {
+          "capability": "inlet",
+          "readings": 1,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/1/Thermal"
+          ]
+        },
+        {
+          "capability": "monitor",
+          "readings": 5,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/1/Thermal",
+            "/redfish/v1/Chassis/1/Power",
+            "/redfish/v1/Chassis/HGX_Chassis_0/Sensors/HGX_Chassis_0_TotalGPU_Power_0"
+          ]
+        }
+      ],
       "observed_replays": [
         {
           "capability": "fan",
@@ -62,11 +107,11 @@
         }
       ],
       "monitor_csv": [
-        "24",
-        "6600",
-        "NA",
-        "11600",
-        "17400"
+        "23",
+        "6160",
+        "1554",
+        "11500",
+        "13700"
       ],
       "offline_reads": {
         "rows": {
@@ -74,28 +119,35 @@
           "nodefan/check": 5,
           "nodepsu": 6,
           "nodepsu/details": 6,
+          "nodetemp": 44,
           "nodeinlet": 1,
           "nodeinlet/check": 1,
           "nodemon": 5,
-          "nodepower": 1
+          "nodepower": 1,
+          "nodeinventory": 79,
+          "nodeinventory/details": 42,
+          "nodeinventory/gpu": 8,
+          "nodebootorder": 9,
+          "nodenetboot": 8,
+          "nodemacs": 15,
+          "nodebios": 844,
+          "nodebios/pending": 862,
+          "nodevm": 3,
+          "nodebmc/info": 4,
+          "nodebmc/time": 1,
+          "nodefru": 1,
+          "nodefw/show": 81
         },
-        "gaps": {
-          "nodetemp": "missing",
-          "nodeinventory": "missing",
-          "nodeinventory/details": "missing",
-          "nodeinventory/gpu": "missing",
-          "nodebootorder": "missing",
-          "nodenetboot": "missing",
-          "nodemacs": "missing",
-          "nodebios": "missing",
-          "nodebios/pending": "missing",
-          "nodevm": "missing",
-          "nodebmc/info": "missing",
-          "nodebmc/time": "missing",
-          "nodefru": "missing",
-          "nodefw/show": "missing"
-        }
-      }
+        "gaps": {}
+      },
+      "previous_capture": {
+        "file": "supermicro-hgx-b200-sys-822gs-nbrt-bmc-01.07.07.00-20261205-active.redfish.json.gz",
+        "sha256": "3f800ba08eea73430819c45745bea163b6e641ca0a96a1c8ce8dc5f8a1424d40",
+        "commit": "1e66a911ace518ddd4990e36c05541a7bfe98587"
+      },
+      "capture_date": "2026-12-18",
+      "scope": "Single-host reads, fan control, BIOS/PXE staging and restoration, SOL; virtual media failed. Model certification incomplete.",
+      "replay_gaps": []
     },
     {
       "file": "supermicro-hgx-b200-sys-822gs-nbrt-bmc-01.07.07.00-20261205-absent-fans.redfish.json.gz",
@@ -112,7 +164,29 @@
         "stop_reason": "targeted capture; other capabilities not collected"
       },
       "resource_count": 12,
-      "verified_replays": [],
+      "verified_replays": [
+        {
+          "capability": "fan",
+          "readings": 5,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/1/ThermalSubsystem/Fans?$expand=."
+          ]
+        },
+        {
+          "capability": "psu",
+          "readings": 6,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies?$expand=.",
+            "/redfish/v1/Chassis/1/Power",
+            "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/1/Metrics",
+            "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/2/Metrics",
+            "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/3/Metrics",
+            "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/4/Metrics",
+            "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/5/Metrics",
+            "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/6/Metrics"
+          ]
+        }
+      ],
       "observed_replays": [
         {
           "capability": "fan",
@@ -153,7 +227,10 @@
           "nodefan/check": 5,
           "nodepsu": 6,
           "nodepsu/details": 6,
-          "nodepower": 1
+          "nodepower": 1,
+          "nodebmc/info": 4,
+          "nodebmc/time": 1,
+          "nodefru": 1
         },
         "gaps": {
           "nodetemp": "missing",
@@ -169,12 +246,30 @@
           "nodebios": "missing",
           "nodebios/pending": "missing",
           "nodevm": "missing",
-          "nodebmc/info": "missing",
-          "nodebmc/time": "missing",
-          "nodefru": "missing",
           "nodefw/show": "missing"
         }
-      }
+      },
+      "replay_gaps": [
+        {
+          "capability": "temp",
+          "unavailable_gets": {
+            "/redfish/v1/Chassis/1/Thermal": null
+          }
+        },
+        {
+          "capability": "inlet",
+          "unavailable_gets": {
+            "/redfish/v1/Chassis/1/Thermal": null
+          }
+        },
+        {
+          "capability": "monitor",
+          "unavailable_gets": {
+            "/redfish/v1/Chassis/1/Thermal": null,
+            "/redfish/v1/Chassis/HGX_Chassis_0/Sensors/HGX_Chassis_0_TotalGPU_Power_0": null
+          }
+        }
+      ]
     }
   ],
   "missing_archives": [],
@@ -205,5 +300,21 @@
       "connect_timeout": 4
     },
     "note": "Full per-node results and sources remain private; no missing node is treated as passed."
+  },
+  "os_evidence": {
+    "model_relative_path": "os-evidence/inventory.json",
+    "source": "OS; not part of BMC output",
+    "serial_matched_adapters": 9,
+    "ethernet_permanent_mac_ports": 4,
+    "gpus": 8
+  },
+  "control_validation": {
+    "fan": "prior auto/max and FullSpeed restoration verified",
+    "bios_staging": "passed; active and pending restored",
+    "pxe_order": "passed; both order arrays restored using CLI replanning",
+    "console": "passed SOL login prompt, detach exit 0 and occupancy released",
+    "virtual_media": "failed twice: terminal Connection Failure; all slots not inserted; test URL remains, Image PATCH rejected and EjectMedia returns 404",
+    "power": "On verified; controls untested",
+    "firmware": "81 rows, seven GETs; writes untested"
   }
 }

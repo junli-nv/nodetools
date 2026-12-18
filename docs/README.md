@@ -16,6 +16,7 @@
 | 迁移记录 / Refactoring | [七阶段结果](REFACTOR-PLAN.md) · [整改前基线](REFACTOR-BASELINE.md) · [旧脚本对照](OEM-CROSSWALK.md) | 追溯迁移范围与遗留差异 |
 | Gigabyte | [接口与范围](GIGABYTE.md) · [English](GIGABYTE.en.md) | B300 / GB300 分派、厂商资料及待实机确认项 |
 | Dell HGX / XE9780 | [实机与离线验证](DELL-XE9780.md) | 操作范围、实机结果及未验证项 |
+| SMC HGX / B200 | [SYS-822GS-NBRT](hardware/smc/hgx/sys-822gs-nbrt/README.md) · [English](hardware/smc/hgx/sys-822gs-nbrt/README.en.md) | 机型差异、实测控制、恢复与快照范围 |
 | 适配流程 / Adaptation workflow | [整改计划](BMC-ADAPTATION-PLAN.md) · [English](BMC-ADAPTATION-PLAN.en.md) | 阶段、退出条件、落实范围；不代替支持证据 |
 | 原始资料 / Evidence | [资料布局](hardware/README.md) · [总索引](hardware/MANIFEST.json) | 按厂商/机型集中 BIOS 与 Redfish；保留原始内容、范围及校验和 |
 | 精确请求 / Read certification | [certified-reads.json](certified-reads.json) | 逐能力、机型、固件的正常请求和回放契约 |
@@ -48,3 +49,9 @@ The Chinese standard is canonical; English requirements keep the same version an
 检查本地链接（含章节锚点）、版本/条目、路径和实际示例解析，运行完整 pytest 与 git diff --check。
 文档检查验证内容一致性，设备验收依据对应实机记录。
 测试数量和实机结果须关联明确的代码提交及验证范围，并记录在验证报告或交付说明中。
+
+## 平台专题收录 / Platform notes
+
+公共操作维护在命令参考，厂商特有工具、机型接口差异和恢复流程按实际内容建立专题；不按厂商品牌创建空文档。机型说明优先放在已有 hardware/<vendor>/<platform>/<model>/ 目录，并从本索引进入。Dell 与 Gigabyte 的既有专题保留原范围；实测结论和剩余缺口同时链接验证记录及对应证据。
+
+Keep common operations in the command reference. Create vendor/model notes for concrete tools, interface differences and restoration procedures. Place model notes beside their hardware evidence and link them here. Preserve existing Dell/Gigabyte scope; do not create empty vendor pages or imply equal certification.

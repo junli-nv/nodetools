@@ -1243,7 +1243,7 @@ XE9780 默认四次 GET，输出八列 CSV。`--psu-policy` 增加两次 GET，�
 | 机型 | 相对路径 | 指标来源 |
 |---|---|---|
 | Kaytus KR9288-X3-A0-F0-01 | `1/ThresholdSensors` | `Inlet_Temp`、`Total_Power`、`GPU_Total_Power`、40 路 `FAN0_F_Speed` 至 `FAN19_R_Speed` |
-| SMC SYS-822GS-NBRT | `1/Thermal`, `1/Power` | B200: 5 RPM groups; GPU power unverified / 未验证 |
+| SMC SYS-822GS-NBRT | `1/Thermal`, `1/Power`, `HGX_Chassis_0/Sensors/HGX_Chassis_0_TotalGPU_Power_0` | B200: 5 RPM groups; measured total GPU watts / 实测 GPU 总功耗 |
 | SMC SYS-822GS-NB3RT | `1/Thermal`, `1/Power`, `HGX_Chassis_0/Sensors/HGX_Chassis_0_TotalGPU_Power_0` | B300: 6 RPM groups; measured total GPU watts / 实测总 GPU 功耗 |
 | SMC NVL GB300 | `Chassis_0/Sensors?$expand=.`、`HGX_Chassis_0/Sensors/HGX_Chassis_0_TotalGPU_Power_0` | 前部 IO 温度、TotalHSC、16 路 RPM、GPU 总功率 |
 
@@ -1279,3 +1279,18 @@ bf3-status 是独立只读动作，保留 bf3 预设原语义。PSU 策略由适
 XE9780 使用 Deferred 和 ETag 暂存顺序，即使 HTTP 200 也必须核对完整回读。只有独立 apply 动作通过 BIOS.Setup.1-1 创建任务，不发重启。遇到活动任务、未确认的顺序差异或预设以外的属性值时停止。创建任务和重启生效分别取证。
 
 Aivres/KAYTUS KR9288 2.03.ee/ef 的 nodevm 只读状态在 VMMService 不可用时，按已验证的固定 VirtualMedia 集合返回槽位，保留服务不可用提示和 NA 插入状态。仅接受匹配 Id 的已知缺斜杠 URI 别名；不能据此绕过挂载准备。SMC 详细清单默认预算及本次范围见 HARDWARE-VALIDATION.md 的 2026-12-16 记录。快照允许显式 /redfish/v1/Registries/ 与 /registries/ 及本地 Location.Uri，不增加默认全树探测。
+
+### SMC HGX B200 固定读取
+
+`smc/hgx/b200.py` 独立承载 SYS-822GS-NBRT 的已验证布局，不继承 B300 具体机型。
+`oem=smc platform=hgx gpu=b200` 直接选择主机 System/Manager/Chassis 1，
+GPU 清单读取 HGX_Baseboard_0。温度使用主机 Thermal，保留零值和 Absent。
+详细清单复用公共集合完整性检查和四路动态并发，保持现场默认超时。
+其 Chassis 集合请求用于完整枚举组件，不属于无关启动发现。
+
+主机、BMC 维护日志和 HGX 子控 EventLog 分别读取独立服务，不把主机日志冒充子控日志。
+MAC 保留原六字段和全部接口顺序，追加 model/slot/port/pci/source；
+位置来自 Controllers 的 PartLocation，B/D/F 仅按同 MAC 的明确启动项补齐，
+不补猜 PCI 域号。历史样例通过 previous_capture 保留文件、提交和 SHA256。
+
+B200 补验：监控固定 3 GET，GPU 功耗来自 HMC 总量传感器；固件清单固定路径含分页共 7 GET。OS PCI/永久 MAC 补充证据与 BMC 输出分开。BIOS/PXE 暂存恢复、SOL 和介质失败边界见[机型说明](hardware/smc/hgx/sys-822gs-nbrt/README.md)。

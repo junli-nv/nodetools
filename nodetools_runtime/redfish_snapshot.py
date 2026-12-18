@@ -32,7 +32,7 @@ _PROTECTED = re.compile(
     r"username|serialnumber|assettag|uuid|hostname|fqdn", re.I
 )
 _IP = re.compile(r"(?<![\w.])(?:[0-9]{1,3}\.){3}[0-9]{1,3}(?![\w.])")
-_MAC = re.compile(r"(?i)(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}|(?<=MAC\()[0-9a-f]{12}")
+_MAC = re.compile(r"(?i)(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}|(?<=MAC[:(])[0-9a-f]{12}")
 
 
 def resource_path(value, origin=None):
@@ -110,8 +110,11 @@ class Redactor:
             return [self.clean(item, field) for item in value]
         if not isinstance(value, str):
             return value
+        mac_pattern = _MAC
         if normalized in ("displayname", "description") and "pxe" in value.lower():
-            value = re.sub(r"(?i)(?<![0-9a-f-])[0-9a-f]{12}(?![0-9a-f-])", self._mac, value)
+            mac_pattern = re.compile(
+                r"(?i)(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}|"
+                r"(?<![0-9a-f-])[0-9a-f]{12}(?![0-9a-f-])")
         if normalized in ("macaddress", "permanentmacaddress", "associatednetworkaddresses", "associatedmacaddresses"):
             raw = re.fullmatch(r"[0-9a-fA-F]{12}", value)
             if raw:
@@ -134,7 +137,7 @@ class Redactor:
                 return "2001:db8::1"
         except ValueError:
             pass
-        return _IP.sub("192.0.2.1", _MAC.sub(self._mac, value))
+        return _IP.sub("192.0.2.1", mac_pattern.sub(self._mac, value))
 
 
 def capture(address, factory, metadata, private_values, *, workers, seconds, limit, extra_paths=(), progress=None):

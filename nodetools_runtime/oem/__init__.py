@@ -40,6 +40,7 @@ from nodetools_runtime.oem.vendors.lenovo.hgx import Lenovo
 from nodetools_runtime.oem.vendors.netweb.hgx import Netweb
 from nodetools_runtime.oem.vendors.smc.hgx.models import Smc
 from nodetools_runtime.oem.vendors.smc.hgx.models import SmcB300
+from nodetools_runtime.oem.vendors.smc.hgx.b200 import SmcB200
 from nodetools_runtime.oem.vendors.smc.nvl.gb300.compute_tray import SmcGb300
 from nodetools_runtime.oem.vendors.smc.nvl.common import SmcNvl
 from nodetools_runtime.oem.vendors.aivres.nvl.common import AivresNvl
@@ -114,6 +115,7 @@ _HGX_FALLBACKS = {"kaytus": KaytusKr9288.fallback}
 _HGX_READ_MODELS = {
     ("dell", "POWEREDGE XE9780"): xe9780.XE9780(),
     ("smc", "SYS-822GS-NB3RT"): SmcB300(),
+    ("smc", "SYS-822GS-NBRT"): SmcB200(),
     ("kaytus", "KR9288-X3-A0-F0-01"): _KAYTUS_KR9288,
     ("aivres", "KR9288-X3-A0-F0-01"): _KAYTUS_KR9288,
 }
@@ -274,12 +276,12 @@ from .vendors.nvidia.nvl import nvos
 
 
 MONITOR_READERS = {
-    "smc200": partial(smc_monitor.hgx, gpu_sensor=False),
+    "smc200": partial(smc_monitor.hgx, gpu_sensor=True),
     "smc300": partial(smc_monitor.hgx, gpu_sensor=True),
     "nvl": smc_monitor.nvl,
     "kaytus": kaytus_monitor.summary,
 }
-MONITOR_PATHS = {"smc300": (smc_monitor.GPU_PATH,), "nvl": (smc_monitor.GPU_PATH,),
+MONITOR_PATHS = {"smc200": (smc_monitor.GPU_PATH,), "smc300": (smc_monitor.GPU_PATH,), "nvl": (smc_monitor.GPU_PATH,),
                  "kaytus": (kaytus_monitor.PATH,)}
 
 

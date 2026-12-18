@@ -1418,7 +1418,7 @@ All vendors use eight CSV columns. After collector or output changes, run the no
 
 See `caps/tray_monitor.py`. Match HGX by `oem`, `platform` and `gpu`. Kaytus KR9288 uses ThresholdSensors once. SMC SYS-822GS-NBRT and NB3RT use Thermal and Power. SMC NVL GB300 uses expanded chassis sensors and the HMC TotalGPU sensor. Keep zero RPM and exclude percent. Never change power sources between samples.
 
-SMC B300 GPU power is verified on four representative firmware/BIOS combinations. For B200, leave GPU_W null until independently verified. Capture BMC/HMC versions and idle/load samples. Check existing responses first, then one aggregate HMC, OEM or telemetry GET. Compare with all GPU board watts in the same time window. Exclude limits and duplicate memory power. Validate B200 and B300 separately. Update fixtures, request budgets and replay tests before enabling.
+SMC B300 GPU power retains its recorded firmware scope. B200 BMC 01.07.07.00 independently reports total GPU watts through HGX_Chassis_0_TotalGPU_Power_0; monitor uses three fixed GETs. Missing or invalid optional readings remain NA. OS board-power readings are separate, non-synchronous evidence; load behavior remains unverified.
 
 Optional GPU power: missing, null or unavailable values produce NA without GPU_W unavailable or a sample failure. All five unavailable readings are NA without extra missing-value messages or sample failures. Standard chassis selections retain the five-metric route.
 
@@ -1443,3 +1443,20 @@ Keep CLI argument validation and the two-pass Plan executor generic. The OEM reg
 XE9780 uses Deferred plus an ETag for boot priority. Reject mismatched readback even after HTTP 200. Only the separate apply operation schedules BIOS.Setup.1-1 without reset. Reject active jobs, unconfirmed order differences and changes outside the preset values. Job creation and activation are separate evidence.
 
 For KR9288 2.03.ee/ef, read-only nodevm status may read the verified fixed VirtualMedia collection when VMMService is unavailable. Preserve the service warning and unknown insertion as NA; accept only the known missing-slash URI with a matching Id. Mount preparation remains mandatory. See HARDWARE-VALIDATION.en.md (2026-12-16) for SMC detailed-inventory budget limits and scope. Snapshots accept explicit local /redfish/v1/Registries/ and /registries/ paths plus local Location.Uri without extra default root probes.
+
+### SMC HGX B200 fixed reads
+
+`smc/hgx/b200.py` owns the observed SYS-822GS-NBRT layout independently of B300.
+`oem=smc platform=hgx gpu=b200` selects host System/Manager/Chassis 1 directly;
+GPU inventory uses HGX_Baseboard_0. Host Thermal preserves zero and Absent values.
+Detailed inventory reuses complete-collection validation and four dynamic workers
+with the site defaults. Listing Chassis enumerates the requested components;
+it is not unrelated startup discovery.
+
+Host, BMC maintenance and HGX EventLog use distinct services. MAC output preserves
+the six original fields and every interface in device order, appending
+model/slot/port/pci/source. Controller PartLocation supplies slots; explicit boot
+labels joined by MAC supply B/D/F without inventing a PCI domain. previous_capture
+preserves the prior archive filename, commit and SHA256.
+
+B200 firmware show uses its fixed inventory path and pagination (seven GETs). Keep OS PCI/permanent-MAC evidence separate from BMC output. See the [model notes](hardware/smc/hgx/sys-822gs-nbrt/README.en.md) for BIOS/PXE staging restoration, SOL and virtual-media failure boundaries.

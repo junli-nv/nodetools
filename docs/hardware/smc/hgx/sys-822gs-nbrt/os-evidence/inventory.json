@@ -1,0 +1,215 @@
+{
+  "schema": 1,
+  "model": "SYS-822GS-NBRT",
+  "bmc_firmware": "192.0.2.1",
+  "source": "Read-only OS sysfs, VPD, ethtool and nvidia-smi; separate from BMC output",
+  "rdma": [
+    {
+      "rdma": "mlx5_bond_0",
+      "pci": "0000:46:00.0",
+      "SerialNumber": "serial-6ae0f0ef572f264a319719b0",
+      "PartNumber": "900-9D3B6-00SV-AA0"
+    },
+    {
+      "rdma": "nvl_0",
+      "pci": "0000:a3:00.0",
+      "SerialNumber": "serial-d145195a094114e1670761dd",
+      "PartNumber": "692-9X760-00SE-S00"
+    },
+    {
+      "rdma": "nvl_1",
+      "pci": "0000:a3:00.1",
+      "SerialNumber": "serial-d145195a094114e1670761dd",
+      "PartNumber": "692-9X760-00SE-S00"
+    },
+    {
+      "rdma": "nvl_2",
+      "pci": "0000:a3:00.2",
+      "SerialNumber": "serial-d145195a094114e1670761dd",
+      "PartNumber": "692-9X760-00SE-S00"
+    },
+    {
+      "rdma": "nvl_3",
+      "pci": "0000:a3:00.3",
+      "SerialNumber": "serial-d145195a094114e1670761dd",
+      "PartNumber": "692-9X760-00SE-S00"
+    },
+    {
+      "rdma": "rdma_0",
+      "pci": "0000:0d:00.0",
+      "SerialNumber": "serial-b9dd541aa513a9c71b33fb47",
+      "PartNumber": "MCX75310AAS-NEAT"
+    },
+    {
+      "rdma": "rdma_1",
+      "pci": "0000:35:00.0",
+      "SerialNumber": "serial-264a56232d87be59b77163b8",
+      "PartNumber": "MCX75310AAS-NEAT"
+    },
+    {
+      "rdma": "rdma_2",
+      "pci": "0000:5b:00.0",
+      "SerialNumber": "serial-3f1fd7bcce2d504adf4d97d4",
+      "PartNumber": "MCX75310AAS-NEAT"
+    },
+    {
+      "rdma": "rdma_3",
+      "pci": "0000:6e:00.0",
+      "SerialNumber": "serial-2b6aa55db7d5f7cb63538ec2",
+      "PartNumber": "MCX75310AAS-NEAT"
+    },
+    {
+      "rdma": "rdma_4",
+      "pci": "0000:8d:00.0",
+      "SerialNumber": "serial-6cced458e75015933b4a6f4d",
+      "PartNumber": "MCX75310AAS-NEAT"
+    },
+    {
+      "rdma": "rdma_5",
+      "pci": "0000:b6:00.0",
+      "SerialNumber": "serial-6a0cd2fe631a413f00cdebcd",
+      "PartNumber": "MCX75310AAS-NEAT"
+    },
+    {
+      "rdma": "rdma_6",
+      "pci": "0000:da:00.0",
+      "SerialNumber": "serial-591d5fd77ad66c1650b46677",
+      "PartNumber": "MCX75310AAS-NEAT"
+    },
+    {
+      "rdma": "rdma_7",
+      "pci": "0000:ec:00.0",
+      "SerialNumber": "serial-519c849bcd7070afaab48dd0",
+      "PartNumber": "MCX75310AAS-NEAT"
+    }
+  ],
+  "adapter_pci": [
+    {
+      "adapter": "1",
+      "SerialNumber": "serial-b9dd541aa513a9c71b33fb47",
+      "pci": "0000:0d:00.0",
+      "source": "BMC serial matched to OS VPD"
+    },
+    {
+      "adapter": "2",
+      "SerialNumber": "serial-264a56232d87be59b77163b8",
+      "pci": "0000:35:00.0",
+      "source": "BMC serial matched to OS VPD"
+    },
+    {
+      "adapter": "3",
+      "SerialNumber": "serial-3f1fd7bcce2d504adf4d97d4",
+      "pci": "0000:5b:00.0",
+      "source": "BMC serial matched to OS VPD"
+    },
+    {
+      "adapter": "4",
+      "SerialNumber": "serial-2b6aa55db7d5f7cb63538ec2",
+      "pci": "0000:6e:00.0",
+      "source": "BMC serial matched to OS VPD"
+    },
+    {
+      "adapter": "5",
+      "SerialNumber": "serial-6cced458e75015933b4a6f4d",
+      "pci": "0000:8d:00.0",
+      "source": "BMC serial matched to OS VPD"
+    },
+    {
+      "adapter": "6",
+      "SerialNumber": "serial-6a0cd2fe631a413f00cdebcd",
+      "pci": "0000:b6:00.0",
+      "source": "BMC serial matched to OS VPD"
+    },
+    {
+      "adapter": "7",
+      "SerialNumber": "serial-591d5fd77ad66c1650b46677",
+      "pci": "0000:da:00.0",
+      "source": "BMC serial matched to OS VPD"
+    },
+    {
+      "adapter": "8",
+      "SerialNumber": "serial-519c849bcd7070afaab48dd0",
+      "pci": "0000:ec:00.0",
+      "source": "BMC serial matched to OS VPD"
+    },
+    {
+      "adapter": "9",
+      "SerialNumber": "serial-6ae0f0ef572f264a319719b0",
+      "pci": "0000:46:00.0",
+      "source": "BMC serial matched to OS VPD"
+    }
+  ],
+  "ethernet_permanent_macs": [
+    {
+      "interface": "ens3923f0np0",
+      "pci": "0000:a2:00.0",
+      "MACAddress": "02:12:57:e5:ba:77"
+    },
+    {
+      "interface": "ens3923f1np1",
+      "pci": "0000:a2:00.1",
+      "MACAddress": "02:ab:43:cd:8d:4e"
+    },
+    {
+      "interface": "ens1f0np0",
+      "pci": "0000:46:00.0",
+      "MACAddress": "02:94:cb:a0:3b:81"
+    },
+    {
+      "interface": "ens1f1np1",
+      "pci": "0000:46:00.1",
+      "MACAddress": "02:66:86:23:e9:36"
+    }
+  ],
+  "gpu": [
+    {
+      "index": 0,
+      "pci": "00000000:0e:00.0",
+      "power_w": 193.04,
+      "power_limit_w": 1000.0
+    },
+    {
+      "index": 1,
+      "pci": "00000000:36:00.0",
+      "power_w": 197.09,
+      "power_limit_w": 1000.0
+    },
+    {
+      "index": 2,
+      "pci": "00000000:5c:00.0",
+      "power_w": 197.1,
+      "power_limit_w": 1000.0
+    },
+    {
+      "index": 3,
+      "pci": "00000000:6f:00.0",
+      "power_w": 194.31,
+      "power_limit_w": 1000.0
+    },
+    {
+      "index": 4,
+      "pci": "00000000:8e:00.0",
+      "power_w": 192.06,
+      "power_limit_w": 1000.0
+    },
+    {
+      "index": 5,
+      "pci": "00000000:b7:00.0",
+      "power_w": 193.8,
+      "power_limit_w": 1000.0
+    },
+    {
+      "index": 6,
+      "pci": "00000000:db:00.0",
+      "power_w": 194.02,
+      "power_limit_w": 1000.0
+    },
+    {
+      "index": 7,
+      "pci": "00000000:ed:00.0",
+      "power_w": 192.66,
+      "power_limit_w": 1000.0
+    }
+  ],
+  "host_boot_id_unchanged": true
+}
