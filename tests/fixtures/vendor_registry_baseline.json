@@ -495,7 +495,7 @@
       "smc",
       "SYS-822GS-NB3RT"
     ],
-    "adapter": "nodetools_runtime.oem.vendors.smc.hgx.models.SmcB300",
+    "adapter": "nodetools_runtime.oem.vendors.smc.hgx.b300.SmcB300",
     "fixed": [
       "fan",
       "psu",

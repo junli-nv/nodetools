@@ -216,7 +216,7 @@ Track incomplete workflow consolidation explicitly in the developer guides.
 ## BMC model adaptation standard
 
 Before adding models, auditing vendors, changing shared device behavior or reviewing
-firmware compatibility, follow docs/BMC-ADAPTATION-STANDARD.md (canonical v1.6)
+firmware compatibility, follow docs/BMC-ADAPTATION-STANDARD.md (canonical v1.7)
 and docs/BMC-ADAPTATION-STANDARD.en.md. Use the clause-linked
 docs/NEW-MODEL-CHECKLIST.md and its English counterpart. The standard is the
 normative source; this file retains project-specific execution/certification rules.
@@ -240,7 +240,7 @@ Reuse archived samples first and retain existing role coverage. The agreed stand
 
 ## Architecture, evidence and documentation maintenance
 
-Use the normative [standard v1.6](docs/BMC-ADAPTATION-STANDARD.md), especially
+Use the normative [standard v1.7](docs/BMC-ADAPTATION-STANDARD.md), especially
 CAP-CONSOLE, ARCH-01, LAYER-01, DATA-01 and INVENTORY-01. The [developer guide](docs/DEVELOPMENT.md)
 explains extension methods; the [checklist](docs/NEW-MODEL-CHECKLIST.md) maps work.
 Do not duplicate standard clauses here. Preserve project execution requirements above.
@@ -337,3 +337,15 @@ Distinguish CLI-host URL access, actual BMC fetching and host visibility. Correl
 sources and server reply routing before retrying media operations. Diagnose is read-only;
 printed route advice is not executed. Preserve the incident evidence and avoid repeating
 already documented ineffective clearing attempts or inferring success from HTTP 202.
+
+## Concrete model module consistency
+
+For every new or moved concrete model, follow ARCH-01 and audit all registered
+siblings in that vendor/platform before editing. Use an independent model module;
+shared models/common/base and platform entrypoints retain shared/default logic.
+Migrate registration, active evidence class identifiers, tests and docs together.
+Run tests/test_model_module_layout.py and tests/test_vendor_layout.py, then the
+full suite. Never expand the historical shared-layout baseline to admit new models,
+leave partially split siblings, add re-export shims or fake class module identities.
+CI detects inconsistencies; fix them before pushing. It does not auto-edit code or
+grant device-write permission.

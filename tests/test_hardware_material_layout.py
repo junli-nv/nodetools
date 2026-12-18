@@ -43,13 +43,14 @@ def test_document_links_and_standard_versions_are_current():
             assert (path.parent/target).resolve().exists(),(path,target)
     cn=(ROOT/"docs/BMC-ADAPTATION-STANDARD.md").read_text()
     en=(ROOT/"docs/BMC-ADAPTATION-STANDARD.en.md").read_text()
-    assert "版本：1.6。" in cn and "Version: 1.6." in en
+    version = re.search(r"版本：([0-9.]+)。", cn).group(1)
+    assert "Version: " + version + "." in en
     assert '<a id="CAP-CONSOLE">' in cn
     assert '<a id="TEST-01">' in cn
     for suffix in (".md", ".en.md"):
         for name in ("NEW-MODEL-CHECKLIST", "templates/new-model-onboarding"):
             text = (ROOT / "docs" / (name + suffix)).read_text()
-            assert "v1.6" in text and "BMC-ADAPTATION-STANDARD" + suffix + "#TEST-01" in text
+            assert "v" + version in text and "BMC-ADAPTATION-STANDARD" + suffix + "#TEST-01" in text
     assert re.findall(r'<a id="([^"]+)">',cn)==re.findall(r'<a id="([^"]+)">',en)
 
 

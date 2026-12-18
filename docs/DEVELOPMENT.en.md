@@ -280,7 +280,7 @@ before the info-command check). `console.py` depends only on `transport` and
 
 ### BMC model adaptation standard
 
-Normative requirements live in the [BMC adaptation standard v1.6](BMC-ADAPTATION-STANDARD.en.md) for new models, existing cleanup, shared optimizations and firmware review. Use the [checklist](NEW-MODEL-CHECKLIST.en.md) and [blank template](templates/new-model-onboarding.en.md) by clause. Separate implementation, automated, read/control hardware and physical bulk acceptance. Default inspection is read-only; power defaults to state queries only. Keep implementation details here and in code rather than duplicating gates.
+Normative requirements live in the [BMC adaptation standard v1.7](BMC-ADAPTATION-STANDARD.en.md) for new models, existing cleanup, shared optimizations and firmware review. Use the [checklist](NEW-MODEL-CHECKLIST.en.md) and [blank template](templates/new-model-onboarding.en.md) by clause. Separate implementation, automated, read/control hardware and physical bulk acceptance. Default inspection is read-only; power defaults to state queries only. Keep implementation details here and in code rather than duplicating gates.
 
 Future additions, remediation and refactoring must follow vendor-first organization and the [migration plan](BMC-ADAPTATION-PLAN.en.md): NVL GB200/GB300 each account for all three roles, with compatibility, coverage and existing-sample replay gates.
 
@@ -347,7 +347,7 @@ and scope restrictions. Other adapters retain their existing behavior.
 
 #### Existing implementation
 
-Follow standard v1.6 LAYER-01, DATA-01 and INVENTORY-01. Keep vendor implementation out of common layers; powershelf is model-local. Use docs/hardware/ and the single inventory.example.ini.
+Follow standard v1.7 LAYER-01, DATA-01 and INVENTORY-01. Keep vendor implementation out of common layers; powershelf is model-local. Use docs/hardware/ and the single inventory.example.ini.
 
 
 - **The shared layer defines the compatibility contract.** Command dispatch,
@@ -1462,3 +1462,17 @@ labels joined by MAC supply B/D/F without inventing a PCI domain. previous_captu
 preserves the prior archive filename, commit and SHA256.
 
 B200 firmware show uses its fixed inventory path and pagination (seven GETs). Keep OS PCI/permanent-MAC evidence separate from BMC output. See the [model notes](hardware/smc/hgx/sys-822gs-nbrt/README.en.md) for BIOS/PXE staging restoration, SOL and virtual-media failure boundaries.
+
+### Concrete model module consistency
+
+Under standard v1.7 ARCH-01, audit every registered concrete sibling before adding
+or splitting a model. Use b200.py/b300.py or the established models/<model>.py layout.
+SMC B200/B300 now live in smc/hgx/b200.py and b300.py and inherit models.SmcRedfish.
+Move class ownership, registration and active certification paths one-to-one;
+keep no old-class re-exports and transfer no hardware certification.
+The check rejects new shared-file models, partial splits and multiple concrete
+classes in one independent model module. Existing whole HPE Generic and
+KAYTUS/Aivres KR9288 layouts remain bounded by the existing registry baseline,
+not completed migrations or expandable exceptions. NVL keeps its model/role checks.
+Run `python -m pytest -q tests/test_model_module_layout.py tests/test_vendor_layout.py`,
+then the full suite. The check does not rewrite other vendors in the background.

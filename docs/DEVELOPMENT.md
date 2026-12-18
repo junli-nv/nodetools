@@ -249,7 +249,7 @@ eventlog 的 BMC/HMC 带 `[BMC]`/`[HMC]` 前缀），`report.render` 检测到�
 
 ### BMC 机型适配规范
 
-规范正文以 [BMC 机型接入与适配标准 v1.6](BMC-ADAPTATION-STANDARD.md) 为准，覆盖新增机型、已有实现整理、公共优化及固件复核。每次按条目使用 [检查表](NEW-MODEL-CHECKLIST.md) 和 [空白模板](templates/new-model-onboarding.md)。实现、自动回归、只读/控制实机及物理批量分别验收；默认核查只读，电源默认仅查状态。厂商实现细节保留在本指南和代码中，不重复维护另一套门槛。
+规范正文以 [BMC 机型接入与适配标准 v1.7](BMC-ADAPTATION-STANDARD.md) 为准，覆盖新增机型、已有实现整理、公共优化及固件复核。每次按条目使用 [检查表](NEW-MODEL-CHECKLIST.md) 和 [空白模板](templates/new-model-onboarding.md)。实现、自动回归、只读/控制实机及物理批量分别验收；默认核查只读，电源默认仅查状态。厂商实现细节保留在本指南和代码中，不重复维护另一套门槛。
 
 后续新增、整改与重构必须遵循厂商优先组织及[整改计划](BMC-ADAPTATION-PLAN.md)：NVL 按 GB200/GB300 展开三个角色，迁移前后核对覆盖、兼容和全部已有样本回归。
 
@@ -314,7 +314,7 @@ BF3 预览和日志动作同样通过适配器扩展；公共派发不解释厂�
 
 #### 当前实现
 
-按标准 v1.6 的 LAYER-01、DATA-01、INVENTORY-01 执行：共用层不放厂商实现，powershelf 按机型独立；资料统一到 docs/hardware/，库存示例只有 inventory.example.ini。
+按标准 v1.7 的 LAYER-01、DATA-01、INVENTORY-01 执行：共用层不放厂商实现，powershelf 按机型独立；资料统一到 docs/hardware/，库存示例只有 inventory.example.ini。
 
 
 - **公共层定义兼容性契约。** 命令派发、适配器基类、共享传输和数据模型构成框架。
@@ -1296,3 +1296,15 @@ MAC 保留原六字段和全部接口顺序，追加 model/slot/port/pci/source�
 不补猜 PCI 域号。历史样例通过 previous_capture 保留文件、提交和 SHA256。
 
 B200 补验：监控固定 3 GET，GPU 功耗来自 HMC 总量传感器；固件清单固定路径含分页共 7 GET。OS PCI/永久 MAC 补充证据与 BMC 输出分开。BIOS/PXE 暂存恢复、SOL 和介质失败边界见[机型说明](hardware/smc/hgx/sys-822gs-nbrt/README.md)。
+
+### 具体机型模块一致性
+
+按标准 v1.7 的 ARCH-01，新增或拆分机型前检查同一厂商/平台的全部具体机型注册。
+独立模块可以是 b200.py/b300.py，也可以沿用 models/<model>.py；共用机制留在公共层。
+SMC B200/B300 分别位于 smc/hgx/b200.py、b300.py，共同继承 models.SmcRedfish。
+迁移只更新类的归属、注册和活动认证路径，不保留旧类转导，不扩大实机认证。
+自动检查会拦截新增公共文件机型、部分拆分及一个独立模块内的多个具体机型类。
+既有 HPE Generic 和 KAYTUS/Aivres KR9288 的整体旧布局仍以既有注册基线保留；
+不表示已完成迁移，也不得继续扩容为新机型例外。NVL 保留已有机型/角色检查。
+运行 `python -m pytest -q tests/test_model_module_layout.py tests/test_vendor_layout.py`
+后再运行全套测试；代码检查不会在后台自动重写其他厂商实现。

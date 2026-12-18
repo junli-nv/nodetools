@@ -1,6 +1,6 @@
 # New model onboarding and existing-model review checklist
 
-Normative source: [BMC adaptation standard v1.6](BMC-ADAPTATION-STANDARD.en.md);
+Normative source: [BMC adaptation standard v1.7](BMC-ADAPTATION-STANDARD.en.md);
 [Chinese checklist](NEW-MODEL-CHECKLIST.md).
 Applies to new models, existing implementation cleanup and firmware review.
 The standard defines gates; this checklist maps execution to its clauses.
@@ -75,3 +75,5 @@ This checklist grants no writes/transfers and does not relabel historical gaps a
 Migration: [plan](BMC-ADAPTATION-PLAN.en.md). Account for each vendor/NVL model/role, actual component supplier, compatibility and samples.
 
 Check LAYER-01 common/vendor boundaries, DATA-01 evidence indexes/checksums and INVENTORY-01 parser/role examples in the same change.
+
+- [ ] [ARCH-01](BMC-ADAPTATION-STANDARD.en.md#ARCH-01): list sibling product modules, migrate them and registration/evidence references consistently, and run test_model_module_layout.py plus the full suite.

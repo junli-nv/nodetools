@@ -1,6 +1,6 @@
 # BMC model onboarding and adaptation standard
 
-Version: 1.6. Effective: 2026-12-16.
+Version: 1.7. Effective: 2026-12-18.
 [Canonical Chinese standard](BMC-ADAPTATION-STANDARD.md).
 Maintain normative requirements in the canonical standard; this translation must
 have the same version, clause IDs and meaning. Implementation guidance:
@@ -40,6 +40,20 @@ configuration may carry model information; an empty class cannot replace scope
 and capability declarations. Concrete models must not inherit another concrete
 model's capabilities. Fix shared behavior once and regress affected models,
 rather than copying complete workflows.
+
+Use an independent module or the established model directory for a concrete model.
+Shared models.py/common.py/base.py and platform entrypoints contain shared mechanisms
+and vendor defaults. Do not add a new concrete model to those shared files.
+When splitting a vendor/platform, review and migrate all its registered concrete models
+together; do not leave a mixed shared/model layout. Confirmed aliases of one real
+product may share an implementation. Re-exports, fabricated __module__ values or
+empty shells do not constitute migration. Update registrations, active certification
+class paths, tests and documentation one-to-one; preserve raw evidence and scope.
+Untouched historical layouts remain bounded by the existing registry baseline;
+do not expand them into exceptions for new models.
+tests/test_model_module_layout.py checks Generic/HGX product registrations;
+the existing NVL model/role checks remain in force. Resolve failures before committing;
+the check does not rewrite device control workflows automatically.
 
 Future additions, remediation and refactoring must use `vendors/<vendor>/generic|hgx|nvl`:
 - `generic` contains ordinary server models; `hgx` contains confirmed HGX products, not every GPU server.
@@ -417,6 +431,8 @@ links together, removing obsolete paths and contradictory instructions.
 Sensor and role-status prefixes retain these role filters. Common management queries keep their documented scope; for example, nodefru can read an explicitly selected powershelf chassis. This does not authorize controls or extend another command’s target roles.
 
 ## Changelog
+
+- 1.7: Require independent product modules, consistent sibling migrations, one-to-one registry/evidence paths and automatic layout checks.
 
 - 1.6 Added TEST-01 for write failures, CLI status, examples and coverage review.
 - 1.5: Require compute serial console acceptance under CAP-CONSOLE.

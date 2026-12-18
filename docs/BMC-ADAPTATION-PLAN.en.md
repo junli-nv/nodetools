@@ -1,6 +1,6 @@
 # BMC remediation and organization migration plan
 
-Authority: [adaptation standard v1.6](BMC-ADAPTATION-STANDARD.en.md);
+Authority: [adaptation standard v1.7](BMC-ADAPTATION-STANDARD.en.md);
 [Chinese plan](BMC-ADAPTATION-PLAN.md). This plan defines sequencing and exit
 criteria, not per-model evidence or certification of untested capabilities.
 
@@ -71,13 +71,13 @@ and capability/evidence scope, reuse saved samples first and follow the checklis
 Structural migration does not complete every model's baseline functionality.
 Track failed/missing-evidence work without inventing hardware or scale acceptance.
 
-## Current v1.6 implementation
+## Current v1.7 implementation
 
 - Keep full powershelf implementations/layouts independently in SMC/Wistron/Lenovo GB300 model directories. Remove shared protocol adapters and cross-vendor powershelf adapter objects.
 - Common caps/subjects/transport contain no vendor implementation imports. Move HPE accounts, Dell racadm and NVIDIA NVOS into vendor trees. SMC/Aivres boot plans and firmware paging implement explicit common interfaces.
 - Colocate BIOS and Redfish material under docs/hardware, retaining source identity, confirmed product ownership, original responses, all checksums, replay contracts and evidence gaps.
 - Maintain only inventory.example.ini, with vendor/model groups, the three NVL roles, separate BMC/NVOS credentials, read examples and explicit unresolved component placeholders.
-- Update both READMEs, developer guides, standard v1.6, checklists and templates together. Check local links, example parsing/routing, unchanged payloads, all replay coverage and built-package imports.
+- Update both READMEs, developer guides, standard v1.7, checklists and templates together. Check local links, example parsing/routing, unchanged payloads, all replay coverage and built-package imports.
 - Role prefixes remain node*=compute, nvsw*=NVL NVSwitch, ps*=NVL powershelf. Historical GB300 verification remains SMC/Wistron/Lenovo only; this reorganization adds no hardware certification or requirement to repeat unavailable tests.
 
 Track compute nodeconsole acceptance separately under CAP-CONSOLE. Record blocked backends and missing interactive evidence.

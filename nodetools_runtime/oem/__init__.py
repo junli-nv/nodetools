@@ -39,7 +39,7 @@ from nodetools_runtime.oem.vendors.kaytus.hgx import KaytusKr9288
 from nodetools_runtime.oem.vendors.lenovo.hgx import Lenovo
 from nodetools_runtime.oem.vendors.netweb.hgx import Netweb
 from nodetools_runtime.oem.vendors.smc.hgx.models import Smc
-from nodetools_runtime.oem.vendors.smc.hgx.models import SmcB300
+from nodetools_runtime.oem.vendors.smc.hgx.b300 import SmcB300
 from nodetools_runtime.oem.vendors.smc.hgx.b200 import SmcB200
 from nodetools_runtime.oem.vendors.smc.nvl.gb300.compute_tray import SmcGb300
 from nodetools_runtime.oem.vendors.smc.nvl.common import SmcNvl

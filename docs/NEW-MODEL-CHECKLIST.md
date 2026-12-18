@@ -1,6 +1,6 @@
 # 新机型接入与已有机型复核检查表
 
-规范来源：[BMC 机型接入与适配标准 v1.6](BMC-ADAPTATION-STANDARD.md)；
+规范来源：[BMC 机型接入与适配标准 v1.7](BMC-ADAPTATION-STANDARD.md)；
 [English checklist](NEW-MODEL-CHECKLIST.en.md)。
 适用于新型号、已有实现整理和固件复核。规范正文定义门槛，本表负责执行对应。
 按任务需要使用[空白模板](templates/new-model-onboarding.md)，不自动创建实机报告。
@@ -66,3 +66,5 @@
 迁移执行：[整改计划](BMC-ADAPTATION-PLAN.md)。逐厂商、NVL 型号和三个角色核对覆盖、实际组件厂商、兼容与样本。
 
 同次核对 LAYER-01 通用/厂商边界、DATA-01 资料索引与校验和、INVENTORY-01 示例解析和命令角色。
+
+- [ ] [ARCH-01](BMC-ADAPTATION-STANDARD.md#ARCH-01)：列出同平台注册机型及模块，统一拆分、注册与认证引用；运行 test_model_module_layout.py 和全套回归。

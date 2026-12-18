@@ -1,6 +1,6 @@
 # New model onboarding template
 
-Standard: [BMC adaptation v1.6](../BMC-ADAPTATION-STANDARD.en.md). Default inspection is read-only; power defaults to state only. Controls run under applicable authorization/windows.
+Standard: [BMC adaptation v1.7](../BMC-ADAPTATION-STANDARD.en.md). Default inspection is read-only; power defaults to state only. Controls run under applicable authorization/windows.
 
 Copy before filling in; this file contains no device results.
 See the [requirements](../NEW-MODEL-CHECKLIST.en.md) and
@@ -159,3 +159,10 @@ HTTP 2xx, acceptance or staging alone does not prove success or activation.
 Map each applicable clause to results; uncovered clauses stay explicit gaps.
 
 [MODEL-01](../BMC-ADAPTATION-STANDARD.en.md#MODEL-01) · [ARCH-01](../BMC-ADAPTATION-STANDARD.en.md#ARCH-01) · [ROUTE-01](../BMC-ADAPTATION-STANDARD.en.md#ROUTE-01) · [CATALOG-01](../BMC-ADAPTATION-STANDARD.en.md#CATALOG-01) · [CAP-MAC](../BMC-ADAPTATION-STANDARD.en.md#CAP-MAC) · [CAP-FAN](../BMC-ADAPTATION-STANDARD.en.md#CAP-FAN) · [CAP-PSU](../BMC-ADAPTATION-STANDARD.en.md#CAP-PSU) · [CAP-POWER](../BMC-ADAPTATION-STANDARD.en.md#CAP-POWER) · [CAP-BIOS](../BMC-ADAPTATION-STANDARD.en.md#CAP-BIOS) · [CAP-CONSOLE](../BMC-ADAPTATION-STANDARD.en.md#CAP-CONSOLE) · [CAP-LOG](../BMC-ADAPTATION-STANDARD.en.md#CAP-LOG) · [CAP-BOOT](../BMC-ADAPTATION-STANDARD.en.md#CAP-BOOT) · [CAP-VM](../BMC-ADAPTATION-STANDARD.en.md#CAP-VM) · [READ-01](../BMC-ADAPTATION-STANDARD.en.md#READ-01) · [WRITE-01](../BMC-ADAPTATION-STANDARD.en.md#WRITE-01) · [WRITE-02](../BMC-ADAPTATION-STANDARD.en.md#WRITE-02) · [WRITE-03](../BMC-ADAPTATION-STANDARD.en.md#WRITE-03) · [TRANSPORT-01](../BMC-ADAPTATION-STANDARD.en.md#TRANSPORT-01) · [BULK-01](../BMC-ADAPTATION-STANDARD.en.md#BULK-01) · [CLI-01](../BMC-ADAPTATION-STANDARD.en.md#CLI-01) · [EVIDENCE-01](../BMC-ADAPTATION-STANDARD.en.md#EVIDENCE-01) · [MAINT-01](../BMC-ADAPTATION-STANDARD.en.md#MAINT-01) · [GOVERN-01](../BMC-ADAPTATION-STANDARD.en.md#GOVERN-01)
+
+### Model module consistency (ARCH-01)
+
+- Model entrypoint and shared base:
+- Registered sibling modules and migration scope:
+- Registration, certification class paths and test updates:
+- Layout checks and full regression results:
