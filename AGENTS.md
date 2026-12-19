@@ -1,374 +1,134 @@
-# nodetools development requirements
-
-> **Mandatory certification gate: no matching real-device sample, no completed acceptance.**
-> Check samples FIRST during platform audits. Every new certification or
-> revalidation needs evidence for its OEM, role, platform, generation, actual
-> BMC-reported model, firmware and observed layout. Commit and push sanitized
-> archives, model manifests, the index, SHA256SUMS and executable replays with
-> the acceptance change. Keep source node, capture time, code commit and raw
-> evidence in restricted records. IPMI, NVOS and writes need separate evidence;
-> Redfish snapshots cannot replace it. missing_archives/replay_gaps are unresolved
-> work, even when tests permitting documented gaps pass. Legacy working code is
-> not certification. Never substitute another platform's samples. Close gaps
-> only after collection, sanitization review, checksum validation and replay.
-
-
-## Read before changing device behavior
-
-Start with [docs/README.md](docs/README.md), then read the relevant OEM adapter and both:
-- docs/DEVELOPMENT.md: "公共框架与厂商适配" and "所有管理命令的端点选择".
-- docs/DEVELOPMENT.en.md: "Shared framework and vendor adapters" and
-  "Endpoint selection for all management commands".
-
-Preserve the shared CLI, adapter, output, credential and transport contracts.
-Keep model-specific paths, interpretation and firmware scope in the OEM adapter.
-Explain and regression-test any new shared extension point.
-
-## Direct reads are a certification requirement
-
-For a known platform/OEM/role/generation and verified capability:
-1. Try its verified fixed endpoint set first. A successful normal read must not
-   query the service root, Managers, Systems or unrelated collections merely
-   to rediscover information already supplied by inventory.
-2. Fall back only after the fixed path set is unavailable or fails validation.
-   Keep discovery scoped to the requested capability. Preserve explicit
-   system_id, manager_id and chassis_id selection. Explicit --no-cache and
-   write-time identity/safety checks retain their documented semantics.
-3. Validate resource identity, units, complete expected readings and zero values.
-   Do not accept partial or misidentified data just to remain on the fast path.
-4. Record per-capability evidence in docs/certified-reads.json: actual model and
-   firmware, configuration, exact normal request paths/count, expected rows,
-   fallback behavior and the matching automated fixture.
-5. Test the normal path through runtime.Runner, including build_device and
-   adapter selection. Mock transport only; assert the exact ordered requests.
-   Test missing/invalid direct resources and explicit resource selection.
-6. Never equate "generic discovery returned values" with model certification.
-   Certification is per capability and firmware. The legacy_unreviewed list is
-   a baseline audit exception, not certification; do not expand it for new work.
-   Add executable contracts for new fixed-read declarations. List remaining capabilities
-   and writes as unverified until independently implemented and validated.
-
-Exercise the normal CLI defaults with a representative inventory. An OEM default
-that already identifies a verified resource must work without an extra per-command
-override. Treat extra startup discovery or a changed normal request order as a
-regression. Verify the known endpoint and the scoped fallback independently.
-
-Reuse an established direct-read layout for the same OEM, model and generation
-across firmware revisions. A firmware version change alone does not select another
-adapter or require discovery at runtime. Verify the existing contract on the new
-firmware and add a layout only when observed resources or output semantics differ.
-
-Do not inflate expected request counts, delete path assertions, or label an
-untested capability certified to make a change pass. A changed contract needs
-fresh hardware evidence and an explicit explanation in the change description.
-
-## Required completion checks
-
-Run python3 -m pytest -q and git diff --check before declaring completion.
-The CI job direct-read-contract runs the full suite, including
-tests/test_direct_read_contract.py, tests/test_psu_aliases.py and
-tests/test_published_redfish_archives.py. The archive check covers every certified
-model/firmware, including previously validated hardware when it is revalidated.
-Keep each redfish-archives/MANIFEST.json as a compact schema-2 index; put detailed evidence in
-manifests/<role>/<model>.json. Update the index and recursive SHA256SUMS together.
-Report actual normal request counts, real-device readback and unverified scope.
-Do not call a GitHub check merge-blocking unless branch protection requires it.
-
-For changes to management commands, shared dispatch, transports, or adapters,
-follow the bilingual developer guide's pre-push validation matrix in section 7.
-Reproduce reported bulk failures with the original selector and settings. Add
-CLI regressions for the failing layout and partial failures. Report automated,
-read-only hardware, and write or interactive hardware results separately.
-
-## Site data
-
-For live hardware validation, run the CLI from the checkout root using
-`inventory.ini` without `-i`. Verify the selected host and role first. Reuse the
-existing file. If missing, create it locally with mode `0600` from authorized
-site settings. Never overwrite an existing site inventory or commit it.
-Use `-i` for an explicitly selected inventory or isolated tests and report
-that override. See [the developer guide](docs/DEVELOPMENT.en.md#live-inventory).
-
-Do not commit site inventories, real credentials, tokens or raw authenticated
-debug logs. Keep BCM optional; generic inventory operations must work without it.
-Preserve useful operator notes such as cmsh credential lookup instructions.
-Use /bin/bash for shell work. Do not issue power, firmware or other device
-writes as part of read-only capability validation.
-
-## Mandatory paired and bulk sensor acceptance
-
-The operator requires PSU and fan reads at cluster scale. Single-node success
-is never sufficient acceptance. For every supplied representative machine and
-model/firmware combination, review BOTH fan and PSU capabilities together.
-Record the actual endpoints, complete physical reading counts, units, zero and
-alarm handling, fallback behavior and evidence for each capability.
-
-Before declaring adaptation complete, run automated multi-node acceptance with
-the requested selectors and concurrency, including --jobs 200 when requested.
-Account for every selected node and every expected reading. Report failures,
-timeouts, HTTP/request counts, elapsed time and process resource use. Verify
-that a slow or failed node does not suppress other nodes' results, that queued
-nodes receive their own execution budget, and that transports close after use.
-Persist per-node results incrementally so interruptions cannot erase coverage.
-Never hide failure by silently lowering concurrency or by inflating timeouts.
-A supported capability with missing readings or failed bulk acceptance blocks
-completion. A capability absent from hardware or BMC needs actual readback
-evidence and an explicit unsupported conclusion; it is not a successful read.
-No release/model-complete claim without the paired coverage and bulk evidence.
-
-## Authoritative topology clarification
-
-Compute-tray fan reads are mandatory on BOTH HGX and NVL. Missing compute fan
-readings are a failed/incomplete adaptation, never an unsupported exception.
-HGX compute trays contain physical PSUs. NVL compute trays and NVSwitch trays
-do not contain physical PSUs; rack PSUs are on power shelves.
-The operator explicitly permits NVL nodepsu to use HSC power as a proxy.
-Label the HSC source and distinguish reported power, input/output voltage and
-independently reported input/output watts. Do not invent a missing output.
-Investigate NVSwitch HSC/PDB telemetry too: an empty Redfish PSU collection
-does not establish the absence of HSC telemetry in BMC, NVOS or other exposed
-read-only interfaces. Preserve the distinction between BMC and NVOS access.
-These topology rules qualify the mandatory paired/bulk acceptance section.
-
-## NVSwitch fan scope
-
-Do not register NVSwitch fan commands or include fan probes in its routine
-read audit. The tested N5500_LD BMC 88.0002.1962 exposes empty fan collections
-and NVOS rejects the fan query. This is not a successful fan read.
-Keep compute-tray fans and actual power-supply module fans on power shelves.
-Reconsider another switch model only with independently verified evidence.
-
-## CLI consistency and debugging
-
-Device commands use PROGRAM NODE(S) [RESOURCE] [ACTION] [ARGS].
-Defaults are read-only. Use node-first help and examples.
-Every public command and independently parsed subcommand must support -x/--debug.
-Propagate debug to actual execution and retain it across nested parsers.
-Redfish debug includes reproducible curl requests and HTTP status.
-Test parser placement and actual stderr. Standalone CLIs are not exempt.
-Debug coverage in tests/test_help_examples.py must enumerate the complete public
-parser catalog, including standalone modules, switch wrappers and gen_* scripts.
-Do not replace this with a fixed list of main command roots.
-Audit tools must use commands.context._apply_defaults and inventory budgets, with explicit
-timeout overrides supported. BMC overrides must never become NVOS SSH credentials.
-Use separate OS overrides. Debug goes to stderr, preserving JSON/JSONL/CSV data;
-never log OS passwords or credential-template contents. Test actual execution
-and credential routing, not only parser flag presence.
-
-## Help examples are required completion checks
-
-Help layout is introduction, arguments, then one Examples section at the end.
-Keep examples in epilog, not description. Preserve all workflows and notes.
-Normal, full and Chinese help use the same order; advanced help must not
-duplicate the Examples heading. The help catalog test enforces this layout.
-
-
-Follow docs/DEVELOPMENT.md section 8 and its English counterpart: every
-public command, nested subcommand and new action with dedicated options must
-include runnable typical examples in its own --help. Update help in the same
-change as the feature; a README or separate document is not a substitute.
-Cover default reads, host ranges and available preview/precheck workflows.
-For writes, explain password/environment prerequisites and show application.
-Run tests/test_help_examples.py: enumerate the command trees and public
-auxiliary entries, require visible examples, and parse their arguments without
-executing device operations. Check new action coverage, not just Examples text.
-
-## Simple OS operations
-
-nodeos is the unified OS SSH entrypoint; bmc is one resource group.
-Keep handlers separate and reuse OS transport. BMC CRUD accepts positional
-usernames/passwords. Detect slots, channels and validation resources internally.
-Show short workflows in normal help and technical overrides in --help-full.
-Keep nodebmc for BMC-interface operations. Test debug and help with each action.
-
-## Keep the CLI concise
-
-### CLI simplicity and sensor precision
-
-Add an option only for a concrete user need. When an agreed convention supersedes old behavior, update the implementation, help, documentation and tests together and explain the impact on callers. Do not add flags, wrappers, duplicate implementations or alternate output branches solely for legacy compatibility. Keep vendor differences in adapters and use one interface for equivalent operations.
-
-Use report.sensor_text for default sensor text, detail rows and CSV. Round decimal ties away from zero. Show whole watts, degrees Celsius, RPM and percentages. Show volts and amps with exactly one decimal place. Display missing readings as NA and retain measured zeros. Apply rounding only during rendering. Preserve collected precision in JSON, calculations, threshold comparisons and health checks. Verify shared changes against the final output of all applicable vendor and role snapshots.
-
-Follow docs/DEVELOPMENT.md section 8 and its English counterpart for concise commands, positional inventory import, layered help and Bash completion. Do not restore inventory import -i/--apply/--from.
-
-## Model-specific BIOS baselines and optimization
-
-Follow the bilingual developer guide's BIOS base/opt contract. Implement each
-model incrementally; use SPEC CPU submissions with recorded provenance as
-references, never as GPU performance certification. Keep base and opt separate,
-SMC EPB under OS control, and unsupported opt explicit. Every model acceptance
-requires its own sanitized samples and replay; staging is not activation.
-
-BIOS profile policy: one NUMA domain per CPU socket. Intel SNC must be disabled;
-AMD uses NPS1 with L3 Cache as NUMA disabled, never NPS0 across sockets.
-CPU virtualization must be disabled (Intel VMX / AMD SVM). CPU reference
-configurations can be found on the SPEC CPU website; record actual formal
-result provenance and policy overrides. Verify OS topology after activation.
-
-BIOS profiles must use consistent OPT_INTEL / OPT_AMD target dictionaries,
-with field aliases separate. Share identity, capability/registry validation,
-preview, idempotence, staging and complete readback logic across OEMs.
-Keep only targets, mappings, paths and justified firmware differences in OEM
-adapters. Do not copy full workflows or equate shared policy with identical
-hardware values. Preserve base / opt / manual --set separation and evidence gates.
-Track incomplete workflow consolidation explicitly in the developer guides.
-
-## BMC model adaptation standard
-
-Before adding models, auditing vendors, changing shared device behavior or reviewing
-firmware compatibility, follow docs/BMC-ADAPTATION-STANDARD.md (canonical v1.7)
-and docs/BMC-ADAPTATION-STANDARD.en.md. Use the clause-linked
-docs/NEW-MODEL-CHECKLIST.md and its English counterpart. The standard is the
-normative source; this file retains project-specific execution/certification rules.
-
-Distinguish implementation, automated tests, read-only hardware, control/interactive
-hardware and physical bulk. Default hardware inspection is read-only.
-Power defaults to state queries only: implement on/off and test automatically,
-but actual on/off needs applicable authorization/window; state success does not
-certify control. Do not repeat approval for already-authorized work.
-Missing control tests remain explicit gaps, not a reason to perform unrequested writes.
-
-Use the blank docs/templates/new-model-onboarding.md or English counterpart only
-when a report is in scope; do not instantiate a device report automatically.
-Keep standard IDs/version, independent result/evidence fields and restoration gaps.
-Every nodevm mount/insert must complete vendor-specific vm_prepare before mount writes.
-
-Vendor-first migration follows docs/BMC-ADAPTATION-PLAN.md and its English version.
-Organize NVL as vendor/nvl/gb200|gb300/compute_tray|nvswitch_tray|powershelf;
-record every role slot without inventing support or assembly supplier bindings.
-Reuse archived samples first and retain existing role coverage. The agreed standard takes priority over historical compatibility; migrate conflicting interfaces explicitly without adding compatibility scaffolding.
-
-## Architecture, evidence and documentation maintenance
-
-Use the normative [standard v1.7](docs/BMC-ADAPTATION-STANDARD.md), especially
-CAP-CONSOLE, ARCH-01, LAYER-01, DATA-01 and INVENTORY-01. The [developer guide](docs/DEVELOPMENT.md)
-explains extension methods; the [checklist](docs/NEW-MODEL-CHECKLIST.md) maps work.
-Do not duplicate standard clauses here. Preserve project execution requirements above.
-
-Keep `vendors/<vendor>/generic|hgx|nvl` and the agreed NVL model/three-role hierarchy.
-Use `generic/`, `hgx/` and `nvl/` packages with `__init__.py` entrypoints for the platforms each vendor supports; keep functional modules inside those packages.
-Complete powershelf adapters are independent per vendor/model; common layers contain
-interfaces and vendor-neutral workflows. Do not restore removed compatibility trees,
-fabricate module identities or infer component suppliers from compute vendors.
-Do not independently change agreed category names, hierarchy or support boundaries.
-Such changes require the user's explicit agreement; already-authorized work does not.
-
-Before migration, review the [GB300 validation history](docs/NVL-VALIDATION.md)
-and fixed JSON baseline. SMC, Wistron and Lenovo GB300 validation must be preserved.
-The original migration baseline recorded unavailable environments; reuse its
-saved evidence without requiring repeated validation. Later SMC/Wistron site
-checks are recorded separately in the hardware validation guides. Do not infer
-current availability or erase later evidence from the historical baseline.
-Retain earlier validation within its recorded scope and recover missing association details from source evidence.
-
-Use docs/hardware/<vendor>/<generic|hgx|nvl>/<model>/ with NVL roles retained.
-The root hardware/MANIFEST.json is schema 3; each redfish-archives index is schema 2.
-Preserve source identities, original payloads, hashes, strict replays and open gaps.
-Only inventory.example.ini is the public inventory example. Sensor and role-status
-node* commands target compute, nvsw* NVL NVSwitch and ps* NVL powershelves.
-Common management queries retain their own target scope; nodefru also reads
-explicitly selected powershelf chassis, as documented in COMMANDS.
-
-Documentation entry point: [docs/README.md](docs/README.md).
-Update affected bilingual guides, standard/checklist/template references, inventory
-and evidence links with the implementation change. Keep both root READMEs focused
-on project purpose, installation/minimal configuration, common queries and document
-links. Update them when those introductory workflows change; maintain command
-details, adapter behavior, model coverage and validation history in their topic guides. Keep methods, normative
-requirements, current work and historical observations separate. Preserve useful
-operator instructions and historical evidence when reorganizing. Check links,
-versions and obsolete paths; document actual validation and remaining gaps.
-
-Use stable product models for names/directories, with raw BMC identity and BIOS/BMC versions in separate metadata. Follow MODEL-01; audit all vendors rather than special-casing one example. Never broaden evidence by normalizing a directory name.
-
-For MAC work, use the developer guide section "MAC snapshot collection and acceptance" and CAP-MAC. Review the model-specific port map and unresolved response dependencies before marking the MAC scope complete.
-
-## Capability-scoped evidence collection
-
-Follow the scoped-evidence sections in both developer guides. Check existing
-evidence first. A live retest of current code reuses matching archives and
-completed offline verification; collect only confirmed gaps affecting the task.
-Do not broaden a retest into fresh archival, certification or export development.
-Before collecting,
-map requested capabilities to required resources/fields and verification methods.
-Complete means complete for that scope, not the entire Redfish tree. Reuse
-matching evidence; do not crawl unrelated resources, expand budgets repeatedly,
-or archive unused payloads. Cover relevant URI/query/page/registry dependencies.
-Fix exporter omissions with regressions. Bound retries and document genuine
-device limitations, exclusions and affected conclusions. Explicitly gapped
-evidence may be delivered; never claim complete coverage or acceptance of the
-affected capability. Publish reusable sanitized evidence, manifests, checksums
-and replays with the corresponding change; keep raw provenance restricted.
-
-## BIOS optimization candidates are independent
-
-Follow the developer guides' per-setting BIOS policy. Adopt individually
-supported SPEC candidates and report exclusions. Optional missing, read-only,
-ambiguous or unmapped settings must not block other supported candidates.
-Required topology/virtualization policy still blocks writes when unmet.
-Missing firmware option descriptions require investigating matching evidence
-and established OEM mappings, not abandoning adaptation or guessing values.
-Do not independently downgrade the user's request to an unsupported notice.
-
-## Read evidence maintenance
-
-Keep one current Redfish snapshot per vendor, role, model, firmware and layout.
-Retain distinct exceptional states and track replaced payloads through Git
-and previous_capture metadata. Store site validation summaries in the existing
-bilingual hardware validation guides. Do not create dated audit directories
-or separate batch history files. Follow the developer guide and run both
-tests/test_read_audit_replay.py and tests/test_published_redfish_archives.py
-for shared reads. Derive applicability from roles, independent of OEM registration.
-
-
-## Confirmed legacy migration
-
-For an operator-confirmed, hardware-validated legacy baseline, complete source/action
-comparison and offline migration regression without requiring repeated device reproduction.
-Preserve the prior validation within its scope. Record current device tests separately.
-This workflow completes migration; it does not certify a new model, firmware or control.
-See both developer guides and docs/OEM-CROSSWALK.md#hgx-current.
-
-## Virtual media network troubleshooting
-
-Before investigating nodevm Connection Failure, InvalidIndex or retained image URLs,
-read docs/VIRTUAL-MEDIA-NETWORK.md and its English counterpart, plus the model record.
-Distinguish CLI-host URL access, actual BMC fetching and host visibility. Correlate NAT
-sources and server reply routing before retrying media operations. Diagnose is read-only;
-printed route advice is not executed. Preserve the incident evidence and avoid repeating
-already documented ineffective clearing attempts or inferring success from HTTP 202.
-
-## Concrete model module consistency
-
-For every new or moved concrete model, follow ARCH-01 and audit all registered
-siblings in that vendor/platform before editing. Use an independent model module;
-shared models/common/base and platform entrypoints retain shared/default logic.
-Migrate registration, active evidence class identifiers, tests and docs together.
-Run tests/test_model_module_layout.py and tests/test_vendor_layout.py, then the
-full suite. Never expand the historical shared-layout baseline to admit new models,
-leave partially split siblings, add re-export shims or fake class module identities.
-CI detects inconsistencies; fix them before pushing. It does not auto-edit code or
-grant device-write permission.
-
-## Task selection
-
-Use [the procedure](docs/templates/procedure.md) or [English](docs/templates/procedure.en.md). Select by intent. Keep existing authorization and scope. Record results in the response unless a report is requested.
-
-- 认证新机型 / Qualify a new model → [template](docs/templates/new-model-onboarding.md)
-- 补齐已有机型 / Extend an existing model → [template](docs/templates/existing-model-extension.md)
-- 复验机型 / Revalidate a model → [template](docs/templates/model-revalidation.md)
-- 检查固件兼容性 / Check firmware compatibility → [template](docs/templates/firmware-compatibility.md)
-- 新增命令或能力 / Add a command or capability → [template](docs/templates/capability-extension.md)
-- 离线回归 / Run offline regression → [template](docs/templates/offline-regression.md)
-
-## Stable architecture
-
-Keep the current package boundaries, inventory fields, command defaults and output contracts stable. Extend existing modules for confirmed defects, new models, capabilities, safety, performance and reliability. Obtain maintainer approval for structural changes across layers or incompatible interfaces. Style preferences and tool changes alone do not justify reorganization.
-
-### Compatibility checks
-
-Run tests/test_architecture_contract.py in a Git checkout. Keep the ae00fcb
-baseline independent of the code under test. Changing the rules or baseline
-requires maintainer approval. Document the reason, affected users, migration
-and regression results. Never refresh expectations solely to clear a failure.
-Follow the regression procedure in docs/DEVELOPMENT.md.
+# nodetools 项目开发与验收规则
+
+本文件供维护者审查，也供 AI 编码工具执行。先确认任务、目标设备和授权范围，再按对应章节开展工作。
+
+- **先查已有资料。** 复用同一机型、固件、角色和资源布局的证据，只补影响当前任务的缺口。
+- **真机默认只读。** 电源默认只查状态。控制操作须在授权范围内执行，并遵守适用的测试窗口。
+- **验收按能力判定。** 新认证或复验缺少匹配的真机样本时，相关能力保持未验证。分别报告代码实现、自动化测试、真机只读、控制或交互、真机批量验证结果。
+- **保留已验证行为。** 新机型沿用现有架构。不得为了通过测试而删除断言、扩大例外或降低验收要求。
+
+## 1. 项目设计与架构约束
+
+### 修改前查阅
+
+从[文档索引](docs/README.md)进入，阅读目标 OEM 适配器和[开发指南](docs/DEVELOPMENT.md)、[英文版](docs/DEVELOPMENT.en.md)中的公共框架、厂商适配和管理命令端点选择章节。
+
+新增机型、审查厂商实现、修改公共设备行为或复核固件时，以 [BMC 机型接入与适配标准](docs/BMC-ADAPTATION-STANDARD.md) 为准（canonical v1.7）。核对英文版 [standard v1.7](docs/BMC-ADAPTATION-STANDARD.en.md)，重点检查 ARCH-01、LAYER-01、DATA-01、INVENTORY-01、MODEL-01、CAP-MAC 和 CAP-CONSOLE。执行步骤见[接入检查表](docs/NEW-MODEL-CHECKLIST.md)和[英文版](docs/NEW-MODEL-CHECKLIST.en.md)。
+
+### 变更权限
+
+- 维护现有包职责、清单字段、命令默认行为、输出、适配器、凭据和传输接口。缺陷修复、新机型、能力扩展、安全、性能和可靠性改进沿用现有结构。
+- 跨层重构、不兼容接口变更、调整分类名称、目录层级或支持范围，以及修改架构检查规则或基线，须先取得维护者明确同意。已获授权的事项按原范围执行。个人偏好和工具更换不能作为重构理由。
+- 架构基线为 ae00fcb。保持基线独立于待测代码。获准调整时记录原因、受影响的用户、迁移办法和回归结果，只更新获批差异。
+- 同类操作使用统一接口。公共层只承载厂商无关的接口和流程。新增公共扩展点必须说明用途并补回归测试。
+
+## 2. OEM 厂商适配
+
+### 目录和职责
+
+1. 按[适配计划](docs/BMC-ADAPTATION-PLAN.md)及[英文版](docs/BMC-ADAPTATION-PLAN.en.md)组织实现。在 `nodetools_runtime/oem/vendors/<vendor>/` 下按实际支持的平台建立 generic/、hgx/、nvl/ 包。入口使用 `__init__.py`，功能模块放在对应包内。
+2. NVL 按厂商、gb200 或 gb300、compute_tray、nvswitch_tray 或 powershelf 分层。逐个记录三个角色的支持状态。电源架按厂商和型号独立实现。不得按计算托盘厂商推断部件供应商或虚构支持关系。
+3. 产品命名和目录使用稳定型号。BMC 原始型号、BIOS 和 BMC 版本单独保存。统一核对各厂商的命名，不因目录归一化扩大认证范围。
+4. 新增或迁移具体机型前，核对同厂商、同平台的全部已注册机型。每个具体机型使用独立模块，models、common、base 和平台入口保留共享或默认逻辑。同步修改注册、有效证据中的类标识、测试和文档。
+5. 拆分机型时须覆盖同级机型。禁止扩大旧布局例外、恢复已删除的兼容目录、重新导出旧类或伪造模块身份。厂商特有的路径、字段语义、风扇控制及固件差异由对应 OEM 实现。
+
+### 已验证能力的读取顺序
+
+- 已知厂商、平台、角色、硬件代际和能力时，优先使用实测固定端点。清单已提供身份且路径有效时，不得为重复发现而访问服务根、Managers、Systems 或无关集合。
+- 校验资源身份、单位、预期读数完整性和零值。固定路径不可用或校验失败后，仅在该能力范围内发现资源。保留显式 system_id、manager_id、chassis_id 选择，以及 --no-cache 和写入前身份、安全检查的约定。
+- 同一厂商、机型和代际跨固件优先复用已有布局。先在新固件验证原有行为，确认资源或输出语义变化后再增加布局。不得仅因版本变化切换适配器或启动发现。
+- 使用代表性清单和默认 CLI 参数验证。OEM 默认值足够时不得要求额外参数。分别测试固定路径、缺失或无效资源、限定范围的回退和显式资源选择。多余的启动探测或正常请求顺序变化按回归处理。
+
+### BIOS 配置
+
+- 区分 base、opt 和手工 --set。各厂商统一使用 OPT_INTEL、OPT_AMD 目标字典，字段别名单独维护。复用身份确认、能力和固件选项校验、预览、幂等判断、暂存和完整回读流程。各 OEM 分别维护目标值、字段映射、路径及已核实的固件差异。共用流程，各机型按实际硬件选值。不得复制整套流程。未统一的流程在开发指南中列明。
+- 每个 CPU 插槽一个 NUMA 域。Intel 关闭 SNC。AMD 使用 NPS1 并关闭 L3 Cache as NUMA，禁止用 NPS0 合并多个插槽。关闭 Intel VMX 或 AMD SVM。SMC 的 EPB 由操作系统控制。配置生效后从操作系统验证拓扑。
+- CPU 优化参考 SPEC CPU 网站的正式成绩，记录来源和项目策略覆盖项。逐项采用有依据且可写的设置。可选项缺失、只读、含义不清或未映射时，列明排除原因，继续处理其他可用项。拓扑或虚拟化硬性要求无法满足时阻止写入。
+- 固件缺少选项说明时，核查匹配样本和已验证的 OEM 映射。不得猜值或直接放弃适配。确认不支持时明确说明。各机型分别保留脱敏样本并回放。区分暂存和实际生效，SPEC CPU 成绩不能证明 GPU 性能。
+
+## 3. 新机型接入及认证
+
+按[验收流程](docs/templates/procedure.md)或[英文版](docs/templates/procedure.en.md)选择任务。模板不扩大用户授权。默认在回复里报告结果，用户需要独立报告时再填写空白模板，保留标准版本、条款编号、各项结论、证据和未恢复事项。
+
+| 用户意图 | 执行模板 |
+| --- | --- |
+| 认证新机型 | [新机型接入](docs/templates/new-model-onboarding.md) |
+| 补齐已有机型 | [缺失能力核查](docs/templates/existing-model-extension.md) |
+| 复验机型 | [机型复验](docs/templates/model-revalidation.md) |
+| 检查固件兼容性 | [固件兼容性](docs/templates/firmware-compatibility.md) |
+| 新增命令或能力 | [能力扩展](docs/templates/capability-extension.md) |
+| 离线回归 | [离线回归](docs/templates/offline-regression.md) |
+
+1. 按角色和命令清单判定适用能力，独立核查实现和证据。不得仅依据 OEM 是否注册来缩小范围。通用发现返回读数不能证明具体机型已认证。
+2. 逐项核对厂商、平台、角色、代际、BMC 实报型号、固件和实际布局。禁止借用其他平台样本。按固件和能力认证。IPMI、NVOS 和写操作分别提供证据。未验证的能力和控制操作逐项列出。
+3. 在 docs/certified-reads.json 记录实测型号、固件、配置、正常请求路径及顺序、次数、预期行数、回退行为和自动化样本。新增固定读取声明必须配套可执行测试。不得扩大 legacy_unreviewed 或将其视为认证。
+4. 迁移前核对 [GB300 历史验证](docs/NVL-VALIDATION.md)和[固定基线](docs/NVL-VALIDATED-BASELINE.json)。保留 SMC、Wistron、Lenovo 已验证的范围和角色。后续 SMC、Wistron 现场复测另查硬件验证记录。缺失关联从原始证据恢复，历史环境状态不能代表当前可用性。
+5. 对用户确认经过实机验证的旧脚本，按[旧工具对照表](docs/OEM-CROSSWALK.md#hgx-current)逐项比较源码、动作和输出，完成离线迁移回归，不要求用户重复上机复现。保留原验证范围，当前实测另记。新机型、新固件和新增控制能力仍须独立验证。与现行标准冲突的接口按已确认方案迁移并说明影响。
+
+## 4. Redfish 快照与证据
+
+- 采集前列出待验证功能、必需的 URI 和字段、验证方法。真机复测优先复用匹配归档和既有离线结果。只补当前任务的实际缺口，不自行扩大为重新归档、重新认证或开发导出工具。
+- 覆盖必要的查询参数、成员、分页和固件选项说明。禁止盲目遍历整棵资源树、反复扩大预算或保存无关数据。限制重试次数。导出程序漏采时修复并补测试。设备限制、失败路径、排除项和结论影响应逐项记录。
+- 核对 `redfish dump --path` 指定的必需资源、退出码及 capture.required_failures。文件已保存不代表验收通过。missing_archives 和 replay_gaps 须在补采、脱敏审查、校验和核对及回放完成后才能关闭。允许已知缺口的测试通过时，缺口仍须保留。
+- nodemacs 按开发指南的 MAC 采集与验收章节及 CAP-MAC 执行。检查机型端口映射、主机和 BMC 接口、适配器、端口、网络功能、BF3 和启动项。保留厂商字段、返回顺序、断链端口、零地址和多地址记录。不得按链路状态过滤、擅自排序或去重。核实相关响应依赖后再判定覆盖范围。
+- 资料归档到 `docs/hardware/<vendor>/<generic|hgx|nvl>/<model>/`，NVL 保留角色层级。每个厂商、角色、机型、固件和布局保留一份当前快照，另保留有独立价值的异常状态。通过 Git 和 previous_capture 追踪被替换的资料。
+- docs/hardware/MANIFEST.json 使用 schema 3。各 redfish-archives/MANIFEST.json 为精简的 schema 2 索引，详细证据放在 `manifests/<role>/<model>.json`。同步更新索引和递归 SHA256SUMS。保留原始身份、响应、哈希、严格回放和未解决缺口。原始材料按第 8 节限制访问。
+
+## 5. 命令行为与兼容性
+
+### 调用方式与输出
+
+- 设备命令采用 `PROGRAM NODE(S) [RESOURCE] [ACTION] [ARGS]`。默认只读，帮助和示例都把节点放在命令名之后。传感器及角色状态命令中，`node*` 面向计算节点，`nvsw*` 面向 NVSwitch，`ps*` 面向电源架。通用管理命令按各自范围选择设备。nodefru 支持显式选定电源架机箱，详见[命令参考](docs/COMMANDS.md)。
+- 只为明确需求增加选项。按开发指南第 8 节维护位置参数、分层帮助和 Bash 补全。清单导入使用位置参数，不恢复 inventory import 的 -i、--apply、--from。清单不恢复 generation、system_model、product_vendor 等已移除字段。
+- 已确认的新约定取代旧行为时，同步更新实现、帮助、文档和测试，解释对调用方的影响。不得只为保留旧用法增加开关、包装器、重复实现或输出分支。
+- nodeos 统一处理操作系统 SSH 操作，bmc 是其中一组资源。各动作独立处理，复用 OS 传输层。BMC 账户增删改查按动作接受用户名和密码位置参数，内部识别槽位、通道及校验资源。nodebmc 负责 BMC 接口操作。逐项验证帮助和调试行为。
+- 传感器默认文本、详情和 CSV 统一使用 report.sensor_text。瓦、摄氏度、RPM 和百分比显示整数，伏和安保留一位小数。恰好居中时向远离零的方向舍入。只在显示时舍入，JSON、计算、阈值比较和健康判断保留原始精度。缺失显示 NA，实测零值保留。公共输出变更须核对所有适用厂商和角色快照的最终输出。
+
+### 帮助与调试
+
+- 每个公开命令、嵌套子命令和带专用选项的新动作均须在自身帮助中提供可运行示例。按简介、参数、示例排列。示例放在 epilog，末尾只出现一次。中英文、普通和完整帮助顺序一致。保留操作说明，普通帮助展示简短流程，技术覆盖参数放在 --help-full。
+- 功能和帮助同步交付。覆盖默认读取、主机范围、可用的预览和预检。写操作说明密码或环境变量前提及应用方式。测试实际解析示例和新增动作，不执行示例中的设备操作。
+- 所有公开命令、独立入口及自行解析参数的子命令都支持 -x/--debug。嵌套解析须保留调试设置并传递到实际执行层。调试写入 stderr，保持 JSON、JSONL 和 CSV 输出可解析。Redfish 调试提供可复现的 curl 请求和 HTTP 状态。
+- 审计工具复用 commands.context._apply_defaults，继承清单的请求及节点时限，支持显式超时覆盖。BMC 凭据覆盖不得传给 NVOS SSH。OS 凭据独立解析，审计工具不得在日志或调试输出中记录 OS 密码或凭据模板正文。验证参数位置、实际 stderr 和凭据路由。
+
+## 6. 真机操作与授权边界
+
+- 在仓库根目录使用 /bin/bash。先核对目标、角色和授权。真机默认使用现有 inventory.ini，不加 -i。文件缺失时，仅使用获授权的现场配置在本地创建，权限为 0600。不得覆盖已有现场清单。用户指定其他清单或隔离测试时可用 -i，并在结果中说明。见[现场清单](docs/DEVELOPMENT.md#live-inventory)。
+- 只读验证期间禁止下发电源控制、固件更新及其他设备写入。电源开关功能须实现并自动测试，实际开关机须有对应授权和窗口。状态查询成功不能证明控制已验证。缺少写入或交互验证时明确列出缺口，不能据此自行操作。已有授权范围内不重复申请。
+- nodevm 每次 mount 或 insert 写入前都必须完成厂商的 vm_prepare。排查 Connection Failure、InvalidIndex 或镜像 URL 残留时，先查[虚拟介质网络排障](docs/VIRTUAL-MEDIA-NETWORK.md)、[英文版](docs/VIRTUAL-MEDIA-NETWORK.en.md)及机型记录。
+- 分别核查 CLI 主机访问 URL、BMC 实际取镜像、主机识别介质三个环节。重试前核对 NAT 源地址和服务器回程路由。诊断只读，不执行输出中的路由建议。保留故障证据，避免重复已证实无效的清理操作。HTTP 202 仅表示请求已受理。
+
+## 7. 回归测试与交付标准
+
+### 风扇、电源与批量验收
+
+每台代表设备、每种机型和固件组合都要同时核查风扇和供电能力。按实际拓扑记录端点、物理读数数量、单位、零值、告警、回退和证据。
+
+| 对象 | 验收要求 |
+| --- | --- |
+| HGX 计算节点 | 必须读取风扇和物理 PSU。 |
+| NVL 计算托盘 | 必须读取风扇。托盘没有物理 PSU，允许 nodepsu 用 HSC 功率代替，并明确标注来源。 |
+| NVSwitch 托盘 | 没有物理 PSU。检查 BMC、NVOS 和其他只读接口的 HSC/PDB 遥测。Redfish PSU 集合为空不能证明没有遥测。分别记录 BMC 和 NVOS 访问。 |
+| NVL 电源架 | 核查机柜物理 PSU 及电源模块实际提供的风扇读数。 |
+
+- HGX 和 NVL 计算托盘风扇缺读按适配未完成处理，不能豁免。HSC 报告功率、输入输出电压、独立报告的输入输出瓦数分别记录，缺失的输出功率不得推算填充。
+- NVSwitch 不注册风扇命令，例行只读审计不探测风扇。N5500_LD 的 BMC 88.0002.1962 返回空风扇集合，NVOS 拒绝该查询，不能记为读取成功。其他交换机型号须有独立实测证据后再评估。
+- 按用户指定的节点范围和并发执行自动化多节点验收，包括用户要求的 `--jobs 200`。逐台核对预期读数，报告失败、超时、HTTP 请求数、耗时和进程资源占用。禁止私自降并发或延长超时掩盖故障。
+- 验证慢节点或失败节点不会影响其他节点的结果输出，排队节点获得独立执行预算，传输连接使用后关闭。逐节点增量保存结果，保证中断后可核查。现场批量故障按原选择器和设置复现，补充相应布局及部分失败的 CLI 回归。
+- 已支持的读数缺失或批量验收失败时不得宣布适配完成。硬件或 BMC 确实缺少相应能力时，须提供实际回读并明确标为不支持。缺少风扇与供电的联合核查或批量验证证据时，不得宣布机型验收或发布验收完成。
+
+### 提交前检查
+
+1. 修改管理命令、公共派发、传输层或适配器时，按中英文开发指南第 7 节执行验证矩阵。直读测试从 runtime.Runner 进入，覆盖 build_device 和适配器选择。仅模拟传输，断言准确的请求顺序和次数。改变已认证的读取约定须提供新实机证据并说明原因，禁止放宽请求次数或删除路径断言。
+2. 在 Git 工作区运行 tests/test_architecture_contract.py。机型改动先运行 tests/test_model_module_layout.py 和 tests/test_vendor_layout.py。公共读取变更运行 tests/test_read_audit_replay.py 和 tests/test_published_redfish_archives.py。归档检查覆盖所有已认证机型和固件，包括历史机型复验。
+3. tests/test_help_examples.py 动态遍历完整命令树、独立模块、交换机包装器和 `gen_*` 脚本，检查帮助顺序、示例可见性、参数解析与调试覆盖。不得用固定的顶层命令清单替代。
+4. 按开发指南第 7 节完成对应测试后，执行 `python3 -m pytest -q` 和 `git diff --check`。CI 的 direct-read-contract 运行全套测试，包括 tests/test_direct_read_contract.py、tests/test_psu_aliases.py 和归档检查。跨层改动按开发指南在 Python 3.8 和 3.12 验证干净安装包和历史回放。
+5. 报告先写结论，再列实际范围、正常请求次数、实机回读、未验证项及影响。自动化结果、真机只读、写入、交互及真机批量结果分列。允许交付注明缺口的证据，不得将对应能力标为通过。
+
+## 8. 文档与 Git 维护
+
+- 开发方法、规范要求、当前任务和历史记录分开维护。实现变化时同步更新受影响的中英文指南、标准、检查表、模板引用、清单及证据链接。检查链接、版本和旧路径。保留 cmsh 凭据查询等现场操作说明。BCM 为可选工具，通用清单操作必须能独立运行。
+- 根目录中英文 README 聚焦产品用途、运行环境、支持入口、最小配置、常用查询和文档导航。AI 辅助适配只保留简短示例及模板入口。入门流程变化时再更新首页。命令细节、机型行为、覆盖范围和历史验证放入专项文档。
+- 公开清单示例只维护 inventory.example.ini。现场验证摘要写入[硬件验证记录](docs/HARDWARE-VALIDATION.md)及[英文版](docs/HARDWARE-VALIDATION.en.md)。不建按日期命名的审计目录或独立批次历史文件。
+- 认证变更提交和推送时一并包含脱敏归档、机型清单、索引、校验和及可执行回放。来源节点、采集时间、对应代码提交和原始证据保存在受限记录中。禁止提交现场清单、真实凭据、令牌、日志目录及含认证信息的原始调试日志。
+- 推送前修复检查发现的不一致。CI 不会自动改代码或授予设备写权限。只有分支保护明确要求通过的检查才能称为合并阻断条件。
