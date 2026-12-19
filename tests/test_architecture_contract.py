@@ -112,6 +112,14 @@ def cli_contract():
     return json.loads(json.dumps(parsers, default=str))
 
 
+def effective_signature(key, spec):
+    # argparse versions disagree on required for zero-or-more positionals.
+    # The arity still permits zero values. Named options keep their required flag.
+    if not key.startswith("-") and spec[3] == "*":
+        return spec[:4] + [False] + spec[5:]
+    return spec
+
+
 def check_parser(route, old, current):
     for key, before in old.items():
         if key.startswith("@"):
@@ -119,12 +127,14 @@ def check_parser(route, old, current):
         after = current.get(key)
         label = route + " " + key
         assert after is not None, "Missing argument: " + label
+        before = effective_signature(key, before)
+        after = effective_signature(key, after)
         assert before[:-1] == after[:-1], "Changed argument or default: " + label
         assert set(before[-1]) <= set(after[-1]), "Removed choice: " + label
         assert before[-1] or not after[-1], "Restricted choices: " + label
     for key, spec in current.items():
         if key not in old and not key.startswith("@"):
-            assert not spec[4], f"{route} adds required argument {key}"
+            assert not effective_signature(key, spec)[4], f"{route} adds required argument {key}"
     assert current["@positions"][:len(old["@positions"])] == old["@positions"], route
     if "@subcommands" in old or "@subcommands" in current and current["@subcommands"][1]:
         assert old.get("@subcommands") == current.get("@subcommands"), route
@@ -300,3 +310,20 @@ def test_guard_examples(monkeypatch):
     monkeypatch.setattr(inventory, "RESOURCE_ID_KEYS", ("system_id",))
     with pytest.raises(AssertionError):
         test_inventory_contract()
+
+
+def test_zero_or_more_positionals_across_argparse_versions():
+    parser = argparse.ArgumentParser()
+    action = parser.add_argument("selector", nargs="*")
+    assert parser.parse_args([]).selector == []
+    assert parser.parse_args(["n1", "n2"]).selector == ["n1", "n2"]
+    signatures = {}
+    for flag in (True, False):
+        action.required = flag
+        parser_contract(parser, flag, signatures)
+    check_parser("nodelist", signatures[True], signatures[False])
+    spec = signatures[True]["selector"]
+    assert effective_signature("--selector", spec)[4] is True
+    signatures[False]["selector"][3] = "+"
+    with pytest.raises(AssertionError, match="selector"):
+        check_parser("nodelist", signatures[True], signatures[False])

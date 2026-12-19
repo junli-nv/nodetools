@@ -2,7 +2,7 @@
 
 import os
 
-VERSION = "0.1.0"
+VERSION = "1.0.0"
 
 # Capabilities implemented in this phase.
 CAPS = ("fan", "psu", "temp")
