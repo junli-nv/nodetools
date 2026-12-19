@@ -2,6 +2,17 @@
 
 [快速开始](../README.md) · [支持范围](SUPPORTED_PLATFORMS.md)
 
+## 运行命令
+
+在仓库根目录运行 `./nodemacs smc-gpu01`。已安装命令行工具时，可使用 `nodemacs smc-gpu01` 或 `nodetools nodemacs smc-gpu01`。在其他目录运行时，用 `-i` 指定清单路径。
+
+先用 `./nodelist -i inventory.example.ini --by-group` 离线查看示例分组。配置好 `inventory.ini` 后，下列两种写法在快速开始示例中均选中两台服务器。范围按名称展开，分组随清单成员变化。
+
+```bash
+./nodemacs 'smc-gpu[01-02]'
+./nodemacs --group smc_hgx
+```
+
 ## 清单导入与节点选择
 
 ### 清单来源与凭据

@@ -394,14 +394,13 @@ def add_examples(parser, *commands):
 def build_parser():
     parser = LocalizedArgumentParser(
         prog="nodetools",
-        description="Inspect and manage HGX and NVL nodes over Redfish and IPMI.",
-        epilog=("Run COMMAND --help for actions. Also available: nodefw, nodetask, nodebmc, nodefru, nodeos. "
-                "Common inventory, authentication, and timeout options are in README.md."),
+        description="Manage general-purpose servers, HGX servers and NVL systems over Redfish, IPMI and SSH.",
+        epilog="Run COMMAND --help for options. Also available: nodefw, nodetask, nodebmc, nodefru, nodeos. See docs/COMMANDS.en.md for inventory, credentials and timeouts.",
     )
     parser.formatter_class = argparse.RawDescriptionHelpFormatter
-    add_examples(parser, "nodetools inventory import hosts.list passwd.sh --oem dell --platform hgx --gpu b300",
-                 "nodetools nodepower HGX001", "nodetools nodepsu 'HGX[390-394]'",
-                 "nodetools completion install")
+    add_examples(parser, "nodetools inventory platforms --oem smc --platform hgx --examples",
+                 "nodetools nodelist --by-group", "nodetools nodemacs smc-gpu01",
+                 "nodetools nodemon 'smc-gpu[01-02]'")
     _add_common_flags(parser)
     parser.add_argument("--version", action="store_true", help="print version")
     sub = parser.add_subparsers(dest="command", metavar="COMMAND", parser_class=_CommandParser)

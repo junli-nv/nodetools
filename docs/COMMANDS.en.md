@@ -2,6 +2,17 @@
 
 [Quick start](../README.en.md) · [Support](SUPPORTED_PLATFORMS.md)
 
+## Running commands
+
+Run `./nodemacs smc-gpu01` from the repository root. Installed commands also support `nodemacs smc-gpu01` and `nodetools nodemacs smc-gpu01`. Use `-i` to specify the inventory path from another directory.
+
+Preview sample groups offline with `./nodelist -i inventory.example.ini --by-group`. After configuring `inventory.ini`, both commands below select the two servers in the quick start. A range expands by name. A group follows inventory membership.
+
+```bash
+./nodemacs 'smc-gpu[01-02]'
+./nodemacs --group smc_hgx
+```
+
 ## Inventory import and selection
 
 ### Inventory sources and credentials

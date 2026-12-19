@@ -2,52 +2,70 @@
 
 [English](README.en.md) · [文档索引](docs/README.md)
 
-通过 Redfish、IPMI 和 SSH 管理通用服务器、HGX 服务器及 NVL 系统。提供传感器、供电、硬件清单和日志查询，以及启动、BIOS、虚拟介质和控制台管理入口。
+nodetools 用于批量管理多厂商通用服务器、HGX 服务器和 NVL 系统。按节点名、范围或分组查询网卡 MAC、功耗、温度和硬件清单，也可管理电源、启动顺序和 BIOS。
 
-## 快速开始
+## 运行环境
 
 需要 Python 3.8+、requests 2.20+、urllib3、ipmitool 和 ssh。
 
+## 支持机型
+
+查看[支持目录](docs/SUPPORTED_PLATFORMS.md)中的机型、固件和实测功能。以下命令可离线查询 SMC HGX 机型及配置示例。
+
 ```bash
-./nodetools --version
+./nodetools inventory platforms --oem smc --platform hgx --examples
 ```
 
-### Inventory
+## 快速开始
 
-首次使用时创建本地清单：
+在仓库根目录创建 `inventory.ini`。以下示例包含两台 SMC HGX 服务器。将示例 IP 替换为对应的 BMC 地址，填写实际账号和密码。其他机型见[示例清单](inventory.example.ini)。
+
+```ini
+[smc_hgx]
+smc-gpu01 host=192.0.2.31 gpu=b200
+smc-gpu02 host=192.0.2.32 gpu=b300
+
+[smc_hgx:vars]
+oem=smc
+platform=hgx
+bmc_username=ADMIN
+bmc_password=CHANGE_ME
+ipmi_bmc_username=ADMIN
+ipmi_bmc_password=CHANGE_ME
+```
+
+限制清单访问权限，在本地核对分组和节点范围。
 
 ```bash
-cp -n inventory.example.ini inventory.ini
 chmod 600 inventory.ini
+./nodelist --by-group
 ```
 
-编辑 `inventory.ini`，按[示例](inventory.example.ini)保留所需分组，替换示例地址和凭据，并填写厂商、平台及相应角色。已有清单可直接复用。
+确认 `smc_hgx` 组显示 `smc-gpu[01-02]` 后，查询第一台服务器的网卡 MAC 地址。
 
-字段说明、旧清单迁移及 BCM/主机列表导入见[清单配置与导入](docs/COMMANDS.md#清单导入与节点选择)。
+```bash
+./nodemacs smc-gpu01
+```
 
 ## 常用查询
 
-将 `NODE`、`SWITCH`、`SHELF` 替换为清单中对应角色的主机名。
+按范围查询 MAC 地址和运行状态，按组查看电源模块详情。
 
 ```bash
-./nodelist --by-group
-./nodepower NODE status --backend redfish
-./nodefan NODE check
-./nodepsu NODE --details
-./nodemon NODE
-./nodebootorder NODE
-./nvswtemp SWITCH
-./pspsu SHELF
+./nodemacs 'smc-gpu[01-02]'
+./nodemon 'smc-gpu[01-02]'
+./nodepsu --group smc_hgx --details
 ```
 
-使用 `./nodebios --help` 等命令查看各工具的用法。安装后也可直接使用 `nodebios`，或通过 `nodetools nodebios` 调用。
+配置[示例清单](inventory.example.ini)中的 NVL 交换机和电源架后，可分别查询交换机温度和电源架状态。
+
+```bash
+./nvswtemp smc-nvswitch01
+./pspsu smc-powershelf01
+```
+
+用 `./nodetools --help-zh` 查看命令列表，或用 `./nodemacs --help-zh` 查看单个命令的参数。
 
 ## 文档
 
-| 用途 | 文档 |
-| --- | --- |
-| 命令、参数与操作流程 | [命令参考](docs/COMMANDS.md) |
-| 机型、固件及功能支持范围 | [支持目录](docs/SUPPORTED_PLATFORMS.md) |
-| 实机验证结果及待验证项 | [验证记录](docs/HARDWARE-VALIDATION.md) |
-| 架构、适配及开发要求 | [开发指南](docs/DEVELOPMENT.md) |
-| 全部文档与资料入口 | [文档索引](docs/README.md) |
+[清单配置与导入](docs/COMMANDS.md#清单导入与节点选择) · [命令参考](docs/COMMANDS.md) · [实机验证](docs/HARDWARE-VALIDATION.md) · [开发指南](docs/DEVELOPMENT.md)

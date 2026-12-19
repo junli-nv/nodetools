@@ -104,3 +104,46 @@ def test_missing_ipmi_credentials_stop_before_launch():
         with pytest.raises(TransportError, match="IPMI credentials are missing"):
             client.run("fru", "print", "0")
         run.assert_not_called()
+
+
+def test_quick_start_examples_select_documented_hosts():
+    """Parse both quick starts and resolve targets without contacting hardware."""
+    import re
+    import shlex
+    from nodetools_runtime.commands import arguments, context
+
+    def blocks(name):
+        fence = chr(96) * 3
+        return re.findall(fence + r"(bash|ini)\n(.*?)\n" + fence,
+                          (ROOT / name).read_text(encoding="utf-8"), re.S)
+
+    examples = blocks("README.md")
+    assert examples == blocks("README.en.md")
+    config = dict(examples)["ini"]
+    sample = (ROOT / "inventory.example.ini").read_text(encoding="utf-8")
+    assert config in sample
+    mini, full = Inventory.from_text(config), Inventory.from_text(sample)
+    pair = ["smc-gpu01", "smc-gpu02"]
+    assert list(mini.hosts) == pair
+    routes = {**arguments.INFO_COMMANDS, **arguments.SENSOR_COMMANDS,
+              "nodemon": ("compute", "monitor")}
+    targets = {"nvswitch": ["smc-nvswitch01"], "powershelf": ["smc-powershelf01"]}
+    checked = []
+    for kind, block in examples:
+        if kind != "bash":
+            continue
+        for line in block.splitlines():
+            if not line.startswith("./"):
+                continue
+            argv = shlex.split(line[2:])
+            assert (ROOT / argv[0]).is_file()
+            args = arguments.parse_args(argv[1:] if argv[0] == "nodetools" else argv)
+            if args.command in ("inventory", "nodelist"):
+                continue
+            role, _ = routes[args.command]
+            inv = mini if role == "compute" else full
+            hosts = context._role_hosts(args, inv, role)
+            expected = targets.get(role, pair[:1] if args.noderange == pair[0] else pair)
+            assert [h.name for h in hosts] == expected, line
+            checked.append((args.command, len(hosts)))
+    assert ("nodemacs", 1) in checked and ("nodemacs", 2) in checked

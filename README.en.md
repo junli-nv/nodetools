@@ -2,52 +2,70 @@
 
 [中文](README.md) · [Documentation index](docs/README.md)
 
-Manage generic servers, HGX servers and NVL systems over Redfish, IPMI and SSH. Query sensors, power state, hardware inventory and event logs, and manage boot settings, BIOS, virtual media and consoles.
+Use nodetools to manage fleets of general-purpose servers, HGX servers and NVL systems across vendors. Select nodes by name, range or group to query MAC addresses, power draw, temperatures and hardware inventory or manage power, boot order and BIOS settings.
 
-## Quick start
+## Requirements
 
 Requires Python 3.8+, requests 2.20+, urllib3, ipmitool, and ssh.
 
+## Supported models
+
+See the [support catalog](docs/SUPPORTED_PLATFORMS.md) for models, firmware and verified capabilities. List SMC HGX models and example configurations offline.
+
 ```bash
-./nodetools --version
+./nodetools inventory platforms --oem smc --platform hgx --examples
 ```
 
-### Inventory
+## Quick start
 
-Create a local inventory on first use:
+Create `inventory.ini` in the repository root. This example defines two SMC HGX servers. Replace each `host` with its BMC address and set the usernames and passwords. See the [sample inventory](inventory.example.ini) for other models.
+
+```ini
+[smc_hgx]
+smc-gpu01 host=192.0.2.31 gpu=b200
+smc-gpu02 host=192.0.2.32 gpu=b300
+
+[smc_hgx:vars]
+oem=smc
+platform=hgx
+bmc_username=ADMIN
+bmc_password=CHANGE_ME
+ipmi_bmc_username=ADMIN
+ipmi_bmc_password=CHANGE_ME
+```
+
+Restrict access to the inventory and verify group membership locally.
 
 ```bash
-cp -n inventory.example.ini inventory.ini
 chmod 600 inventory.ini
+./nodelist --by-group
 ```
 
-Edit `inventory.ini` using the [example](inventory.example.ini). Keep the groups you need, replace sample addresses and credentials, and configure the vendor, platform and applicable role. Reuse an existing inventory where available.
-
-See [inventory configuration and import](docs/COMMANDS.en.md#inventory-import-and-selection) for field definitions, inventory migration, BCM and host-list imports.
-
-## Read examples
-
-Replace `NODE`, `SWITCH` and `SHELF` with inventory hostnames for the corresponding roles.
+Check that `smc_hgx` lists `smc-gpu[01-02]`, then query the first server for its network interface MAC addresses.
 
 ```bash
-./nodelist --by-group
-./nodepower NODE status --backend redfish
-./nodefan NODE check
-./nodepsu NODE --details
-./nodemon NODE
-./nodebootorder NODE
-./nvswtemp SWITCH
-./pspsu SHELF
+./nodemacs smc-gpu01
 ```
 
-Use commands such as `./nodebios --help` for usage. After installation, commands are also available as `nodebios` or through `nodetools nodebios`.
+## Common queries
+
+Query MAC addresses and monitor readings by range, then inspect power supplies by group.
+
+```bash
+./nodemacs 'smc-gpu[01-02]'
+./nodemon 'smc-gpu[01-02]'
+./nodepsu --group smc_hgx --details
+```
+
+After configuring the NVL switch and power shelf from the [sample inventory](inventory.example.ini), query switch temperatures and power shelf supplies.
+
+```bash
+./nvswtemp smc-nvswitch01
+./pspsu smc-powershelf01
+```
+
+Use `./nodetools --help` to list commands or `./nodemacs --help` for command-specific options.
 
 ## Documentation
 
-| Purpose | Document |
-| --- | --- |
-| Commands, options and operating procedures | [Command reference](docs/COMMANDS.en.md) |
-| Supported models, firmware and capabilities | [Support catalog](docs/SUPPORTED_PLATFORMS.md) |
-| Hardware validation results and pending checks | [Validation records](docs/HARDWARE-VALIDATION.en.md) |
-| Architecture, adaptation and development requirements | [Developer guide](docs/DEVELOPMENT.en.md) |
-| All documentation and evidence | [Documentation index](docs/README.md) |
+[Inventory and import](docs/COMMANDS.en.md#inventory-import-and-selection) · [Command reference](docs/COMMANDS.en.md) · [Hardware validation](docs/HARDWARE-VALIDATION.en.md) · [Developer guide](docs/DEVELOPMENT.en.md)
