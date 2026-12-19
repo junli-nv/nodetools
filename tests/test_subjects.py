@@ -1786,3 +1786,63 @@ def test_lenovo_macs_keeps_empty_and_repeated_addresses_across_pages():
     })
     rows = macs(_device(redfish=rf, odm=LenovoNvl()), None, None)
     assert [r.split("  ")[0] for r in rows] == ["cp-01: 9,"+mac, "cp-01: 2,NA", "cp-01: 1,"+mac]
+
+
+@pytest.mark.parametrize("state", ["active", "pending", "stage"])
+def test_smc_b300_base_is_idempotent_and_never_resets(state):
+    from copy import deepcopy
+
+    system = "/redfish/v1/Systems/1"
+    pending = system + "/Bios/SD"
+    expected = {"SNC": "Disabled", "IntelVirtualizationTechnology": "Disabled"}
+    previous = {"SNC": "Enabled", "IntelVirtualizationTechnology": "Enabled"}
+
+    class ReadbackRedfish(FakeRedfish):
+        def __init__(self, data):
+            super().__init__(data)
+            self.patch_calls = []
+
+        def patch(self, path, body, **kwargs):
+            self.patch_calls.append((path, deepcopy(body)))
+            result = super().patch(path, body, **kwargs)
+            self.data[path] = deepcopy(body)
+            return result
+
+    rf = ReadbackRedfish({
+        system + "/Bios": {"Attributes": expected if state == "active" else previous},
+        pending: {"Attributes": previous if state == "stage" else expected},
+    })
+    device = _device(redfish=rf)
+    device.identity = {"model": "SYS-822GS-NB3RT", "manufacturer": "Supermicro"}
+    device.odm = oem.for_device(device)
+    first = bios.collect(device, "base", None)
+    second = bios.collect(device, "base", None)
+    assert first == second
+    if state == "active":
+        assert "already active" in first[0]
+    else:
+        assert "Pending BIOS:" in first[0] and "then power-cycle" in first[-1]
+    assert rf.patch_calls == ([(pending, {"Attributes": expected})] if state == "stage" else [])
+    assert not rf.posts and not device.ipmi.calls
+
+
+def test_smc_b300_routing_hint_does_not_bypass_base_identity(monkeypatch):
+    from nodetools_runtime.oem.vendors.smc.hgx.b300 import SmcB300
+    from nodetools_runtime.oem.vendors.smc.hgx.models import SmcRedfish
+
+    device = _device()
+    device.vars.update(platform="hgx", oem="smc", gpu="b300")
+    device.odm = oem.for_device(device)
+    assert isinstance(device.odm, SmcB300)
+    calls = []
+
+    def legacy_base(adapter, current, action):
+        calls.append((current, action))
+        return ["legacy base"]
+
+    monkeypatch.setattr(SmcRedfish, "bios", legacy_base)
+    monkeypatch.setattr(SmcB300, "_apply_b300_base",
+                        lambda *args: pytest.fail("routing hint bypassed BIOS preset identity"))
+    assert device.odm.bios(device, "base") == ["legacy base"]
+    assert calls == [(device, "base")]
+    assert not device.ipmi.calls

@@ -1476,3 +1476,16 @@ KAYTUS/Aivres KR9288 layouts remain bounded by the existing registry baseline,
 not completed migrations or expandable exceptions. NVL keeps its model/role checks.
 Run `python -m pytest -q tests/test_model_module_layout.py tests/test_vendor_layout.py`,
 then the full suite. The check does not rewrite other vendors in the background.
+
+SMC HGX ownership includes behavior: B300 BIOS base staging and BIOS Setup boot
+mode live in `smc/hgx/b300.py`; shared `SmcRedfish` no longer branches on B300.
+Both models share host/manager MAC enumeration, pagination and the six base fields.
+B200 adds its existing associations and output fields through `_mac_inventory`
+and `_mac_row`, retaining its log, slot and PCI interpretation.
+B300 gains no association queries or extra columns. Review behavior ownership
+alongside file layout; an independent file alone does not complete the cleanup.
+This migration compares complete MAC output and request sequences against five
+existing SMC HGX archives and regresses BIOS staging, idempotence and no-reset
+semantics. It adds no hardware or control certification.
+
+The B300 BIOS preset retains the actual-model check; `gpu` is only a routing hint, and a hint alone retains the prior default path. BIOS Setup regressions use the current `gpu=b300` inventory field and retain UEFI-setting and readback assertions. Inventory parsing continues to reject the retired `generation` field.

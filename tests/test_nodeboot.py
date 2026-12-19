@@ -272,7 +272,7 @@ def test_cli_supermicro_b300_bios_checks_once_uefi_flags(flags, tmp_path, monkey
 @pytest.mark.parametrize("mode", ["UEFI", "Legacy"])
 def test_supermicro_b300_redfish_bios_sets_and_checks_uefi_mode(mode):
     device, calls = make_device(system_id="Tray1")
-    device.vars.update({"platform": "hgx", "oem": "smc", "generation": "b300"})
+    device.vars.update({"platform": "hgx", "oem": "smc", "gpu": "b300"})
     device.odm = oem.for_device(device)
     get = device.redfish.get
 

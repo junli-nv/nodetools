@@ -4,9 +4,6 @@ import time
 
 from nodetools_runtime.errors import CapUnsupported
 from nodetools_runtime.errors import TransportError
-from nodetools_runtime.model import generation_for
-from nodetools_runtime.model import hardware_identity
-from nodetools_runtime.subjects import bios
 from nodetools_runtime.subjects import common
 from nodetools_runtime.subjects import power
 from nodetools_runtime.subjects import vm
@@ -59,7 +56,6 @@ class SmcRedfish(Oem):
     bootorder_sep = ","
     bootorder_expand = False
 
-
     def bmc_account(self, device, operation, name=None, value=None):
         from .accounts import account
         return account(self, device, operation, name, value)
@@ -95,16 +91,23 @@ class SmcRedfish(Oem):
 
     # -- boot-family overrides ------------------------------------------
     def macs(self, device, action):
-        from nodetools_runtime.subjects import firmware
         system = device.vars.get("system_id") or getattr(self, "read_system_id", "1")
-        base = firmware.link("/redfish/v1/Systems/" + system + "/EthernetInterfaces")
-        lines = [self._label(device, ",".join(_jq_r(row.get(key)) for key in _MAC_FIELDS))
-                 for _, row in firmware.collection(device, base, required=True, expand=True)]
-        return lines + self.bmc_macs(device)
+        path = "/redfish/v1/Systems/" + system
+        mapping = self._mac_inventory(device, path)
+        return self._mac_lines(device, path, "host", mapping) + self.bmc_macs(device)
 
-    def bios_setup_boot_mode(self, device):
-        if generation_for(device) == "b300":
-            return "UEFI"
+    def _mac_inventory(self, device, path):
+        """Models may supply verified host-interface associations."""
+        return {}
+
+    def _mac_lines(self, device, root, source, mapping=None):
+        from nodetools_runtime.subjects import firmware
+        base = firmware.link(root + "/EthernetInterfaces")
+        return [self._label(device, self._mac_row(row, source, mapping or {}))
+                for _, row in firmware.collection(device, base, required=True, expand=source == "host")]
+
+    def _mac_row(self, row, source, mapping):
+        return ",".join(_jq_r(row.get(key)) for key in _MAC_FIELDS)
 
     def bios_opt(self, device, dry_run=False):
         from nodetools_runtime.oem.vendors.smc.hgx.bios import apply_opt
@@ -112,9 +115,6 @@ class SmcRedfish(Oem):
 
     def bios(self, device, action):
         if action == "base":
-            identity = hardware_identity(device)
-            if str(identity.get("model") or "").upper() == "SYS-822GS-NB3RT":
-                return self._apply_b300_base(device)
             resp = common.require_write_success(_BIOS_SD, common.patch(device, _BIOS_SD, _BIOS_BASE))
             lines = [
                 self._label(device, line) for line in _body_lines(resp, pretty=True)
@@ -135,27 +135,6 @@ class SmcRedfish(Oem):
             return [self._label(device, row) for row in rows]
         rows = self._bios_rows(device, ("BootOption",), sort=True)
         return [self._label(device, row) for row in rows]
-
-    def _apply_b300_base(self, device):
-        if common.system_path(device, device.vars.get("system_id") or self.bios_system) != _SYSTEM:
-            raise CapUnsupported("Supermicro B300 BIOS preset requires Systems/1")
-        expected = _BIOS_BASE["Attributes"]
-        active = common.resource(device, _SYSTEM + "/Bios", required=True).get("Attributes") or {}
-        missing = [key for key in expected if key not in active]
-        if missing:
-            raise CapUnsupported("BMC did not report active BIOS fields: " + ", ".join(missing))
-        pending = common.resource(device, _BIOS_SD, required=True).get("Attributes") or {}
-        if all(active[key] == value and pending.get(key, value) == value
-               for key, value in expected.items()):
-            return [self._label(device, "BIOS base already active: SNC and CPU virtualization disabled.")]
-        if any(pending.get(key) != value for key, value in expected.items()):
-            bios.stage_flat_base(device, _BIOS_SD, expected)
-        return [
-            self._label(device, "Pending BIOS: " + ", ".join(
-                "{}={}".format(key, value) for key, value in expected.items()
-            )),
-            self._label(device, "Allow 4 minutes after staging, then power-cycle and verify active BIOS."),
-        ]
 
     def netboot(self, device, action):
         order_path = _SYSTEM + "/Oem/Supermicro/FixedBootOrder"
@@ -287,12 +266,8 @@ class SmcRedfish(Oem):
 
     def bmc_macs(self, device):
         """Render every manager interface using this OEM's legacy fields."""
-        from nodetools_runtime.subjects import firmware
-        manager = device.vars.get("manager_id") or '1'
-        base = firmware.link("/redfish/v1/Managers/" + manager + "/EthernetInterfaces")
-        from nodetools_runtime.oem.base import _jq_r
-        return [self._label(device, ','.join(_jq_r(row.get(key)) for key in ('Id', 'Name', 'Description', 'MACAddress', 'LinkStatus', 'SpeedMbps')))
-                for _, row in firmware.collection(device, base, required=True)]
+        manager = device.vars.get("manager_id") or "1"
+        return self._mac_lines(device, "/redfish/v1/Managers/" + manager, "bmc")
 
 
 class Smc(SmcRedfish):

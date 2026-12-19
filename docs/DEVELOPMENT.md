@@ -1308,3 +1308,14 @@ SMC B200/B300 分别位于 smc/hgx/b200.py、b300.py，共同继承 models.SmcRe
 不表示已完成迁移，也不得继续扩容为新机型例外。NVL 保留已有机型/角色检查。
 运行 `python -m pytest -q tests/test_model_module_layout.py tests/test_vendor_layout.py`
 后再运行全套测试；代码检查不会在后台自动重写其他厂商实现。
+
+SMC HGX 的模块归属还包括行为：B300 的 BIOS base 暂存和 BIOS Setup 启动模式位于
+`smc/hgx/b300.py`，公共 `SmcRedfish` 不再按 B300 型号分支。
+两款机型共用 MAC 的主机/BMC 接口枚举、分页及基础六字段格式化；
+B200 仅通过 `_mac_inventory`、`_mac_row` 补充已有网卡关联和输出字段。
+保留 B200 的日志、槽位及 PCI 解析差异，B300 不增加关联查询或附加列。
+审查文件布局时同时检查行为归属，独立文件本身不代表整理完成。
+本次以五份已有 SMC HGX 归档对照迁移前后的完整 MAC 输出和请求序列，
+并回归 BIOS 暂存、幂等及不重启语义；不新增实机或控制能力认证。
+
+B300 专用 BIOS 基线保留实际型号校验，`gpu` 只提供选路提示；仅有提示时仍沿用原有默认路径。BIOS Setup 回归使用现行 `gpu=b300` 库存字段，保留 UEFI 设置和回读断言；库存解析器继续拒绝已退役的 `generation` 字段。

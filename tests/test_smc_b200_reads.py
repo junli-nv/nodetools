@@ -136,3 +136,26 @@ def test_os_supplement_has_unique_serial_joins_and_physical_macs():
     assert len(sample["gpu"]) == len({r["pci"] for r in sample["gpu"]}) == 8
     assert all(0 <= r["power_w"] <= r["power_limit_w"] for r in sample["gpu"])
     assert sample["host_boot_id_unchanged"]
+
+
+def test_mac_mapping_respects_all_explicit_resource_ids(monkeypatch):
+    snap = redfish_snapshot.load(ARCHIVE)
+    encoded = json.dumps(snap)
+    for old, new in (("/Systems/1", "/Systems/SelectedSystem"),
+                     ("/Managers/1", "/Managers/SelectedManager"),
+                     ("/Chassis/1", "/Chassis/SelectedChassis")):
+        encoded = encoded.replace(old, new)
+    selected = dict(system_id="SelectedSystem", manager_id="SelectedManager",
+                    chassis_id="SelectedChassis")
+    host, options, transport = setup(monkeypatch, "nodemacs", data=json.loads(encoded), **selected)
+    result = runtime.InfoRunner("macs", options)._one(host)
+    assert not result["error"] and len(result["lines"]) == 15
+    assert "slot=9,port=1,pci=46:00.0" in result["lines"][8]
+    assert "source=bmc" in result["lines"][13]
+    assert not transport.missing and not transport.failed
+    paths = [p for p, _ in transport.requests]
+    assert paths[0] == "/redfish/v1/Systems/SelectedSystem"
+    assert any(p.startswith("/redfish/v1/Managers/SelectedManager/") for p in paths)
+    assert any(p.startswith("/redfish/v1/Chassis/SelectedChassis/") for p in paths)
+    assert not any(p.startswith(("/redfish/v1/Systems/1/", "/redfish/v1/Managers/1/",
+                                 "/redfish/v1/Chassis/1/")) for p in paths)

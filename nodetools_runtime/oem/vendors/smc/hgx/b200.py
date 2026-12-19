@@ -2,9 +2,8 @@
 
 import re
 
-from nodetools_runtime.subjects import boot_nics, common, firmware
-from .models import SmcRedfish, _MAC_FIELDS
-from nodetools_runtime.oem.base import _jq_r
+from nodetools_runtime.subjects import boot_nics, common
+from .models import SmcRedfish
 
 
 class SmcB200(SmcRedfish):
@@ -62,21 +61,15 @@ class SmcB200(SmcRedfish):
                 result[key]["pci"] = next(iter(values))
         return result
 
-    def macs(self, device, action):
-        system_id = device.vars.get("system_id") or self.read_system_id
-        manager_id = device.vars.get("manager_id") or self.read_manager_id
-        path = "/redfish/v1/Systems/" + system_id
+    def _mac_inventory(self, device, path):
         system = common.resource(device, path, required=True)
         items = list(boot_nics.members(device, path + "/BootOptions", required=True))
         chassis = "/redfish/v1/Chassis/" + (device.vars.get("chassis_id") or self.read_chassis_id)
-        mapping = self.boot_inventory(device, system, chassis, items)
-        lines = []
-        for root, source in ((path, "host"), ("/redfish/v1/Managers/" + manager_id, "bmc")):
-            base = root + "/EthernetInterfaces"
-            for _, row in firmware.collection(device, base, required=True, expand=source == "host"):
-                fields = mapping.get(boot_nics.mac(row.get("MACAddress")), {}) if source == "host" else {}
-                scope = "virtual" if row.get("Id") in ("ToHost", "ToManager") else source
-                values = ",".join(_jq_r(row.get(key)) for key in _MAC_FIELDS)
-                detail = ",".join(f"{key}={fields.get(key) or '-'}" for key in ("model", "slot", "port", "pci"))
-                lines.append(self._label(device, values + "," + detail + ",source=" + scope))
-        return lines
+        return self.boot_inventory(device, system, chassis, items)
+
+    def _mac_row(self, row, source, mapping):
+        values = super()._mac_row(row, source, mapping)
+        fields = mapping.get(boot_nics.mac(row.get("MACAddress")), {}) if source == "host" else {}
+        scope = "virtual" if row.get("Id") in ("ToHost", "ToManager") else source
+        detail = ",".join(f"{key}={fields.get(key) or '-'}" for key in ("model", "slot", "port", "pci"))
+        return values + "," + detail + ",source=" + scope
