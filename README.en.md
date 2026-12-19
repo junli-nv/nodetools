@@ -6,12 +6,13 @@ Manage generic servers, HGX servers and NVL systems over Redfish, IPMI and SSH. 
 
 ## Quick start
 
-Requires Python 3.8+. From the repository root, create a virtual environment and install:
+Run directly from the repository root. Installing nodetools and creating a virtual environment are optional.
+
+- Requires Python 3.8+ and requests 2.20+. Installing requests normally includes urllib3.
+- IPMI and SSH operations require ipmitool and the ssh client, respectively.
 
 ```bash
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install .
+./nodetools --version
 ```
 
 ### Inventory

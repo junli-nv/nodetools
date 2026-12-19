@@ -6,12 +6,13 @@
 
 ## 快速开始
 
-需要 Python 3.8+。在仓库根目录创建虚拟环境并安装：
+下载后可在仓库根目录直接运行，无需安装 nodetools 或创建虚拟环境。
+
+- 需要 Python 3.8+ 和 requests 2.20+。urllib3 通常随 requests 自动安装。
+- 仅使用 IPMI 或 SSH 时才需要相应的 ipmitool 或 ssh 客户端。
 
 ```bash
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install .
+./nodetools --version
 ```
 
 ### Inventory
