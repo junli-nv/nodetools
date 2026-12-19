@@ -8,8 +8,7 @@
 
 下载后可在仓库根目录直接运行，无需安装 nodetools 或创建虚拟环境。
 
-- 需要 Python 3.8+ 和 requests 2.20+。urllib3 通常随 requests 自动安装。
-- 仅使用 IPMI 或 SSH 时才需要相应的 ipmitool 或 ssh 客户端。
+需要 Python 3.8+、requests 2.20+、urllib3、ipmitool 和 ssh。
 
 ```bash
 ./nodetools --version
