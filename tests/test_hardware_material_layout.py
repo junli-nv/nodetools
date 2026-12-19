@@ -70,9 +70,29 @@ def test_xe9780_documented_inventory_routes_to_dell():
 def test_agent_references_current_standard():
     standard = (ROOT / "docs/BMC-ADAPTATION-STANDARD.md").read_text()
     version = re.search(r"版本：([0-9.]+)。", standard).group(1)
-    agent = (ROOT / "AGENTS.md").read_text()
-    assert "canonical v" + version in agent
-    assert "[standard v" + version + "]" in agent
+    for name in ("AGENTS.md", "AGENTS.en.md"):
+        agent = (ROOT / name).read_text(encoding="utf-8")
+        assert "canonical v" + version in agent
+        assert "[standard v" + version + "]" in agent
+
+
+def test_bilingual_agent_review_structure():
+    def outline(name, other):
+        text = (ROOT / name).read_text(encoding="utf-8")
+        assert "](" + other + ")" in text
+        assert re.findall(r"^## (\d+)\.", text, re.M) == list("12345678")
+        for target in re.findall(r"\]\(([^)]+)\)", text):
+            path, _, anchor = target.partition("#")
+            assert (ROOT / path).is_file(), target
+            if anchor:
+                assert f'id="{anchor}"' in (ROOT / path).read_text(encoding="utf-8")
+        markers = r"^(?:## \d+\.|### |[0-9]+\. |- |\| )"
+        tokens = r"tests/test_\w+\.py|--[a-z-]+|[A-Z]+-\d+|CAP-[A-Z]+|OPT_[A-Z]+|ae00fcb"
+        return [(m[0], sorted(re.findall(tokens, line)),
+                 re.findall(r"docs/templates/([\w-]+)", line))
+                for line in text.splitlines() if (m := re.match(markers, line))]
+
+    assert outline("AGENTS.md", "AGENTS.en.md") == outline("AGENTS.en.md", "AGENTS.md")
 
 
 def test_documented_support_table_matches_offline_cli(monkeypatch, capsys):

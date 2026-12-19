@@ -72,6 +72,8 @@ For NVL systems, check power shelf supplies and switch temperatures using the [s
 
 ## Adding a model with AI assistance
 
+[Project rules](AGENTS.en.md)
+
 Start Codex or another AI coding tool in the repository root. Replace HGX001 in the prompt with a node name from your inventory.
 
 > Read AGENTS.md and follow the new model qualification procedure to add support for HGX001. Review existing snapshots first and collect only missing data. Keep all hardware access read-only. Implement the changes and run offline regression tests. Report offline results, hardware verification and remaining gaps separately.
