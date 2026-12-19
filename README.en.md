@@ -70,8 +70,6 @@ For NVL systems, check power shelf supplies and switch temperatures using the [s
 ./nodemon 'smc-gpu[01-02]'
 ```
 
-Use `./nodetools --help` to list commands or `./nodemacs --help` for command-specific options.
-
 ## Documentation
 
 [Inventory and import](docs/COMMANDS.en.md#inventory-import-and-selection) · [Command reference](docs/COMMANDS.en.md) · [Hardware validation](docs/HARDWARE-VALIDATION.en.md) · [Developer guide](docs/DEVELOPMENT.en.md)
