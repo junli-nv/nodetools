@@ -65,6 +65,7 @@ def vendor_name(value):
 def members(device, path, required=False):
     if not path:
         return
+    from ..transport.collections import next_page
     page = path + "?$expand=."
     seen = set()
     member_paths = set()
@@ -90,12 +91,9 @@ def members(device, path, required=False):
             if resource:
                 member_paths.add(item_path)
                 yield item_path, resource
-        page = data.get("Members@odata.nextLink")
-        if page and required and (not isinstance(page, str)
-                                  or not page.startswith(path + "?") or page in seen):
-            raise CapUnsupported(f"invalid EthernetInterfaces next page for {path}")
-        if not isinstance(page, str) or not page.startswith(path + "?"):
-            break
+        page = next_page(data, path)
+        if page in seen:
+            raise CapUnsupported(f"repeated collection page for {path}")
     if required and expected is not None and len(member_paths) != expected:
         raise CapUnsupported(f"incomplete EthernetInterfaces collection at {path}")
 

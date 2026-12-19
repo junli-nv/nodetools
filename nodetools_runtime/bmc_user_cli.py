@@ -270,7 +270,7 @@ def simple_help(parser):
 
 User slots, channels and verification paths are automatic.
 Compute SOL follows the adapter policy; use --no-sol for account-only provisioning. HPE DL325 and NVSwitch skip automatic SOL."""
-    advanced_examples = parser.epilog.removeprefix("Examples\n")
+    advanced_examples = (parser.epilog[len("Examples\n"):] if parser.epilog.startswith("Examples\n") else parser.epilog)
     parser.full_epilog = basic + "\n\n" + advanced_examples
     parser.epilog = basic
     visible = {"help", "help_zh", "help_full", "debug", "scope", "nodes", "action", "account", "account_password"}

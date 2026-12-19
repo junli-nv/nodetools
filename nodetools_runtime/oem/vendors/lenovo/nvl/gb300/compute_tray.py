@@ -284,8 +284,10 @@ class LenovoNvl(ReadOnlyCompute):
 
 
 def _nic_identity(pci, card):
-    vendor_id = str(pci.get("VendorId") or "").strip().lower().removeprefix("0x")
-    device_id = str(pci.get("DeviceId") or "").strip().lower().removeprefix("0x")
+    vendor_id = str(pci.get("VendorId") or "").strip().lower()
+    device_id = str(pci.get("DeviceId") or "").strip().lower()
+    vendor_id = vendor_id[2:] if vendor_id.startswith("0x") else vendor_id
+    device_id = device_id[2:] if device_id.startswith("0x") else device_id
     manufacturer = str(card.get("Manufacturer") or "").strip()
     vendor = {"15b3": "NVIDIA", "8086": "Intel"}.get(vendor_id) or manufacturer
     model = str(card.get("Model") or "").strip()

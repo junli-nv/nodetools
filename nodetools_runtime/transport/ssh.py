@@ -62,7 +62,7 @@ def run(host, options, command, deadline, *, role="nvswitch", input_text=None, q
         if enabled:
             for line in result.stderr.splitlines():
                 if line.startswith("debug1: Connecting to "):
-                    debug(True, label, line.removeprefix("debug1: "))
+                    debug(True, label, (line[len("debug1: "):] if line.startswith("debug1: ") else line))
             debug(True, label, f"SSH exit={result.returncode}")
         return result
     except FileNotFoundError as exc:

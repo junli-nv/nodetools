@@ -8,7 +8,7 @@ original scripts used.
 
 import json
 import re
-from urllib.parse import urlsplit
+from ..transport.collections import collection_members, next_page
 
 from ..errors import CapUnsupported, TransportError, TransportTimeout
 
@@ -71,10 +71,14 @@ def paged_members(device, path, size, expand=False):
     query = ("$expand=.&" if expand else "") + f"$top={size}"
     result = []
     seen = set()
-    total = None
+    total = cursor = None
+    pages = set()
     while True:
         offset = len(result)
-        page = f"{path}?{query}" + (f"&$skip={offset}" if offset else "")
+        page = cursor or (f"{path}?{query}" + (f"&$skip={offset}" if offset else ""))
+        if page in pages:
+            raise TransportError("repeated collection page at " + path)
+        pages.add(page)
         data = resource(device, page, required=bool(offset))
         members = data.get("Members")
         if not isinstance(members, list):
@@ -92,12 +96,13 @@ def paged_members(device, path, size, expand=False):
                 raise TransportError(f"invalid or repeated collection member at {page}")
             seen.add(key)
         result.extend(members)
+        cursor = next_page(data, path)
         if total is not None:
-            if len(result) == total:
+            if len(result) == total and not cursor:
                 return result
             if not members or len(result) > total:
                 raise TransportError(f"incomplete collection at {path}")
-        elif not data.get("Members@odata.nextLink") and len(members) < size:
+        elif not cursor and len(members) < size:
             return result
         elif not members:
             raise TransportError(f"empty collection page at {page}")
@@ -129,49 +134,6 @@ def entries(device, path, page_size=None, *, require_members=False):
         else:
             out.append(member)
     return out
-
-
-def collection_members(path, fetch, *, first=None):
-    """Follow server cursors in order, without deduplicating data fields."""
-    base = path.partition("?")[0]
-    page = path
-    pages = set()
-    identities = set()
-    total = None
-    size = 0
-    while page:
-        if page in pages:
-            raise TransportError("repeated collection page at " + base)
-        data = first if not pages and first is not None else fetch(page)
-        pages.add(page)
-        if not isinstance(data, dict) or "error" in data or not isinstance(data.get("Members"), list):
-            raise TransportError("invalid collection at " + page)
-        count = data.get("Members@odata.count")
-        if count is not None:
-            if type(count) is not int or count < 0 or (total is not None and total != count):
-                raise TransportError("invalid or changed collection count at " + base)
-            total = count
-        rows = data["Members"]
-        for row in rows:
-            if not isinstance(row, dict) or not row:
-                raise TransportError("invalid collection member at " + page)
-            key = row.get("@odata.id")
-            if key is not None:
-                if not isinstance(key, str) or not key or key in identities:
-                    raise TransportError("invalid or repeated collection member at " + page)
-                identities.add(key)
-            size += 1
-            yield row
-        page = data.get("Members@odata.nextLink") or data.get("@odata.nextLink")
-        if page:
-            if not rows or not isinstance(page, str):
-                raise TransportError("invalid collection page link at " + base)
-            if page.startswith("?"):
-                page = base + page
-            if not page.startswith(base + "?") or "#" in page or not urlsplit(page).query:
-                raise TransportError("invalid collection page link at " + base)
-    if total is not None and size != total:
-        raise TransportError("incomplete collection at " + base)
 
 
 def log_lines(device, path, sep=" ", page_size=None, *, require_members=False):

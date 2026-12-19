@@ -77,3 +77,16 @@ def test_missing_detail_after_first_page_is_not_partial_success():
         common.entries(SimpleNamespace(redfish=rf), BASE)
     with pytest.raises(TransportError):
         caps.enumerate_collection(rf, BASE)
+
+
+@pytest.mark.parametrize("key", ["Members@odata.nextLink", "@odata.nextLink"])
+@pytest.mark.parametrize("relative", [True, False])
+def test_same_cursors_across_readers(key, relative):
+    from nodetools_runtime.subjects import firmware, boot_nics
+    a, b = [{"@odata.id": BASE + "/" + i, "Id": i} for i in "21"]
+    pages = {BASE: {"Members": [a], key: ("" if relative else BASE) + "?cursor=x"},
+             BASE + "?cursor=x": {"Members": [b]}, BASE + "/2": a, BASE + "/1": b}
+    device = SimpleNamespace(redfish=SimpleNamespace(get=pages.get))
+    assert common.entries(device, BASE) == [a, b]
+    for read in (firmware.collection, boot_nics.members):
+        assert [row for _, row in read(device, BASE, required=True)] == [a, b]

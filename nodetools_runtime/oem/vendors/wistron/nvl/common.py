@@ -148,7 +148,7 @@ class WistronRedfish(GbTray):
     def _vm_matches_image(state, image):
         reported = state.get("Image")
         # Wistron can report a CIFS location without its URL scheme.
-        return reported in (image, image.removeprefix("smb://"))
+        return reported in (image, (image[len("smb://"):] if image.startswith("smb://") else image))
 
     def _vm_readback(self, device, path, inserted, image=None):
         for attempt in range(5):

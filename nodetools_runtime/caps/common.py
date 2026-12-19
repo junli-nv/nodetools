@@ -240,7 +240,7 @@ def enumerate_collection(redfish, path, expand_only=False, *, retry_expanded_tim
     slow, so when expansion is unavailable they are skipped rather than walked.
     """
     sep = "&" if "?" in path else "?"
-    from ..subjects.common import collection_members
+    from ..transport.collections import collection_members
     expanded_path = path + sep + "$expand=."
     data = redfish.get(expanded_path)
     if (retry_expanded_timeout and data is None and getattr(redfish, "timeout_reason", None)

@@ -124,7 +124,7 @@ class NvidiaNvl(AmiVirtualMedia, GbTray):
         path = "/redfish/v1/Systems/{}/Bios/Settings".format(
             self._sys(self.bios_system)
         )
-        current = common.resource(device, path.removesuffix("/Settings"), required=True)
+        current = common.resource(device, (path[:-len("/Settings")] if path.endswith("/Settings") else path), required=True)
         attrs = current.get("Attributes")
         if not isinstance(attrs, dict) or not BF3_ATTRIBUTES.keys() <= attrs.keys():
             raise CapUnsupported("NVIDIA BF3 BIOS attributes are unavailable")

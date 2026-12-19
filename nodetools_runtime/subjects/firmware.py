@@ -29,42 +29,20 @@ def collection(device, path, required=False, expand=False, page_size=None):
         if members is not None:
             yield from _member_details(device, path, members, expand)
             return
-    page = path
-    seen = set()
-    seen_members = set()
-    expected_count = None
-    while page:
-        if page in seen:
-            raise TransportError("Redfish collection repeats a page")
-        seen.add(page)
-        data = None
-        if expand:
+    from ..transport.collections import collection_members
+
+    def fetch(page):
+        if expand and "$expand=" not in page:
             separator = "&" if "?" in page else "?"
             data = common.resource(device, page + separator + "$expand=.")
-        if not data or not isinstance(data.get("Members"), list):
-            data = common.resource(device, page, required=required)
-        if not data:
-            return
-        members = data.get("Members")
-        if not isinstance(members, list):
-            raise TransportError("invalid Redfish collection at {}".format(path))
-        count = data.get("Members@odata.count")
-        if count is not None:
-            if not isinstance(count, int) or isinstance(count, bool) or count < 0:
-                raise TransportError("invalid collection count at " + path)
-            if expected_count is not None and count != expected_count:
-                raise TransportError("collection count changed at " + path)
-            expected_count = count
-        for member_path, item in _member_details(device, path, members, expand):
-            if member_path in seen_members:
-                raise TransportError("repeated collection member at " + path)
-            seen_members.add(member_path)
-            yield member_path, item
-        page = data.get("Members@odata.nextLink")
-        if page and (not isinstance(page, str) or not page.startswith(path + "?")):
-            raise TransportError("unexpected Redfish collection page")
-    if expected_count is not None and len(seen_members) != expected_count:
-        raise TransportError("incomplete collection at " + path)
+            if isinstance(data.get("Members"), list):
+                return data
+        return common.resource(device, page, required=required or page != path)
+
+    first = fetch(path)
+    if first:
+        members = collection_members(path, fetch, first=first)
+        yield from _member_details(device, path, members, expand)
 
 
 def _member_details(device, path, members, expand):
