@@ -364,3 +364,11 @@ Use [the procedure](docs/templates/procedure.md) or [English](docs/templates/pro
 ## Stable architecture
 
 Keep the current package boundaries, inventory fields, command defaults and output contracts stable. Extend existing modules for confirmed defects, new models, capabilities, safety, performance and reliability. Obtain maintainer approval for structural changes across layers or incompatible interfaces. Style preferences and tool changes alone do not justify reorganization.
+
+### Compatibility checks
+
+Run tests/test_architecture_contract.py in a Git checkout. Keep the ae00fcb
+baseline independent of the code under test. Changing the rules or baseline
+requires maintainer approval. Document the reason, affected users, migration
+and regression results. Never refresh expectations solely to clear a failure.
+Follow the regression procedure in docs/DEVELOPMENT.md.

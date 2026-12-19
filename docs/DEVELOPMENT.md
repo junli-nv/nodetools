@@ -1328,3 +1328,16 @@ cli.py 负责分派，commands/ 负责参数与命令执行，core/ 管理清单
     python -m nodetools_runtime.support.generate
     python -m nodetools_runtime.support.generate --check
     python -m pytest -q
+
+### 架构基线与回归
+
+在 Git 工作区运行以下检查。现有 CI 通过 pytest 自动执行。
+
+    python -m pytest -q tests/test_architecture_contract.py
+    CHECK_WHEEL=1 python -m pytest -q
+
+基线文件为 tests/fixtures/architecture-ae00fcb.json。检查 Git 跟踪目录、运行时模块路径、跨层静态导入方向、命令入口、参数和清单解析。厂商目录、硬件归档及测试样本允许扩展。已有命令可以新增兼容的可选参数。新增产品仍须通过 OEM 布局与证据检查。
+
+失败时先定位缺失路径、导入方向、命令或字段。修改基线和检查规则须经维护者确认，记录原因、影响范围、迁移路径与回归结果。基线按获批差异更新，测试只读基线。
+
+跨层改动在 Python 3.8 和 3.12 运行全套测试及干净构建检查。构建环境需安装 pip、setuptools 和 wheel。用相同快照对照改动前后的退出码、输出与请求顺序，逐项说明差异和缺样。离线结果与真机验证分列。

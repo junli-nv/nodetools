@@ -1497,3 +1497,16 @@ Start with the [task procedure](templates/procedure.en.md). Update docs/certifie
     python -m nodetools_runtime.support.generate
     python -m nodetools_runtime.support.generate --check
     python -m pytest -q
+
+### Architecture baseline and regression
+
+In a Git checkout, run the following checks. CI discovers them through pytest.
+
+    python -m pytest -q tests/test_architecture_contract.py
+    CHECK_WHEEL=1 python -m pytest -q
+
+The fixture tests/fixtures/architecture-ae00fcb.json covers tracked directories, runtime module paths, static layer dependencies, entry points, arguments and inventory parsing. Extend vendor trees, hardware archives and test fixtures in place. Compatible optional arguments are allowed. OEM layout and evidence checks still apply.
+
+Trace a failure to the affected path, import, command or field. Changes to the baseline or rules require maintainer approval. Record rationale, scope, migration and regression results. Update only approved differences. Tests read the fixture without modifying it.
+
+For cross-layer changes, run the full suite and clean wheel checks on Python 3.8 and 3.12 with pip, setuptools and wheel installed. Replay identical snapshots before and after the change. Report differences in exit codes, output and request order, identify gaps and separate hardware verification from offline results.
