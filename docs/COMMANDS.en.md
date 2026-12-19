@@ -648,7 +648,14 @@ to that BMC by default. The default budget is 60 seconds and 600 requests.
 The snapshot records resource paths, HTTP statuses, and JSON. When it reaches
 a budget, it saves the captured data and reports pending resources and
 transport errors. Repeat `--path /redfish/v1/Systems/system/Bios` to prioritize
-additional resources. Offline replay uses the snapshot alone and distinguishes
+required resources. If a required resource is absent, fails, returns invalid data
+or has incomplete collection pages, the command saves a partial snapshot,
+reports each affected URI and reason, and exits with status 1. The snapshot
+lists required paths in capture.required_paths and failures in capture.required_failures.
+Optional misses do not change the exit status. A budget limit can leave a partial
+snapshot even when all required resources were collected.
+
+Offline replay uses the snapshot alone and distinguishes
 observed HTTP 404s, transport failures, and uncaptured paths. IPMI, NVOS,
 and write operations still require hardware validation.
 

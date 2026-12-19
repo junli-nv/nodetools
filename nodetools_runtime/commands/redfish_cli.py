@@ -44,7 +44,7 @@ def dump(args):
     user, password = runtime._resolve_creds(host, options)
     metadata = {key: host.vars[key] for key in _METADATA if host.vars.get(key)}
     metadata["role"] = host.role
-    extra_paths = list(args.path)
+    extra_paths = []
     plan = tray_monitor.layout(metadata)
     from nodetools_runtime import oem
     extra_paths.extend(oem.MONITOR_PATHS.get(plan, ()))
@@ -61,7 +61,7 @@ def dump(args):
         snapshot = redfish_snapshot.capture(
             host.address, factory, metadata, (host.name, host.address, user, password),
             workers=args.workers, seconds=args.seconds, limit=args.max_requests, extra_paths=extra_paths,
-            progress=progress if show_progress else None,
+            required_paths=args.path, progress=progress if show_progress else None,
         )
     except KeyboardInterrupt:
         print("Redfish dump interrupted", file=sys.stderr)
@@ -74,7 +74,11 @@ def dump(args):
     print(f"{label}{note} saved to {args.output}: {len(snapshot['resources'])} requests in "
           f"{stats['seconds']:g}s; {stats['pending']} pending, "
           f"{stats['transport_errors']} transport errors")
-    return 0
+    failures = stats.get("required_failures", {})
+    for path, reason in failures.items():
+        detail = reason if reason.startswith(path + ":") else f"{path}: {reason}"
+        print(f"Required Redfish resource unavailable: {detail}", file=sys.stderr)
+    return 1 if failures else 0
 
 
 def replay(args):

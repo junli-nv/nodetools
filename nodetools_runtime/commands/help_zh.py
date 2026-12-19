@@ -214,7 +214,7 @@ MESSAGES = {
     "per-request timeout": "单次请求超时",
     "preview persistent changes": "预览持久配置变更",
     "print version": "显示版本",
-    "prioritize an additional Redfish resource": "优先读取一个额外的 Redfish 资源",
+    "require a Redfish resource (repeatable). Missing resources leave a partial snapshot and exit 1": "指定必需的 Redfish 资源，可重复使用。缺失时保留部分快照并返回 1",
     "reconnect after the SOL session drops (default for --console)": "SOL 断开后重新连接（--console 的默认行为）",
     "reconnect tries (default 3)": "重连次数（默认 3）",
     "reported PCI domain:bus:device.function": "设备报告的 PCI domain:bus:device.function",

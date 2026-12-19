@@ -419,7 +419,7 @@ def build_parser():
     dump.add_argument("--seconds", "--node-timeout", type=float, default=60, help="capture budget in seconds (default 60)")
     dump.add_argument("--max-requests", type=int, default=600, help="request limit (default 600)")
     dump.add_argument("--timeout", type=float, help="override the Redfish response timeout")
-    dump.add_argument("--path", action="append", default=[], help="prioritize an additional Redfish resource")
+    dump.add_argument("--path", action="append", default=[], help="require a Redfish resource (repeatable). Missing resources leave a partial snapshot and exit 1")
     replay = redfish_sub.add_parser("replay", help="run a read-only command from a snapshot")
     replay.add_argument("file", help="snapshot JSON file")
     replay.add_argument("snapshot_tool", metavar="COMMAND", help="a Redfish read command such as nodefan")

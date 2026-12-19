@@ -263,3 +263,120 @@ def test_bios_and_fixed_order_mac_labels_share_redaction_mapping():
     assert address in cleaned["Attributes"]["UEFINETWORKBootOption_1"]
     assert "aabbccddeeff" not in json.dumps(cleaned).lower()
     assert cleaned["FirmwareVersion"] == "01.07.07.00"
+
+
+@pytest.fixture
+def dump_fixture(tmp_path, monkeypatch, capsys):
+    from types import SimpleNamespace
+
+    inv = tmp_path / "inventory.ini"
+    inv.write_text("[compute]\nn1 host=192.0.2.1 platform=hgx oem=smc "
+                   "bmc_username=user bmc_password=test ipmi_bmc_username=user ipmi_bmc_password=test\n")
+    output = tmp_path / "capture.json"
+
+    def run(paths, replies, limit=100):
+        calls = []
+
+        class Client:
+            def set_deadline(self, deadline):
+                pass
+
+            def get_raw(self, path, **kwargs):
+                calls.append(path)
+                if path == ROOT:
+                    return 200, {"RedfishVersion": "1.15.0"}
+                return replies.get(path, (404, {"error": {"code": "missing"}}))
+
+            def close(self):
+                pass
+
+        monkeypatch.setattr(runtime, "build_device", lambda *a, **kw: SimpleNamespace(redfish=Client()))
+        args = ["redfish", "dump", "n1", "-i", str(inv), "-o", str(output),
+                "--workers", "1", "--max-requests", str(limit)]
+        for path in paths:
+            args.extend(["--path", path])
+        rc = cli.main(args)
+        return rc, snapshots.load(output), capsys.readouterr(), calls
+
+    return run
+
+
+@pytest.mark.parametrize("status,body,reason", [
+    (404, {"error": {"code": "missing"}}, "HTTP 404"),
+    (403, {}, "HTTP 403"),
+    (503, {}, "HTTP 503"),
+    (None, None, "transport error"),
+    (200, {"error": {"code": "failed"}}, "Redfish error"),
+    (200, None, "invalid JSON"),
+    (200, {"Members": [], "Members@odata.count": 1}, "incomplete collection"),
+])
+def test_required_dump_preserves_failed_and_successful_reads(dump_fixture, status, body, reason):
+    rc, data, out, calls = dump_fixture([BIOS, SYSTEM, BIOS + "/"], {
+        BIOS: (status, body), SYSTEM: (200, {"Id": "1"})})
+    assert rc == 1 and "Partial snapshot" in out.out
+    assert BIOS in out.err and reason in out.err
+    assert data["capture"]["complete"] is False
+    assert data["capture"]["required_paths"] == [BIOS, SYSTEM]
+    assert list(data["capture"]["required_failures"]) == [BIOS]
+    assert data["resources"][BIOS]["status"] == status
+    assert data["resources"][SYSTEM]["body"]["Id"] == "1"
+    assert calls.count(BIOS) == 1
+
+
+def test_dump_lists_each_unreached_required_path(dump_fixture):
+    rc, data, out, calls = dump_fixture([BIOS, SYSTEM], {}, limit=1)
+    assert rc == 1 and calls == [ROOT]
+    assert data["capture"]["stop_reason"] == "request limit"
+    assert set(data["capture"]["required_failures"]) == {SYSTEM, BIOS}
+    assert all(path in out.err for path in (BIOS, SYSTEM))
+    assert "request limit" in out.err
+
+
+@pytest.mark.parametrize("second_status", [200, 404])
+def test_required_collection_pages_and_optional_misses(dump_fixture, second_status):
+    base = SYSTEM + "/BootOptions"
+    first, second = base + "?$top=1", base + "?cursor=2"
+    rc, data, out, calls = dump_fixture([first], {
+        first: (200, {"Members": [{"Id": "A"}], "Members@odata.count": 2,
+                      "@odata.nextLink": "?cursor=2"}),
+        second: (second_status, {"Members": [{"Id": "B"}]})})
+    assert calls.count(second) == 1
+    assert data["resources"][ROOT + "/Managers"]["status"] == 404
+    if second_status == 200:
+        assert rc == 0 and data["capture"]["complete"]
+        assert not data["capture"]["required_failures"]
+    else:
+        assert rc == 1 and not data["capture"]["complete"]
+        assert first in out.err and second in out.err and "HTTP 404" in out.err
+
+
+def test_unrelated_partial_capture_does_not_fail_required_read(dump_fixture):
+    rc, data, out, calls = dump_fixture([BIOS], {BIOS: (200, {"Attributes": {}})}, limit=2)
+    assert calls == [ROOT, BIOS] and rc == 0
+    assert not data["capture"]["complete"] and "Partial snapshot" in out.out
+    assert not data["capture"]["required_failures"]
+
+
+def test_dump_time_budget_reports_unreached_path(dump_fixture, monkeypatch):
+    from types import SimpleNamespace
+    from itertools import chain, repeat
+
+    clock = chain([0, 0, 0], repeat(100))
+    monkeypatch.setattr(snapshots, "time", SimpleNamespace(monotonic=lambda: next(clock)))
+    rc, data, out, calls = dump_fixture([BIOS], {})
+    assert calls == [ROOT] and rc == 1
+    assert data["capture"]["stop_reason"] == "time budget"
+    assert BIOS in out.err and "time budget" in out.err
+
+
+def test_required_empty_collection_is_valid(dump_fixture):
+    rc, data, out, calls = dump_fixture([SYSTEM + "/BootOptions"], {
+        SYSTEM + "/BootOptions": (200, {"Members": [], "Members@odata.count": 0})})
+    assert rc == 0 and data["capture"]["complete"]
+
+
+def test_default_dump_keeps_optional_responses(dump_fixture):
+    rc, data, out, calls = dump_fixture([], {})
+    assert rc == 0 and data["capture"]["complete"]
+    assert "required_failures" not in data["capture"]
+    assert data["resources"][ROOT + "/Systems"]["status"] == 404

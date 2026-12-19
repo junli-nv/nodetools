@@ -14,7 +14,8 @@ from collections import deque
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-from nodetools_runtime.errors import CapUnsupported, NodetoolsError
+from nodetools_runtime.errors import CapUnsupported, NodetoolsError, TransportError
+from nodetools_runtime.transport.collections import collection_members
 
 ROOT = "/redfish/v1"
 ROOTS = (
@@ -140,7 +141,38 @@ class Redactor:
         return _IP.sub("192.0.2.1", mac_pattern.sub(self._mac, value))
 
 
-def capture(address, factory, metadata, private_values, *, workers, seconds, limit, extra_paths=(), progress=None):
+def _required_failures(records, paths, stop_reason):
+    """Check the saved responses, including collection pages, without issuing GETs."""
+    def fetch(path):
+        record = records.get(path)
+        if record is None:
+            reason = stop_reason if stop_reason in ("time budget", "request limit") else "not scheduled"
+            raise TransportError(f"{path}: not captured ({reason})")
+        status, body = record["status"], record["body"]
+        if status is None:
+            raise TransportError(f"{path}: transport error")
+        if not 200 <= status < 300:
+            raise TransportError(f"{path}: HTTP {status}")
+        if not isinstance(body, dict) or not body:
+            raise TransportError(f"{path}: HTTP {status}, missing or invalid JSON resource")
+        if "error" in body:
+            raise TransportError(f"{path}: HTTP {status}, Redfish error response")
+        return body
+
+    failures = {}
+    for path in paths:
+        try:
+            body = fetch(path)
+            if any(k in body for k in ("Members", "Members@odata.count", "Members@odata.nextLink", "@odata.nextLink")):
+                for _ in collection_members(path, fetch, first=body):
+                    pass
+        except TransportError as exc:
+            failures[path] = str(exc)
+    return failures
+
+
+def capture(address, factory, metadata, private_values, *, workers, seconds, limit,
+            extra_paths=(), required_paths=(), progress=None):
     origin = ("https", address)
     redactor = Redactor(origin, private_values)
     started = time.monotonic()
@@ -165,10 +197,13 @@ def capture(address, factory, metadata, private_values, *, workers, seconds, lim
             local.client.set_deadline(deadline)
         return local.client.get_raw(path, follow_redirects=False)
 
-    for path in extra_paths:
+    required_paths = tuple(required_paths)
+    extra_paths = tuple(extra_paths)
+    for path in (*required_paths, *extra_paths):
         if not resource_path(path):
             raise NodetoolsError("additional paths must be allowed local Redfish resources")
-    for path in (ROOT, *extra_paths, *(ROOT + "/" + root for root in ROOTS)):
+    required = list(dict.fromkeys(resource_path(p) for p in required_paths))
+    for path in (ROOT, *required, *extra_paths, *(ROOT + "/" + root for root in ROOTS)):
         schedule(path)
 
     try:
@@ -222,12 +257,16 @@ def capture(address, factory, metadata, private_values, *, workers, seconds, lim
         stop_reason = "request limit" if len(records) >= limit else "time budget"
     else:
         stop_reason = "transport errors" if errors else "completed"
-    return {
-        "schema": SCHEMA, "device": metadata, "resources": records,
-        "capture": {"complete": not pending and not errors,
-                    "pending": len(pending), "transport_errors": errors,
-                    "seconds": round(elapsed, 2), "stop_reason": stop_reason},
-    }
+    stats = {"complete": not pending and not errors, "pending": len(pending),
+             "transport_errors": errors, "seconds": round(elapsed, 2), "stop_reason": stop_reason}
+    if required:
+        failures = _required_failures(records, required, stop_reason)
+        stats.update(required_paths=required, required_failures=failures)
+        if failures:
+            stats["complete"] = False
+            if stop_reason == "completed":
+                stats["stop_reason"] = "required resources unavailable"
+    return {"schema": SCHEMA, "device": metadata, "resources": records, "capture": stats}
 
 
 def save(path, snapshot):
