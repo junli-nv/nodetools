@@ -1,5 +1,5 @@
 22bae9d60bbb604840d24a286fe4f621b7bb667c0d585067ce51c42524daefbc  MANIFEST.json
-d31237eb4f530d110374b8237401a6d483002e87a4d07884d152290b83de23fc  manifests/compute/sys-822gs-nb3rt.json
+c864e07c338a7d57b01932b1c88f4f7c365dee8ea0dd31ebb1730d151b7257e7  manifests/compute/sys-822gs-nb3rt.json
 a9527a7606f640a19245137d650d5b334195fc91307a9091b871a52da9f63dad  supermicro-hgx-b300-sys-822gs-nb3rt-bmc-01.07.04.00-20261216.redfish.json.gz
 c23fe6ae33450235cbf87668e41bfb7c3763fa62691ab31c9e9deffae53c50cd  supermicro-hgx-b300-sys-822gs-nb3rt-bmc-01.07.04.00-bios-2.0.redfish.json.gz
 3ec134e5972eeefbfcf8e5bf84904b4ea19734fc0ab6ba636d86f51f2fd334bc  supermicro-hgx-b300-sys-822gs-nb3rt-bmc-01.12.02.03-20261216.redfish.json.gz

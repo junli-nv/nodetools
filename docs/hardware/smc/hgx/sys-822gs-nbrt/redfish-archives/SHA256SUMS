@@ -1,4 +1,4 @@
 7829a7c7bc9ed21b7019e39177009df04d77e8ee3dbc681a3a4f4b1d5e5e4b20  MANIFEST.json
-c3a0a1ddb9640defcb97ee6fb53b90aa3398266a67b818b0985e143b74dd8542  manifests/compute/sys-822gs-nbrt.json
+a69c7cbc6f40fccfdfd79747afdf7851a6d38359e28bc797dd39f951752030c9  manifests/compute/sys-822gs-nbrt.json
 c2e9db896e0726df0825520bb26d9452055ed79d8e119158e54dbe26c12de306  supermicro-hgx-b200-sys-822gs-nbrt-bmc-01.07.07.00-20261205-absent-fans.redfish.json.gz
 a3df986668c42dc70b9aae18f607875122ede42fb1e1cae0d5dd9e77b6827674  supermicro-hgx-b200-sys-822gs-nbrt-bmc-01.07.07.00-20261218-active.redfish.json.gz

@@ -643,3 +643,7 @@ Aivres/KAYTUS 的 nodevm status 在 OEM 服务不可用而标准槽位仍可读�
 `--capture SECONDS` 有限时观察连接头，不执行挂载。已有抓包可用 `--client-ip IP --ingress IFACE`。
 发现异常会输出临时路由、验证及撤销建议，不自动执行。
 用法、边界和 SMC 已验证案例见[介质网络排障](VIRTUAL-MEDIA-NETWORK.md)。
+
+### nodeinventory NODE --gpu-identity
+
+按固件返回顺序显示 GPU ID、序列号、UUID 和部件号，缺失值显示为 -。原 --gpu 输出保持不变。

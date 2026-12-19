@@ -387,3 +387,7 @@ README、中英文开发指南、标准、检查表、模板和资料引用同�
 ### GB300 已验证产品与三角色基线
 
 [NVL validation history / 历史验证范围](NVL-VALIDATION.md) · [Machine-readable baseline / 固定基线](NVL-VALIDATED-BASELINE.json).
+
+### ARCH-01 维护原则
+
+保持包职责、清单字段、命令默认值和输出约定稳定。缺陷修复、新机型、能力扩展、安全、性能和可靠性改进沿用现有结构。跨层重构或不兼容接口变更须经维护者确认。个人偏好和工具更换不构成重构依据。

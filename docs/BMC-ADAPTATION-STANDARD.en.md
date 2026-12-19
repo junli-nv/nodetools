@@ -454,3 +454,7 @@ Sensor and role-status prefixes retain these role filters. Common management que
 ### Previously validated GB300 products and role baseline
 
 [NVL validation history / 历史验证范围](NVL-VALIDATION.en.md) · [Machine-readable baseline / 固定基线](NVL-VALIDATED-BASELINE.json).
+
+### ARCH-01 maintenance
+
+Keep the current package boundaries, inventory fields, command defaults and output contracts stable. Extend existing modules for confirmed defects, new models, capabilities, safety, performance and reliability. Obtain maintainer approval for structural changes across layers or incompatible interfaces. Style preferences and tool changes alone do not justify reorganization.

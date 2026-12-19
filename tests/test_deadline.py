@@ -311,7 +311,7 @@ def test_ipmi_debug_command_matches_actual_power_argv(use_env, password, monkeyp
     monkeypatch.setattr("nodetools_runtime.transport.ipmi.subprocess.run", run)
     assert client.power("status").strip() == "Chassis Power is on"
     line = capsys.readouterr().err.splitlines()[0]
-    args = shlex.split(line.removeprefix("[ipmi:tray-01] "))
+    args = shlex.split((line[len("[ipmi:tray-01] "):] if line.startswith("[ipmi:tray-01] ") else line))
     assert "-E" in args and "-P" not in args and "IPMI_PASSWORD=" not in line
     if use_env:
         assert args == launched[0]

@@ -44,7 +44,9 @@
           "nodefru": 1,
           "nodefw/show": 88
         },
-        "gaps": {}
+        "gaps": {
+          "nodeinventory/gpu-identity": "missing"
+        }
       },
       "monitor_csv": [
         "23",

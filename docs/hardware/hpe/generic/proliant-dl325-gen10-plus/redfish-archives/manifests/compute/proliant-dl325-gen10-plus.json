@@ -125,7 +125,8 @@
           "nodeinventory/details": "missing",
           "nodeinventory/gpu": "missing",
           "nodenetboot": "missing",
-          "nodevm": "missing"
+          "nodevm": "missing",
+          "nodeinventory/gpu-identity": "missing"
         }
       }
     }

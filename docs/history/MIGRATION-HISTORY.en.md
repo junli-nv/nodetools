@@ -1,8 +1,8 @@
 # Architecture migration history
 
-This page records the conditions, implementation scope and conclusions of each migration stage. See [later SMC/Wistron hardware records](HARDWARE-VALIDATION.en.md) and the [current evidence overview](SUPPORTED_PLATFORMS.md#refactor-acceptance).
+This page records the conditions, implementation scope and conclusions of each migration stage. See [later SMC/Wistron hardware records](../HARDWARE-VALIDATION.en.md) and the [current evidence overview](../SUPPORTED_PLATFORMS.md#refactor-acceptance).
 
-Preserved stage records; superseded layouts, test counts and future-tense statements apply to that stage only. Current rules: [standard](BMC-ADAPTATION-STANDARD.en.md). Current work: [plan](BMC-ADAPTATION-PLAN.en.md).
+Preserved stage records; superseded layouts, test counts and future-tense statements apply to that stage only. Current rules: [standard](../BMC-ADAPTATION-STANDARD.en.md). Current work: [plan](../BMC-ADAPTATION-PLAN.en.md).
 
 ## Previous-stage results (historical)
 
@@ -46,7 +46,7 @@ Keep compute_tray, nvswitch_tray and powershelf under each vendor's
 Delta, LiteOn, Flex and Megmeet supply components; maintain independent product powershelf implementations,
 while product entrypoints, role ownership and validation history stay under the GB model.
 
-The [fixed migration baseline](NVL-VALIDATED-BASELINE.json) preserves existing role validation.
+The [fixed migration baseline](../NVL-VALIDATED-BASELINE.json) preserves existing role validation.
 Historical development notes, inventory examples and commits establish Wistron with
 Delta NVIDIA_PMC 3.1.6 and NVIDIA N5500_LD 88.0002.1961.
 Continue recovering SMC/Lenovo association details from source records.

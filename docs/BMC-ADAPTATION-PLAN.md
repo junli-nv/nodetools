@@ -30,7 +30,7 @@ vendors/<vendor>/
 
 ## 已确认的组织约束
 
-按[标准正文](BMC-ADAPTATION-STANDARD.md)的 ARCH-01 及 LAYER-01/DATA-01/INVENTORY-01 执行，保留 [GB300 历史验证范围](NVL-VALIDATION.md)。前阶段结果集中在[迁移历史](MIGRATION-HISTORY.md)。
+按[标准正文](BMC-ADAPTATION-STANDARD.md)的 ARCH-01 及 LAYER-01/DATA-01/INVENTORY-01 执行，保留 [GB300 历史验证范围](NVL-VALIDATION.md)。前阶段结果集中在[迁移历史](history/MIGRATION-HISTORY.md)。
 
 ## 工作阶段与退出条件
 

@@ -130,7 +130,8 @@
           "nodebmc/info": 4,
           "nodebmc/time": 1,
           "nodefru": 1,
-          "nodefw/show": 82
+          "nodefw/show": 82,
+          "nodeinventory/gpu-identity": 8
         },
         "gaps": {}
       },
@@ -302,7 +303,8 @@
           "nodebmc/info": 4,
           "nodebmc/time": 1,
           "nodefru": 1,
-          "nodefw/show": 84
+          "nodefw/show": 84,
+          "nodeinventory/gpu-identity": 8
         },
         "gaps": {}
       },
@@ -450,7 +452,8 @@
           "nodebmc/info": 4,
           "nodebmc/time": 1,
           "nodefru": 1,
-          "nodefw/show": 82
+          "nodefw/show": 82,
+          "nodeinventory/gpu-identity": 8
         },
         "gaps": {}
       },
@@ -592,7 +595,8 @@
           "nodebmc/info": 4,
           "nodebmc/time": 1,
           "nodefru": 1,
-          "nodefw/show": 84
+          "nodefw/show": 84,
+          "nodeinventory/gpu-identity": 8
         },
         "gaps": {}
       },

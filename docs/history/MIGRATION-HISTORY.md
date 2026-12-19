@@ -1,8 +1,8 @@
 # 架构迁移历史
 
-本页记录各迁移阶段的环境条件、实施范围和结论。后续 SMC/Wistron 真机复核见 [实机记录](HARDWARE-VALIDATION.md)，各机型现存证据和缺口见 [支持目录](SUPPORTED_PLATFORMS.md#refactor-acceptance)。
+本页记录各迁移阶段的环境条件、实施范围和结论。后续 SMC/Wistron 真机复核见 [实机记录](../HARDWARE-VALIDATION.md)，各机型现存证据和缺口见 [支持目录](../SUPPORTED_PLATFORMS.md#refactor-acceptance)。
 
-保留各阶段记录；其中已废弃结构、测试数量和“下一步”仅代表当时状态。现行要求见[标准](BMC-ADAPTATION-STANDARD.md)，当前工作见[计划](BMC-ADAPTATION-PLAN.md)。
+保留各阶段记录；其中已废弃结构、测试数量和“下一步”仅代表当时状态。现行要求见[标准](../BMC-ADAPTATION-STANDARD.md)，当前工作见[计划](../BMC-ADAPTATION-PLAN.md)。
 
 ## 前一阶段结果（历史记录）
 
@@ -43,7 +43,7 @@
 Delta、LiteOn、Flex、Megmeet 是组件供应商；各产品的完整 powershelf 实现独立维护，
 实际产品入口、角色归属和历史验证记录必须留在对应 GB 型号中。
 
-[固定迁移基线](NVL-VALIDATED-BASELINE.json)记录三家既有角色验证事实。
+[固定迁移基线](../NVL-VALIDATED-BASELINE.json)记录三家既有角色验证事实。
 Wistron 已从原开发记录、库存示例和历史提交找回 Delta NVIDIA_PMC 3.1.6、
 NVIDIA N5500_LD 88.0002.1961 的配套关系。SMC、Lenovo 的未恢复明细继续追溯；
 既有角色验证结论继续有效，尚缺的组件配套明细须依据原始记录补充。

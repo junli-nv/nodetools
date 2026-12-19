@@ -383,7 +383,8 @@
           "nodebmc/info": 4,
           "nodebmc/time": 1,
           "nodefru": 2,
-          "nodefw/show": 36
+          "nodefw/show": 36,
+          "nodeinventory/gpu-identity": 4
         },
         "gaps": {
           "nodepower": "ipmi"

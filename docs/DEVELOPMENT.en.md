@@ -97,7 +97,7 @@ lists everything and exits 0. Every other command (including `nodeping`)
 requires arguments; a bare call (`len(argv)==1`) makes `main()` print that
 command's full help to stdout and exit **0** — this is help, not an error (no
 stderr output, no nonzero code), and it does not fall back to the whole group.
-Role commands resolve via `cli._role_hosts`: when a noderange is named,
+Role commands resolve via `commands.context._role_hosts`: when a noderange is named,
 resolution happens first and is then filtered by role (cross-role hosts are
 skipped with a notice); use `--all`/`--group` to select the whole role group.
 
@@ -143,12 +143,12 @@ argv
 | --- | --- | --- |
 | `config.py` | constants: subject names, default jobs/timeout, cache dirs, role↔group, prefix↔role, default chassis | tuning entry point |
 | `errors.py` | exception hierarchy | `CapUnsupported` means "ODM does not support this action" |
-| `hostlist.py` | hostname range expansion | see §5, unit-tested |
-| `inventory.py` | inventory parsing + `hosts.list` generator | syntax in §5 |
+| `core/hostlist.py` | hostname range expansion | see §5, unit-tested |
+| `core/inventory.py` | inventory parsing + `hosts.list` generator | syntax in §5 |
 | `Inventory.select` | selector parsing (group/name/pattern) | selects only what you name |
-| `reach.py` | BMC ICMP reachability | used by `list`/`ping`; no credentials |
-| `scan.py` | probe collection endpoints, record per-chassis capability map + device identity/ODM | **the only cache writer**; others read via `rung_chassis`/`odm_for` |
-| `model.py` | `Device`, `classify`, `odm_for` (reads the scan profile's ODM) | `unknown` when uncached; commands never probe |
+| `core/reach.py` | BMC ICMP reachability | used by `list`/`ping`; no credentials |
+| `core/scan.py` | probe collection endpoints, record per-chassis capability map + device identity/ODM | **the only cache writer**; others read via `rung_chassis`/`odm_for` |
+| `core/model.py` | `Device`, `classify`, `odm_for` (reads the scan profile's ODM) | `unknown` when uncached; commands never probe |
 | `transport/redfish.py` | Redfish `get/get_raw/post/patch` | `verify=False`, 3s connect timeout |
 | `transport/ipmi.py` | ipmitool wrapper, `sdr` / `raw` | two password modes, see §5 |
 | `oem/vendors/dell/hgx/racadm.py` | Dell racadm | `available()` returns False when missing |
@@ -157,11 +157,11 @@ argv
 | `subjects/common.py` | info helpers: `resource`/`entries`/`log_lines`/`column_t`/`jq`/`post`/`patch` | shared line-output helpers |
 | `subjects/{power,eventlog,inventory}.py` | handlers for the three info subjects; nvsw dispatches to the ODM `nvswitch_power`, ps uses fixed NVIDIA paths, compute dispatches to ODM | see §4b |
 | `subjects/{boot,bootorder,netboot,macs,bios}.py` | handlers for the five boot subjects (compute only), dispatching to `device.odm.<subject>` | see §4c |
-| `console.py` | `nodeconsole`: `_argv`/`open_one`/`close_all`/`attach` (IPMI SOL: legacy port + pty session) | see §4d |
+| `commands/console.py` | `nodeconsole`: `_argv`/`open_one`/`close_all`/`attach` (IPMI SOL: legacy port + pty session) | see §4d |
 | `oem/base.py` | Shared IPMI, Redfish, boot and formatting helpers | Unimplemented OEM operations raise `CapUnsupported` |
 | `oem/vendors/<vendor>/generic|hgx|nvl/<model>.py` | per-ODM control actions / extra chassis / info overrides | reading mostly uses the generic ladder |
-| `runtime.py` | `build_device` (+ scan profile), parallel `Runner`/`InfoRunner`, `Scanner`, error isolation | per-host try/except |
-| `report.py` | sensor lines/summary (field order per subject) + info lines (`format_lines`) | keeps `grep -v ,OK` working |
+| `core/runtime.py` | `build_device` (+ scan profile), parallel `Runner`/`InfoRunner`, `Scanner`, error isolation | per-host try/except |
+| `core/report.py` | sensor lines/summary (field order per subject) + info lines (`format_lines`) | keeps `grep -v ,OK` working |
 
 ### OEM tools
 
@@ -237,7 +237,7 @@ Compute acceptance (CAP-CONSOLE) requires a real host serial prompt or output an
 `nodeconsole --ssh` opens the BMC serial endpoint with OpenSSH using the same single-node and PTY session rules.
 
 `nodeconsole` is not part of `SENSOR_COMMANDS`/`INFO_COMMANDS`; it is a dedicated
-subcommand in `arguments`, handled directly by `cli._cmd_console` (dispatched
+subcommand in `arguments`, handled directly by `commands.operations._cmd_console` (dispatched
 before the info-command check). `console.py` depends only on `transport` and
 `runtime` (never touching sensors/subjects) and has two paths:
 
@@ -307,7 +307,7 @@ Follow [ARCH-01](BMC-ADAPTATION-STANDARD.en.md#ARCH-01), [LAYER-01](BMC-ADAPTATI
 
 #### OEM ownership and inventory design
 
-The [refactoring record](REFACTOR-PLAN.md) documents the completed migration. Apply these principles to new and migrated code. Existing paths and inventory semantics remain valid during migration.
+The [refactoring record](history/REFACTOR-PLAN.md) documents the completed migration. Apply these principles to new and migrated code. Existing paths and inventory semantics remain valid during migration.
 
 - Share CLI handling, selection, concurrency, deadlines, output, credentials and protocol primitives. Keep endpoints, field interpretation, controls and restrictions in adapters. Allow local duplication. Extract stable behavior only where multiple implementations use it.
 - Use a `vendors/<vendor>/<platform>/` package with an `__init__.py` entrypoint for Generic, HGX and NVL. Each vendor maintains directories for its supported platforms. Keep simple implementations in the entrypoint and split additional functionality into modules within that package. Organize HGX functionality by vendor. Override or disable individual operations by model. Never fall back after an explicit denial. A GPU generation change alone does not require a new stack. Keep Dell RACADM installation notes, dependency checks and calls under dell/hgx/ and independent of NVL.
@@ -1215,7 +1215,7 @@ standalone audit modules, switch wrappers and gen_* scripts. A fixed list of
 main roots is insufficient. New entries must be discovered and checked.
 Exercise actual execution diagnostics, not only flag presence. Debug belongs
 on stderr and must preserve JSON/JSONL/CSV output. Audit tools must reuse
-cli._apply_defaults, inherit inventory request/node budgets and allow explicit
+commands.context._apply_defaults, inherit inventory request/node budgets and allow explicit
 overrides instead of hardcoding short timeouts. BMC credential overrides apply
 only to BMC access; resolve NVOS SSH credentials separately. Never print OS
 passwords or credential-template contents in diagnostics.
@@ -1471,9 +1471,7 @@ SMC B200/B300 now live in smc/hgx/b200.py and b300.py and inherit models.SmcRedf
 Move class ownership, registration and active certification paths one-to-one;
 keep no old-class re-exports and transfer no hardware certification.
 The check rejects new shared-file models, partial splits and multiple concrete
-classes in one independent model module. Existing whole HPE Generic and
-KAYTUS/Aivres KR9288 layouts remain bounded by the existing registry baseline,
-not completed migrations or expandable exceptions. NVL keeps its model/role checks.
+classes in one independent model module. HPE DL325, DL380 and KAYTUS/Aivres KR9288 use separate product modules. NVL checks cover model and role.
 Run `python -m pytest -q tests/test_model_module_layout.py tests/test_vendor_layout.py`,
 then the full suite. The check does not rewrite other vendors in the background.
 
@@ -1489,3 +1487,13 @@ existing SMC HGX archives and regresses BIOS staging, idempotence and no-reset
 semantics. It adds no hardware or control certification.
 
 The B300 BIOS preset retains the actual-model check; `gpu` is only a routing hint, and a hint alone retains the prior default path. BIOS Setup regressions use the current `gpu=b300` inventory field and retain UEFI-setting and readback assertions. Inventory parsing continues to reject the retired `generation` field.
+
+## Stable package boundaries
+
+cli.py dispatches commands. commands/ owns parsing and execution, core/ owns inventory, scheduling, time limits and product identity, audit/ owns read audits and snapshot replay, and support/ owns published support data. Keep vendor behavior in oem/vendors/. Register concrete identities in core/products.py and bind adapters in oem/__init__.py. Preserve historical device evidence.
+
+Start with the [task procedure](templates/procedure.en.md). Update docs/certified-reads.json only for verified hardware scope. Generate the packaged evidence and platform table from the repository root. Build releases from a clean checkout to exclude stale build/lib files.
+
+    python -m nodetools_runtime.support.generate
+    python -m nodetools_runtime.support.generate --check
+    python -m pytest -q

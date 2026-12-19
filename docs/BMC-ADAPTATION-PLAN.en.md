@@ -32,7 +32,7 @@ do not imply an AMI-branded machine.
 
 ## Agreed organization constraints
 
-Follow ARCH-01 and LAYER-01/DATA-01/INVENTORY-01 in the [standard](BMC-ADAPTATION-STANDARD.en.md). Preserve [GB300 validation history](NVL-VALIDATION.en.md). Prior results live in [migration history](MIGRATION-HISTORY.en.md).
+Follow ARCH-01 and LAYER-01/DATA-01/INVENTORY-01 in the [standard](BMC-ADAPTATION-STANDARD.en.md). Preserve [GB300 validation history](NVL-VALIDATION.en.md). Prior results live in [migration history](history/MIGRATION-HISTORY.en.md).
 
 ## Stages and exit criteria
 

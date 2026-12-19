@@ -8,7 +8,7 @@ from nodetools_runtime import oem
 from nodetools_runtime.oem.catalog import ROLE_NAMES
 
 
-def records():
+def records(evidence=None):
     rows = {}
     def add(platform, vendor, role, generation, product="*", firmware="", capability=None):
         key = (platform, vendor, role, generation, product, firmware)
@@ -35,8 +35,10 @@ def records():
         if platform == "generic":
             add(platform, vendor, "compute", model._MODEL_GENERATIONS[(vendor, product)],
                 oem._GENERIC_READ_MODELS[(vendor, product)].product_name)
-    evidence = Path(__file__).with_name("support-evidence.json")
-    for record in json.loads(evidence.read_text()):
+    if evidence is None:
+        evidence = Path(__file__).with_name("support-evidence.json")
+        evidence = json.loads(evidence.read_text())
+    for record in evidence:
         cfg = record["configuration"]
         add(cfg["platform"], cfg["oem"], cfg["role"], cfg["generation"],
             record["model"], record["bmc_firmware"], record["capability"])

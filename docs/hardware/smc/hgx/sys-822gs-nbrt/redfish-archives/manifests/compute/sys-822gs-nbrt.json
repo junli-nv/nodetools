@@ -137,7 +137,8 @@
           "nodebmc/info": 4,
           "nodebmc/time": 1,
           "nodefru": 1,
-          "nodefw/show": 81
+          "nodefw/show": 81,
+          "nodeinventory/gpu-identity": 8
         },
         "gaps": {}
       },
@@ -247,7 +248,8 @@
           "nodebios": "missing",
           "nodebios/pending": "missing",
           "nodevm": "missing",
-          "nodefw/show": "missing"
+          "nodefw/show": "missing",
+          "nodeinventory/gpu-identity": "missing"
         }
       },
       "replay_gaps": [

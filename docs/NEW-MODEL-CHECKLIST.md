@@ -68,3 +68,7 @@
 同次核对 LAYER-01 通用/厂商边界、DATA-01 资料索引与校验和、INVENTORY-01 示例解析和命令角色。
 
 - [ ] [ARCH-01](BMC-ADAPTATION-STANDARD.md#ARCH-01)：列出同平台注册机型及模块，统一拆分、注册与认证引用；运行 test_model_module_layout.py 和全套回归。
+
+### nodeinventory --gpu-identity
+
+GPU 身份回放需保存 Systems 下的 Processors 集合及 GPU 成员的 Id、SerialNumber、UUID、PartNumber。UUID 缺失时，保存 Links.PCIeDevice 指向的资源。对照节点实际 GPU 数量逐卡核对，并区分设备缺少字段与快照缺少响应。

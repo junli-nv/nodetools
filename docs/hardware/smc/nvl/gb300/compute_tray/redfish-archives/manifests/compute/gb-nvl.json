@@ -150,7 +150,8 @@
         "gaps": {
           "nodeinventory/gpu": "missing",
           "nodebios/pending": "missing",
-          "nodevm": "missing"
+          "nodevm": "missing",
+          "nodeinventory/gpu-identity": "missing"
         }
       },
       "mac_scope_acceptance": {

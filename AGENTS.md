@@ -149,7 +149,7 @@ Test parser placement and actual stderr. Standalone CLIs are not exempt.
 Debug coverage in tests/test_help_examples.py must enumerate the complete public
 parser catalog, including standalone modules, switch wrappers and gen_* scripts.
 Do not replace this with a fixed list of main command roots.
-Audit tools must use cli._apply_defaults and inventory budgets, with explicit
+Audit tools must use commands.context._apply_defaults and inventory budgets, with explicit
 timeout overrides supported. BMC overrides must never become NVOS SSH credentials.
 Use separate OS overrides. Debug goes to stderr, preserving JSON/JSONL/CSV data;
 never log OS passwords or credential-template contents. Test actual execution
@@ -349,3 +349,18 @@ full suite. Never expand the historical shared-layout baseline to admit new mode
 leave partially split siblings, add re-export shims or fake class module identities.
 CI detects inconsistencies; fix them before pushing. It does not auto-edit code or
 grant device-write permission.
+
+## Task selection
+
+Use [the procedure](docs/templates/procedure.md) or [English](docs/templates/procedure.en.md). Select by intent. Keep existing authorization and scope. Record results in the response unless a report is requested.
+
+- 认证新机型 / Qualify a new model → [template](docs/templates/new-model-onboarding.md)
+- 补齐已有机型 / Extend an existing model → [template](docs/templates/existing-model-extension.md)
+- 复验机型 / Revalidate a model → [template](docs/templates/model-revalidation.md)
+- 检查固件兼容性 / Check firmware compatibility → [template](docs/templates/firmware-compatibility.md)
+- 新增命令或能力 / Add a command or capability → [template](docs/templates/capability-extension.md)
+- 离线回归 / Run offline regression → [template](docs/templates/offline-regression.md)
+
+## Stable architecture
+
+Keep the current package boundaries, inventory fields, command defaults and output contracts stable. Extend existing modules for confirmed defects, new models, capabilities, safety, performance and reliability. Obtain maintainer approval for structural changes across layers or incompatible interfaces. Style preferences and tool changes alone do not justify reorganization.

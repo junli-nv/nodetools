@@ -36,7 +36,7 @@ def cases_for(role):
         "eventlog": [("", [])] + ([("bmc", ["bmc"]), ("hmc", ["hmc"])] if role == "compute"
                                 else [("bmc", ["bmc"])] if role == "nvswitch" else []),
         "inventory": [("", []), ("details", ["--details"]), ("tasks", ["--tasks"])]
-                     + ([("gpu", ["--gpu"])] if role == "compute" else []),
+                     + ([("gpu", ["--gpu"]), ("gpu-identity", ["--gpu-identity"])] if role == "compute" else []),
         "bios": [("", []), ("pending", ["pending"])],
         "bootorder": [("", [])], "netboot": [("", ["list"])],
         "macs": [("", [])], "vm": [("", [])],

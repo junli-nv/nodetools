@@ -183,4 +183,4 @@ The table summarizes existing hardware evidence and outstanding validation again
 
 `offline_reads.gaps` lists entries missing replay coverage in that public archive. Assess device support and historical validation using supplementary samples, control records and restricted logs as applicable. Writes, console access and physical bulk operations each require their corresponding hardware acceptance records.
 
-[Baseline](REFACTOR-BASELINE.md) · [Checklist](NEW-MODEL-CHECKLIST.md) · [Hardware](HARDWARE-VALIDATION.md) · [Dell](DELL-XE9780.md) · [NVL](NVL-VALIDATION.md)
+[Baseline](history/REFACTOR-BASELINE.md) · [Checklist](NEW-MODEL-CHECKLIST.md) · [Hardware](HARDWARE-VALIDATION.md) · [Dell](DELL-XE9780.md) · [NVL](NVL-VALIDATION.md)

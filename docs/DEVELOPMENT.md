@@ -79,7 +79,7 @@ nodetools nodefan cp[01-18]   # 或作为子命令
 其中**只有 `nodelist` 无需参数**：不带参数即默认列出全部，且以 0 退出。其余命令
 （含 `nodeping`）都需要参数，**不带任何参数**运行（`len(argv)==1`）时 `main()`
 打印该命令的完整帮助并以 **0** 退出——这是"给帮助"，不是报错（帮助文本打到
-stdout，stderr 为空），也不回退查询整组。角色命令用 `cli._role_hosts` 解析：点名了
+stdout，stderr 为空），也不回退查询整组。角色命令用 `commands.context._role_hosts` 解析：点名了
 noderange 则在解析后再按角色过滤（跨角色的主机被跳过并提示）；改用
 `--all`/`--group` 时取该角色分组。
 
@@ -125,12 +125,12 @@ argv
 | --- | --- | --- |
 | `config.py` | 常量：对象名、默认 jobs/timeout、缓存目录、角色↔分组、命令前缀↔角色、默认 chassis | 调参入口 |
 | `errors.py` | 异常层级 | `CapUnsupported` 表示"该 ODM 不支持此动作" |
-| `hostlist.py` | 主机名范围展开 | 见第 5 节，带单测 |
-| `inventory.py` | inventory 解析 + `hosts.list` 生成器 | 语法见第 5 节 |
+| `core/hostlist.py` | 主机名范围展开 | 见第 5 节，带单测 |
+| `core/inventory.py` | inventory 解析 + `hosts.list` 生成器 | 语法见第 5 节 |
 | `Inventory.select` | 选择器解析（组/名字/模式） | 只选你点名的机器，不做关联 |
-| `reach.py` | BMC 的 ICMP 可达性检查 | `list`/`ping` 命令用；不涉及凭据 |
-| `scan.py` | 探测各集合端点，记录每个 chassis 的能力图 + 设备身份/ODM | **唯一的缓存写入者**；其余命令经 `rung_chassis`/`odm_for` 读 |
-| `model.py` | `Device`、`platform_for`、`odm_for` | 根据 BMC 身份和库存覆盖分类 |
+| `core/reach.py` | BMC 的 ICMP 可达性检查 | `list`/`ping` 命令用；不涉及凭据 |
+| `core/scan.py` | 探测各集合端点，记录每个 chassis 的能力图 + 设备身份/ODM | **唯一的缓存写入者**；其余命令经 `rung_chassis`/`odm_for` 读 |
+| `core/model.py` | `Device`、`platform_for`、`odm_for` | 根据 BMC 身份和库存覆盖分类 |
 | `transport/redfish.py` | Redfish `get/get_raw/post/patch` | `verify=False`，连接超时 3s |
 | `transport/ipmi.py` | ipmitool 封装，`sdr` / `raw` | 双模式传密码，见第 5 节 |
 | `oem/vendors/dell/hgx/racadm.py` | Dell racadm | 不可用时 `available()` 返回 False |
@@ -139,11 +139,11 @@ argv
 | `subjects/common.py` | 信息对象工具：`resource`/`entries`/`log_lines`/`column_t`/`jq`/`post`/`patch` | 逐行输出的共享工具 |
 | `subjects/{power,eventlog,inventory}.py` | 三个信息对象的 handler；nvsw 转 ODM 的 `nvswitch_power`、ps 走固定 NVIDIA 路径、compute 转 ODM | 见第 4b 节 |
 | `subjects/{boot,bootorder,netboot,macs,bios}.py` | 五个启动对象的 handler（仅 compute），转 `device.odm.<subject>` | 见第 4c 节 |
-| `console.py` | `nodeconsole`：`_argv`/`open_one`/`close_all`/`attach`（IPMI SOL，legacy 端口 + pty 交互） | 见第 4d 节 |
+| `commands/console.py` | `nodeconsole`：`_argv`/`open_one`/`close_all`/`attach`（IPMI SOL，legacy 端口 + pty 交互） | 见第 4d 节 |
 | `oem/base.py` | 共享 IPMI、Redfish、启动和格式化方法 | 未实现的厂商操作抛出 `CapUnsupported` |
 | `oem/vendors/<vendor>/generic|hgx|nvl/<model>.py` | 单个 ODM 的控制动作/专用 chassis/信息覆盖 | 读数据主要靠通用阶梯 |
-| `runtime.py` | `build_device`（附 scan profile）、`Runner`/`InfoRunner` 并行、`Scanner`、错误隔离 | 每台独立 try/except |
-| `report.py` | 传感器行/汇总（按对象选字段顺序）+ 信息逐行（`format_lines`） | 兼容 `grep -v ,OK` |
+| `core/runtime.py` | `build_device`（附 scan profile）、`Runner`/`InfoRunner` 并行、`Scanner`、错误隔离 | 每台独立 try/except |
+| `core/report.py` | 传感器行/汇总（按对象选字段顺序）+ 信息逐行（`format_lines`） | 兼容 `grep -v ,OK` |
 
 ### 厂商工具
 
@@ -213,7 +213,7 @@ eventlog 的 BMC/HMC 带 `[BMC]`/`[HMC]` 前缀），`report.render` 检测到�
 `nodeconsole --ssh` 用 OpenSSH 连接 BMC 上的串口入口，并沿用单节点和 pty 会话规则。
 
 `nodeconsole` 不在 `SENSOR_COMMANDS`/`INFO_COMMANDS` 里，而是 `arguments` 里的独立
-子命令，由 `cli._cmd_console` 直接处理（在 info 命令检查之前派发）。`console.py`
+子命令，由 `commands.operations._cmd_console` 直接处理（在 info 命令检查之前派发）。`console.py`
 只依赖 `transport` 与 `runtime`（不碰 sensors/subjects），分两条路径：
 
 - **legacy 端口**（默认）：`open` 先 `sol deactivate`（cipher 17）再
@@ -278,7 +278,7 @@ eventlog 的 BMC/HMC 带 `[BMC]`/`[HMC]` 前缀），`report.render` 检测到�
 
 #### OEM 代码归属与配置原则
 
-[架构整改记录](REFACTOR-PLAN.md)记录迁移状态。以下为新增和迁移代码的设计原则，现有路径与配置在迁移前继续有效。
+[架构整改记录](history/REFACTOR-PLAN.md)记录迁移状态。以下为新增和迁移代码的设计原则，现有路径与配置在迁移前继续有效。
 
 - 公共层负责命令、选择、并发、超时、输出、凭据和协议原语。厂商负责端点、字段解释、控制流程及限制。允许局部重复，只有稳定且实际共用的行为才上移。
 - Generic、HGX、NVL 统一使用 `vendors/<vendor>/<platform>/` 包目录，以 `__init__.py` 作为模块入口。各厂商按实际支持的平台建立目录。简单实现可保存在入口文件，功能增加时在同一目录内按职责拆分。HGX 按厂商和功能维护。具体型号按需覆盖或禁用单项功能，显式禁用后不得回退。GPU 代际变化本身无需复制整套实现。Dell RACADM 的依赖检查、安装说明和调用归入 dell/hgx/，NVL 不依赖它。
@@ -1070,7 +1070,7 @@ gzip -n -- "$file"
 调试覆盖必须遍历完整公开解析器目录，包括独立审计模块、交换机包装命令及 `gen_*` 脚本；
 不得退化为只枚举几个主入口。新增入口必须被目录自动发现并接受同样检查。
 测试实际执行的调试输出，不能仅断言参数存在。调试写入 stderr，不污染 JSON/JSONL/CSV。
-审计工具必须复用 `cli._apply_defaults`，继承 inventory 的请求及节点超时，并允许显式覆盖；
+审计工具必须复用 `commands.context._apply_defaults`，继承 inventory 的请求及节点超时，并允许显式覆盖；
 不得另行硬编码短超时。BMC 的用户及密码覆盖只用于 BMC，不能传入 NVOS SSH；
 OS 凭据单独解析。OS 密码和凭据模板正文不得出现在调试输出中。
 
@@ -1304,8 +1304,7 @@ B200 补验：监控固定 3 GET，GPU 功耗来自 HMC 总量传感器；固件
 SMC B200/B300 分别位于 smc/hgx/b200.py、b300.py，共同继承 models.SmcRedfish。
 迁移只更新类的归属、注册和活动认证路径，不保留旧类转导，不扩大实机认证。
 自动检查会拦截新增公共文件机型、部分拆分及一个独立模块内的多个具体机型类。
-既有 HPE Generic 和 KAYTUS/Aivres KR9288 的整体旧布局仍以既有注册基线保留；
-不表示已完成迁移，也不得继续扩容为新机型例外。NVL 保留已有机型/角色检查。
+HPE Generic 的 DL325、DL380 和 KAYTUS/Aivres 的 KR9288 已按产品独立建模。NVL 按机型和角色检查。
 运行 `python -m pytest -q tests/test_model_module_layout.py tests/test_vendor_layout.py`
 后再运行全套测试；代码检查不会在后台自动重写其他厂商实现。
 
@@ -1319,3 +1318,13 @@ B200 仅通过 `_mac_inventory`、`_mac_row` 补充已有网卡关联和输出�
 并回归 BIOS 暂存、幂等及不重启语义；不新增实机或控制能力认证。
 
 B300 专用 BIOS 基线保留实际型号校验，`gpu` 只提供选路提示；仅有提示时仍沿用原有默认路径。BIOS Setup 回归使用现行 `gpu=b300` 库存字段，保留 UEFI 设置和回读断言；库存解析器继续拒绝已退役的 `generation` 字段。
+
+## 稳定的包职责
+
+cli.py 负责分派，commands/ 负责参数与命令执行，core/ 管理清单、调度、时限和产品身份，audit/ 负责只读审计和快照回放，support/ 提供发布所需的支持信息。厂商行为归 oem/vendors/。具体产品身份在 core/products.py 登记，适配器在 oem/__init__.py 绑定。保留历史设备证据。
+
+从[任务流程](templates/procedure.md)选择模板。按实机验证范围维护 docs/certified-reads.json。在仓库根目录生成安装包所需的证据子集及平台表。发布时使用干净的工作目录，避免 build/lib 残留旧模块。
+
+    python -m nodetools_runtime.support.generate
+    python -m nodetools_runtime.support.generate --check
+    python -m pytest -q

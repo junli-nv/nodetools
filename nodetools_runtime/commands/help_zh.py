@@ -126,6 +126,7 @@ MESSAGES = {
     "eventlog": "硬件事件日志",
     "fan": "风扇",
     "inlet": "入风温度",
+    "show GPU IDs, serial numbers, UUIDs and part numbers": "显示 GPU 标识、序列号、UUID 和部件号",
     "inventory": "硬件与固件清单",
     "macs": "MAC 地址",
     "netboot": "PXE 优先级",

@@ -699,3 +699,7 @@ On Aivres/KAYTUS, nodevm status can display readable standard slots while explic
 `--capture SECONDS` observes connection headers without mounting; use `--client-ip IP --ingress IFACE`
 for existing observations. Temporary route, verification and rollback suggestions are printed only.
 See [media networking](VIRTUAL-MEDIA-NETWORK.en.md) for usage, limits and the verified SMC incident.
+
+### nodeinventory NODE --gpu-identity
+
+Show GPU ID, serial, UUID and part number in firmware order. Missing values appear as -. The --gpu view is unchanged.

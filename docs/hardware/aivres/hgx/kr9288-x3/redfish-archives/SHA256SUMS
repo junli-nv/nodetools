@@ -1,4 +1,4 @@
 223fce3804f65759dab0b8655e72e3387ec2caac0cfbbdb9d324ddd27f13d19e  MANIFEST.json
 42731e9538ad1dec7a8a3f643fa49af7b52cb228f5a07ca0c00f103a31733522  aivres-kaytus-hgx-b300-kr9288-x3-a0-f0-01-bmc-2.03.ef-20261216.redfish.json.gz
 b14348ce7aa417a06d190c00549bf65721db7de330ee759cee31aad9050bb6a1  aivres-kaytus-hgx-b300-kr9288-x3-bmc-2.03.ee.redfish.json.gz
-47d9aa2df7d57870970618977d872154f197508430bbaa651159d35cab3d8637  manifests/compute/kr9288-x3-a0-f0-01.json
+56afe6fa1473a5d828d850471e927fa6da272323b56c9635ab3f12c50fe7a57a  manifests/compute/kr9288-x3-a0-f0-01.json

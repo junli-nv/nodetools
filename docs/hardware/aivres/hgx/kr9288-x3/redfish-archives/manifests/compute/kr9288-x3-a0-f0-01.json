@@ -130,7 +130,8 @@
           "nodebmc/info": 4,
           "nodebmc/time": 1,
           "nodefru": 1,
-          "nodefw/show": 27
+          "nodefw/show": 27,
+          "nodeinventory/gpu-identity": 8
         },
         "gaps": {}
       },
@@ -315,7 +316,8 @@
           "nodebmc/info": 4,
           "nodebmc/time": 1,
           "nodefru": 1,
-          "nodefw/show": 27
+          "nodefw/show": 27,
+          "nodeinventory/gpu-identity": 8
         },
         "gaps": {}
       },

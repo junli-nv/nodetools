@@ -223,6 +223,15 @@ def _relay(fd, log):
         termios.tcsetattr(input_fd, termios.TCSANOW, saved)
 
 
+def _exit_code(status):
+    """Return the POSIX process exit code or negative signal on Python 3.8+."""
+    if os.WIFEXITED(status):
+        return os.WEXITSTATUS(status)
+    if os.WIFSIGNALED(status):
+        return -os.WTERMSIG(status)
+    raise ValueError("Child has not exited")
+
+
 def _reap(pid, fd):
     try:
         os.write(fd, b"~.")
@@ -232,7 +241,7 @@ def _reap(pid, fd):
         try:
             exited, status = os.waitpid(pid, os.WNOHANG)
             if exited:
-                return os.waitstatus_to_exitcode(status)
+                return _exit_code(status)
         except ChildProcessError:
             return
         time.sleep(0.05)
@@ -245,7 +254,7 @@ def _reap(pid, fd):
             try:
                 exited, status = os.waitpid(pid, os.WNOHANG)
                 if exited:
-                    return os.waitstatus_to_exitcode(status)
+                    return _exit_code(status)
             except ChildProcessError:
                 return
             time.sleep(0.05)

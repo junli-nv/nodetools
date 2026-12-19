@@ -31,6 +31,7 @@ class Options:
         self.inlet_target = getattr(args, "target", None)
         self.inlet_tolerance = getattr(args, "tolerance", None)
         self.details = getattr(args, "details", False)
+        self.gpu_identity = getattr(args, "gpu_identity", False)
         self.gpu = getattr(args, "gpu", False)
         self.tasks = getattr(args, "tasks", False)
         self.bios_updates = getattr(args, "bios_updates", None)

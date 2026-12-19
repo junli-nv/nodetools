@@ -1,5 +1,7 @@
 # New model onboarding template
 
+> Target <model or node and role>, scope <revision, firmware or capability>. Follow the [qualification procedure](procedure.en.md). Identify vendor, product, platform, role, firmware and existing adapter. Verify applicable capabilities and list new mappings and replay inputs.
+
 Standard: [BMC adaptation v1.7](../BMC-ADAPTATION-STANDARD.en.md). Default inspection is read-only; power defaults to state only. Controls run under applicable authorization/windows.
 
 Copy before filling in; this file contains no device results.

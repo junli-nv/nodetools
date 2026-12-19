@@ -77,3 +77,7 @@ Migration: [plan](BMC-ADAPTATION-PLAN.en.md). Account for each vendor/NVL model/
 Check LAYER-01 common/vendor boundaries, DATA-01 evidence indexes/checksums and INVENTORY-01 parser/role examples in the same change.
 
 - [ ] [ARCH-01](BMC-ADAPTATION-STANDARD.en.md#ARCH-01): list sibling product modules, migrate them and registration/evidence references consistently, and run test_model_module_layout.py plus the full suite.
+
+### nodeinventory --gpu-identity
+
+For GPU identity replay, retain the Systems Processors collection and each GPU Id, SerialNumber, UUID and PartNumber. When UUID is absent, capture the resource referenced by Links.PCIeDevice. Compare with the installed GPU count and distinguish absent fields from missing responses.

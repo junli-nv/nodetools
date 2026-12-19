@@ -352,6 +352,7 @@ def _add_info_opts(parser, subject, role):
             help="show Redfish hardware model, manufacturer, and serial number",
         )
         if role == "compute":
+            view.add_argument("--gpu-identity", action="store_true", help="show GPU IDs, serial numbers, UUIDs and part numbers")
             view.add_argument("--gpu", action="store_true", help="show GPU serial numbers")
             view.add_argument("--sensors", action="store_true", help="read complete DGX OEM telemetry metric reports")
         view.add_argument("--tasks", action="store_true", help="show Redfish task states")

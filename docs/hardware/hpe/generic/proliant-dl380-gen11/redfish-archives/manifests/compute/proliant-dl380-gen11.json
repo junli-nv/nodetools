@@ -158,7 +158,8 @@
           "nodeinventory/gpu": "missing",
           "nodenetboot": "missing",
           "nodebios/pending": "missing",
-          "nodefw/show": "missing"
+          "nodefw/show": "missing",
+          "nodeinventory/gpu-identity": "missing"
         }
       }
     }

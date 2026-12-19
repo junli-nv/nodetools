@@ -16,6 +16,8 @@ def collect(device, action, options):
         return device.odm.sensor_report(device)
     if getattr(options, "tasks", False):
         return _tasks(device)
+    if getattr(options, "gpu_identity", False):
+        return _gpu_serials(device, identity=True)
     if getattr(options, "gpu", False):
         return _gpu_serials(device)
     if getattr(options, "details", False):
@@ -122,16 +124,13 @@ def _format_firmware(device, rows):
     ]
 
 
-def _gpu_serials(device):
+def _gpu_serials(device, identity=False):
     base = "/redfish/v1/Systems"
     module_serials = getattr(device.odm, "gpu_reports_module_serials", False)
     ident = None if module_serials else device.vars.get("system_id")
     fixed = getattr(device.odm, "gpu_inventory_systems", ())
     paths = ([base + "/" + ident] if ident else [base + "/" + item for item in fixed]
              if fixed else common.member_ids(common.resource(device, base, required=True)))
-    fixed = getattr(device.odm, "gpu_inventory_systems", ())
-    if fixed and not ident:
-        paths = [base + "/" + item for item in fixed]
     records = []
     for path in paths:
         system = common.resource(device, path, required=bool(ident))
@@ -151,12 +150,15 @@ def _gpu_serials(device):
         if module_serials:
             if serial == system_serial or serial_counts[str(serial)] > 1:
                 serial = "-"
+        if module_serials or identity:
             uuid = gpu.get("UUID")
             if not uuid:
                 pcie = boot_nics.local_link((gpu.get("Links") or {}).get("PCIeDevice"))
                 if pcie:
                     uuid = common.resource(device, pcie).get("UUID")
             detail = " uuid={}".format(uuid or "-")
+        if identity:
+            detail += " part={}".format(gpu.get("PartNumber") or "-")
         rows.append("{}: {} serial={}{}".format(device.name, gpu_id, serial, detail))
     return rows
 

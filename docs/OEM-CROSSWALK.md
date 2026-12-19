@@ -124,13 +124,32 @@ nodeconsole compute01
 # Confluent 串口退出：Ctrl+E，然后 c，再按 .
 ```
 
+## 旧工具行为复核 / Legacy behavior review
+
+HGX 清单的 128 份文件按源文件摘要核对。以下按动作区分差异。GB200 属于 NVL。文件匹配仅用于确认版本。
+
+| 原功能 / Source | 当前范围 / Current coverage | 差异 / Remaining scope |
+| --- | --- | --- |
+| nodegpusn | nodeinventory NODE --gpu-identity | GPU ID、序列号、UUID、部件号，按固件可用字段显示 |
+| nodeAC / nodereseat | AuxPowerCycle | 无隐式延迟 60 秒开机 / no delayed power-on |
+| nodetime | 时间读取 / clock read | 旧版 manual 关闭 NTP，NTP 开关和服务器设置未迁移 / NTP configuration |
+| nodesensors / nodemon.ipmi | 传感器和固定列监控 / selected metrics | NVL 全量 MetricReports 与动态 SDR 列 / full reports and dynamic columns |
+| nodemon_nvlink | 常规监控 / general monitoring | NVLink 收发、断链原因和错误计数 / link counters and causes |
+| nvswmon / psmon | 分角色温度、风扇、电源查询 / role queries | 采样及输出差异 / sampling and output |
+| nodecable / nodeflapping | 连通性检查 / reachability | LLDP 配对、MST 和高频压力检查 / topology and stress |
+| spxswcrun | 固定交换机工具 / fixed commands | 任意远程命令 / arbitrary execution |
+| SOL | nodeconsole 交互 / interactive console | 批处理、接管、文件传输、恢复与回放 / batch, takeover, transfer and replay |
+| NVL BMC users | 账户管理 / account operations | 旧版批量建户及密码流程 / legacy provisioning |
+
+上述差异保留为独立需求，控制和批量操作须明确适用对象及授权。离线回放不扩大真机验证范围。
+
 ## 历史基线 9a74960
 
 以下表格保留原审计结果。数量、候选入口和状态仅对应该历史提交，
 当前 HGX 迁移结论以本文上半部分及逐文件清单为准。
 
 
-[基线与证据缺口](REFACTOR-BASELINE.md) · [整改计划](REFACTOR-PLAN.md) · [Dell 实测](DELL-XE9780.md)
+[基线与证据缺口](history/REFACTOR-BASELINE.md) · [整改计划](history/REFACTOR-PLAN.md) · [Dell 实测](DELL-XE9780.md)
 
 范围为 aihpc_val/tools/hc/nodetools 顶层工具、oem 全部文件和 sol 独立入口。未执行旧脚本。排除现场清单、密码、系统信息、说明文件和第三方 python3-hostlist 分发包。OEM 下的说明文件作为参考列出。旧文件名相对各节目录。
 

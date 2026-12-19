@@ -104,7 +104,7 @@ def parse_example(tokens, lookup):
         else:
             parts[-1].append(token)
     for part in parts:
-        name, args = part[0].removeprefix("./"), part[1:]
+        name, args = (part[0][len("./"):] if part[0].startswith("./") else part[0]), part[1:]
         if name in ("python", "python3") and args[:1] == ["-m"]:
             name, args = args[1], args[2:]
         assert name in lookup, "unknown example command: " + name

@@ -1202,7 +1202,8 @@ def test_inventory_views_from_cli(monkeypatch, tmp_path, capsys):
     rf = FakeRedfish({
         system: {"SerialNumber": "TRAY-123"},
         system + "/Processors": {
-            "Members": [{"Id": "GPU0", "ProcessorType": "GPU", "SerialNumber": "GPU-1"}],
+            "Members": [{"Id": "GPU0", "ProcessorType": "GPU", "SerialNumber": "GPU-1",
+                         "UUID": "u01", "PartNumber": "PN42"}],
         },
         "/redfish/v1/TaskService/Tasks": {
             "Members": [{"Id": "9", "TaskState": "Completed", "TaskStatus": "OK"}],
@@ -1211,10 +1212,14 @@ def test_inventory_views_from_cli(monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(runtime, "build_device", lambda host, options: model.Device(host, lambda _: rf))
     for option, expected in (
         ("--details", "serial=TRAY-123"), ("--gpu", "GPU0 serial=GPU-1"),
+        ("--gpu-identity", "GPU0 serial=GPU-1 uuid=u01 part=PN42"),
         ("--tasks", "9 Completed OK"),
     ):
         assert cli.main(["nodeinventory", "-i", str(path), option]) == 0
-        assert expected in capsys.readouterr().out
+        output = capsys.readouterr().out
+        assert expected in output
+        if option == "--gpu":
+            assert "uuid=" not in output and "part=" not in output
 
 
 def test_smc_netboot_status_is_read_only_and_pxe_stages_without_reset():
@@ -1663,7 +1668,7 @@ def test_wistron_mount_and_eject_discovered_cifs_slot(monkeypatch):
     def post_and_update(path, payload, timeout=None):
         result = post(path, payload, timeout)
         if path == insert:
-            state.update(Inserted=True, Image=image.removeprefix("smb://"))
+            state.update(Inserted=True, Image=(image[len("smb://"):] if image.startswith("smb://") else image))
         elif path == eject:
             state.update(Inserted=False, Image=None)
         return result
