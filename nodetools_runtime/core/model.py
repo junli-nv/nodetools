@@ -2,6 +2,8 @@
 
 import re
 
+from .products import PRODUCTS
+
 # Marker substrings -> ODM. More specific vendors first so that generic
 # "nvidia" strings on a GB200 tray do not shadow an ODM reading.
 SIGNATURES = (
@@ -107,22 +109,19 @@ def hardware_identity(device):
 _GENERATION = re.compile(r"\b(gb|b)[ _-]?(200|300)\b", re.I)
 
 
+# Identity-only hints do not imply an adapter or hardware validation.
 _MODEL_GENERATIONS = {
-    ("dell", "POWEREDGE XE9780"): "b300",
-    ("hpe", "PROLIANT DL380 GEN11"): "gen11",
-    ("hpe", "PROLIANT DL325 GEN10 PLUS"): "gen10plus",
     ("cisco", "UCS C880A M8"): "b300",
     ("cisco", "UCS C880A M8 RACK SERVER"): "b300",
     ("cisco", "UCSC-C880A-M8"): "b300",
     ("lenovo", "HG635N_V2"): "gb300",
-    ("kaytus", "KR9288-X3-A0-F0-01"): "b300",
-    ("aivres", "KR9288-X3-A0-F0-01"): "b300",
     ("aivres", "KRS8000"): "gb200",
     ("aivres", "KRS8000V3"): "gb200",
     ("aivres", "KRS8500V3"): "gb300",
-    ("smc", "SYS-822GS-NBRT"): "b200",
-    ("smc", "SYS-822GS-NB3RT"): "b300",
 }
+
+
+_MODEL_GENERATIONS.update({(p.vendor, p.name): p.generation for p in PRODUCTS})
 
 
 def generation_for(device):
@@ -150,19 +149,18 @@ def generation_for(device):
 
 # Platform-only aliases for product names that omit the accelerator generation.
 _MODEL_PLATFORMS = {
-    ("smc", "SYS-822GS-NBRT"): "hgx",
-    ("hpe", "PROLIANT DL380 GEN11"): "generic",
-    ("hpe", "PROLIANT DL325 GEN10 PLUS"): "generic",
     ("hpe", "XD685"): "hgx",
     ("hpe", "XD690"): "hgx",
     ("hpe", "PROLIANT COMPUTE XD685"): "hgx",
     ("hpe", "HPE PROLIANT COMPUTE XD685"): "hgx",
     ("hpe", "COMPUTE XD690"): "hgx",
     ("hpe", "HPE COMPUTE XD690"): "hgx",
-    ("dell", "POWEREDGE XE9780"): "hgx",
     ("dell", "XE9712"): "nvl",
     ("dell", "POWEREDGE XE9712"): "nvl",
 }
+
+
+_MODEL_PLATFORMS.update({(p.vendor, p.name): p.platform for p in PRODUCTS})
 
 
 def platform_for(device):

@@ -515,7 +515,7 @@
       "kaytus",
       "KR9288-X3-A0-F0-01"
     ],
-    "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.KaytusKr9288",
+    "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.kr9288_x3.KaytusKr9288",
     "fixed": [
       "fan",
       "psu",
@@ -535,7 +535,7 @@
       "aivres",
       "KR9288-X3-A0-F0-01"
     ],
-    "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.KaytusKr9288",
+    "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.kr9288_x3.KaytusKr9288",
     "fixed": [
       "fan",
       "psu",
@@ -555,7 +555,7 @@
       "hpe",
       "PROLIANT DL325 GEN10 PLUS"
     ],
-    "adapter": "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl325",
+    "adapter": "nodetools_runtime.oem.vendors.hpe.generic.dl325_gen10_plus.HpeDl325",
     "fixed": [
       "fan",
       "psu",
@@ -572,7 +572,7 @@
       "hpe",
       "PROLIANT DL380 GEN11"
     ],
-    "adapter": "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl380Gen11",
+    "adapter": "nodetools_runtime.oem.vendors.hpe.generic.dl380_gen11.HpeDl380Gen11",
     "fixed": [
       "fan",
       "psu",

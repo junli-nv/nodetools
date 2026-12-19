@@ -379,7 +379,7 @@
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_kaytus_203ef",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.KaytusKr9288",
+      "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.kr9288_x3.KaytusKr9288",
       "live_validation": "2026-11-28: exact GETs and counts measured on representative hardware",
       "unverified_scope": [
         "writes",
@@ -409,7 +409,7 @@
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_kaytus_203ef",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.KaytusKr9288",
+      "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.kr9288_x3.KaytusKr9288",
       "live_validation": "2026-11-28: exact GETs and counts measured on representative hardware",
       "unverified_scope": [
         "writes",
@@ -439,7 +439,7 @@
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_kaytus_203ef",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.KaytusKr9288",
+      "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.kr9288_x3.KaytusKr9288",
       "live_validation": "2026-11-28: exact GETs and counts measured on representative hardware",
       "unverified_scope": [
         "writes",
@@ -469,7 +469,7 @@
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_kaytus_203ef",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.KaytusKr9288",
+      "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.kr9288_x3.KaytusKr9288",
       "live_validation": "2026-11-28: exact GETs and counts measured on representative hardware",
       "unverified_scope": [
         "writes",
@@ -499,7 +499,7 @@
       "fallback": "Keep valid readings and zero values; unavailable fields are NA without separate missing-value messages or a sample error.",
       "fixture": "hgx_b300_kaytus_203ef",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.KaytusKr9288",
+      "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.kr9288_x3.KaytusKr9288",
       "live_validation": "2026-12-14: production nodemon --count 1 with site inventory; all five metrics verified live. Configured SMC uses 3 GETs, KAYTUS uses 1; unconfigured SMC also verified after identity discovery.",
       "unverified_scope": [
         "writes",
@@ -559,7 +559,7 @@
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_kaytus_203ef",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.KaytusKr9288",
+      "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.kr9288_x3.KaytusKr9288",
       "live_validation": "2026-11-28: exact GETs and counts measured on representative hardware",
       "unverified_scope": [
         "writes",
@@ -591,7 +591,7 @@
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_kaytus_203ee",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.KaytusKr9288",
+      "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.kr9288_x3.KaytusKr9288",
       "live_validation": "2026-11-28: exact GETs and counts measured on representative hardware",
       "unverified_scope": [
         "writes",
@@ -621,7 +621,7 @@
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_kaytus_203ee",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.KaytusKr9288",
+      "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.kr9288_x3.KaytusKr9288",
       "live_validation": "2026-11-28: exact GETs and counts measured on representative hardware",
       "unverified_scope": [
         "writes",
@@ -651,7 +651,7 @@
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_kaytus_203ee",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.KaytusKr9288",
+      "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.kr9288_x3.KaytusKr9288",
       "live_validation": "2026-11-28: exact GETs and counts measured on representative hardware",
       "unverified_scope": [
         "writes",
@@ -681,7 +681,7 @@
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_kaytus_203ee",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.KaytusKr9288",
+      "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.kr9288_x3.KaytusKr9288",
       "live_validation": "2026-11-28: exact GETs and counts measured on representative hardware",
       "unverified_scope": [
         "writes",
@@ -711,7 +711,7 @@
       "fallback": "Keep valid readings and zero values; unavailable fields are NA without separate missing-value messages or a sample error.",
       "fixture": "hgx_b300_kaytus_203ee",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.KaytusKr9288",
+      "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.kr9288_x3.KaytusKr9288",
       "live_validation": "2026-12-14: production nodemon --count 1 with site inventory; all five metrics verified live. Configured SMC uses 3 GETs, KAYTUS uses 1; unconfigured SMC also verified after identity discovery.",
       "unverified_scope": [
         "writes",
@@ -771,7 +771,7 @@
       "fallback": "Use capability-scoped fallback when available.",
       "fixture": "hgx_b300_kaytus_203ee",
       "test": "tests/test_direct_read_contract.py",
-      "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.KaytusKr9288",
+      "adapter": "nodetools_runtime.oem.vendors.kaytus.hgx.kr9288_x3.KaytusKr9288",
       "live_validation": "2026-11-28: exact GETs and counts measured on representative hardware",
       "unverified_scope": [
         "writes",
@@ -2144,7 +2144,7 @@
         "physical multi-node scale",
         "device-control writes"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl325"
+      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.dl325_gen10_plus.HpeDl325"
     },
     {
       "id": "hpe_dl325_gen10plus_psu",
@@ -2179,7 +2179,7 @@
         "physical multi-node scale",
         "device-control writes"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl325"
+      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.dl325_gen10_plus.HpeDl325"
     },
     {
       "id": "hpe_dl325_gen10plus_psu_details",
@@ -2216,7 +2216,7 @@
         "physical multi-node scale",
         "device-control writes"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl325"
+      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.dl325_gen10_plus.HpeDl325"
     },
     {
       "id": "hpe_dl325_gen10plus_temp",
@@ -2251,7 +2251,7 @@
         "physical multi-node scale",
         "device-control writes"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl325"
+      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.dl325_gen10_plus.HpeDl325"
     },
     {
       "id": "hpe_dl325_gen10plus_inlet",
@@ -2286,7 +2286,7 @@
         "physical multi-node scale",
         "device-control writes"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl325"
+      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.dl325_gen10_plus.HpeDl325"
     },
     {
       "id": "hpe_dl325_gen10plus_power",
@@ -2321,7 +2321,7 @@
         "physical multi-node scale",
         "device-control writes"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl325"
+      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.dl325_gen10_plus.HpeDl325"
     },
     {
       "id": "hpe_dl325_gen10plus_macs",
@@ -2357,7 +2357,7 @@
         "physical multi-node scale",
         "device-control writes"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl325"
+      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.dl325_gen10_plus.HpeDl325"
     },
     {
       "id": "hpe_dl325_gen10plus_monitor",
@@ -2393,7 +2393,7 @@
         "physical multi-node scale",
         "device-control writes"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl325"
+      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.dl325_gen10_plus.HpeDl325"
     },
     {
       "id": "hpe_dl380_gen11_fan",
@@ -2429,7 +2429,7 @@
         "PSU input watts",
         "BIOS/boot-order/firmware/power/SOL writes"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl380Gen11"
+      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.dl380_gen11.HpeDl380Gen11"
     },
     {
       "id": "hpe_dl380_gen11_psu",
@@ -2465,7 +2465,7 @@
         "PSU input watts",
         "BIOS/boot-order/firmware/power/SOL writes"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl380Gen11"
+      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.dl380_gen11.HpeDl380Gen11"
     },
     {
       "id": "hpe_dl380_gen11_psu_details",
@@ -2503,7 +2503,7 @@
         "PSU input watts",
         "BIOS/boot-order/firmware/power/SOL writes"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl380Gen11"
+      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.dl380_gen11.HpeDl380Gen11"
     },
     {
       "id": "hpe_dl380_gen11_temp",
@@ -2539,7 +2539,7 @@
         "PSU input watts",
         "BIOS/boot-order/firmware/power/SOL writes"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl380Gen11"
+      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.dl380_gen11.HpeDl380Gen11"
     },
     {
       "id": "hpe_dl380_gen11_inlet",
@@ -2575,7 +2575,7 @@
         "PSU input watts",
         "BIOS/boot-order/firmware/power/SOL writes"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl380Gen11"
+      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.dl380_gen11.HpeDl380Gen11"
     },
     {
       "id": "hpe_dl380_gen11_monitor",
@@ -2612,7 +2612,7 @@
         "PSU input watts",
         "BIOS/boot-order/firmware/power/SOL writes"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl380Gen11"
+      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.dl380_gen11.HpeDl380Gen11"
     },
     {
       "id": "hpe_dl380_gen11_power",
@@ -2648,7 +2648,7 @@
         "PSU input watts",
         "BIOS/boot-order/firmware/power/SOL writes"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl380Gen11"
+      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.dl380_gen11.HpeDl380Gen11"
     },
     {
       "id": "hpe_dl380_gen11_vm",
@@ -2685,7 +2685,7 @@
         "PSU input watts",
         "BIOS/boot-order/firmware/power/SOL writes"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl380Gen11"
+      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.dl380_gen11.HpeDl380Gen11"
     },
     {
       "id": "hpe_dl380_gen11_macs",
@@ -2727,7 +2727,7 @@
         "PSU input watts",
         "BIOS/boot-order/firmware/power/SOL writes"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl380Gen11"
+      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.dl380_gen11.HpeDl380Gen11"
     },
     {
       "id": "hpe_dl380_gen11_bootorder",
@@ -2775,7 +2775,7 @@
         "PSU input watts",
         "BIOS/boot-order/firmware/power/SOL writes"
       ],
-      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl380Gen11"
+      "adapter": "nodetools_runtime.oem.vendors.hpe.generic.dl380_gen11.HpeDl380Gen11"
     },
     {
       "id": "xe9780_hgx_fan",

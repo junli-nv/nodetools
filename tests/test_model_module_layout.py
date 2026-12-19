@@ -13,17 +13,7 @@ from nodetools_runtime.core.inventory import Host
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRIES = ("_GENERIC_READ_MODELS", "_HGX_READ_MODELS")
 
-# Frozen pre-migration exceptions. Registry-baseline updates cannot add exceptions.
-LEGACY_SHARED_REGISTRATIONS = frozenset({
-    ("_GENERIC_READ_MODELS", ("hpe", "PROLIANT DL325 GEN10 PLUS"),
-     "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl325"),
-    ("_GENERIC_READ_MODELS", ("hpe", "PROLIANT DL380 GEN11"),
-     "nodetools_runtime.oem.vendors.hpe.generic.models.HpeDl380Gen11"),
-    ("_HGX_READ_MODELS", ("kaytus", "KR9288-X3-A0-F0-01"),
-     "nodetools_runtime.oem.vendors.kaytus.hgx.KaytusKr9288"),
-    ("_HGX_READ_MODELS", ("aivres", "KR9288-X3-A0-F0-01"),
-     "nodetools_runtime.oem.vendors.kaytus.hgx.KaytusKr9288"),
-})
+LEGACY_SHARED_REGISTRATIONS = frozenset()
 
 
 def model_records():

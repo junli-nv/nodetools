@@ -332,8 +332,8 @@ def test_media_occupied_slot_never_enables_service(control):
 
 def test_hpe_models_have_independent_layouts():
     from nodetools_runtime.oem.vendors.hpe.generic.models import HpeIlo
-    from nodetools_runtime.oem.vendors.hpe.generic.models import HpeDl325
-    from nodetools_runtime.oem.vendors.hpe.generic.models import HpeDl380Gen11
+    from nodetools_runtime.oem.vendors.hpe.generic.dl325_gen10_plus import HpeDl325
+    from nodetools_runtime.oem.vendors.hpe.generic.dl380_gen11 import HpeDl380Gen11
     assert HpeDl325.__bases__ == (HpeIlo,)
     assert HpeDl380Gen11.__bases__ == (HpeIlo,)
     assert not issubclass(HpeDl380Gen11, HpeDl325)

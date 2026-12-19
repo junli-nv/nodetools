@@ -6,8 +6,9 @@ from ..errors import CapUnsupported
 from .vendors.kaytus.hgx import monitor as kaytus_monitor
 from .vendors.smc import monitor as smc_monitor
 from .vendors.smc.hgx import firmware as smc_firmware
-from nodetools_runtime.oem.vendors.hpe.generic.models import HpeDl325, HpeGeneric
-from nodetools_runtime.oem.vendors.hpe.generic.models import HpeDl380Gen11
+from nodetools_runtime.oem.vendors.hpe.generic.models import HpeGeneric
+from nodetools_runtime.oem.vendors.hpe.generic.dl325_gen10_plus import HpeDl325
+from nodetools_runtime.oem.vendors.hpe.generic.dl380_gen11 import HpeDl380Gen11
 from nodetools_runtime.core.inventory import RESOURCE_ID_KEYS
 from nodetools_runtime.oem.vendors.aivres.hgx.models import Aivres
 from nodetools_runtime.oem.vendors.ami.hgx import Ami
@@ -35,7 +36,7 @@ from nodetools_runtime.oem.vendors.gigabyte.hgx.models.b300 import GigabyteB300
 from nodetools_runtime.oem.vendors.gigabyte.nvl.gb300.compute_tray import GigabyteGb300
 from .redfish import ReadOnlyCompute, RedfishDiscovery
 from nodetools_runtime.oem.vendors.inventec.nvl.common import Inventec
-from nodetools_runtime.oem.vendors.kaytus.hgx import KaytusKr9288
+from nodetools_runtime.oem.vendors.kaytus.hgx.kr9288_x3 import KaytusKr9288
 from nodetools_runtime.oem.vendors.lenovo.hgx import Lenovo
 from nodetools_runtime.oem.vendors.netweb.hgx import Netweb
 from nodetools_runtime.oem.vendors.smc.hgx.models import Smc
@@ -70,10 +71,6 @@ _MODULES = {
 _NVL_COMPUTE = ReadOnlyCompute()
 _GENERIC_FALLBACKS = {"hpe": HpeGeneric(name="generic", family="generic")}
 _GENERIC_COMPUTE = ReadOnlyCompute(name="generic", family="generic")
-_GENERIC_READ_MODELS = {
-    ("hpe", "PROLIANT DL325 GEN10 PLUS"): HpeDl325(),
-    ("hpe", "PROLIANT DL380 GEN11"): HpeDl380Gen11(),
-}
 _DGX_BLACKWELL = DgxBlackwell()
 
 _PLATFORM_MODULES = {
@@ -110,15 +107,20 @@ _POWER_SHELF_PSU_FALLBACKS = dict.fromkeys(
 )
 
 _GENERIC = Oem()
-_KAYTUS_KR9288 = KaytusKr9288()
-_HGX_FALLBACKS = {"kaytus": KaytusKr9288.fallback}
-_HGX_READ_MODELS = {
-    ("dell", "POWEREDGE XE9780"): xe9780.XE9780(),
-    ("smc", "SYS-822GS-NB3RT"): SmcB300(),
-    ("smc", "SYS-822GS-NBRT"): SmcB200(),
-    ("kaytus", "KR9288-X3-A0-F0-01"): _KAYTUS_KR9288,
-    ("aivres", "KR9288-X3-A0-F0-01"): _KAYTUS_KR9288,
+_PRODUCT_ADAPTERS = {
+    "dl325": HpeDl325(), "dl380": HpeDl380Gen11(), "xe9780": xe9780.XE9780(),
+    "smc300": SmcB300(), "smc200": SmcB200(), "kr9288": KaytusKr9288(),
 }
+_HGX_FALLBACKS = {"kaytus": KaytusKr9288.fallback}
+
+
+def _read_models(platform):
+    return {(p.vendor, p.name): _PRODUCT_ADAPTERS[p.adapter]
+            for p in model.PRODUCTS if p.platform == platform}
+
+
+_GENERIC_READ_MODELS = _read_models("generic")
+_HGX_READ_MODELS = _read_models("hgx")
 
 
 from .catalog import build_vendor_catalog, nvl_registration

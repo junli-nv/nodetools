@@ -7,7 +7,7 @@ from nodetools_runtime.errors import AuthError, CapUnsupported, TransportError
 from nodetools_runtime.subjects import vm
 from test_subjects import FakeRedfish, Opts, _device
 from nodetools_runtime.oem.vendors.aivres.hgx.models import AivresRedfish
-from nodetools_runtime.oem.vendors.kaytus.hgx import KaytusKr9288
+from nodetools_runtime.oem.vendors.kaytus.hgx.kr9288_x3 import KaytusKr9288
 
 def adapter(vendor):
     return KaytusKr9288() if vendor == "kaytus" else AivresRedfish()

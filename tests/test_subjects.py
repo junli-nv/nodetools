@@ -564,7 +564,7 @@ def test_gbxx_prefer_uses_pending_order_without_setting_an_override():
 
 def test_aivres_netboot_stages_network_bbs_and_reads_it_back():
     from types import SimpleNamespace
-    from nodetools_runtime.oem.vendors.kaytus.hgx import KaytusKr9288
+    from nodetools_runtime.oem.vendors.kaytus.hgx.kr9288_x3 import KaytusKr9288
 
     sys = "/redfish/v1/Systems/1"
     bios_path = sys + "/Bios"
@@ -1315,7 +1315,7 @@ def test_smc_psu_scopes_to_primary_chassis_and_merges_same_serial():
 
 
 def test_kr9288_host_mac_from_network_device_function():
-    from nodetools_runtime.oem.vendors.kaytus.hgx import KaytusKr9288
+    from nodetools_runtime.oem.vendors.kaytus.hgx.kr9288_x3 import KaytusKr9288
 
     adapters = "/redfish/v1/Chassis/1/NetworkAdapters"
     card = adapters + "/card"
@@ -1333,7 +1333,7 @@ def test_kr9288_host_mac_from_network_device_function():
 
 
 def test_kr9288_stages_one_time_pxe_without_reset():
-    from nodetools_runtime.oem.vendors.kaytus.hgx import KaytusKr9288
+    from nodetools_runtime.oem.vendors.kaytus.hgx.kr9288_x3 import KaytusKr9288
 
     system = "/redfish/v1/Systems/1"
     rf = FakeRedfish({system: {"Boot": {"BootSourceOverrideTarget@Redfish.AllowableValues": ["Pxe"]}}})

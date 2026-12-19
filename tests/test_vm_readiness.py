@@ -68,10 +68,10 @@ def test_shared_dispatch_calls_prepare_before_every_mount_step():
 
 
 def test_concrete_models_do_not_inherit_other_concrete_models():
-    from nodetools_runtime.oem.vendors.hpe.generic.models import HpeDl325
-    from nodetools_runtime.oem.vendors.hpe.generic.models import HpeDl380Gen11
+    from nodetools_runtime.oem.vendors.hpe.generic.dl325_gen10_plus import HpeDl325
+    from nodetools_runtime.oem.vendors.hpe.generic.dl380_gen11 import HpeDl380Gen11
     from nodetools_runtime.oem.vendors.aivres.hgx.models import Aivres
-    from nodetools_runtime.oem.vendors.kaytus.hgx import KaytusKr9288
+    from nodetools_runtime.oem.vendors.kaytus.hgx.kr9288_x3 import KaytusKr9288
     from nodetools_runtime.oem.vendors.smc.hgx.models import Smc
     from nodetools_runtime.oem.vendors.smc.hgx.b300 import SmcB300
     from nodetools_runtime.oem.vendors.wistron.nvl.common import Wistron
