@@ -47,21 +47,27 @@ chmod 600 inventory.ini
 ./nodemacs smc-gpu01
 ```
 
-## 常用查询
+## 基础健康检查
 
-按范围查询 MAC 地址和运行状态，按组查看电源模块详情。
+检查服务器风扇和电源模块的健康状态。
+
+```bash
+./nodefan smc-gpu01 check
+./nodepsu smc-gpu01
+```
+
+按[示例清单](inventory.example.ini)配置 NVL 设备后，检查电源架各电源模块的健康状态和交换机温度。
+
+```bash
+./pspsu smc-powershelf01
+./nvswtemp smc-nvswitch01
+```
+
+## 批量查询
 
 ```bash
 ./nodemacs 'smc-gpu[01-02]'
 ./nodemon 'smc-gpu[01-02]'
-./nodepsu --group smc_hgx --details
-```
-
-配置[示例清单](inventory.example.ini)中的 NVL 交换机和电源架后，可分别查询交换机温度和电源架状态。
-
-```bash
-./nvswtemp smc-nvswitch01
-./pspsu smc-powershelf01
 ```
 
 用 `./nodetools --help-zh` 查看命令列表，或用 `./nodemacs --help-zh` 查看单个命令的参数。

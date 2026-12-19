@@ -47,21 +47,27 @@ Check that `smc_hgx` lists `smc-gpu[01-02]`, then query the first server for its
 ./nodemacs smc-gpu01
 ```
 
-## Common queries
+## Health checks
 
-Query MAC addresses and monitor readings by range, then inspect power supplies by group.
+Check server fans and power supplies.
+
+```bash
+./nodefan smc-gpu01 check
+./nodepsu smc-gpu01
+```
+
+For NVL systems, check power shelf supplies and switch temperatures using the [sample inventory](inventory.example.ini) roles.
+
+```bash
+./pspsu smc-powershelf01
+./nvswtemp smc-nvswitch01
+```
+
+## Batch queries
 
 ```bash
 ./nodemacs 'smc-gpu[01-02]'
 ./nodemon 'smc-gpu[01-02]'
-./nodepsu --group smc_hgx --details
-```
-
-After configuring the NVL switch and power shelf from the [sample inventory](inventory.example.ini), query switch temperatures and power shelf supplies.
-
-```bash
-./nvswtemp smc-nvswitch01
-./pspsu smc-powershelf01
 ```
 
 Use `./nodetools --help` to list commands or `./nodemacs --help` for command-specific options.
