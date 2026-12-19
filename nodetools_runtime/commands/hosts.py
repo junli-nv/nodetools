@@ -183,7 +183,7 @@ def _cmd_bak(args):
             bak.compare_fields(stream)
         elif args.bak_mode is None or args.key_value:
             lines = list(stream)
-            bak.collect_text(lines, args.bak_mode or "similar")
+            bak.collect_text(lines, "diff" if args.bak_mode in (None, "similar") else args.bak_mode)
             bak.compare_fields(lines, table=True, autodetect=not args.key_value)
         else:
             bak.collect_text(stream, args.bak_mode)

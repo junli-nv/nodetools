@@ -3,7 +3,8 @@
 import re
 import sys
 from collections import defaultdict
-from difflib import unified_diff
+from difflib import SequenceMatcher, unified_diff
+from itertools import count
 
 from nodetools_runtime.core import hostlist
 from nodetools_runtime.errors import NodetoolsError
@@ -98,6 +99,54 @@ def _show_field_table(rows):
         print(f"{field:<{field_width}}  {values:<{values_width}}  {missing:>{missing_width}}")
 
 
+def _marked_line(reference, values, serial):
+    """Merge changed spans in reference coordinates, including insertions."""
+    spans = set()
+    for value in values:
+        if value == reference:
+            continue
+        for tag, _, _, start, end in SequenceMatcher(None, value, reference).get_opcodes():
+            if tag != "equal":
+                spans.add((start, end))
+    if not spans:
+        return reference
+    merged = []
+    for start, end in sorted(spans):
+        if merged and start <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], end)
+        else:
+            merged.append([start, end])
+    parts = []
+    cursor = 0
+    for start, end in merged:
+        parts.extend((reference[cursor:start], f"[DIFF{next(serial)}]"))
+        cursor = end
+    return "".join(parts) + reference[cursor:]
+
+
+def _show_similar(groups):
+    """Match equal-length outputs against the first member of each cluster."""
+    clusters = []
+    by_length = defaultdict(list)
+    for rows, hosts in groups.items():
+        for cluster in by_length[len(rows)]:
+            reference = cluster[0][0]
+            score = sum(1 if a == b else SequenceMatcher(None, a, b).quick_ratio()
+                        for a, b in zip(rows, reference))
+            if score >= len(rows) * 0.5:
+                break
+        else:
+            cluster = []
+            clusters.append(cluster)
+            by_length[len(rows)].append(cluster)
+        cluster.append((rows, hosts))
+    for cluster in clusters:
+        serial = count(1)
+        hosts = [host for _, members in cluster for host in members]
+        columns = zip(*(rows for rows, _ in cluster))
+        _show_group(hosts, (_marked_line(col[0], set(col), serial) for col in columns))
+
+
 def collect_text(lines, mode):
     """Group output by host, optionally merging identical output or diffing groups."""
     outputs = defaultdict(list)
@@ -123,6 +172,9 @@ def collect_text(lines, mode):
         for output, hosts in ranked:
             _show_group(hosts, output)
         return
+
+    if mode == "similar":
+        _show_similar(groups)
 
     reference, hosts = ranked[0]
     print(f"Reference ({len(hosts)}): {hostlist.compact(hosts)}")

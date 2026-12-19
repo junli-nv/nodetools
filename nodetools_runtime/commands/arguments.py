@@ -748,7 +748,7 @@ def build_parser():
     mode.add_argument("-c", "--collect", dest="bak_mode", action="store_const", const="collect",
                       help="merge hosts with identical output")
     mode.add_argument("-C", "--collect-similar", dest="bak_mode", action="store_const", const="similar",
-                      help="group identical output and show differences from the largest group")
+                      help="mark changes in similar lines with [DIFF1], [DIFF2], then compare with the largest group")
     bak.add_argument("--key-value", action="store_true",
                      help="force field comparison for HOST:KEY=VALUE or HOST:KEY VALUE")
 
@@ -777,7 +777,8 @@ def build_parser():
         "At the ATEN SMASH-CLP -> prompt, enter start /system1/sol1.\n"
         "Press Ctrl-] to detach."
     )
-    add_examples(bak, "nodepower 'HGX[390-394]' status | nodetools bak -c")
+    add_examples(bak, "nodepower 'HGX[390-394]' status | nodetools bak -c",
+                 "nodetools bak -C bios.txt", "nodetools bak --key-value bios.txt")
     add_examples(sc, "nodetools scan HGX390 --timeout 10 --node-timeout 90")
     return parser
 

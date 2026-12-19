@@ -1510,3 +1510,9 @@ The fixture tests/fixtures/architecture-ae00fcb.json covers tracked directories,
 Trace a failure to the affected path, import, command or field. Changes to the baseline or rules require maintainer approval. Record rationale, scope, migration and regression results. Update only approved differences. Tests read the fixture without modifying it.
 
 For cross-layer changes, run the full suite and clean wheel checks on Python 3.8 and 3.12 with pip, setuptools and wheel installed. Replay identical snapshots before and after the change. Report differences in exit codes, output and request order, identify gaps and separate hardware verification from offline results.
+
+## Batch log analysis
+
+For new models and output changes, review filters in legacy scripts and comments. Update both language editions with Shell examples for the vendor, role and actual fields. Test missing components, fleet-wide faults, normal variation and collection failures with sanitized logs or snapshots. Document threshold scope. Keep bak vendor-neutral.
+
+[Batch log analysis](LOG-ANALYSIS.en.md)

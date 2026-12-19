@@ -82,4 +82,4 @@ See the [qualification procedure and prompt templates](docs/templates/procedure.
 
 ## Documentation
 
-[Inventory and import](docs/COMMANDS.en.md#inventory-import-and-selection) · [Command reference](docs/COMMANDS.en.md) · [Hardware validation](docs/HARDWARE-VALIDATION.en.md) · [Developer guide](docs/DEVELOPMENT.en.md)
+[Inventory and import](docs/COMMANDS.en.md#inventory-import-and-selection) · [Command reference](docs/COMMANDS.en.md) · [Batch log analysis](docs/LOG-ANALYSIS.en.md) · [Hardware validation](docs/HARDWARE-VALIDATION.en.md) · [Developer guide](docs/DEVELOPMENT.en.md)

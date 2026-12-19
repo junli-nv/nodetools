@@ -68,3 +68,52 @@ def test_bak_combines_text_diff_with_field_summary(monkeypatch, capsys):
     assert bundle.split() == ["Bundle", "'null'", "(2);", "'1.2.3'", "(1)", "0"]
     assert cpld.split() == ["CPLD", "'0x00", "0x0b'", "(2)", "1"]
     assert len(header) == len(bundle) == len(cpld)
+
+
+def test_similar_templates(tmp_path, monkeypatch, capsys):
+    data = ("n01: Mode=On\nn02: Mode=Off\nn01: GPU=1.2 50%\nn02: GPU=1.3 55%\n"
+            "n01: GPU=1.2\nn02: GPU=1.2\nn03: Mode=On\n")
+    path = tmp_path / "batch.txt"
+    path.write_text(data, encoding="utf-8")
+    assert cli.main(["bak", "-C", str(path)]) == 0
+    output = capsys.readouterr().out
+    assert "n[01-02]" in output
+    assert "Mode=O[DIFF1]\nGPU=1.[DIFF2] 5[DIFF3]%\nGPU=1.2\n" in output
+    assert "n03\n---------------\nMode=On\n" in output
+    assert "Variant" in output
+    for args in ([], ["-c"], ["--collect-similar"]):
+        monkeypatch.setattr("sys.stdin", io.StringIO(data))
+        assert cli.main(["bak", *args]) == 0
+        actual = capsys.readouterr().out
+        if args == ["--collect-similar"]:
+            assert actual == output
+        else:
+            assert "[DIFF" not in actual
+
+
+def test_similar_insertions_and_clusters(monkeypatch, capsys):
+    data = ("a1: abcdef\na2: abXcdef\na3: abcdef!\na4: abcdef\n"
+            "b1: 123456\nb2: 12345\n")
+    monkeypatch.setattr("sys.stdin", io.StringIO(data))
+    assert cli.main(["bak", "-C"]) == 0
+    output = capsys.readouterr().out
+    assert "ab[DIFF1]cdef[DIFF2]" in output
+    assert "12345[DIFF1]" in output
+    assert "a[1-4]" in output
+
+
+def test_log_analysis_shell_examples():
+    import re
+    import subprocess
+    from pathlib import Path
+
+    docs = Path(__file__).resolve().parents[1] / "docs"
+
+    def examples(language):
+        guide = docs / f"LOG-ANALYSIS{language}.md"
+        return re.findall(r"^```bash\n(.*?)^```", guide.read_text(encoding="utf-8"), re.M | re.S)
+
+    blocks = examples("")
+    assert blocks and blocks == examples(".en")
+    for block in blocks:
+        subprocess.run(["bash", "-n"], input=block, text=True, check=True)

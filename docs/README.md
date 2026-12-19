@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | 使用与安装 / Usage | [中文 README](../README.md) · [English README](../README.en.md) | 安装、命令、日常操作 |
 | 命令 / Commands | [命令参考](COMMANDS.md) · [English](COMMANDS.en.md) | 导入、查询、控制、回放及操作注意事项 |
+| 批量分析 / Batch analysis | [批量日志分析](LOG-ANALYSIS.md) · [English](LOG-ANALYSIS.en.md) | Shell / bak |
 | 库存示例 / Inventory | [唯一示例](../inventory.example.ini) | 按厂商/机型及 NVL 三角色照改；占位符须替换 |
 | 支持范围 / Support | [支持目录](SUPPORTED_PLATFORMS.md) | 区分适配代码、逐能力实测与未覆盖范围 |
 | 规范 / Requirements | [中文标准](BMC-ADAPTATION-STANDARD.md) · [English](BMC-ADAPTATION-STANDARD.en.md) | 唯一规范来源；条目、门槛、版本与例外 |

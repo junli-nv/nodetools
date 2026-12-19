@@ -171,7 +171,7 @@ MESSAGES = {
     "fallback PSU input voltage for watt estimates": "估算 PSU 功率用的输入电压",
     "fallback power factor for single-phase PSU input": "单相 PSU 的估算功率因数",
     "force field comparison for HOST:KEY=VALUE or HOST:KEY VALUE": "强制按字段比较 HOST:KEY=VALUE 或 HOST:KEY VALUE",
-    "group identical output and show differences from the largest group": "合并相同输出，并与最大的一组对比",
+    "mark changes in similar lines with [DIFF1], [DIFF2], then compare with the largest group": "用 [DIFF1]、[DIFF2] 标记相似行的变化，再与最大组对比",
     "hostlist expression": "节点范围表达式",
     "hostlist expression (defaults to every compute host)": "节点范围表达式（默认全部计算节点）",
     "hostlist expression / group": "节点范围表达式或库存组",

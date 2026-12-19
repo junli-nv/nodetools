@@ -81,3 +81,9 @@ Check LAYER-01 common/vendor boundaries, DATA-01 evidence indexes/checksums and 
 ### nodeinventory --gpu-identity
 
 For GPU identity replay, retain the Systems Processors collection and each GPU Id, SerialNumber, UUID and PartNumber. When UUID is absent, capture the resource referenced by Links.PCIeDevice. Compare with the installed GPU count and distinguish absent fields from missing responses.
+
+## Batch log analysis
+
+For new models and output changes, review filters in legacy scripts and comments. Update both language editions with Shell examples for the vendor, role and actual fields. Test missing components, fleet-wide faults, normal variation and collection failures with sanitized logs or snapshots. Document threshold scope. Keep bak vendor-neutral.
+
+[Batch log analysis](LOG-ANALYSIS.en.md)

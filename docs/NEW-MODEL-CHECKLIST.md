@@ -72,3 +72,9 @@
 ### nodeinventory --gpu-identity
 
 GPU 身份回放需保存 Systems 下的 Processors 集合及 GPU 成员的 Id、SerialNumber、UUID、PartNumber。UUID 缺失时，保存 Links.PCIeDevice 指向的资源。对照节点实际 GPU 数量逐卡核对，并区分设备缺少字段与快照缺少响应。
+
+## 批量日志分析
+
+新增机型或改变输出时，核对旧脚本及注释中的过滤规则。按厂商、角色和实际字段更新中英文 Shell 示例，用脱敏日志或快照验证缺项、全批异常、正常波动和采集失败。记录阈值适用范围。bak 只做通用比较。
+
+[批量日志分析](LOG-ANALYSIS.md)
