@@ -70,6 +70,14 @@ For NVL systems, check power shelf supplies and switch temperatures using the [s
 ./nodemon 'smc-gpu[01-02]'
 ```
 
+## Adding a model with AI assistance
+
+Start Codex or another AI coding tool in the repository root. Replace HGX001 in the prompt with a node name from your inventory.
+
+> Read AGENTS.md and follow the new model qualification procedure to add support for HGX001. Review existing snapshots first and collect only missing data. Keep all hardware access read-only. Implement the changes and run offline regression tests. Report offline results, hardware verification and remaining gaps separately.
+
+See the [qualification procedure and prompt templates](docs/templates/procedure.en.md) for model revalidation, firmware compatibility checks and capability extensions.
+
 ## Documentation
 
 [Inventory and import](docs/COMMANDS.en.md#inventory-import-and-selection) · [Command reference](docs/COMMANDS.en.md) · [Hardware validation](docs/HARDWARE-VALIDATION.en.md) · [Developer guide](docs/DEVELOPMENT.en.md)

@@ -70,6 +70,14 @@ chmod 600 inventory.ini
 ./nodemon 'smc-gpu[01-02]'
 ```
 
+## AI 辅助机型适配
+
+在项目根目录启动 Codex 等 AI 编码工具，将以下提示词中的 HGX001 换成清单中的节点名。
+
+> 请阅读 AGENTS.md，按新机型认证流程为 HGX001 添加支持。先检查已有快照，仅在资料不足时补采。真机操作限于只读。完成代码适配和离线回归，分别报告离线测试结果、真机验证结果和待验证项。
+
+机型复验、固件兼容性检查和功能扩展等任务见[认证流程与提示词模板](docs/templates/procedure.md)。
+
 ## 文档
 
 [清单配置与导入](docs/COMMANDS.md#清单导入与节点选择) · [命令参考](docs/COMMANDS.md) · [实机验证](docs/HARDWARE-VALIDATION.md) · [开发指南](docs/DEVELOPMENT.md)
