@@ -55,8 +55,9 @@ def test_document_links_and_standard_versions_are_current():
 
 
 def test_xe9780_documented_inventory_routes_to_dell():
-    from nodetools_runtime import model, oem
-    from nodetools_runtime.inventory import CREDENTIALS, Inventory
+    from nodetools_runtime.core import model
+    from nodetools_runtime import oem
+    from nodetools_runtime.core.inventory import CREDENTIALS, Inventory
     from nodetools_runtime.oem.vendors.dell.hgx.models.xe9780 import XE9780
 
     doc = (ROOT / "docs/DELL-XE9780.md").read_text()
@@ -75,7 +76,8 @@ def test_agent_references_current_standard():
 
 
 def test_documented_support_table_matches_offline_cli(monkeypatch, capsys):
-    from nodetools_runtime import cli, runtime
+    from nodetools_runtime import cli
+    from nodetools_runtime.core import runtime
     def forbidden(*args, **kwargs):
         raise AssertionError("support catalog must not construct a live device")
     monkeypatch.setattr(runtime, "build_device", forbidden)

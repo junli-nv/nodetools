@@ -5,7 +5,7 @@ from pathlib import Path
 import shutil
 import subprocess
 
-from nodetools_runtime.diagnostics import debug
+from nodetools_runtime.core.diagnostics import debug
 from nodetools_runtime.errors import NodetoolsError, TransportError
 
 MODELS = ("DGX B100", "DGX B200")

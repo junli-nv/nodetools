@@ -1,6 +1,6 @@
 """Shared Redfish resource discovery."""
 
-from .. import model
+from nodetools_runtime.core import model
 from ..errors import CapUnsupported
 from ..subjects import common, inventory, power, vm
 from .base import Oem

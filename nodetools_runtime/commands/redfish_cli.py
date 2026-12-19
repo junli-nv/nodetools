@@ -4,14 +4,15 @@ import math
 import sys
 from pathlib import Path
 
-from . import model, redfish_snapshot, runtime, scan
-from .arguments import INFO_COMMANDS, SENSOR_COMMANDS
-from .caps import tray_monitor
-from .cli import Options, _apply_redfish_defaults, _inventory_path
-from .config import DEFAULT_TIMEOUT
-from .errors import NodetoolsError
-from .inventory import Host, Inventory, RESOURCE_ID_KEYS
-from .report import render
+from nodetools_runtime.core import model, runtime, scan
+from nodetools_runtime.audit import redfish_snapshot
+from nodetools_runtime.commands.arguments import INFO_COMMANDS, SENSOR_COMMANDS
+from nodetools_runtime.caps import tray_monitor
+from nodetools_runtime.commands.context import Options, _apply_redfish_defaults, _inventory_path
+from nodetools_runtime.config import DEFAULT_TIMEOUT
+from nodetools_runtime.errors import NodetoolsError
+from nodetools_runtime.core.inventory import Host, Inventory, RESOURCE_ID_KEYS
+from nodetools_runtime.core.report import render
 
 _METADATA = ("role", "platform", "oem", "gpu", "generation", "system_model", *RESOURCE_ID_KEYS)
 _INFO_READS = {"power", "inventory", "bootorder", "netboot", "macs", "bios", "vm"}
@@ -45,7 +46,7 @@ def dump(args):
     metadata["role"] = host.role
     extra_paths = list(args.path)
     plan = tray_monitor.layout(metadata)
-    from . import oem
+    from nodetools_runtime import oem
     extra_paths.extend(oem.MONITOR_PATHS.get(plan, ()))
     if metadata.get("role") == "compute" and not metadata.get("chassis_id"):
         adapter = oem.for_device(model.Device(host))

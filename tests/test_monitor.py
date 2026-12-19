@@ -2,8 +2,10 @@ import csv
 import io
 from types import SimpleNamespace
 
-from nodetools_runtime import cli, model, oem
-from nodetools_runtime.inventory import Host
+from nodetools_runtime.commands import operations
+from nodetools_runtime import cli, oem
+from nodetools_runtime.core import model
+from nodetools_runtime.core.inventory import Host
 from nodetools_runtime.caps import monitor, psu
 
 
@@ -52,7 +54,7 @@ def test_monitor_csv_outputs_fast_node_before_slow_node_finishes(monkeypatch, ca
     inventory = SimpleNamespace(default=lambda key, value: value,
                                 default_bool=lambda key, value: value)
     monkeypatch.setattr(cli.Inventory, "from_file", lambda _: inventory)
-    monkeypatch.setattr(cli, "_role_hosts", lambda *_: hosts)
+    monkeypatch.setattr(cli.operations, "_role_hosts", lambda *_: hosts)
 
     def stream(self, selected):
         yield dict(name="fast", readings=[], error=None)
@@ -62,7 +64,7 @@ def test_monitor_csv_outputs_fast_node_before_slow_node_finishes(monkeypatch, ca
         assert len(first) == 2 and first[1][1] == "fast"
         yield dict(name="slow", readings=[], error=None)
 
-    monkeypatch.setattr(cli.Runner, "stream", stream)
+    monkeypatch.setattr(operations.Runner, "stream", stream)
     assert cli.main(["nodemon", "slow,fast"]) == 0
     rest = list(csv.reader(io.StringIO(capsys.readouterr().out)))
     assert len(rest) == 1 and rest[0][1] == "slow"
@@ -132,7 +134,7 @@ def test_wistron_csv_rounding_and_missing_sample(monkeypatch, capsys):
                 groups=["compute"])
     inventory = SimpleNamespace(default=lambda key, value: value, default_bool=lambda key, value: value)
     monkeypatch.setattr(cli.Inventory, "from_file", lambda _: inventory)
-    monkeypatch.setattr(cli, "_role_hosts", lambda *_: [host])
+    monkeypatch.setattr(cli.operations, "_role_hosts", lambda *_: [host])
 
     def stream(self, selected):
         yield dict(name="tray", readings=[
@@ -142,7 +144,7 @@ def test_wistron_csv_rounding_and_missing_sample(monkeypatch, capsys):
         yield dict(name="tray", readings=[], error="NodetoolsError: incomplete monitor data: unavailable readings=X")
         yield dict(name="tray", readings=[], error="AuthError: denied")
 
-    monkeypatch.setattr(cli.Runner, "stream", stream)
+    monkeypatch.setattr(operations.Runner, "stream", stream)
     assert cli.main(["nodemon", "tray"]) == 1
     captured = capsys.readouterr()
     rows = list(csv.DictReader(io.StringIO(captured.out)))

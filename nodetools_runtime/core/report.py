@@ -16,7 +16,7 @@ import re
 import sys
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP, localcontext
 
-from .errors import is_timeout
+from nodetools_runtime.errors import is_timeout
 
 
 def emit_timeout(name, error):
@@ -269,7 +269,7 @@ class TrayCSV:
     """Use one header for the entire batch, including failed or mixed nodes."""
 
     def __init__(self, stream, psu_mode=False):
-        from .caps.tray_monitor import FIELDS
+        from nodetools_runtime.caps.tray_monitor import FIELDS
 
         self.stream = stream
         self.writer = csv.writer(stream, lineterminator="\n")

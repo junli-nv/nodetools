@@ -3,10 +3,12 @@ import json
 import os
 from types import SimpleNamespace
 
+from nodetools_runtime.commands import context
 import pytest
 
-from nodetools_runtime import batch_audit, read_audit, runtime
-from nodetools_runtime.inventory import Host, Inventory
+from nodetools_runtime.audit import batch_audit, read_audit
+from nodetools_runtime.core import runtime
+from nodetools_runtime.core.inventory import Host, Inventory
 from nodetools_runtime.transport import ssh
 
 
@@ -151,7 +153,7 @@ def test_read_audit_redfish_debug_is_on_stderr(monkeypatch, capsys, debug):
 
 def test_batch_nvos_debug_preserves_transport_metrics_and_hides_os_password(monkeypatch, capsys):
     from nodetools_runtime import cli
-    from nodetools_runtime.arguments import parse_args
+    from nodetools_runtime.commands.arguments import parse_args
     host = Host("nvlsw-01", "192.0.2.1", dict(
         platform="nvl", oem="nvidia", generation="gb300", psu_backend="nvos",
         nvswitch_os_user="os-admin", nvswitch_os_password="os-private"), ["nvswitch"])
@@ -160,8 +162,8 @@ def test_batch_nvos_debug_preserves_transport_metrics_and_hides_os_password(monk
         return SimpleNamespace(returncode=0, stdout="50000 3000 150000000 0 0 0 0 0 0 0", stderr="")
     monkeypatch.setattr(ssh.subprocess, "run", fake_run)
     args = parse_args(["nvswpsu", host.name, "-x"])
-    opts = cli.Options(args)
-    cli._apply_defaults(opts, Inventory(), args)
+    opts = context.Options(args)
+    context._apply_defaults(opts, Inventory(), args)
     results = []
     summary = batch_audit.run([host], "psu", opts, 1, results.append)
     assert summary["outcomes"] == {"passed": 1} and summary["requests"] == 1

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-from nodetools_runtime.os_cli import main
+from nodetools_runtime.commands.os_cli import main
 
 if __name__ == "__main__":
     raise SystemExit(main())

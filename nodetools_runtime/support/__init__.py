@@ -3,8 +3,9 @@
 import json
 from pathlib import Path
 
-from . import model, oem
-from .oem.catalog import ROLE_NAMES
+from nodetools_runtime.core import model
+from nodetools_runtime import oem
+from nodetools_runtime.oem.catalog import ROLE_NAMES
 
 
 def records():
@@ -52,8 +53,8 @@ def show(args):
     if args.json:
         print(json.dumps(rows, indent=2))
     elif args.examples:
-        from .inventory import CREDENTIALS
-        from .oem.catalog import COMPONENT_SUPPLIERS
+        from nodetools_runtime.core.inventory import CREDENTIALS
+        from nodetools_runtime.oem.catalog import COMPONENT_SUPPLIERS
         print("[all:vars]")
         for field in CREDENTIALS:
             print(field + "=CHANGE_ME")

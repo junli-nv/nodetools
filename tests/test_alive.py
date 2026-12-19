@@ -1,7 +1,7 @@
 from inventory_fixtures import DEFAULTS
 import json
 
-from nodetools_runtime import alive
+from nodetools_runtime.commands import alive
 from nodetools_runtime.cli import main
 
 
@@ -23,7 +23,7 @@ def test_nodealive_cli_keeps_independent_checks(monkeypatch, tmp_path, capsys):
 
 
 def test_sensor_json_separates_no_readings_and_bmc_timeout(monkeypatch, tmp_path, capsys):
-    from nodetools_runtime.runtime import Runner
+    from nodetools_runtime.core.runtime import Runner
 
     inventory = tmp_path / "inventory.ini"
     inventory.write_text(DEFAULTS + "[compute]\nHGX390 host=192.0.2.10\nHGX391 host=192.0.2.11\n")

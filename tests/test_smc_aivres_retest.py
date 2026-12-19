@@ -2,9 +2,12 @@
 import json
 from pathlib import Path
 import pytest
-from nodetools_runtime import cli, oem, redfish_snapshot, runtime
-from nodetools_runtime.arguments import parse_args
-from nodetools_runtime.inventory import Host
+from nodetools_runtime.commands import context
+from nodetools_runtime import cli, oem
+from nodetools_runtime.audit import redfish_snapshot
+from nodetools_runtime.core import runtime
+from nodetools_runtime.commands.arguments import parse_args
+from nodetools_runtime.core.inventory import Host
 
 ROOT = Path(__file__).resolve().parents[1] / "docs/hardware"
 
@@ -30,7 +33,7 @@ def test_archived_bios_opt_preview(path, expected, monkeypatch):
     data = redfish_snapshot.load(path)
     transport = redfish_snapshot.Replay(data)
     host = Host("snapshot", "snapshot", data["device"], ["compute"])
-    options = cli.Options(parse_args(["nodebios", "snapshot", "opt", "--dry-run"]))
+    options = context.Options(parse_args(["nodebios", "snapshot", "opt", "--dry-run"]))
     device = runtime.build_device(host, options, apply_deadline=False, load_profile=False,
                                   redfish_factory=lambda *a, **kw: transport,
                                   ipmi_factory=lambda *a, **kw: None)

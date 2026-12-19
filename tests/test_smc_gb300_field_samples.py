@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from nodetools_runtime.oem.vendors.nvidia.nvl import nvos
-from nodetools_runtime.redfish_snapshot import Replay
+from nodetools_runtime.audit.redfish_snapshot import Replay
 
 ROOT = Path(__file__).parent / "fixtures" / "smc_gb300_20261216"
 

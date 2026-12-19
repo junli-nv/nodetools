@@ -1,8 +1,9 @@
 from inventory_fixtures import DEFAULTS
 import pytest
 
-from nodetools_runtime import model, oem
-from nodetools_runtime.inventory import Host
+from nodetools_runtime.core import model
+from nodetools_runtime import oem
+from nodetools_runtime.core.inventory import Host
 from nodetools_runtime.subjects import (
     bios,
     boot,
@@ -1192,7 +1193,8 @@ def test_generic_nvl_reads_boot_bios_and_macs():
 
 
 def test_inventory_views_from_cli(monkeypatch, tmp_path, capsys):
-    from nodetools_runtime import cli, runtime
+    from nodetools_runtime import cli
+    from nodetools_runtime.core import runtime
 
     path = tmp_path / "inventory.ini"
     path.write_text(DEFAULTS + "[compute]\ncp-01 host=192.0.2.1 system_id=Tray\n")

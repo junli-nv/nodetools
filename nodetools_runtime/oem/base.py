@@ -3,7 +3,7 @@
 import json
 import re
 
-from .. import fan_profiles
+from nodetools_runtime.core import fan_profiles
 from ..errors import CapUnsupported, NodetoolsError, TransportError
 from ..subjects import boot, common, firmware, inventory, power
 

@@ -1,4 +1,4 @@
-from nodetools_runtime.inventory_import import plan_import
+from nodetools_runtime.core.inventory_import import plan_import
 import os
 from pathlib import Path
 import subprocess
@@ -6,7 +6,7 @@ import sys
 
 import pytest
 
-from nodetools_runtime.inventory import Inventory, CREDENTIALS
+from nodetools_runtime.core.inventory import Inventory, CREDENTIALS
 
 SCRIPT = Path(__file__).resolve().parents[1] / "gen_hosts.sh"
 

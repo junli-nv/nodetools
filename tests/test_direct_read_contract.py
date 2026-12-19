@@ -5,10 +5,12 @@ from pathlib import Path
 
 import pytest
 
-from nodetools_runtime import cli, model, oem, runtime
-from nodetools_runtime.arguments import parse_args
+from nodetools_runtime.commands import context
+from nodetools_runtime import cli, oem
+from nodetools_runtime.core import model, runtime
+from nodetools_runtime.commands.arguments import parse_args
 from nodetools_runtime.caps import common, psu
-from nodetools_runtime.inventory import Host
+from nodetools_runtime.core.inventory import Host
 
 ROOT = Path(__file__).resolve().parents[1]
 # Standalone management CLIs have their own production-entrypoint contracts.
@@ -120,7 +122,7 @@ def prepare(record, monkeypatch):
     host = Host("fixture-01", "192.0.2.1", dict(record["configuration"]),
                 [record["configuration"]["role"]])
     args = parse_args([record["command"], host.name, *record.get("options", [])])
-    options = cli.Options(args)
+    options = context.Options(args)
     options.timeout = 3
     options.timeout_explicit = True
     options.node_timeout = 10
@@ -191,7 +193,7 @@ def test_certified_read_uses_exact_runtime_request_contract(record, monkeypatch)
         key = record["fixture"] if record["id"].startswith("liteon_pf1333_7rb_") else record["id"]
         assert units == expected[key]
         if key == "smc_gb300_fan":
-            from nodetools_runtime.report import render
+            from nodetools_runtime.core.report import render
             speeds = render([result], fan_speeds=True)[0].split(": ", 1)[1].split(",")
             assert len(speeds) == 16
             rpm = [r["value"] for r in rows if r["unit"] == "RPM"]
@@ -367,7 +369,7 @@ def test_kaytus_empty_pending_bios_is_successful(monkeypatch):
     _, host, transport = prepare(record, monkeypatch)
     path = "/redfish/v1/Systems/1/Bios/Settings"
     transport.data[path] = {"Attributes": {}}
-    options = cli.Options(parse_args(["nodebios", host.name, "pending"]))
+    options = context.Options(parse_args(["nodebios", host.name, "pending"]))
     options.timeout, options.node_timeout, options.action = 3, 10, "pending"
     result = runtime.InfoRunner("bios", options)._one(host)
     assert result["error"] is None
@@ -479,13 +481,13 @@ def test_fixed_event_log_reads_next_page_and_resolves_members():
 
 
 def test_mixed_nvl_shelf_inventory_selects_direct_reads():
-    from nodetools_runtime.inventory import Inventory
+    from nodetools_runtime.core.inventory import Inventory
     inv = Inventory.from_file(str(ROOT / "tests/fixtures/mixed_powershelves.ini"))
     hosts = [host for host in inv.hosts.values() if host.role == "powershelf"]
     assert {h.get("oem") for h in hosts} == {"wistron", "smc", "lenovo"}
     for host in hosts:
         for command, cap in (("psfan", "fan"), ("pspsu", "psu")):
-            options = cli.Options(parse_args([command, host.name]))
+            options = context.Options(parse_args([command, host.name]))
             assert runtime.Runner(cap, options)._needs_profile(host) == (host.get("oem") != "wistron")
 
 
@@ -494,7 +496,7 @@ def test_liteon_component_direct_reads():
         host = Host(name, "192.0.2.54", dict(platform="nvl", generation="gb300",
                     oem="liteon", role="powershelf", manager_id="bmc", chassis_id="powershelf"))
         for command, cap in (("psfan", "fan"), ("pspsu", "psu")):
-            options = cli.Options(parse_args([command, host.name]))
+            options = context.Options(parse_args([command, host.name]))
             assert not runtime.Runner(cap, options)._needs_profile(host)
 
 
@@ -504,7 +506,7 @@ def test_liteon_component_direct_reads():
 def test_hgx_profile_selection(vendor, selected, expected):
     host = Host("test", "192.0.2.1", dict(platform="hgx", generation="b300",
                 oem=vendor, role="compute", system_id=selected), ["compute"])
-    opts = cli.Options(parse_args(["nodebios", "test"]))
+    opts = context.Options(parse_args(["nodebios", "test"]))
     opts.action = None
     assert runtime.InfoRunner("bios", opts)._needs_profile(host) is expected
 

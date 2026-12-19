@@ -29,10 +29,10 @@ import time
 import tty
 from datetime import datetime
 
-from .diagnostics import debug
-from .errors import NodetoolsError
-from .runtime import build_device
-from .transport.ipmi import debug_ipmi_command
+from nodetools_runtime.core.diagnostics import debug
+from nodetools_runtime.errors import NodetoolsError
+from nodetools_runtime.core.runtime import build_device
+from nodetools_runtime.transport.ipmi import debug_ipmi_command
 
 DEFAULT_CIPHER = 17
 # Legacy ``open``: ``-N 5 -R 5`` on activate, plain defaults on deactivate.
@@ -267,7 +267,7 @@ def _ssh_session(host, options, *, interactive=False):
     command = host.vars.get("sol_ssh_command")
     password = None
     if interactive and not command and host.vars.get("sol_ssh_profile"):
-        from . import oem
+        from nodetools_runtime import oem
         command, password = oem.ssh_console(host, user, port, address) or (None, None)
     if password:
         if not shutil.which("sshpass"):

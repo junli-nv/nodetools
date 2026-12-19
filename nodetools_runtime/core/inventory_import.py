@@ -9,9 +9,9 @@ import shlex
 import stat
 import tempfile
 
-from . import hostlist
-from .errors import InventoryError
-from .inventory import CREDENTIALS, Inventory, _strip_comment, validate_target
+from nodetools_runtime.core import hostlist
+from nodetools_runtime.errors import InventoryError
+from nodetools_runtime.core.inventory import CREDENTIALS, Inventory, _strip_comment, validate_target
 
 _NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*")
 _ADDRESS = re.compile(r"[A-Za-z0-9_.:%\[\]-]+")

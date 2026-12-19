@@ -2,7 +2,7 @@
 
 import re
 
-from nodetools_runtime import model
+from nodetools_runtime.core import model
 from nodetools_runtime.subjects import common
 from nodetools_runtime.oem.redfish import ReadOnlyCompute
 

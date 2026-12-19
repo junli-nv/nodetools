@@ -16,7 +16,7 @@ behaviour of the legacy python3-hostlist helper for the patterns used here.
 import itertools
 import re
 
-from .errors import HostlistError
+from nodetools_runtime.errors import HostlistError
 
 _BRACKET = re.compile(r"[\[\{]")
 _FIELD = re.compile(r"^(.*?)([0-9]+)?([^0-9]*)$")

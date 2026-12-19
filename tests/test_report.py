@@ -1,5 +1,6 @@
 from inventory_fixtures import DEFAULTS
-from nodetools_runtime.report import format_inlet_temperature, render
+from nodetools_runtime.commands import operations
+from nodetools_runtime.core.report import format_inlet_temperature, render
 
 
 def _result(readings, error=None):
@@ -101,7 +102,7 @@ def test_nodefan_never_substitutes_pwm_for_missing_rpm(monkeypatch, tmp_path, ca
     inventory = tmp_path / "inventory.ini"
     inventory.write_text(DEFAULTS + "[compute]\ncp-01 host=192.0.2.1\n")
     rows = [{"id": "PWM", "name": "Fan PWM", "unit": "%", "value": 42, "health": "OK"}]
-    monkeypatch.setattr(cli.Runner, "stream", lambda self, hosts: iter([_result(rows)]))
+    monkeypatch.setattr(operations.Runner, "stream", lambda self, hosts: iter([_result(rows)]))
     argv = ["nodefan", "cp-01", "-i", str(inventory)]
     assert cli.main(argv) == 1
     output = capsys.readouterr()
@@ -122,21 +123,21 @@ def test_power_precision_and_unmodified_json():
                input_watts=3386.288343, unit="W")
     result = dict(_result([row]), cap="psu")
     assert render([result]) == ["cp-01: PDB_0_HSC_0_Pwr_0,OK,in=3386W"]
-    assert cli._json_readings(result)[0]["input_watts"] == 3386.288343
+    assert operations._json_readings(result)[0]["input_watts"] == 3386.288343
     assert row["value"] == "in=3386.288343W"
     row.update(id="HSC-DC-IN", value=634.5, input_watts=634.5,
                input_volts=50.25, input_amps=12.64)
     result["role"] = "nvswitch"
     assert render([result], details=True) == ["cp-01: HSC-DC-IN,50.3,12.6,635"]
     assert render([result]) == ["cp-01: HSC-DC-IN,OK,635"]
-    assert cli._json_readings(result)[0]["input_volts"] == 50.25
+    assert operations._json_readings(result)[0]["input_volts"] == 50.25
     row.update(id="5", value="in=0A/out=0.05A", health="Critical")
     result["role"] = "powershelf"
     assert render([result], errors_only=True) == ["cp-01: 5,Critical,in=0.0A/out=0.1A"]
 
 
 def test_sensor_display_boundaries():
-    from nodetools_runtime.report import sensor_text
+    from nodetools_runtime.core.report import sensor_text
 
     assert [sensor_text(v, "V") for v in (220.75, 0, None)] == ["220.8", "0.0", "NA"]
     assert [sensor_text(v, "A") for v in (0.049, -0.01, 1.05)] == ["0.0", "0.0", "1.1"]

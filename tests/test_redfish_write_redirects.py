@@ -6,7 +6,8 @@ from requests import Response
 from requests.adapters import HTTPAdapter
 
 from inventory_fixtures import DEFAULTS
-from nodetools_runtime import cli, runtime, scan
+from nodetools_runtime import cli
+from nodetools_runtime.core import runtime, scan
 from nodetools_runtime.errors import WriteRedirect
 from nodetools_runtime.transport.redfish import Redfish
 

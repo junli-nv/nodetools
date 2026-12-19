@@ -110,7 +110,8 @@ def ipmi_lan(device, value):
 def bmc(device, action, value=None, reset_type=None):
     if action == "ipmi":
         return ipmi_lan(device, value)
-    from .. import model, oem
+    from nodetools_runtime.core import model
+    from nodetools_runtime import oem
     selected = getattr(device, "vars", {}).get("manager_id")
     if not selected and action in ("info", "time") and value is None:
         adapter = getattr(device, "odm", None) or (oem.for_device(device, configured_read=True)

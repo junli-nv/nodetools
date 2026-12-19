@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from nodetools_runtime import firmware_cli
+from nodetools_runtime.commands import firmware_cli
 from nodetools_runtime.errors import CapUnsupported, NodetoolsError
 import nodetools_runtime.oem.vendors.smc.hgx.firmware as smc
 from nodetools_runtime.subjects import firmware

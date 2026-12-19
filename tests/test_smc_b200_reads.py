@@ -3,9 +3,12 @@ import copy
 import json
 from pathlib import Path
 import pytest
-from nodetools_runtime import cli, redfish_snapshot, runtime
-from nodetools_runtime.arguments import parse_args
-from nodetools_runtime.inventory import Host
+from nodetools_runtime.commands import context
+from nodetools_runtime import cli
+from nodetools_runtime.audit import redfish_snapshot
+from nodetools_runtime.core import runtime
+from nodetools_runtime.commands.arguments import parse_args
+from nodetools_runtime.core.inventory import Host
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCHIVES = ROOT / "docs/hardware/smc/hgx/sys-822gs-nbrt/redfish-archives"
@@ -21,9 +24,9 @@ def setup(monkeypatch, command, *flags, data=None, **variables):
     monkeypatch.setattr(runtime.scan, "load", lambda *a, **k: pytest.fail("Unexpected startup discovery"))
     host = Host("sample", "192.0.2.1", dict(snap["device"], **variables), ["compute"])
     args = parse_args([command, host.name, *flags])
-    options = cli.Options(args)
+    options = context.Options(args)
     action = getattr(args, "action", None) or getattr(args, "action_opt", None)
-    options.action = None if action in cli._READ_WORDS else action
+    options.action = None if action in context._READ_WORDS else action
     return host, options, transport
 
 @pytest.mark.parametrize("record", RECORDS, ids=lambda r: r["id"])
@@ -100,7 +103,7 @@ def test_missing_fixed_temperature_is_not_silent_success(monkeypatch):
     assert transport.missing
 
 def test_firmware_show_uses_recorded_fixed_pages(monkeypatch):
-    from nodetools_runtime import read_audit
+    from nodetools_runtime.audit import read_audit
     host, options, transport = setup(monkeypatch, "nodeinventory")
     original = runtime.build_device
     def build(h, o, *a, **kw):

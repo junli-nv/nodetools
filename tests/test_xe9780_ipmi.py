@@ -6,9 +6,10 @@ from unittest.mock import Mock
 
 import pytest
 
-from nodetools_runtime import model, management_cli
+from nodetools_runtime.core import model
+from nodetools_runtime.commands import management_cli
 from nodetools_runtime.errors import CapUnsupported, TransportError
-from nodetools_runtime.inventory import Inventory
+from nodetools_runtime.core.inventory import Inventory
 from nodetools_runtime.subjects import management, power
 from nodetools_runtime.transport.ipmi import Ipmi
 

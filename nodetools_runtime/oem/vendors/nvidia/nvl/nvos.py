@@ -32,7 +32,8 @@ def _ssh(host, options, command, deadline):
 
 
 def collect(host, capability, options):
-    from nodetools_runtime import model, oem
+    from nodetools_runtime.core import model
+    from nodetools_runtime import oem
     command, field, unit = _FIELDS[capability]
     deadline = time.monotonic() + (options.node_timeout or options.timeout)
     adapter = oem.for_device(model.Device(host))

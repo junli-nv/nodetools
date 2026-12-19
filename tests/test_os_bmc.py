@@ -2,7 +2,8 @@ from inventory_fixtures import DEFAULTS
 import json
 from types import SimpleNamespace as NS
 import pytest
-from nodetools_runtime import bmc_user_cli as tool, cli, os_cli
+from nodetools_runtime.commands import bmc_user_cli as tool, os_cli
+from nodetools_runtime import cli
 from nodetools_runtime.subjects import bmc_user_agent as agent
 
 

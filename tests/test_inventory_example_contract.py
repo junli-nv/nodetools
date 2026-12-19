@@ -1,8 +1,9 @@
 """The single example remains useful, role-safe and vendor-complete without hardware."""
 from pathlib import Path
 import ipaddress
-from nodetools_runtime import model,oem
-from nodetools_runtime.inventory import Inventory
+from nodetools_runtime.core import model
+from nodetools_runtime import oem
+from nodetools_runtime.core.inventory import Inventory
 ROOT=Path(__file__).resolve().parents[1]
 
 def test_one_example_parses_every_vendor_and_retains_nvl_roles():
@@ -64,7 +65,7 @@ def test_gpu_does_not_select_architecture():
 
 
 def test_dell_b300_direct_policy():
-    from nodetools_runtime import runtime
+    from nodetools_runtime.core import runtime
     from types import SimpleNamespace
     host = Inventory.from_file(ROOT / "inventory.example.ini").get("dell-gpu01")
     assert host.get("gpu") == "b300" and not host.get("system_model")

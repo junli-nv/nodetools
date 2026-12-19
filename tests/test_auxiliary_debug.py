@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from nodetools_runtime import switch_health
+from nodetools_runtime.commands import switch_health
 
 ROOT = Path(__file__).resolve().parents[1]
 

@@ -1,14 +1,14 @@
 """ODM module registry."""
 
 from functools import partial
-from .. import model
+from nodetools_runtime.core import model
 from ..errors import CapUnsupported
 from .vendors.kaytus.hgx import monitor as kaytus_monitor
 from .vendors.smc import monitor as smc_monitor
 from .vendors.smc.hgx import firmware as smc_firmware
 from nodetools_runtime.oem.vendors.hpe.generic.models import HpeDl325, HpeGeneric
 from nodetools_runtime.oem.vendors.hpe.generic.models import HpeDl380Gen11
-from ..inventory import RESOURCE_ID_KEYS
+from nodetools_runtime.core.inventory import RESOURCE_ID_KEYS
 from nodetools_runtime.oem.vendors.aivres.hgx.models import Aivres
 from nodetools_runtime.oem.vendors.ami.hgx import Ami
 from .base import Oem

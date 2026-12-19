@@ -7,10 +7,13 @@ from unittest.mock import Mock
 
 import pytest
 
-from nodetools_runtime import cli, runtime, redfish_snapshot, scan
-from nodetools_runtime.arguments import parse_args
+from nodetools_runtime.commands import context
+from nodetools_runtime import cli
+from nodetools_runtime.core import runtime, scan
+from nodetools_runtime.audit import redfish_snapshot
+from nodetools_runtime.commands.arguments import parse_args
 from nodetools_runtime.errors import TransportError
-from nodetools_runtime.inventory import Host
+from nodetools_runtime.core.inventory import Host
 from nodetools_runtime.oem.vendors.dell.hgx.models import xe9780 as dell
 
 DOC = Path(__file__).resolve().parents[1] / "docs"
@@ -26,7 +29,7 @@ def replay(record, monkeypatch):
     monkeypatch.setattr(runtime, "Redfish", lambda *a, **k: transport)
     monkeypatch.setattr(runtime, "Ipmi", lambda *a, **k: None)
     monkeypatch.setattr(scan, "load", lambda *a: pytest.fail("unexpected discovery"))
-    opts = cli.Options(parse_args([record["command"], "snapshot"]))
+    opts = context.Options(parse_args([record["command"], "snapshot"]))
     opts.action = None
     runner = runtime.InfoRunner if record["capability"] in {"macs", "bios", "vm", "bootorder", "netboot"} else runtime.Runner
     return runner(record["capability"], opts), host, transport
@@ -409,7 +412,7 @@ def test_discovery_member_scope(vendor, expected):
 
 
 def test_firmware_discovery_preserves_device(monkeypatch):
-    from nodetools_runtime import model
+    from nodetools_runtime.core import model
     from nodetools_runtime.subjects import firmware
     d = model.Device(Host("test", "192.0.2.1", {}, ["compute"]))
     d.redfish = Mock()
@@ -655,8 +658,9 @@ def test_bios_registry_fallback_and_selection(policy_device, monkeypatch):
 @pytest.mark.parametrize("record", [r for r in CASES if "replay_without_model" in r],
                          ids=lambda r: r["id"])
 def test_dell_hgx_basic_inventory(record, size, monkeypatch):
-    from nodetools_runtime import model, oem
-    from nodetools_runtime.inventory import Inventory
+    from nodetools_runtime.core import model
+    from nodetools_runtime import oem
+    from nodetools_runtime.core.inventory import Inventory
 
     runner, _, _ = replay(record, monkeypatch)
     hosts = list(Inventory.from_text(DEFAULTS + "[rack]\n" + "".join(

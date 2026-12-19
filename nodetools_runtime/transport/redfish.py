@@ -11,7 +11,7 @@ from urllib.parse import unquote, urlsplit
 import urllib3
 
 from ..config import DEFAULT_REDFISH_CONNECT_TIMEOUT, DEFAULT_REDFISH_TIMEOUT
-from ..diagnostics import debug
+from nodetools_runtime.core.diagnostics import debug
 from ..errors import AuthError, TransportError, WriteRedirect
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)

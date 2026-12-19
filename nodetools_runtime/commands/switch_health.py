@@ -13,13 +13,13 @@ import subprocess
 import sys
 import time
 
-from .help_language import LocalizedArgumentParser
-from .config import DEFAULT_INVENTORY
-from .errors import NodetoolsError
-from .report import emit_timeout
-from .diagnostics import debug
-from .hostlist import expand
-from .inventory import Inventory
+from nodetools_runtime.commands.help_language import LocalizedArgumentParser
+from nodetools_runtime.config import DEFAULT_INVENTORY
+from nodetools_runtime.errors import NodetoolsError
+from nodetools_runtime.core.report import emit_timeout
+from nodetools_runtime.core.diagnostics import debug
+from nodetools_runtime.core.hostlist import expand
+from nodetools_runtime.core.inventory import Inventory
 
 
 def query(target, ssh, script, timeout):

@@ -6,9 +6,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from nodetools_runtime import cli, model, oem
+from nodetools_runtime import cli, oem
+from nodetools_runtime.core import model
 from nodetools_runtime.errors import CapUnsupported, TransportError
-from nodetools_runtime.inventory import Host
+from nodetools_runtime.core.inventory import Host
 from nodetools_runtime.oem.vendors.aivres.hgx.bios import leaves
 from nodetools_runtime.subjects import bios
 
@@ -163,7 +164,7 @@ def test_wrong_scope_and_missing_metadata_never_write(failure):
 
 
 def test_real_kaytus_archive_previews_supported_settings_without_fabricating_metadata():
-    from nodetools_runtime import redfish_snapshot
+    from nodetools_runtime.audit import redfish_snapshot
     root = Path(__file__).resolve().parents[1]
     archive = next((root / "docs/hardware/aivres/hgx/kr9288-x3/redfish-archives").glob("aivres*.gz"))
     snapshot = redfish_snapshot.load(archive)
@@ -210,7 +211,7 @@ def test_selected_system_paths_and_manual_set(cpu):
 
 @pytest.mark.parametrize("dry_run", [True, False])
 def test_actual_cli_mixed_profile_batch(tmp_path, monkeypatch, capsys, dry_run):
-    from nodetools_runtime import runtime
+    from nodetools_runtime.core import runtime
     inv = tmp_path / "inventory.ini"
     inv.write_text(DEFAULTS + "[compute]\nHGX390 host=192.0.2.1\nHGX391 host=192.0.2.2\nHGX392 host=192.0.2.3\n[compute:vars]\n"
                    "platform=hgx\noem=aivres\n")
@@ -305,7 +306,7 @@ def test_exposed_numa_is_enabled_instead_of_interleaving_sockets():
 
 
 def test_known_layout_staging_never_invents_epb_codes_or_changes_unrelated_settings():
-    from nodetools_runtime import redfish_snapshot
+    from nodetools_runtime.audit import redfish_snapshot
     root = Path(__file__).resolve().parents[1]
     archive = next((root / "docs/hardware/aivres/hgx/kr9288-x3/redfish-archives").glob("aivres*.gz"))
     snapshot = redfish_snapshot.load(archive)
@@ -326,7 +327,8 @@ def test_known_layout_staging_never_invents_epb_codes_or_changes_unrelated_setti
 
 
 def test_saved_kaytus_layout_through_full_cli_without_live_transport(tmp_path, monkeypatch, capsys):
-    from nodetools_runtime import redfish_snapshot, runtime
+    from nodetools_runtime.audit import redfish_snapshot
+    from nodetools_runtime.core import runtime
     root = Path(__file__).resolve().parents[1]
     archive = next((root / "docs/hardware/aivres/hgx/kr9288-x3/redfish-archives").glob("aivres*.gz"))
     replay = redfish_snapshot.Replay(redfish_snapshot.load(archive))

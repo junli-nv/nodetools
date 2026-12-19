@@ -1,5 +1,5 @@
-from nodetools_runtime.inventory import Inventory, CREDENTIALS
-from nodetools_runtime.inventory_import import plan_import
+from nodetools_runtime.core.inventory import Inventory, CREDENTIALS
+from nodetools_runtime.core.inventory_import import plan_import
 
 
 def test_dell_bom_and_role(tmp_path):

@@ -10,11 +10,12 @@ import resource
 import threading
 import time
 
-from . import cli, hostlist, runtime
-from .arguments import SENSOR_COMMANDS, add_examples, parse_args
-from .diagnostics import debug
-from .errors import NodetoolsError
-from .inventory import Inventory
+from nodetools_runtime.commands import context
+from nodetools_runtime.core import hostlist, runtime
+from nodetools_runtime.commands.arguments import SENSOR_COMMANDS, add_examples, parse_args
+from nodetools_runtime.core.diagnostics import debug
+from nodetools_runtime.errors import NodetoolsError
+from nodetools_runtime.core.inventory import Inventory
 
 
 def finite(value):
@@ -119,12 +120,12 @@ def run(hosts, capability, options, expected, emit):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="python3 -m nodetools_runtime.batch_audit", description=__doc__,
+    parser = argparse.ArgumentParser(prog="python3 -m nodetools_runtime.audit.batch_audit", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     add_examples(parser,
-        "python3 -m nodetools_runtime.batch_audit pspsu 'shelf[01-04]' --jobs 200 --expected-readings 6 --output /tmp/psu-audit.jsonl",
-        "python3 -m nodetools_runtime.batch_audit pspsu shelf01 -x --expected-readings 6 --output /tmp/psu-debug.jsonl",
-        'python3 -m nodetools_runtime.batch_audit nodefan --selector-file compute.selector --expected-readings 24 --output /tmp/fan-audit.jsonl',
+        "python3 -m nodetools_runtime.audit.batch_audit pspsu 'shelf[01-04]' --jobs 200 --expected-readings 6 --output /tmp/psu-audit.jsonl",
+        "python3 -m nodetools_runtime.audit.batch_audit pspsu shelf01 -x --expected-readings 6 --output /tmp/psu-debug.jsonl",
+        'python3 -m nodetools_runtime.audit.batch_audit nodefan --selector-file compute.selector --expected-readings 24 --output /tmp/fan-audit.jsonl',
     )
     parser.add_argument("command", choices=("nodefan", "nodepsu", "psfan", "pspsu", "nvswpsu"))
     parser.add_argument("selector", nargs="?")
@@ -160,9 +161,9 @@ def main(argv=None):
     core_args = parse_args([args.command, names[0]])
     for key in ("jobs", "timeout", "node_timeout", "debug"):
         setattr(core_args, key, getattr(args, key))
-    options = cli.Options(core_args)
+    options = context.Options(core_args)
     try:
-        cli._apply_defaults(options, inv, core_args)
+        context._apply_defaults(options, inv, core_args)
     except (NodetoolsError, ValueError) as exc:
         parser.error(str(exc))
     if options.jobs < 1:

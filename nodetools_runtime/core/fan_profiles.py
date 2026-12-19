@@ -5,8 +5,8 @@ from dataclasses import dataclass
 from pathlib import Path
 import re
 
-from . import model, scan
-from .errors import CapUnsupported, NodetoolsError, TransportError
+from nodetools_runtime.core import model, scan
+from nodetools_runtime.errors import CapUnsupported, NodetoolsError, TransportError
 
 ACTIONS = ("auto", "max", "low", "opt")
 MATCH = ("platform", "oem", "role", "model")

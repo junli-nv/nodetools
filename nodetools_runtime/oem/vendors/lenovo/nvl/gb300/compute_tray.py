@@ -3,7 +3,7 @@
 import time
 from functools import lru_cache
 
-from nodetools_runtime.fan_profiles import Profile
+from nodetools_runtime.core.fan_profiles import Profile
 from nodetools_runtime.errors import CapUnsupported
 from nodetools_runtime.errors import TransportError
 from nodetools_runtime.subjects import boot_nics

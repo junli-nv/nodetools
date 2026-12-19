@@ -1,8 +1,10 @@
 import pytest
-from nodetools_runtime import cli, runtime
-from nodetools_runtime.arguments import parse_args
+from nodetools_runtime.commands import context
+from nodetools_runtime import cli
+from nodetools_runtime.core import runtime
+from nodetools_runtime.commands.arguments import parse_args
 from nodetools_runtime.errors import AuthError
-from nodetools_runtime.inventory import Host, Inventory
+from nodetools_runtime.core.inventory import Host, Inventory
 
 
 @pytest.mark.parametrize("no_cache", [False, True])
@@ -22,8 +24,8 @@ def test_failed_identity_read_closes_transport_and_preserves_error(monkeypatch, 
     monkeypatch.setattr(runtime.scan, "load", fail)
     monkeypatch.setattr(runtime.scan, "read_identity", fail)
     args = parse_args(["pspsu", "unconfigured-shelf"])
-    options = cli.Options(args)
-    cli._apply_defaults(options, Inventory(), args)
+    options = context.Options(args)
+    context._apply_defaults(options, Inventory(), args)
     options.no_cache = no_cache
     host = Host("unconfigured-shelf", "192.0.2.1", groups=["powershelf"])
     with pytest.raises(type(error)) as raised:

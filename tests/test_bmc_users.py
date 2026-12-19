@@ -78,7 +78,8 @@ def test_invalid_never_executes(change):
 
 @pytest.mark.parametrize("apply", [False, True])
 def test_mixed_cli_uses_same_agent_and_compute_only_sol(tmp_path, monkeypatch, capsys, apply):
-    from nodetools_runtime import bmc_user_cli as tool, cli
+    from nodetools_runtime.commands import bmc_user_cli as tool
+    from nodetools_runtime import cli
     inventory = tmp_path / "inventory.ini"
     inventory.write_text(DEFAULTS + "[compute]\ncp host=192.0.2.1 system_id=System_0\n"
                          "[nvswitch:vars]\nplatform=nvl\ngpu=gb300\noem=smc\nrole=nvswitch\n[nvswitch]\nsw host=192.0.2.2 system_id=System_0\n")
@@ -110,7 +111,7 @@ def test_mixed_cli_uses_same_agent_and_compute_only_sol(tmp_path, monkeypatch, c
 
 
 def test_ssh_credentials_and_new_password_are_not_in_argv(monkeypatch):
-    from nodetools_runtime.inventory import Host
+    from nodetools_runtime.core.inventory import Host
     from nodetools_runtime.transport import ssh
     import os
     import time
@@ -133,7 +134,7 @@ def test_ssh_credentials_and_new_password_are_not_in_argv(monkeypatch):
     (403, {}), (200, {"Id": "wrong"}), (200, {"Id": "System_0", "error": {}}),
 ])
 def test_redfish_rejects_wrong_or_inaccessible_resources(monkeypatch, status, body):
-    from nodetools_runtime import bmc_user_cli as tool
+    from nodetools_runtime.commands import bmc_user_cli as tool
     closed = []
     class Redfish:
         read_error = None

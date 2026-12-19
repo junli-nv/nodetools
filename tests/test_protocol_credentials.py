@@ -2,9 +2,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from nodetools_runtime import cli, console, runtime
-from nodetools_runtime.arguments import parse_args
-from nodetools_runtime.inventory import Inventory
+from nodetools_runtime.commands import context
+from nodetools_runtime import cli
+from nodetools_runtime.commands import console
+from nodetools_runtime.core import runtime
+from nodetools_runtime.commands.arguments import parse_args
+from nodetools_runtime.core.inventory import Inventory
 from nodetools_runtime.transport.ipmi import Ipmi
 from nodetools_runtime.transport.redfish import Redfish
 
@@ -17,7 +20,7 @@ def inventory(extra):
 
 @pytest.mark.parametrize("extra", ["", "ipmi_bmc_username=u\n", "ipmi_bmc_password=p\n"])
 def test_partial_credentials_rejected(extra):
-    from nodetools_runtime.inventory import InventoryError
+    from nodetools_runtime.core.inventory import InventoryError
     with pytest.raises(InventoryError, match="missing"):
         inventory(extra)
 
@@ -32,8 +35,8 @@ def test_partial_credentials_rejected(extra):
 def test_build_device_routes_credentials_and_sol(overrides, rf, ipmi):
     inv = inventory("ipmi_bmc_username=ipmi-user\nipmi_bmc_password=ipmi-pass\n")
     args = parse_args(["nodepower", "HGX001", *overrides])
-    options = cli.Options(args)
-    cli._apply_defaults(options, inv, args)
+    options = context.Options(args)
+    context._apply_defaults(options, inv, args)
     seen = {}
     def redfish_factory(address, user, password, **kwargs):
         seen["redfish"] = (user, password)

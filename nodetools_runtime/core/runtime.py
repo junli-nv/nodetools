@@ -5,14 +5,15 @@ import math
 import time
 from functools import lru_cache
 
-from . import caps, fan_profiles, model, oem, scan, subjects
-from .oem import nvos
-from .config import DEFAULT_REDFISH_CONNECT_TIMEOUT
-from .diagnostics import debug
-from .subjects import netboot, vm
-from .errors import CapUnsupported, NodetoolsError
-from .transport.ipmi import Ipmi
-from .transport.redfish import Redfish
+from nodetools_runtime import caps, oem, subjects
+from nodetools_runtime.core import fan_profiles, model, scan
+from nodetools_runtime.oem import nvos
+from nodetools_runtime.config import DEFAULT_REDFISH_CONNECT_TIMEOUT
+from nodetools_runtime.core.diagnostics import debug
+from nodetools_runtime.subjects import netboot, vm
+from nodetools_runtime.errors import CapUnsupported, NodetoolsError
+from nodetools_runtime.transport.ipmi import Ipmi
+from nodetools_runtime.transport.redfish import Redfish
 
 # Capabilities whose fast path never consults the cached scan template. The
 # inlet check reads one chassis directly, so skipping the template skips the
@@ -233,7 +234,7 @@ class Runner(_BatchRunner):
                     raise CapUnsupported("monitor diagnostics unavailable for this model")
                 return dict(self._result(host, device=device), diagnostics=read(device, self.options.diagnostic))
             if self.capability == "monitor" and not self.options.action:
-                from .caps import tray_monitor
+                from nodetools_runtime.caps import tray_monitor
                 plan = tray_monitor.layout(host.vars)
                 if plan:
                     device = (self.device_factory(host) if self.device_factory else
@@ -276,7 +277,7 @@ class Runner(_BatchRunner):
                     ],
                 )
             if self.capability == "monitor":
-                from .caps import tray_monitor
+                from nodetools_runtime.caps import tray_monitor
                 variables = dict(device.vars)
                 variables.update(
                     system_model=model.hardware_identity(device).get("model") or variables.get("system_model"),
@@ -326,7 +327,7 @@ class Runner(_BatchRunner):
                 timeout = getattr(device.redfish, "last_read_timeout", None)
                 if timeout:
                     return self._result(host, error=timeout, device=device)
-            from .caps.fixed import completeness_error
+            from nodetools_runtime.caps.fixed import completeness_error
             incomplete = completeness_error(device, self.capability, readings)
             if incomplete:
                 result = self._result(host, readings=readings, error=incomplete, device=device)

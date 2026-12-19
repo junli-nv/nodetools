@@ -102,8 +102,8 @@ def test_registered_device_implementations_live_under_vendor_tree():
 @pytest.mark.parametrize("role",["nvswitch","powershelf"])
 @pytest.mark.parametrize("scoped",[False,True])
 def test_legacy_role_routes_keep_explicit_resource_and_product_alias_semantics(vendor,generation,role,scoped):
-    from nodetools_runtime import model
-    from nodetools_runtime.inventory import Host
+    from nodetools_runtime.core import model
+    from nodetools_runtime.core.inventory import Host
     config={"platform":"nvl","oem":vendor,"generation":generation}
     if scoped:
         config["manager_id"]="selected"
@@ -123,8 +123,8 @@ def test_legacy_role_routes_keep_explicit_resource_and_product_alias_semantics(v
     "gigabyte", "lenovo", "netweb", "smc",
 ])
 def test_hgx_vendor_default_and_unlisted_model(vendor):
-    from nodetools_runtime import model
-    from nodetools_runtime.inventory import Host
+    from nodetools_runtime.core import model
+    from nodetools_runtime.core.inventory import Host
 
     host = Host("unit", variables=dict(platform="hgx", oem=vendor, role="compute"))
     adapter = oem.for_device(model.Device(host))
@@ -140,8 +140,8 @@ def test_hgx_vendor_default_and_unlisted_model(vendor):
     ("hpe", "generic", "ProLiant DL325 Gen10 Plus"), ("hpe", "generic", "ProLiant DL380 Gen11"),
 ])
 def test_model_override_scoped_to_vendor_and_platform(vendor, platform, product):
-    from nodetools_runtime import model
-    from nodetools_runtime.inventory import Host
+    from nodetools_runtime.core import model
+    from nodetools_runtime.core.inventory import Host
 
     def select(owner, family, name):
         host = Host("unit", variables=dict(oem=owner, platform=family, system_model=name, role="compute"))
@@ -159,8 +159,9 @@ def test_dell_nvl_is_independent_of_racadm():
 
     subprocess.run([sys.executable, "-c", """
 import sys
-from nodetools_runtime import model, oem
-from nodetools_runtime.inventory import Host
+from nodetools_runtime.core import model
+from nodetools_runtime import oem
+from nodetools_runtime.core.inventory import Host
 for platform in ("gb200", "gb300"):
     for role in ("compute", "nvswitch", "powershelf"):
         host = Host("unit", variables=dict(platform=platform, role=role, oem="dell"))

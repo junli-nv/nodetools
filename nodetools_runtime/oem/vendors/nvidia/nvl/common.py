@@ -3,7 +3,7 @@
 import json
 import time
 
-from nodetools_runtime.fan_profiles import Profile
+from nodetools_runtime.core.fan_profiles import Profile
 from nodetools_runtime.errors import CapUnsupported
 from nodetools_runtime.oem.base import _body_lines
 from nodetools_runtime.subjects import common

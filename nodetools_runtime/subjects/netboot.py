@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 import re
 import time
 
-from .. import model
+from nodetools_runtime.core import model
 from ..errors import CapUnsupported, NodetoolsError, TransportError
 from . import boot_nics as nics, common
 

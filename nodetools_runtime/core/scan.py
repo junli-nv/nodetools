@@ -20,11 +20,11 @@ import os
 import re
 import time
 
-from .errors import TransportTimeout
-from . import model
-from .inventory import RESOURCE_ID_KEYS
-from .caps import common
-from .config import SCAN_CACHE_DIR, SCAN_CACHE_VERSION
+from nodetools_runtime.errors import TransportTimeout
+from nodetools_runtime.core import model
+from nodetools_runtime.core.inventory import RESOURCE_ID_KEYS
+from nodetools_runtime.caps import common
+from nodetools_runtime.config import SCAN_CACHE_DIR, SCAN_CACHE_VERSION
 
 # Member counts recorded per chassis (0 when the collection is absent/empty).
 # Counts come from the collection endpoints directly rather than from what the
@@ -99,7 +99,7 @@ def read_identity(redfish, selectors=None):
         "bios": None,
         "bmc_fw": None,
     }
-    from .oem import direct_identity, identity_member
+    from nodetools_runtime.oem import direct_identity, identity_member
     selectors = selectors or {}
     root = redfish.get("/redfish/v1")
     if isinstance(root, dict):

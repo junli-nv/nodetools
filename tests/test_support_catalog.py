@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 
 from nodetools_runtime import cli, support
-from nodetools_runtime.inventory import Inventory
+from nodetools_runtime.core.inventory import Inventory
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -32,7 +32,7 @@ def test_packaged_validation_catalog_matches_certificates():
     fields = ("configuration","model","bmc_firmware","capability")
     source = json.loads((ROOT/"docs/certified-reads.json").read_text())["records"]
     expected = [{k:r[k] for k in fields} for r in source if r["status"] == "verified"]
-    assert json.loads((ROOT/"nodetools_runtime/support-evidence.json").read_text()) == expected
+    assert json.loads((ROOT/"nodetools_runtime/support/support-evidence.json").read_text()) == expected
     assert {r["platform"] for r in support.records()} == {"generic","hgx","nvl"}
 
 
@@ -47,7 +47,8 @@ def test_published_table_tracks_runtime_catalog():
 
 
 def test_nvl_examples_use_system_owners(capsys):
-    from nodetools_runtime import model, oem
+    from nodetools_runtime.core import model
+    from nodetools_runtime import oem
     from nodetools_runtime.oem.catalog import COMPONENT_SUPPLIERS
 
     assert cli.main(["inventory", "platforms", "--platform", "nvl", "--examples"]) == 0

@@ -2,11 +2,14 @@
 from inventory_fixtures import DEFAULTS
 from types import SimpleNamespace
 
+from nodetools_runtime.commands import context
 import pytest
 
-from nodetools_runtime import model, oem, redfish_snapshot
+from nodetools_runtime.core import model
+from nodetools_runtime import oem
+from nodetools_runtime.audit import redfish_snapshot
 from nodetools_runtime.errors import AuthError, CapUnsupported, TransportError, TransportTimeout
-from nodetools_runtime.inventory import Host
+from nodetools_runtime.core.inventory import Host
 from nodetools_runtime.oem.base import Oem
 from nodetools_runtime.oem.redfish import ReadOnlyCompute
 from nodetools_runtime.subjects import power
@@ -94,17 +97,19 @@ def test_unrecognized_model_does_not_gain_verified_hgx_adapter(vendor,product):
 
 @pytest.mark.parametrize("vendor",["smc","wiwynn","aivres","kaytus"])
 def test_vendor_identity_preserves_configured_read_discovery(vendor):
-    from nodetools_runtime import cli,runtime
-    from nodetools_runtime.arguments import parse_args
+    from nodetools_runtime import cli
+    from nodetools_runtime.core import runtime
+    from nodetools_runtime.commands.arguments import parse_args
     host=Host("fixture","192.0.2.1",
               {"platform":"nvl","oem":vendor,"generation":"gb200"},["compute"])
-    options=cli.Options(parse_args(["nodepower","fixture"]))
+    options=context.Options(parse_args(["nodepower","fixture"]))
     options.action=None
     assert runtime.InfoRunner("power",options)._needs_profile(host)
 
 
 def test_cli_power_failure_isolated_and_transports_closed(monkeypatch,tmp_path,capsys):
-    from nodetools_runtime import cli,runtime
+    from nodetools_runtime import cli
+    from nodetools_runtime.core import runtime
     from test_subjects import FakeRedfish
     closed=[]
     class RF(FakeRedfish):

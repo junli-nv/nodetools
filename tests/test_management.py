@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from nodetools_runtime.management_cli import datetime_with_zone
+from nodetools_runtime.commands.management_cli import datetime_with_zone
 from nodetools_runtime.subjects import management
 
 MANAGER = "/redfish/v1/Managers/1"
@@ -96,7 +96,7 @@ def test_parallel_queries_print_fast_node_first(monkeypatch, capsys):
     import builtins
     from threading import Event
 
-    from nodetools_runtime import firmware_cli
+    from nodetools_runtime.commands import firmware_cli
 
     hosts = [SimpleNamespace(name=name) for name in ("slow", "fast")]
     inv = SimpleNamespace(default=lambda name, default: default, default_bool=lambda name, default: default)
@@ -213,8 +213,8 @@ def test_nodeboot_rejects_omission_before_inventory(tmp_path):
 
 
 def test_monitor_uses_inventory_gpu_for_nvl():
-    from nodetools_runtime.inventory import Host
-    from nodetools_runtime.runtime import Runner
+    from nodetools_runtime.core.inventory import Host
+    from nodetools_runtime.core.runtime import Runner
     host = Host("tray", variables=dict(role="compute", oem="wistron", platform="nvl", gpu="gb300"))
     assert Runner("monitor", None)._result(host)["model"] == "WISTRON GB300"
 

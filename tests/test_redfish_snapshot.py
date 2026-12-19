@@ -3,7 +3,9 @@ from threading import Barrier
 
 import pytest
 
-from nodetools_runtime import cli, redfish_snapshot as snapshots, runtime
+from nodetools_runtime import cli
+from nodetools_runtime.audit import redfish_snapshot as snapshots
+from nodetools_runtime.core import runtime
 from nodetools_runtime.errors import CapUnsupported, NodetoolsError
 
 ROOT = snapshots.ROOT
@@ -130,7 +132,7 @@ def test_capture_reports_progress_while_request_is_in_flight(monkeypatch):
 
 
 def test_snapshot_keeps_psu_serial_relationships_without_serial_values():
-    from nodetools_runtime.redfish_snapshot import Redactor
+    from nodetools_runtime.audit.redfish_snapshot import Redactor
 
     scrub = Redactor(("https", "192.0.2.10"), ())
     a = scrub.clean({"SerialNumber": "private-unit-alpha"})["SerialNumber"]
@@ -227,7 +229,7 @@ def test_explicit_bios_registry_paths_and_local_location_are_captured():
 
 
 def test_smc_pxe_mac_forms_share_one_replacement():
-    from nodetools_runtime.redfish_snapshot import Redactor
+    from nodetools_runtime.audit.redfish_snapshot import Redactor
 
     mask = Redactor("example.invalid", [])
     item = mask.clean({

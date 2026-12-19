@@ -8,7 +8,8 @@ from unittest.mock import Mock
 import pytest
 
 from inventory_fixtures import DEFAULTS
-from nodetools_runtime import cli, runtime, scan
+from nodetools_runtime import cli
+from nodetools_runtime.core import runtime, scan
 from nodetools_runtime.oem.vendors.lenovo.hgx import onecli
 
 

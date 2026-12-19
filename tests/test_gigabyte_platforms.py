@@ -6,9 +6,10 @@ from unittest.mock import Mock
 
 import pytest
 
-from nodetools_runtime import cli, model, oem, runtime
+from nodetools_runtime import cli, oem
+from nodetools_runtime.core import model, runtime
 from nodetools_runtime.errors import CapUnsupported, TransportError
-from nodetools_runtime.inventory import Host
+from nodetools_runtime.core.inventory import Host
 from nodetools_runtime.oem.vendors.gigabyte.hgx.models.b300 import GigabyteB300
 from nodetools_runtime.oem.vendors.gigabyte.nvl.gb300.compute_tray import GigabyteGb300
 from nodetools_runtime.oem.vendors.nvidia.nvl.common import NvidiaNvl

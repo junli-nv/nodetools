@@ -7,14 +7,14 @@ import sys
 import zipfile
 from pathlib import Path
 
-from .help_language import LocalizedArgumentParser
-from .arguments import add_examples, add_timeout_options
-from .errors import CapUnsupported, NodetoolsError
-from .inventory import Inventory
-from .oem import FIRMWARE_ADAPTERS as ADAPTERS
-from .report import emit_timeout
-from .runtime import build_device
-from .subjects import firmware
+from nodetools_runtime.commands.help_language import LocalizedArgumentParser
+from nodetools_runtime.commands.arguments import add_examples, add_timeout_options
+from nodetools_runtime.errors import CapUnsupported, NodetoolsError
+from nodetools_runtime.core.inventory import Inventory
+from nodetools_runtime.oem import FIRMWARE_ADAPTERS as ADAPTERS
+from nodetools_runtime.core.report import emit_timeout
+from nodetools_runtime.core.runtime import build_device
+from nodetools_runtime.subjects import firmware
 
 
 class _FirmwareParser(LocalizedArgumentParser):
@@ -144,7 +144,7 @@ def main(argv, prog):
 
 
 def run_selected(args, prog, runner, single, write=False):
-    from .cli import Options, _apply_defaults, _interrupt_sensor_query, _inventory_path
+    from nodetools_runtime.commands.context import Options, _apply_defaults, _interrupt_sensor_query, _inventory_path
 
     args.jobs = getattr(args, "jobs", None)
     args.timeout = getattr(args, "timeout", None)

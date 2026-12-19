@@ -3,8 +3,8 @@ import copy
 import pytest
 
 from nodetools_runtime.caps import common, psu
-from nodetools_runtime.inventory import Host
-from nodetools_runtime.model import Device
+from nodetools_runtime.core.inventory import Host
+from nodetools_runtime.core.model import Device
 from nodetools_runtime.oem.vendors.smc.nvl.gb300.powershelf import LiteOnPowerShelf
 
 BASE = "/redfish/v1/Chassis/"
@@ -202,7 +202,8 @@ def test_unique_bay_aliases_merge_when_only_one_view_has_a_serial(known_side):
 
 def test_real_absent_psu_sample_replays_six_bays_through_cli(monkeypatch,capsys):
     from pathlib import Path
-    from nodetools_runtime import cli,runtime
+    from nodetools_runtime import cli
+    from nodetools_runtime.core import runtime
     def no_network(*a,**k):raise AssertionError("offline regression opened a live transport")
     monkeypatch.setattr(runtime,"Redfish",no_network)
     monkeypatch.setattr(runtime,"Ipmi",no_network)

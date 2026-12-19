@@ -145,7 +145,7 @@ class BlockedRunner:
             future.result()
             yield {}
 
-cli.Runner = BlockedRunner
+cli.operations.Runner = BlockedRunner
 sys.exit(cli.main(["nodepsu", "-i", sys.argv[1], "cp-01"]))
 """
     with subprocess.Popen(
@@ -226,7 +226,7 @@ def test_redfish_debug_shows_connection_status_and_path(monkeypatch, capsys):
 def test_command_backend_debug_hides_passwords(monkeypatch, capsys):
     from types import SimpleNamespace
 
-    from nodetools_runtime import console
+    from nodetools_runtime.commands import console
     from nodetools_runtime.transport import ipmi
     from nodetools_runtime.oem.vendors.dell.hgx import racadm
 
@@ -255,9 +255,11 @@ def test_command_backend_debug_hides_passwords(monkeypatch, capsys):
 
 
 def test_redfish_timeout_defaults_and_inventory_precedence(tmp_path):
-    from nodetools_runtime import cli, runtime
-    from nodetools_runtime.arguments import parse_args
-    from nodetools_runtime.inventory import Inventory
+    from nodetools_runtime.commands import context
+    from nodetools_runtime import cli
+    from nodetools_runtime.core import runtime
+    from nodetools_runtime.commands.arguments import parse_args
+    from nodetools_runtime.core.inventory import Inventory
 
     path = tmp_path / "inventory.ini"
     hosts = (
@@ -272,8 +274,8 @@ def test_redfish_timeout_defaults_and_inventory_precedence(tmp_path):
     def timeouts(host, *flags):
         inventory = Inventory.from_file(str(path))
         args = parse_args(["nodefan", host, *flags])
-        options = cli.Options(args)
-        cli._apply_defaults(options, inventory, args)
+        options = context.Options(args)
+        context._apply_defaults(options, inventory, args)
         device = runtime.build_device(inventory.hosts[host], options,
                                       apply_deadline=False, load_profile=False)
         try:

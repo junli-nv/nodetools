@@ -5,7 +5,10 @@ from pathlib import Path, PurePosixPath
 
 import pytest
 
-from nodetools_runtime import cli, redfish_snapshot, runtime
+from nodetools_runtime.commands import context
+from nodetools_runtime import cli
+from nodetools_runtime.audit import redfish_snapshot
+from nodetools_runtime.core import runtime
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 ARCHIVE_ROOT = DOCS / "hardware"
@@ -157,11 +160,11 @@ def test_every_certified_model_firmware_has_an_archive_or_explicit_gap():
 
 
 def verify_switch_redfish(snapshot, record):
-    from nodetools_runtime.arguments import parse_args
-    from nodetools_runtime.inventory import Host
+    from nodetools_runtime.commands.arguments import parse_args
+    from nodetools_runtime.core.inventory import Host
     transport = redfish_snapshot.Replay(snapshot)
     host = Host("snapshot", "snapshot", snapshot["device"])
-    options = cli.Options(parse_args([record["command"], host.name]))
+    options = context.Options(parse_args([record["command"], host.name]))
     def factory(selected):
         return runtime.build_device(
             selected, options, apply_deadline=False,
@@ -177,7 +180,7 @@ def verify_switch_redfish(snapshot, record):
 
 def verify_firmware_redfish(snapshot, record, tmp_path, monkeypatch, capsys):
     from types import SimpleNamespace
-    from nodetools_runtime import firmware_cli
+    from nodetools_runtime.commands import firmware_cli
     transport = redfish_snapshot.Replay(snapshot)
     transport.set_deadline = lambda deadline: None
     config = dict(record["configuration"])
@@ -216,7 +219,7 @@ def test_nodemon_csv_archive(archive, monkeypatch, capsys, omit_gpu):
     import csv
     import io
     from nodetools_runtime import cli
-    from nodetools_runtime.inventory import Host
+    from nodetools_runtime.core.inventory import Host
 
     snapshot = redfish_snapshot.load(archive)
     from nodetools_runtime.oem.vendors.smc.monitor import GPU_PATH
@@ -231,7 +234,7 @@ def test_nodemon_csv_archive(archive, monkeypatch, capsys, omit_gpu):
     monkeypatch.setattr(runtime, "build_device", partial(runtime.build_device, apply_deadline=False))
     monkeypatch.setattr(runtime, "Redfish", lambda *a, **kw: transport)
     monkeypatch.setattr(runtime, "Ipmi", lambda *a, **kw: None)
-    monkeypatch.setattr(cli, "_role_hosts", lambda *_: [host])
+    monkeypatch.setattr(cli.operations, "_role_hosts", lambda *_: [host])
     status = cli.main(["nodemon", "snapshot", "-i", "inventory.example.ini"])
     output = capsys.readouterr()
     header, row = list(csv.reader(io.StringIO(output.out)))

@@ -13,7 +13,7 @@ authors = [{ name = "junli-nv", email = "junliz@nvidia.com" }]
 dependencies = ["requests>=2.20"]
 
 [project.scripts]
-nodeos = "nodetools_runtime.os_cli:main"
+nodeos = "nodetools_runtime.commands.os_cli:main"
 nodetools = "nodetools_runtime.cli:main"
 nodelist = "nodetools_runtime.cli:main"
 nodeping = "nodetools_runtime.cli:main"
@@ -50,12 +50,17 @@ nodetask = "nodetools_runtime.cli:main"
 nodevm = "nodetools_runtime.cli:main"
 nodeconsole = "nodetools_runtime.cli:main"
 
+[tool.setuptools]
+script-files = ["ibswhc", "ibswmon", "spxswhc", "spxswmon", "gen_hosts.sh", "gen_passwd.sh"]
+
 [tool.setuptools.packages.find]
 include = ["nodetools_runtime*"]
 namespaces = false
 
 [tool.setuptools.package-data]
-nodetools_runtime = ["support-evidence.json"]
+"nodetools_runtime.support" = ["support-evidence.json"]
+"nodetools_runtime.oem.vendors.dell.hgx" = ["ins-racadm.sh"]
+"nodetools_runtime.oem.vendors.lenovo.hgx" = ["ins-onecli.sh"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

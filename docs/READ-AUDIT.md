@@ -9,9 +9,9 @@ An audit run is not model-complete certification. [Documentation index](README.m
 Replace DEVICE with an inventory host:
 
 ```bash
-python3 -m nodetools_runtime.read_audit DEVICE --list
-python3 -m nodetools_runtime.read_audit DEVICE
-python3 -m nodetools_runtime.batch_audit pspsu --selector-file /path/to/selector.txt --jobs 200 --expected-readings 6 --output /tmp/psu-audit.jsonl
+python3 -m nodetools_runtime.audit.read_audit DEVICE --list
+python3 -m nodetools_runtime.audit.read_audit DEVICE
+python3 -m nodetools_runtime.audit.batch_audit pspsu --selector-file /path/to/selector.txt --jobs 200 --expected-readings 6 --output /tmp/psu-audit.jsonl
 ```
 
 The batch audit uses the production runner, saves each completed node to a
@@ -31,9 +31,9 @@ request/connect timeouts and per-node budgets. Explicit `--timeout` and
 request/node limits are imposed. Batch `--jobs` also inherits inventory.
 
 ```bash
-python3 -m nodetools_runtime.read_audit DEVICE -x --only nodefan
-python3 -m nodetools_runtime.read_audit NVSWITCH -x --only nvswpsu
-python3 -m nodetools_runtime.batch_audit pspsu 'shelf[01-04]' -x --jobs 200 --expected-readings 6 --output /tmp/psu-debug.jsonl
+python3 -m nodetools_runtime.audit.read_audit DEVICE -x --only nodefan
+python3 -m nodetools_runtime.audit.read_audit NVSWITCH -x --only nvswpsu
+python3 -m nodetools_runtime.audit.batch_audit pspsu 'shelf[01-04]' -x --jobs 200 --expected-readings 6 --output /tmp/psu-debug.jsonl
 ```
 
 For mixed Redfish/NVOS audits, `--user` and `--password-env` override only

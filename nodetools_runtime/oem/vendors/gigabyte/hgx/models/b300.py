@@ -1,5 +1,5 @@
 """Gigabyte B300 FSC controls from the operator-provided RD procedure."""
-from nodetools_runtime.fan_profiles import Profile
+from nodetools_runtime.core.fan_profiles import Profile
 from .. import Gigabyte
 
 _FAN_PROFILE = Profile(

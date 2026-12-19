@@ -3,9 +3,9 @@
 import argparse
 import sys
 
-from . import bmc_user_cli
-from .arguments import add_examples
-from .help_language import LocalizedArgumentParser
+from nodetools_runtime.commands import bmc_user_cli
+from nodetools_runtime.commands.arguments import add_examples
+from nodetools_runtime.commands.help_language import LocalizedArgumentParser
 
 RESOURCES = {"bmc": bmc_user_cli}
 

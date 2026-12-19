@@ -29,9 +29,9 @@ def test_psu_actions_are_rejected_before_inventory(command, capsys):
 def test_fan_modes_stay_with_the_oem(monkeypatch):
     import types
 
-    from nodetools_runtime import model, runtime
+    from nodetools_runtime.core import model, runtime
     from nodetools_runtime.errors import NodetoolsError
-    from nodetools_runtime.inventory import Host
+    from nodetools_runtime.core.inventory import Host
 
     device = model.Device(Host("HGX390", groups=["compute"]))
     device.identity = {"manufacturer": "KAYTUS", "model": "KR9288-X3-A0-F0-01"}
@@ -53,8 +53,8 @@ def test_fan_modes_stay_with_the_oem(monkeypatch):
 
 @pytest.mark.parametrize("platform, family", [("hgx", "hgx"), ("nvl", "nvl")])
 def test_dell_dispatch_uses_the_inventory_platform(platform, family):
-    from nodetools_runtime.model import Device
-    from nodetools_runtime.inventory import Host
+    from nodetools_runtime.core.model import Device
+    from nodetools_runtime.core.inventory import Host
 
     host = Host("HGX999", variables={"platform": platform, "oem": "dell"}, groups=["compute"])
     assert oem.for_device(Device(host)).family == family
@@ -64,8 +64,8 @@ def test_dell_nvl_virtual_media_reads_links_and_rejects_writes():
     from types import SimpleNamespace
 
     from nodetools_runtime.errors import CapUnsupported
-    from nodetools_runtime.inventory import Host
-    from nodetools_runtime.model import Device
+    from nodetools_runtime.core.inventory import Host
+    from nodetools_runtime.core.model import Device
     from nodetools_runtime.subjects import vm
 
     manager = "/redfish/v1/Managers/Tray"
@@ -95,9 +95,9 @@ def test_dell_nvl_virtual_media_reads_links_and_rejects_writes():
 
 
 def test_generation_specific_adapter_takes_precedence(monkeypatch):
-    from nodetools_runtime.model import Device, generation_for
-    from nodetools_runtime.inventory import Host
-    from nodetools_runtime import scan
+    from nodetools_runtime.core.model import Device, generation_for
+    from nodetools_runtime.core.inventory import Host
+    from nodetools_runtime.core import scan
 
     device = Device(Host("tray", groups=["compute"], variables={"oem": "dell"}))
     device.identity = {"model": "Dell GB200 NVL72"}
@@ -115,8 +115,8 @@ def test_generation_specific_adapter_takes_precedence(monkeypatch):
 def test_lenovo_gb300_detects_host_system_before_gpu_baseboard():
     from types import SimpleNamespace
 
-    from nodetools_runtime import model, scan
-    from nodetools_runtime.inventory import Host
+    from nodetools_runtime.core import model, scan
+    from nodetools_runtime.core.inventory import Host
 
     systems = "/redfish/v1/Systems"
     host_system = systems + "/System_0"
@@ -138,8 +138,8 @@ def test_lenovo_nvl_reports_an_empty_virtual_media_collection():
     from types import SimpleNamespace
 
     from nodetools_runtime.errors import CapUnsupported
-    from nodetools_runtime.inventory import Host
-    from nodetools_runtime.model import Device
+    from nodetools_runtime.core.inventory import Host
+    from nodetools_runtime.core.model import Device
     from nodetools_runtime.subjects import vm
 
     manager = "/redfish/v1/Managers/BMC_0"

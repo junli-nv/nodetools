@@ -1,6 +1,6 @@
 """BYD tray."""
 
-from nodetools_runtime.fan_profiles import Profile
+from nodetools_runtime.core.fan_profiles import Profile
 from nodetools_runtime.oem.vendors.ami.media import AmiVirtualMedia
 from nodetools_runtime.oem.base import Oem
 

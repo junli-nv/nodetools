@@ -5,7 +5,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from nodetools_runtime import firmware_cli, redfish_snapshot, runtime
+from nodetools_runtime.commands import firmware_cli
+from nodetools_runtime.audit import redfish_snapshot
+from nodetools_runtime.core import runtime
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "/redfish/v1/UpdateService/FirmwareInventory"

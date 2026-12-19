@@ -7,9 +7,9 @@ import re
 import sys
 import time
 
-from . import switch_probe
-from .errors import NodetoolsError
-from .transport import ssh
+from nodetools_runtime.core import switch_probe
+from nodetools_runtime.errors import NodetoolsError
+from nodetools_runtime.transport import ssh
 
 CHECKS = "version health app link uphy env partition logs rip".split()
 LEVELS = ["OK", "UNKNOWN", "WARN", "CRITICAL", "ERROR"]

@@ -7,10 +7,11 @@ from unittest.mock import Mock
 
 import pytest
 
-from nodetools_runtime import cli, model, oem, runtime, subjects
+from nodetools_runtime import cli, oem, subjects
+from nodetools_runtime.core import model, runtime
 from nodetools_runtime.caps import fan, monitor
 from nodetools_runtime.errors import NodetoolsError, TransportError
-from nodetools_runtime.inventory import Host
+from nodetools_runtime.core.inventory import Host
 
 RECORDS=json.loads((Path(__file__).parent/"fixtures/hgx_bmc_mac_baseline.json").read_text())["records"]
 

@@ -1,6 +1,6 @@
 """AMI MegaRAC generic."""
 
-from nodetools_runtime.fan_profiles import Profile
+from nodetools_runtime.core.fan_profiles import Profile
 import re
 
 from nodetools_runtime.subjects import common

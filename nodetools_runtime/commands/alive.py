@@ -3,8 +3,8 @@
 import socket
 import subprocess
 
-from .errors import is_timeout
-from .runtime import InfoRunner
+from nodetools_runtime.errors import is_timeout
+from nodetools_runtime.core.runtime import InfoRunner
 
 
 def ping(address, seconds):

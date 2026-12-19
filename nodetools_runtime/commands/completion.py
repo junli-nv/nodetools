@@ -8,11 +8,11 @@ import shlex
 import sys
 import tempfile
 
-from .errors import NodetoolsError
+from nodetools_runtime.errors import NodetoolsError
 
 
 def catalog():
-    from . import arguments, firmware_cli, management_cli, os_cli
+    from nodetools_runtime.commands import arguments, firmware_cli, management_cli, os_cli
     root = arguments.build_parser()
     children = next(a.choices for a in root._actions
                     if isinstance(a, argparse._SubParsersAction))
@@ -32,8 +32,8 @@ def _subcommands(parser):
 
 def candidates(words, index):
     """Return prefix-matched words. File paths use Bash's native fallback."""
-    from .config import DEFAULT_INVENTORY
-    from .inventory import Inventory
+    from nodetools_runtime.config import DEFAULT_INVENTORY
+    from nodetools_runtime.core.inventory import Inventory
 
     if not words or index < 1 or index > len(words):
         return []
@@ -109,11 +109,11 @@ def complete_words(args):
 
 def bash_script():
     import shutil
-    launcher = Path(__file__).resolve().parents[1] / "nodetools"
+    launcher = Path(__file__).resolve().parents[2] / "nodetools"
     if not launcher.is_file():
         launcher = Path(shutil.which("nodetools") or "nodetools")
     command = shlex.join([sys.executable, str(launcher), "__complete"])
-    from .arguments import NODE_PROGRAMS
+    from nodetools_runtime.commands.arguments import NODE_PROGRAMS
     names = set(NODE_PROGRAMS) | {"nodetools", "nodefw", "nodebmc", "nodetask",
                                   "nodefru", "nodeos"}
     bindings = []

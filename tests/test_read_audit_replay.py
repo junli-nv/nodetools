@@ -5,9 +5,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from nodetools_runtime import cli, oem, read_audit, redfish_snapshot, runtime
+from nodetools_runtime.commands import context
+from nodetools_runtime.commands import operations
+from nodetools_runtime import cli, oem
+from nodetools_runtime.audit import read_audit, redfish_snapshot
+from nodetools_runtime.core import runtime
 from nodetools_runtime.caps import tray_monitor
-from nodetools_runtime.inventory import Host
+from nodetools_runtime.core.inventory import Host
 
 ROOT = Path(__file__).resolve().parents[1] / "docs/hardware"
 
@@ -110,7 +114,7 @@ def test_monitor_summary(path, audit, offline):
     data = load_sample(path)
     host = Host("snapshot", address="snapshot", variables=data["device"], groups=["compute"])
     transport = redfish_snapshot.Replay(data)
-    options = cli.Options(read_audit.parse_args(["nodemon", "snapshot"]))
+    options = context.Options(read_audit.parse_args(["nodemon", "snapshot"]))
     device = runtime.build_device(
         host, options, apply_deadline=False, load_profile=False,
         redfish_factory=lambda *a, **kw: transport, ipmi_factory=lambda *a, **kw: None,
@@ -216,7 +220,7 @@ def verify_rendered_sensors(monkeypatch):
     """Exercise the display layer on actual sensor rows, including NVOS responses."""
     import csv
     import re
-    from nodetools_runtime import report
+    from nodetools_runtime.core import report
 
     invoke = read_audit._invoke
 
@@ -225,7 +229,7 @@ def verify_rendered_sensors(monkeypatch):
         cap = case["cap"]
         if cap not in ("fan", "temp", "inlet", "psu") or result.get("error"):
             return result
-        before = cli._json_readings(result)
+        before = operations._json_readings(result)
         for details in (False, True):
             lines = report.render([result], details=details)
             assert len(lines) == len(result["readings"])
@@ -245,7 +249,7 @@ def verify_rendered_sensors(monkeypatch):
                 else:
                     field = cells[2] if cap == "fan" else cells[-1]
                     assert re.fullmatch(r"NA|-?\d+%?", field)
-        assert cli._json_readings(result) == before
+        assert operations._json_readings(result) == before
         return result
 
     monkeypatch.setattr(read_audit, "_invoke", checked)

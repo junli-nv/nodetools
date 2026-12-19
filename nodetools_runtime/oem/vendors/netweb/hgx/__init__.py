@@ -4,7 +4,7 @@ Endpoints are pinned to ``Systems/System_0`` / ``Managers/BMC_0`` /
 ``Chassis/BMC_0``.
 """
 
-from nodetools_runtime.fan_profiles import Profile
+from nodetools_runtime.core.fan_profiles import Profile
 import time
 
 from nodetools_runtime.errors import NodetoolsError

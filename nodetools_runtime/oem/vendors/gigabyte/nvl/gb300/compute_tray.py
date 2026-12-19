@@ -1,5 +1,5 @@
 """Gigabyte GB300 compute tray; NVIDIA NVL behavior with OEM fan control."""
-from nodetools_runtime.fan_profiles import Profile
+from nodetools_runtime.core.fan_profiles import Profile
 from nodetools_runtime.subjects import netboot
 from nodetools_runtime.oem.vendors.nvidia.nvl.common import NvidiaNvl
 

@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 import time
 
-from nodetools_runtime.diagnostics import debug
+from nodetools_runtime.core.diagnostics import debug
 from nodetools_runtime.errors import CapUnsupported, NodetoolsError, TransportError
 from nodetools_runtime.transport.ipmi import Ipmi
 

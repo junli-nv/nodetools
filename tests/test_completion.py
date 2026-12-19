@@ -4,7 +4,8 @@ import subprocess
 
 import pytest
 
-from nodetools_runtime import cli, completion
+from nodetools_runtime import cli
+from nodetools_runtime.commands import completion
 
 
 @pytest.mark.parametrize("words,expected", [

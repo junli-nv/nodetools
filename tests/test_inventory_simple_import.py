@@ -3,7 +3,7 @@ from inventory_fixtures import DEFAULTS
 import pytest
 
 from nodetools_runtime import cli
-from nodetools_runtime.inventory import Inventory
+from nodetools_runtime.core.inventory import Inventory
 
 
 def sources(tmp_path, password="rf-secret"):
@@ -93,7 +93,7 @@ def test_reject_invalid_host_setting(setting):
 ])
 def test_bad_batch_is_atomic(tmp_path, row):
     from nodetools_runtime.errors import InventoryError
-    from nodetools_runtime.inventory_import import import_hostslist
+    from nodetools_runtime.core.inventory_import import import_hostslist
     hosts, passwd = sources(tmp_path)
     hosts.write_text("SMC first 192.0.2.4\n" + row)
     target = tmp_path / "lab.ini"
@@ -106,8 +106,8 @@ def test_bad_batch_is_atomic(tmp_path, row):
 
 
 def test_mixed_generations_and_pod_restoration(tmp_path):
-    from nodetools_runtime.inventory_import import plan_import
-    from nodetools_runtime.inventory_import import read_credentials
+    from nodetools_runtime.core.inventory_import import plan_import
+    from nodetools_runtime.core.inventory_import import read_credentials
     hosts, passwd = sources(tmp_path)
     opts = dict(oem="smc", credentials=read_credentials(passwd))
     hosts.write_text("PhysicalNode a 192.0.2.1\nSwitch b 192.0.2.2\n")
@@ -124,8 +124,8 @@ def test_mixed_generations_and_pod_restoration(tmp_path):
 
 
 def test_free_gpu_labels_keep_hgx_batches_separate(tmp_path):
-    from nodetools_runtime.inventory_import import plan_import
-    from nodetools_runtime.inventory import CREDENTIALS
+    from nodetools_runtime.core.inventory_import import plan_import
+    from nodetools_runtime.core.inventory import CREDENTIALS
     hosts = tmp_path / "hosts.list"
     text = ""
     labels = ["L20", "rtx", "My-GPU", ""]

@@ -14,7 +14,7 @@ from collections import deque
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-from .errors import CapUnsupported, NodetoolsError
+from nodetools_runtime.errors import CapUnsupported, NodetoolsError
 
 ROOT = "/redfish/v1"
 ROOTS = (

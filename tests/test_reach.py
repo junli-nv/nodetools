@@ -1,6 +1,6 @@
 import types
 
-from nodetools_runtime import reach
+from nodetools_runtime.core import reach
 
 
 def test_ping_no_address():

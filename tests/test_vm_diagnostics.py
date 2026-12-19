@@ -10,7 +10,8 @@ import pytest
 import requests
 
 from inventory_fixtures import DEFAULTS
-from nodetools_runtime import cli, completion, vm_diagnostics as diag
+from nodetools_runtime import cli
+from nodetools_runtime.commands import completion, vm_diagnostics as diag
 from nodetools_runtime.errors import NodetoolsError
 
 URL = "http://192.0.2.10/isos/probe.iso"
@@ -45,7 +46,7 @@ def site(tmp_path, monkeypatch):
         DEFAULTS + "\n[compute:vars]\noem=smc\ngpu=b200\n"
         "timeout=4\nnode_timeout=40\n[compute]\n"
         "HGX001 host=10.0.0.1\nHGX002 host=10.0.0.2\n")
-    from nodetools_runtime import scan
+    from nodetools_runtime.core import scan
     monkeypatch.setattr(scan, "SCAN_CACHE_DIR", str(tmp_path / "cache"))
     state = SimpleNamespace(calls=[], commands=[], media_status=206, media_error=None,
                             reply="data0", bmc_denied=None, remote=False, expected_port=80,
@@ -317,7 +318,8 @@ def test_real_sanitized_packet_headers_and_recovery_evidence():
 
 
 def test_final_cleared_snapshot_replays_through_cli(tmp_path, monkeypatch, capsys):
-    from nodetools_runtime import redfish_snapshot,runtime
+    from nodetools_runtime.audit import redfish_snapshot
+    from nodetools_runtime.core import runtime
     root=Path(__file__).resolve().parents[1]/"docs/hardware/smc/hgx/sys-822gs-nbrt/vm-evidence"
     snapshot=redfish_snapshot.load(root/"cleared-slots.redfish.json.gz")
     transport=redfish_snapshot.Replay(snapshot)

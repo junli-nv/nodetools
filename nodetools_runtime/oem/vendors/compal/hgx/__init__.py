@@ -3,11 +3,11 @@
 Endpoints are pinned to ``Systems/Self`` / ``Managers/BMC`` / ``Chassis/Self``.
 """
 
-from nodetools_runtime.fan_profiles import Profile
+from nodetools_runtime.core.fan_profiles import Profile
 import re
 import time
 
-from nodetools_runtime.diagnostics import debug_connection
+from nodetools_runtime.core.diagnostics import debug_connection
 from nodetools_runtime.errors import NodetoolsError
 from nodetools_runtime.errors import TransportError
 from nodetools_runtime.subjects import bios

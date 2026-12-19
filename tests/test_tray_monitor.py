@@ -26,7 +26,7 @@ class TrayMonitor(unittest.TestCase):
             with self.subTest(device=record["id"]):
                 name = "smc_gb300" if plan == "nvl" else record["fixture"]
                 if name.endswith(".redfish.json.gz"):
-                    from nodetools_runtime.redfish_snapshot import load
+                    from nodetools_runtime.audit.redfish_snapshot import load
                     archive, = (ROOT / "docs/hardware").rglob(name)
                     data = {k: v["body"] for k, v in load(archive)["resources"].items()}
                 else:
@@ -53,7 +53,7 @@ class TrayMonitor(unittest.TestCase):
 
     def test_csv_rounding(self):
         import io
-        from nodetools_runtime.report import TrayCSV
+        from nodetools_runtime.core.report import TrayCSV
         stream = io.StringIO()
         values = [26.5, 1778.711656, None, 0, 33897]
         rows = [dict(kind=f[0], value=v) for f, v in zip(mon.FIELDS, values)]
@@ -111,7 +111,8 @@ def test_other_trays_also_treat_missing_gpu_as_optional(name, plan):
 @pytest.mark.parametrize("configured", [True, False])
 @pytest.mark.parametrize("missing_gpu", [True, False])
 def test_cli_resolved_monitor_schema_and_optional_gpu(tmp_path, monkeypatch, capsys, configured, missing_gpu):
-    from nodetools_runtime import cli, runtime, model
+    from nodetools_runtime import cli
+    from nodetools_runtime.core import runtime, model
     data = saved("hgx_b300_smc_01120203")
     if missing_gpu:
         data.pop(GPU_PATH)
@@ -144,7 +145,8 @@ def test_cli_resolved_monitor_schema_and_optional_gpu(tmp_path, monkeypatch, cap
     ("kaytus", "KR9288-X3-A0-F0-01", mon.BASE + "1/ThresholdSensors"),
 ])
 def test_machine_export_prioritizes_known_monitor_resource(tmp_path, monkeypatch, oem, product, expected):
-    from nodetools_runtime import redfish_cli, redfish_snapshot
+    from nodetools_runtime.commands import redfish_cli
+    from nodetools_runtime.audit import redfish_snapshot
     inventory = tmp_path / "inventory.ini"
     inventory.write_text(DEFAULTS + "[compute]\nnode host=192.0.2.1 platform=hgx oem=" + oem +
                          " gpu=b300 temp_chassis_id=1\n")
@@ -201,7 +203,8 @@ def test_absent_fans_preserve_real_zero_power_without_an_extra_line():
 
 
 def test_cli_all_unavailable_fields_are_one_na_row(tmp_path, monkeypatch, capsys):
-    from nodetools_runtime import cli, runtime, model
+    from nodetools_runtime import cli
+    from nodetools_runtime.core import runtime, model
     def build(host, *args, **kwargs):
         return model.Device(host, redfish_factory=lambda _: SimpleNamespace(
             get=lambda path: None, close=lambda: None), ipmi_factory=lambda _: None)

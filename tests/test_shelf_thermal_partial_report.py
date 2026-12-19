@@ -1,6 +1,6 @@
 import unittest
 
-from nodetools_runtime.report import render
+from nodetools_runtime.core.report import render
 
 
 class ShelfThermalTest(unittest.TestCase):

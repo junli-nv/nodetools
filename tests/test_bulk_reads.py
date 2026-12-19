@@ -7,9 +7,11 @@ from urllib.parse import urlsplit
 import pytest
 import requests
 
-from nodetools_runtime import batch_audit, cli
-from nodetools_runtime.arguments import parse_args
-from nodetools_runtime.inventory import Host
+from nodetools_runtime.audit import batch_audit
+from nodetools_runtime.commands import context
+from nodetools_runtime import cli
+from nodetools_runtime.commands.arguments import parse_args
+from nodetools_runtime.core.inventory import Host
 
 
 def response(status, body):
@@ -42,7 +44,7 @@ def hosts(count):
 
 
 def options(cap, jobs, budget=2):
-    opts = cli.Options(parse_args(["ps"+cap, "shelf-0"]))
+    opts = context.Options(parse_args(["ps"+cap, "shelf-0"]))
     opts.jobs, opts.timeout, opts.timeout_explicit, opts.node_timeout = jobs, 1, True, budget
     return opts
 

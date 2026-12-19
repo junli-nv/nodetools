@@ -11,13 +11,14 @@ import shlex
 import time
 from types import SimpleNamespace
 
-from . import model, oem
-from .errors import NodetoolsError
-from .diagnostics import debug
-from .inventory import Inventory
-from .subjects import bmc_user_agent as agent
-from .transport import ssh
-from .transport.redfish import Redfish
+from nodetools_runtime.core import model
+from nodetools_runtime import oem
+from nodetools_runtime.errors import NodetoolsError
+from nodetools_runtime.core.diagnostics import debug
+from nodetools_runtime.core.inventory import Inventory
+from nodetools_runtime.subjects import bmc_user_agent as agent
+from nodetools_runtime.transport import ssh
+from nodetools_runtime.transport.redfish import Redfish
 
 
 def verify_path(host, override):
@@ -283,7 +284,7 @@ Compute SOL follows the adapter policy; use --no-sol for account-only provisioni
 
 def configure_parser(parser):
     import argparse
-    from .arguments import add_examples
+    from nodetools_runtime.commands.arguments import add_examples
     parser.add_argument("action", choices=tuple(SHORT_ACTIONS), metavar="COMMAND",
                         help="adduser, deluser, moduser, listuser, checkuser")
     parser.add_argument("-x", "--debug", action="store_true", default=argparse.SUPPRESS,

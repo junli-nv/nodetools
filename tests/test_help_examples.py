@@ -9,7 +9,8 @@ from unittest.mock import patch
 
 import pytest
 
-from nodetools_runtime import arguments, cli, firmware_cli, switch_health
+from nodetools_runtime.commands import arguments, firmware_cli, switch_health
+from nodetools_runtime import cli
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -35,13 +36,13 @@ def catalog():
     roots = {"nodetools": arguments.build_parser(), "nodefw": firmware_cli.parser("nodefw")}
     for name in ("nodebmc", "nodetask", "nodefru"):
         roots[name] = capture(lambda: cli.main([name, "--help"]))
-    for path in (ROOT / "nodetools_runtime").glob("*.py"):
+    for path in (ROOT / "nodetools_runtime").rglob("*.py"):
         text = path.read_text()
         if '__name__ == "__main__"' not in text or "ArgumentParser(" not in text:
             continue
         if path.stem == "switch_health":
             continue
-        name = "nodetools_runtime." + path.stem
+        name = ".".join(path.relative_to(ROOT).with_suffix("").parts)
         module = importlib.import_module(name)
         roots[name] = capture(lambda: module.main(["--help"]))
         if " " not in roots[name].prog:
@@ -50,7 +51,7 @@ def catalog():
         if not path.is_file() or path.is_symlink() or not path.stat().st_mode & 0o111:
             continue
         text = path.read_text()
-        match = re.search(r"exec python3 -m nodetools_runtime\.switch_health (\w+)", text)
+        match = re.search(r"exec python3 -m nodetools_runtime\.commands\.switch_health (\w+)", text)
         if match:
             name = match[1]
             roots[name] = capture(lambda: switch_health.main(name, ["--help"]))
@@ -217,7 +218,7 @@ def test_every_public_command_scope_supports_debug():
 
 
 def assert_examples_follow_parameters(parser, text, chinese=False):
-    from nodetools_runtime.help_language import _translate
+    from nodetools_runtime.commands.help_language import _translate
     title = _translate("Examples") if chinese else "Examples"
     headings = list(re.finditer(r"(?m)^" + re.escape(title) + r"\s*$", text))
     assert len(headings) == 1, parser.prog

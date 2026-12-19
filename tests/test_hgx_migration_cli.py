@@ -2,7 +2,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from nodetools_runtime import cli, firmware_cli, model, oem, runtime
+from nodetools_runtime import cli, oem
+from nodetools_runtime.commands import firmware_cli
+from nodetools_runtime.core import model, runtime
 from nodetools_runtime.oem.vendors.smc.hgx.accounts import BASE
 
 

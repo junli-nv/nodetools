@@ -16,8 +16,8 @@ from urllib.parse import urlsplit, urlunsplit
 import requests
 from urllib3.exceptions import HTTPError
 
-from .diagnostics import debug
-from .errors import NodetoolsError
+from nodetools_runtime.core.diagnostics import debug
+from nodetools_runtime.errors import NodetoolsError
 
 
 def safe_url(value):
@@ -345,7 +345,7 @@ def network_checks(ctx, parsed):
 
 
 def diagnose(device, options):
-    from .subjects.vm import DiagnosticReport, image_source
+    from nodetools_runtime.subjects.vm import DiagnosticReport, image_source
     image, parsed = image_source(options, "http", "https")
     validate(options)
     ctx = Context(device, options)

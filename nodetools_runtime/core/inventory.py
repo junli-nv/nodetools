@@ -26,11 +26,11 @@ Variable precedence: ``[all:vars]`` < group ``:vars`` < per-host inline.
 import os
 import re
 
-from . import hostlist
-from .config import (
+from nodetools_runtime.core import hostlist
+from nodetools_runtime.config import (
     DEFAULTS_SECTION, ROLE_GROUPS,
 )
-from .errors import InventoryError
+from nodetools_runtime.errors import InventoryError
 
 RESOURCE_ID_KEYS = ("system_id", "manager_id", "chassis_id", "temp_chassis_id")
 _ADDRESS_KEYS = ("host", "bmc_ip", "ansible_host", "ip", "address")
@@ -72,8 +72,8 @@ def check_key(key):
 
 
 def validate_target(oem, platform):
-    from .model import SIGNATURES
-    from .oem.catalog import COMPONENT_SUPPLIERS
+    from nodetools_runtime.core.model import SIGNATURES
+    from nodetools_runtime.oem.catalog import COMPONENT_SUPPLIERS
     if platform not in PLATFORMS:
         raise InventoryError("platform must be generic, hgx or nvl")
     if oem in COMPONENT_SUPPLIERS or not any(oem == name for name, _ in SIGNATURES):

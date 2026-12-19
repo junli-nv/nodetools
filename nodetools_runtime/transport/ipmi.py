@@ -14,7 +14,7 @@ import shutil
 import subprocess
 import time
 
-from ..diagnostics import debug
+from nodetools_runtime.core.diagnostics import debug
 from ..errors import TransportError, TransportTimeout
 
 _FALLBACK_TOOL = "/cm/local/apps/ipmitool/1.8.19/ipmitool"

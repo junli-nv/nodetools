@@ -1,6 +1,6 @@
 import pytest
-from nodetools_runtime import read_audit
-from nodetools_runtime.inventory import Host
+from nodetools_runtime.audit import read_audit
+from nodetools_runtime.core.inventory import Host
 from nodetools_runtime.transport.redfish import Redfish
 
 @pytest.mark.parametrize("status,count,members,expected",[

@@ -3,7 +3,7 @@
 import shutil
 import subprocess
 
-from nodetools_runtime.diagnostics import debug, debug_connection
+from nodetools_runtime.core.diagnostics import debug, debug_connection
 from nodetools_runtime.errors import TransportError
 
 

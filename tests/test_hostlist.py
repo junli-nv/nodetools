@@ -1,4 +1,4 @@
-from nodetools_runtime import hostlist
+from nodetools_runtime.core import hostlist
 
 
 def test_literal():

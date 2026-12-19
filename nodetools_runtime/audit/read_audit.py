@@ -7,14 +7,16 @@ import json
 import math
 from unittest.mock import patch
 
-from . import cli, oem, runtime
-from .arguments import INFO_COMMANDS, SENSOR_COMMANDS, add_examples, parse_args
-from .diagnostics import debug as trace
-from .errors import NodetoolsError
-from .inventory import Inventory
-from .subjects import firmware, management
-from .transport.ipmi import Ipmi
-from .transport.redfish import Redfish
+from nodetools_runtime.commands import context
+from nodetools_runtime import oem
+from nodetools_runtime.core import runtime
+from nodetools_runtime.commands.arguments import INFO_COMMANDS, SENSOR_COMMANDS, add_examples, parse_args
+from nodetools_runtime.core.diagnostics import debug as trace
+from nodetools_runtime.errors import NodetoolsError
+from nodetools_runtime.core.inventory import Inventory
+from nodetools_runtime.subjects import firmware, management
+from nodetools_runtime.transport.ipmi import Ipmi
+from nodetools_runtime.transport.redfish import Redfish
 
 
 def cases_for(role):
@@ -91,12 +93,12 @@ def run_case(host, case, user=None, password=None, capture=None, *,
         argv = ["nodepsu", host.name]
     args = parse_args(argv)
     args.timeout, args.node_timeout, args.debug = timeout, node_timeout, debug
-    options = cli.Options(args)
-    cli._apply_defaults(options, inventory or Inventory(), args)
+    options = context.Options(args)
+    context._apply_defaults(options, inventory or Inventory(), args)
     action = (getattr(args, "action", None) or getattr(args, "action_opt", None) or "").lower()
-    options.action = None if action in cli._READ_WORDS else action
+    options.action = None if action in context._READ_WORDS else action
     if case["cap"] == "netboot":
-        from .subjects import netboot
+        from nodetools_runtime.subjects import netboot
         options.netboot_filters = netboot.normalize_filters(
             {key:getattr(args, key, None) for key in netboot.FILTERS})
         options.netboot_family = args.family
@@ -170,14 +172,14 @@ def run_case(host, case, user=None, password=None, capture=None, *,
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="python3 -m nodetools_runtime.read_audit", description=__doc__,
+    parser = argparse.ArgumentParser(prog="python3 -m nodetools_runtime.audit.read_audit", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     add_examples(parser,
-        'python3 -m nodetools_runtime.read_audit gb300-ct01 --list',
-        'python3 -m nodetools_runtime.read_audit gb300-ct01',
-        'python3 -m nodetools_runtime.read_audit gb300-ct01 -x',
-        'python3 -m nodetools_runtime.read_audit nvlsw-01 -x --only nvswpsu --os-user admin --os-password-env NVOS_PASSWORD',
-        'python3 -m nodetools_runtime.read_audit shelf01 --only pspsu --only psfan',
+        'python3 -m nodetools_runtime.audit.read_audit gb300-ct01 --list',
+        'python3 -m nodetools_runtime.audit.read_audit gb300-ct01',
+        'python3 -m nodetools_runtime.audit.read_audit gb300-ct01 -x',
+        'python3 -m nodetools_runtime.audit.read_audit nvlsw-01 -x --only nvswpsu --os-user admin --os-password-env NVOS_PASSWORD',
+        'python3 -m nodetools_runtime.audit.read_audit shelf01 --only pspsu --only psfan',
     )
     parser.add_argument("-x", "--debug", action="store_true", help="show execution diagnostics on stderr")
     parser.add_argument("--timeout", type=float, help="request timeout; default from inventory")

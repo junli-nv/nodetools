@@ -1,7 +1,7 @@
 from inventory_fixtures import DEFAULTS, NVL
 import textwrap
 
-from nodetools_runtime.inventory import Inventory, CREDENTIALS
+from nodetools_runtime.core.inventory import Inventory, CREDENTIALS
 
 SAMPLE = textwrap.dedent(
     """
@@ -79,7 +79,7 @@ def test_hash_comments_are_ignored():
 def test_custom_role_group_and_inline_overrides():
     from types import SimpleNamespace
 
-    from nodetools_runtime.cli import _role_hosts
+    from nodetools_runtime.commands.context import _role_hosts
 
     inv = Inventory.from_text(DEFAULTS + """
     [all:vars]

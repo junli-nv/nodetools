@@ -4,7 +4,7 @@ from urllib.parse import urlsplit
 
 from requests.exceptions import ReadTimeout
 
-from ..diagnostics import debug_connection
+from nodetools_runtime.core.diagnostics import debug_connection
 from ..errors import CapUnsupported, NodetoolsError, TransportError
 from . import common
 
@@ -65,7 +65,7 @@ def collect(device, action, options):
     action = (action or "status").strip().lower()
     odm = device.odm
     if action == "diagnose":
-        from ..vm_diagnostics import diagnose
+        from nodetools_runtime.commands.vm_diagnostics import diagnose
         return diagnose(device, options)
     if action != "status" and not odm.vm_write_supported:
         raise CapUnsupported(

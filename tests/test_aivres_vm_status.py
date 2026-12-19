@@ -1,7 +1,8 @@
 """Read available media slots without treating a failed OEM service as ready."""
 import pytest
 from inventory_fixtures import DEFAULTS
-from nodetools_runtime import cli, oem, runtime
+from nodetools_runtime import cli, oem
+from nodetools_runtime.core import runtime
 from nodetools_runtime.errors import AuthError, CapUnsupported, TransportError
 from nodetools_runtime.subjects import vm
 from test_subjects import FakeRedfish, Opts, _device

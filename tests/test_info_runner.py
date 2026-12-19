@@ -1,7 +1,7 @@
 import types
 
-from nodetools_runtime import model, runtime
-from nodetools_runtime.inventory import Host
+from nodetools_runtime.core import model, runtime
+from nodetools_runtime.core.inventory import Host
 
 
 class _Options:
@@ -104,7 +104,8 @@ def test_platform_and_oem_dispatch_are_independent():
 
 
 def test_inventory_hardware_overrides_and_cache_keys():
-    from nodetools_runtime import oem, scan
+    from nodetools_runtime import oem
+    from nodetools_runtime.core import scan
 
     host = Host("HGX390", groups=["compute"],
                 variables={"platform": "gb300", "oem": "netweb"})

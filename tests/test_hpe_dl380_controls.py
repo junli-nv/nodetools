@@ -5,7 +5,9 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from nodetools_runtime import cli, redfish_snapshot, runtime
+from nodetools_runtime import cli
+from nodetools_runtime.audit import redfish_snapshot
+from nodetools_runtime.core import runtime
 from test_hpe_dl380_gen11 import ARCHIVE
 
 SYSTEM = "/redfish/v1/Systems/1"

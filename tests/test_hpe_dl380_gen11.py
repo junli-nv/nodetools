@@ -5,9 +5,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from nodetools_runtime import cli, model, oem, redfish_snapshot, runtime
-from nodetools_runtime.arguments import parse_args
-from nodetools_runtime.inventory import Host
+from nodetools_runtime.commands import context
+from nodetools_runtime import cli, oem
+from nodetools_runtime.core import model, runtime
+from nodetools_runtime.audit import redfish_snapshot
+from nodetools_runtime.commands.arguments import parse_args
+from nodetools_runtime.core.inventory import Host
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE, = (ROOT/"docs/hardware/hpe/generic/proliant-dl380-gen11/redfish-archives").glob("*.redfish.json.gz")
@@ -30,7 +33,7 @@ def prepare(record, monkeypatch, snapshot=None, overrides=None):
     monkeypatch.setattr(runtime.scan, "load", forbidden)
     config = dict(record["configuration"], **(overrides or {}))
     host = Host("fixture", "192.0.2.1", config, ["compute"])
-    options = cli.Options(parse_args([record["command"], host.name, *record["options"]]))
+    options = context.Options(parse_args([record["command"], host.name, *record["options"]]))
     options.timeout, options.node_timeout = 3, 10
     options.action = None
     cls = runtime.InfoRunner if record["capability"] in ("power", "macs", "vm", "bootorder") else runtime.Runner

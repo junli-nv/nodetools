@@ -6,8 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from nodetools_runtime import model, oem
-from nodetools_runtime.inventory import Host
+from nodetools_runtime.core import model
+from nodetools_runtime import oem
+from nodetools_runtime.core.inventory import Host
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRIES = ("_GENERIC_READ_MODELS", "_HGX_READ_MODELS")

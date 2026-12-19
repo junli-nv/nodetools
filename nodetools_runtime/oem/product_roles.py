@@ -1,7 +1,7 @@
 """NVL product-owned component selection, separate from component supplier identity."""
 
 from .catalog import COMPONENT_SUPPLIERS, ROLE_NAMES, VENDOR_NAMES, nvl_registration
-from .. import model
+from nodetools_runtime.core import model
 from ..errors import CapUnsupported
 
 

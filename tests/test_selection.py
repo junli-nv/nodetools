@@ -1,7 +1,7 @@
 from inventory_fixtures import NVL
 import textwrap
 
-from nodetools_runtime.inventory import Inventory
+from nodetools_runtime.core.inventory import Inventory
 
 SAMPLE = textwrap.dedent(
     """

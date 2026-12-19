@@ -5,8 +5,8 @@ import sys
 from collections import defaultdict
 from difflib import unified_diff
 
-from . import hostlist
-from .errors import NodetoolsError
+from nodetools_runtime.core import hostlist
+from nodetools_runtime.errors import NodetoolsError
 
 _HOST = re.compile(r"[A-Za-z0-9_.-]+")
 _ERROR = re.compile(r"ERROR(?:\s|:|$)")

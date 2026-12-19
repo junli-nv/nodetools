@@ -2,7 +2,7 @@
 # IB switch health check. Edit the Bash section below to change the checks.
 topdir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd) || exit 1
 export PYTHONPATH="$topdir${PYTHONPATH:+:$PYTHONPATH}"
-exec python3 -m nodetools_runtime.switch_health ibswhc "$@" <<'CHECKS'
+exec python3 -m nodetools_runtime.commands.switch_health ibswhc "$@" <<'CHECKS'
 set -e
 version=$(nv show system version)
 health=$(nv show system health)

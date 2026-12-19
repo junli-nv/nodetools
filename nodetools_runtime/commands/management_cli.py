@@ -3,10 +3,10 @@
 import argparse
 from datetime import datetime
 
-from .help_language import LocalizedArgumentParser
-from . import firmware_cli
-from .arguments import add_examples, add_timeout_options
-from .subjects import management
+from nodetools_runtime.commands.help_language import LocalizedArgumentParser
+from nodetools_runtime.commands import firmware_cli
+from nodetools_runtime.commands.arguments import add_examples, add_timeout_options
+from nodetools_runtime.subjects import management
 
 DESCRIPTIONS = {
     "nodetask": "Read Redfish task states and progress.",
@@ -113,7 +113,7 @@ def main(argv, prog):
         if prog == "nodefru":
             return list(management.fru(device))
         if args.action == "account":
-            from . import oem
+            from nodetools_runtime import oem
             adapter = oem.for_device(device)
             return adapter.bmc_account(device, args.account_operation or "list",
                                        args.account_name, args.account_value)

@@ -4,9 +4,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from nodetools_runtime import cli, completion, model, oem
+from nodetools_runtime.commands import context
+from nodetools_runtime import cli, oem
+from nodetools_runtime.commands import completion
+from nodetools_runtime.core import model
 from nodetools_runtime.errors import CapUnsupported, NodetoolsError, TransportError
-from nodetools_runtime.inventory import Host
+from nodetools_runtime.core.inventory import Host
 from nodetools_runtime.oem.vendors.smc.hgx.models import _BIOS_BASE
 from nodetools_runtime.oem.vendors.smc.hgx.bios import OPT_INTEL
 from nodetools_runtime.oem.vendors.smc.hgx.bios import SYSTEM
@@ -165,7 +168,7 @@ def test_opt_cli_help_and_completion():
     words = ["nodebios", "HGX002", "o"]
     assert "opt" in completion.candidates(words, 2)
     args = cli.parse_args(["nodebios", "HGX002", "opt", "--dry-run", "-x"])
-    opts = cli.Options(args)
+    opts = context.Options(args)
     assert opts.bios_dry_run and opts.debug
     with pytest.raises(NodetoolsError, match="--dry-run requires"):
         bios.collect(device(Redfish()), "base", opts)
@@ -174,7 +177,7 @@ def test_opt_cli_help_and_completion():
 @pytest.mark.parametrize("failure", ["missing_field", "amd"])
 @pytest.mark.parametrize("dry_run", [True, False])
 def test_opt_actual_cli_single_and_mixed_batch(tmp_path, monkeypatch, capsys, dry_run, failure):
-    from nodetools_runtime import runtime
+    from nodetools_runtime.core import runtime
     inv = tmp_path / "inventory.ini"
     inv.write_text(DEFAULTS + "[compute]\nHGX002 host=192.0.2.2\nHGX003 host=192.0.2.3\n"
                    "[compute:vars]\nplatform=hgx\noem=smc\n")
@@ -205,7 +208,7 @@ def test_opt_actual_cli_single_and_mixed_batch(tmp_path, monkeypatch, capsys, dr
 
 
 def test_opt_help_examples_cover_preview_and_write():
-    from nodetools_runtime.arguments import build_parser
+    from nodetools_runtime.commands.arguments import build_parser
     parser = build_parser()
     help_text = next(a.choices for a in parser._actions
                      if getattr(a, "choices", None) and "nodebios" in a.choices)["nodebios"].format_help()

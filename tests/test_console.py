@@ -3,9 +3,9 @@ import types
 
 import pytest
 
-from nodetools_runtime import console
-from nodetools_runtime.arguments import NODE_PROGRAMS, parse_args
-from nodetools_runtime.inventory import Host
+from nodetools_runtime.commands import console
+from nodetools_runtime.commands.arguments import NODE_PROGRAMS, parse_args
+from nodetools_runtime.core.inventory import Host
 
 
 class StubIpmi:

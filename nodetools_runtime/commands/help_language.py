@@ -3,7 +3,7 @@
 import argparse
 from contextlib import ExitStack
 
-from .help_zh import MESSAGES
+from nodetools_runtime.commands.help_zh import MESSAGES
 
 
 def _translate(value):

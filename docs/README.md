@@ -20,7 +20,7 @@
 | 适配流程 / Adaptation workflow | [整改计划](BMC-ADAPTATION-PLAN.md) · [English](BMC-ADAPTATION-PLAN.en.md) | 阶段、退出条件、落实范围；不代替支持证据 |
 | 原始资料 / Evidence | [资料布局](hardware/README.md) · [总索引](hardware/MANIFEST.json) | 按厂商/机型集中 BIOS 与 Redfish；保留原始内容、范围及校验和 |
 | 精确请求 / Read certification | [certified-reads.json](certified-reads.json) | 逐能力、机型、固件的正常请求和回放契约 |
-| 支持元数据 / Packaged support | [support-evidence.json](../nodetools_runtime/support-evidence.json) | CLI 发布的实测能力范围，与认证记录同步 |
+| 支持元数据 / Packaged support | [support-evidence.json](../nodetools_runtime/support/support-evidence.json) | CLI 发布的实测能力范围，与认证记录同步 |
 | GB300 既有验证 / Prior validation | [范围说明](NVL-VALIDATION.md) · [English](NVL-VALIDATION.en.md) · [固定基线](NVL-VALIDATED-BASELINE.json) | 保留 SMC/Wistron/Lenovo 历史验证，不猜测未找回的组件绑定 |
 | 实机验证 / Hardware validation | [验证记录](HARDWARE-VALIDATION.md) · [English](HARDWARE-VALIDATION.en.md) | 按验证日期记录机型、固件、结果及剩余缺口 |
 | 迁移历史 / Migration history | [阶段记录](MIGRATION-HISTORY.md) · [English](MIGRATION-HISTORY.en.md) | 保留阶段性实现与结论，废弃结构不再作为现行要求 |

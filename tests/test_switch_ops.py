@@ -2,8 +2,9 @@ import time
 import unittest
 from unittest.mock import patch
 
-from nodetools_runtime import switch_cli as cli, switch_probe as probe
-from nodetools_runtime.arguments import parse_args
+from nodetools_runtime.commands import switch_cli as cli
+from nodetools_runtime.core import switch_probe as probe
+from nodetools_runtime.commands.arguments import parse_args
 
 
 class SwitchOps(unittest.TestCase):

@@ -4,9 +4,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from nodetools_runtime import fan_profiles, model, oem, runtime
+from nodetools_runtime.core import fan_profiles, model, runtime
+from nodetools_runtime import oem
 from nodetools_runtime.errors import CapUnsupported, NodetoolsError, TransportError
-from nodetools_runtime.inventory import Host
+from nodetools_runtime.core.inventory import Host
 
 COMMON = {"auto": [(0x3C, 0x73, 0)], "max": [(0x3C, 0x73, 1), (0x3C, 0x74, 100)]}
 NETWEB = {"auto": [(0x3A, 0xD0, 0x11) + (0,) * 16]}

@@ -3,9 +3,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from nodetools_runtime import model, oem
+from nodetools_runtime.core import model
+from nodetools_runtime import oem
 from nodetools_runtime.errors import CapUnsupported, TransportError
-from nodetools_runtime.inventory import Host
+from nodetools_runtime.core.inventory import Host
 from nodetools_runtime.subjects import boot
 
 SYSTEM = "/redfish/v1/Systems/Tray1"

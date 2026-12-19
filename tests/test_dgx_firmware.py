@@ -4,7 +4,7 @@ import subprocess
 
 import pytest
 
-from nodetools_runtime import firmware_cli
+from nodetools_runtime.commands import firmware_cli
 from nodetools_runtime.errors import CapUnsupported, NodetoolsError, TransportError
 from nodetools_runtime.oem.vendors.nvidia.hgx import firmware as dgx
 

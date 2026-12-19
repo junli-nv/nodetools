@@ -1,7 +1,7 @@
 """SYS-822GS-NB3RT HGX B300 model entrypoint."""
 
 from nodetools_runtime.errors import CapUnsupported
-from nodetools_runtime.model import generation_for, hardware_identity
+from nodetools_runtime.core.model import generation_for, hardware_identity
 from nodetools_runtime.subjects import bios, common
 
 from .models import SmcRedfish, _BIOS_BASE, _BIOS_SD, _SYSTEM

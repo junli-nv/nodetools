@@ -1,6 +1,7 @@
 from inventory_fixtures import NVL
 import textwrap
 
+from nodetools_runtime.commands import hosts
 from nodetools_runtime import cli
 
 SAMPLE = textwrap.dedent(
@@ -69,7 +70,7 @@ def test_list_group_long(tmp_path, capsys):
 
 
 def test_ping_aggregated(tmp_path, capsys, monkeypatch):
-    monkeypatch.setattr(cli.reach, "ping", lambda ip, timeout=1.0: ip == "10.0.0.1")
+    monkeypatch.setattr(hosts.reach, "ping", lambda ip, timeout=1.0: ip == "10.0.0.1")
     rc = cli.main(["ping", "compute", "-i", _inv(tmp_path)])
     out = capsys.readouterr()
     assert rc == 0
@@ -81,7 +82,7 @@ def test_ping_aggregated(tmp_path, capsys, monkeypatch):
 
 
 def test_ping_long_per_host(tmp_path, capsys, monkeypatch):
-    monkeypatch.setattr(cli.reach, "ping", lambda ip, timeout=1.0: ip == "10.0.0.1")
+    monkeypatch.setattr(hosts.reach, "ping", lambda ip, timeout=1.0: ip == "10.0.0.1")
     rc = cli.main(["ping", "compute", "-i", _inv(tmp_path), "--long"])
     out = capsys.readouterr()
     assert rc == 0
@@ -90,7 +91,7 @@ def test_ping_long_per_host(tmp_path, capsys, monkeypatch):
 
 
 def test_ping_default_all(tmp_path, capsys, monkeypatch):
-    monkeypatch.setattr(cli.reach, "ping", lambda ip, timeout=1.0: ip == "10.0.0.1")
+    monkeypatch.setattr(hosts.reach, "ping", lambda ip, timeout=1.0: ip == "10.0.0.1")
     rc = cli.main(["ping", "-i", _inv(tmp_path)])
     out = capsys.readouterr()
     assert rc == 0
@@ -119,8 +120,8 @@ def test_ping_reports_fast_host_before_slow_host(tmp_path, monkeypatch, capsys):
                 return False
             return True
 
-        monkeypatch.setattr(cli, "print", emit, raising=False)
-        monkeypatch.setattr(cli.reach, "ping", probe)
+        monkeypatch.setattr(builtins, "print", emit)
+        monkeypatch.setattr(hosts.reach, "ping", probe)
         assert cli.main(["ping", "compute", "-i", _inv(tmp_path), "--jobs", "2", flag]) == 0
         rows = capsys.readouterr().out.splitlines()
         assert len(rows) == 2 and "gpu-cp-02" in rows[0] and "gpu-cp-01" in rows[1]

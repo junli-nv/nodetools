@@ -1,8 +1,8 @@
 import pytest
 
-from nodetools_runtime import model
+from nodetools_runtime.core import model
 from nodetools_runtime.caps import common, fan, inlet, psu, temp
-from nodetools_runtime.inventory import Host
+from nodetools_runtime.core.inventory import Host
 
 
 class FakeRedfish:
@@ -97,7 +97,7 @@ def test_psu_from_power_supplies():
 
 
 def test_avr_legacy_psu_power_and_details():
-    from nodetools_runtime.report import render
+    from nodetools_runtime.core.report import render
 
     detail = {
         "MemberId": "0",
@@ -210,7 +210,7 @@ def test_enumerate_sensors_uses_expand():
 
 
 def test_scan_cache_roundtrip(tmp_path, monkeypatch):
-    from nodetools_runtime import scan
+    from nodetools_runtime.core import scan
 
     monkeypatch.setattr(scan, "SCAN_CACHE_DIR", str(tmp_path))
     data = {
@@ -238,7 +238,7 @@ def test_scan_cache_roundtrip(tmp_path, monkeypatch):
 def test_scan_load_ignores_wrong_version(tmp_path, monkeypatch):
     import json
 
-    from nodetools_runtime import scan
+    from nodetools_runtime.core import scan
 
     monkeypatch.setattr(scan, "SCAN_CACHE_DIR", str(tmp_path))
     with open(scan.cache_path("nvidia__gb200"), "w") as handle:
@@ -259,7 +259,7 @@ def test_scan_load_ignores_wrong_version(tmp_path, monkeypatch):
 def test_scan_unidentified_machine_is_not_cached(tmp_path, monkeypatch):
     import os
 
-    from nodetools_runtime import scan
+    from nodetools_runtime.core import scan
 
     monkeypatch.setattr(scan, "SCAN_CACHE_DIR", str(tmp_path))
     device = _device({})
@@ -271,7 +271,7 @@ def test_scan_unidentified_machine_is_not_cached(tmp_path, monkeypatch):
 
 
 def test_scan_refresh_records_caps(tmp_path, monkeypatch):
-    from nodetools_runtime import scan
+    from nodetools_runtime.core import scan
 
     monkeypatch.setattr(scan, "SCAN_CACHE_DIR", str(tmp_path))
     base = "/redfish/v1/Chassis/Chassis_0"
@@ -447,9 +447,9 @@ def test_aivres_fan_uses_canonical_legacy_chassis():
 def test_nvswitch_sensors_use_nvos_without_a_bmc_address(monkeypatch):
     from types import SimpleNamespace
 
-    from nodetools_runtime import runtime
+    from nodetools_runtime.core import runtime
     from nodetools_runtime.oem.vendors.nvidia.nvl import nvos
-    from nodetools_runtime.inventory import Host
+    from nodetools_runtime.core.inventory import Host
 
     host = Host("switch-01", groups=["nvswitch"])
     options = SimpleNamespace(action=None, timeout=5, node_timeout=10)
@@ -520,7 +520,7 @@ def test_lenovo_gb300_reads_thermal_with_existing_sensor_ids(monkeypatch):
 def test_fixed_fan_endpoint_skips_profile_for_pinned_read_only_nodes():
     from types import SimpleNamespace
 
-    from nodetools_runtime import runtime
+    from nodetools_runtime.core import runtime
 
     host = Host("cp-01", "10.0.0.1", {
         "platform": "nvl", "oem": "lenovo", "generation": "gb300", "chassis_id": "Chassis_0",

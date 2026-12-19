@@ -1,7 +1,7 @@
 import unittest
 
 from nodetools_runtime.caps.psu import _supply_reading
-from nodetools_runtime.report import render
+from nodetools_runtime.core.report import render
 
 
 class ShelfReportTest(unittest.TestCase):

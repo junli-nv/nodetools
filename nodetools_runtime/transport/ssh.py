@@ -4,7 +4,7 @@ import os
 import subprocess
 import time
 
-from ..diagnostics import debug
+from nodetools_runtime.core.diagnostics import debug
 from ..errors import CapUnsupported, TransportError
 
 

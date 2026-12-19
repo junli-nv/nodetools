@@ -15,8 +15,8 @@ still works, and the legacy short names (``list``/``ping``) are aliases.
 
 import argparse
 
-from .help_language import ChineseHelp, LocalizedArgumentParser
-from .config import (
+from nodetools_runtime.commands.help_language import ChineseHelp, LocalizedArgumentParser
+from nodetools_runtime.config import (
     CAPS,
     DEFAULT_INVENTORY,
     DEFAULT_JOBS,
@@ -437,7 +437,7 @@ def build_parser():
         description="Create or merge hosts.list and passwd.sh into an inventory. Preserve existing host settings and conflicting addresses.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    from .inventory import PLATFORMS
+    from nodetools_runtime.core.inventory import PLATFORMS
     merge.add_argument("--oem", required=True, type=str.lower, help="system vendor for this batch")
     merge.add_argument("--gpu", help="optional GPU label, e.g. b300, l20 or gb300")
     merge.add_argument("--platform", required=True, type=str.lower, choices=PLATFORMS)

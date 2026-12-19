@@ -4,9 +4,12 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 import pytest
-from nodetools_runtime import batch_audit, cli, redfish_snapshot, runtime
-from nodetools_runtime.arguments import parse_args
-from nodetools_runtime.inventory import Host
+from nodetools_runtime.audit import batch_audit, redfish_snapshot
+from nodetools_runtime.commands import context
+from nodetools_runtime import cli
+from nodetools_runtime.core import runtime
+from nodetools_runtime.commands.arguments import parse_args
+from nodetools_runtime.core.inventory import Host
 
 ROOT = Path(__file__).resolve().parents[1] / "docs/hardware/smc/hgx/sys-822gs-nbrt/redfish-archives"
 MANIFEST = json.loads((ROOT / "manifests/compute/sys-822gs-nbrt.json").read_text())
@@ -22,7 +25,7 @@ def prepare(sample, observed, monkeypatch):
     monkeypatch.setattr(runtime.scan, "load", forbidden)
     monkeypatch.setattr(runtime, "Ipmi", lambda *a, **k: SimpleNamespace(run=forbidden))
     host = Host("sample", "192.0.2.1", snapshot["device"], ["compute"])
-    options = cli.Options(parse_args([observed["command"], host.name]))
+    options = context.Options(parse_args([observed["command"], host.name]))
     options.timeout, options.node_timeout = 5, None
     return snapshot, transport, host, runtime.Runner(observed["capability"], options)
 

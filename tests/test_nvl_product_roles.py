@@ -2,8 +2,9 @@
 import json
 from pathlib import Path
 import pytest
-from nodetools_runtime import model, oem
-from nodetools_runtime.inventory import Host
+from nodetools_runtime.core import model
+from nodetools_runtime import oem
+from nodetools_runtime.core.inventory import Host
 from nodetools_runtime.errors import CapUnsupported
 from nodetools_runtime.oem.product_roles import NvlProductRole
 from test_direct_read_contract import RECORDS, prepare
@@ -75,7 +76,7 @@ def test_powershelf_implementations_and_layouts_are_independent():
 
 def configured_host(owner, generation, role, **options):
     from inventory_fixtures import DEFAULTS
-    from nodetools_runtime.inventory import Inventory
+    from nodetools_runtime.core.inventory import Inventory
     settings = dict(oem=owner, platform="nvl", gpu=generation, role=role, **options)
     text = DEFAULTS + "[rack]\nfixture-01 host=192.0.2.1\n[rack:vars]\n"
     return Inventory.from_text(text + "".join(f"{k}={v}\n" for k, v in settings.items())).get("fixture-01")
@@ -169,7 +170,7 @@ def test_product_matrix(owner, generation):
     r for r in COMPONENT_RECORDS if r["capability"] == "temp"
 ], ids=lambda r: r["id"])
 def test_observed_component_through_runner(owner, record, monkeypatch):
-    from nodetools_runtime import runtime
+    from nodetools_runtime.core import runtime
 
     runner, _, transport = prepare(record, monkeypatch)
     config = record["configuration"]
@@ -190,7 +191,7 @@ def test_observed_component_through_runner(owner, record, monkeypatch):
 
 
 def test_conflicting_shelf_stops_before_sensor_requests(monkeypatch):
-    from nodetools_runtime import runtime
+    from nodetools_runtime.core import runtime
 
     record = next(r for r in COMPONENT_RECORDS if r["configuration"]["oem"] == "delta"
                   and r["capability"] == "temp")

@@ -1,7 +1,7 @@
 from inventory_fixtures import DEFAULTS
 import pytest
 
-from nodetools_runtime.arguments import NODE_PROGRAMS, parse_args
+from nodetools_runtime.commands.arguments import NODE_PROGRAMS, parse_args
 
 
 def test_nvswitch_fan_command_is_not_registered():
@@ -10,7 +10,7 @@ def test_nvswitch_fan_command_is_not_registered():
         parse_args(["nvswfan"])
     assert exc.value.code == 2
 
-    from nodetools_runtime.read_audit import cases_for
+    from nodetools_runtime.audit.read_audit import cases_for
 
     assert all(case["cap"] != "fan" for case in cases_for("nvswitch"))
     for role in ("compute", "powershelf"):
@@ -86,7 +86,8 @@ def test_debug_flag_is_available_on_all_commands(flag):
 def test_scan_accepts_three_roles_and_reports_cache_paths(tmp_path, monkeypatch, capsys):
     from types import SimpleNamespace
 
-    from nodetools_runtime import cli, runtime, scan
+    from nodetools_runtime import cli
+    from nodetools_runtime.core import runtime, scan
 
     inventory = tmp_path / "inventory.ini"
     inventory.write_text(
@@ -148,7 +149,7 @@ def test_inventory_import_uses_only_positional_files(capsys):
 
 def test_inventory_has_one_import_entry_and_no_init_alias():
     import argparse
-    from nodetools_runtime.arguments import build_parser
+    from nodetools_runtime.commands.arguments import build_parser
     root = build_parser()
     commands = next(a.choices for a in root._actions
                     if isinstance(a, argparse._SubParsersAction))

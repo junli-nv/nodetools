@@ -4,7 +4,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
 
-from nodetools_runtime.redfish_snapshot import Replay, load
+from nodetools_runtime.audit.redfish_snapshot import Replay, load
 from nodetools_runtime.subjects import management
 
 

@@ -4,7 +4,8 @@ from unittest.mock import Mock
 
 import pytest
 
-from nodetools_runtime import cli, runtime
+from nodetools_runtime import cli
+from nodetools_runtime.core import runtime
 from nodetools_runtime.caps import fan, inlet, psu, temp
 from nodetools_runtime.oem.vendors.gigabyte.hgx.models.b300 import GigabyteB300
 

@@ -1,6 +1,6 @@
 """NVIDIA DGX (HGX) system."""
 
-from nodetools_runtime.fan_profiles import Profile
+from nodetools_runtime.core.fan_profiles import Profile
 import json
 
 from nodetools_runtime.subjects import common

@@ -3,7 +3,7 @@
 import re
 from copy import copy
 
-from .. import model
+from nodetools_runtime.core import model
 from ..errors import CapUnsupported, TransportError
 from . import common
 

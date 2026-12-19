@@ -3,7 +3,7 @@ from types import SimpleNamespace
 import pytest
 import requests
 
-from nodetools_runtime.inventory import Host
+from nodetools_runtime.core.inventory import Host
 from nodetools_runtime.oem.vendors.hpe.generic import accounts as hpe_accounts
 
 

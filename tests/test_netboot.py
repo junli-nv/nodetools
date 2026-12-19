@@ -67,9 +67,9 @@ def test_cli_aborts_batch_if_a_node_does_not_match(monkeypatch):
     stages = []
     hosts = [SimpleNamespace(name=name) for name in ("one", "two")]
     monkeypatch.setattr(cli.Inventory, "from_file", lambda path: object())
-    monkeypatch.setattr(cli, "_apply_defaults", lambda *args: None)
-    monkeypatch.setattr(cli, "_role_hosts", lambda *args: hosts)
-    monkeypatch.setattr(cli, "render", lambda *args, **kwargs: [])
+    monkeypatch.setattr(cli.operations, "_apply_defaults", lambda *args: None)
+    monkeypatch.setattr(cli.operations, "_role_hosts", lambda *args: hosts)
+    monkeypatch.setattr(cli.operations, "render", lambda *args, **kwargs: [])
 
     class Runner:
         def __init__(self, subject, options):
@@ -80,7 +80,7 @@ def test_cli_aborts_batch_if_a_node_does_not_match(monkeypatch):
             yield {"name": "one", "netboot_plan": object(), "error": None}
             yield {"name": "two", "error": "no matching ports"}
 
-    monkeypatch.setattr(cli, "InfoRunner", Runner)
+    monkeypatch.setattr(cli.operations, "InfoRunner", Runner)
     assert cli.main(["nodenetboot", "one,two", "prefer", "--type", "bf3"]) == 1
     assert stages == [None]
 

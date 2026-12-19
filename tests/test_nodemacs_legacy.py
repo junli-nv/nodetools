@@ -2,8 +2,9 @@
 from copy import deepcopy
 from unittest.mock import Mock
 import pytest
-from nodetools_runtime import cli, model, oem, runtime, subjects
-from nodetools_runtime.inventory import Host
+from nodetools_runtime import cli, oem, subjects
+from nodetools_runtime.core import model, runtime
+from nodetools_runtime.core.inventory import Host
 
 class RF:
     def __init__(self,data):self.data=data;self.requests=[]
@@ -230,7 +231,7 @@ def smc_gb300_archive():
 
 def test_smc_gb300_keeps_all_mac_pci_and_boot_fields(capsys):
     import csv
-    from nodetools_runtime import redfish_snapshot
+    from nodetools_runtime.audit import redfish_snapshot
     archive=smc_gb300_archive()
     snapshot=redfish_snapshot.load(archive)
     base="/redfish/v1/Systems/System_0/BootOptions?$expand=."
@@ -256,7 +257,7 @@ def test_smc_gb300_keeps_all_mac_pci_and_boot_fields(capsys):
 
 def test_smc_gb300_bootorder_retains_descriptions_and_pci(capsys):
     import csv
-    from nodetools_runtime import redfish_snapshot
+    from nodetools_runtime.audit import redfish_snapshot
     archive=smc_gb300_archive();snapshot=redfish_snapshot.load(archive)
     assert cli.main(["redfish","replay",str(archive),"nodebootorder"])==0
     output=capsys.readouterr()
@@ -290,7 +291,7 @@ def test_wistron_bmc_members_preserve_order_and_unavailable_addresses():
 def test_smc_gb300_cx8_sample_identity():
     import json
     import re
-    from nodetools_runtime import redfish_snapshot
+    from nodetools_runtime.audit import redfish_snapshot
 
     archive = smc_gb300_archive()
     manifest = archive.parent / "manifests/compute/gb-nvl.json"
@@ -320,7 +321,7 @@ def test_compute_archive_mac_coverage(capsys):
     """Every compute archive needs a field-level replay or a documented limited scope."""
     import csv
     from pathlib import Path
-    from nodetools_runtime import redfish_snapshot
+    from nodetools_runtime.audit import redfish_snapshot
     root = Path(__file__).resolve().parents[1]
     limited = {
         "supermicro-hgx-b200-sys-822gs-nbrt-bmc-01.07.07.00-20261205-absent-fans.redfish.json.gz",
