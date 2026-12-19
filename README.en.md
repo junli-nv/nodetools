@@ -6,8 +6,6 @@ Manage generic servers, HGX servers and NVL systems over Redfish, IPMI and SSH. 
 
 ## Quick start
 
-Run directly from the repository root. Installing nodetools and creating a virtual environment are optional.
-
 Requires Python 3.8+, requests 2.20+, urllib3, ipmitool, and ssh.
 
 ```bash
