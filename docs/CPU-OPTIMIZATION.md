@@ -2,41 +2,51 @@
 
 [English](CPU-OPTIMIZATION.en.md) · [文档索引](README.md)
 
-同一批八卡服务器只有几台慢，先比较**负责提交 GPU 工作的线程在哪个物理核上运行、忙时频率是多少、数据从哪个插槽来**。把慢节点和正常节点放在同一负载阶段对照。整机平均频率会掩盖单个慢核，空载频率也不能代表带载能力。
+本手册适用于裸机 GPU 服务器。部署基线要求每个 CPU 插槽对应一个 NUMA 域，并关闭 CPU 虚拟化。性能调优以相同负载下的整机吞吐、尾延迟和功耗为验收指标。节点间性能存在差异时，优先比较关键线程的物理核位置、忙时频率和内存访问路径。
 
 [BIOS](#bios) · [Linux 策略](#policy) · [带载判读](#load) · [绑核与内存](#map) · [Intel PCT](#pct) · [对照实验](#test)
 
 <a id="bios"></a>
-## 1. BIOS 里优先改什么
+## 1. BIOS 配置基线与调整依据
 
-先保存生效值和固件版本。每次只改变一个可独立控制的选项。切换整机性能模板时，把模板联动改变的值一起导出。维护窗口内按厂商要求重启，重新读取生效值。暂存值正确、生效值未变时，这轮实验无效。
+### 拓扑与处理器策略
 
-### 频率上不去，先查控制权和功耗
+| 配置项 | 建议值 | 验收依据 |
+|---|---|---|
+| NUMA | 启用 NUMA，关闭跨插槽内存交织和虚拟 NUMA。Intel 关闭 SNC。AMD 选择 NPS1，关闭 L3 Cache as NUMA Domain | 按第 4 节核对每个插槽与 CPU 所属 NUMA 节点的一一对应关系。单独识别无 CPU 的内存节点。 |
+| CPU 虚拟化 | Intel VMX 和 AMD SVM 按部署要求关闭 | 重启后读取生效值。该要求不涉及 VT-d 或 IOMMU，也不计入性能收益。 |
+| 电源策略 | Linux 统一管理偏好时，SMC 可选 OS Controls EPB。采用手动配置时核对 Workload Profile 对各字段的覆盖关系 | 授予操作系统控制权与选择 Performance 偏好是两项独立设置。按第 2 节核对 HWP、EPP 和频率上限。 |
+
+维护前保存固件版本和生效值。每轮调整一个独立参数。切换性能模板时记录全部联动项。重启后若仅暂存值变化，该轮数据应从性能比较中剔除。
+
+### 频率、功耗与唤醒延迟
 
 | 现场问题 | 固件侧对照 | 判断依据 |
 |---|---|---|
-| Intel 调了 EPB 没变化 | `Power Performance Tuning` 选择 `OS Controls EPB` 后核对 HWP 与 EPP。保留 SpeedStep 和 Hardware P-States 原值做第一轮 | 操作系统获得偏好选择权。硬件仍在功耗、温度和频率边界内选频。HWP 可用 EPP 时优先查 EPP。 |
+| Intel EPB 调整后频率无变化 | `Power Performance Tuning` 选择 `OS Controls EPB` 后核对 HWP 与 EPP。保留 SpeedStep 和 Hardware P-States 原值做第一轮 | 操作系统获得偏好选择权。硬件仍在功耗、温度和频率边界内选频。HWP 可用 EPP 时优先查 EPP。 |
 | 热点核始终低于预期 | 检查 Intel Turbo Boost 或 AMD Core Performance Boost，再核对 Linux 的 boost 限制 | 比较同一物理核在少核、全核和 CPU/GPU 联合负载下的忙时频率。单核峰值不能作为全核验收线。 |
-| 间歇负载尾延迟高 | 单测 Latency Optimized Mode，再单测封装或核心 C-state 限制。AMD 分开测 Global C-state Control 和 Data Fabric C-states | 空闲退出可能拖慢下一次提交。只在深度驻留和唤醒延迟同时下降、业务 P99 改善时保留，记录空闲功耗。 |
+| 间歇负载尾延迟高 | 单测 Latency Optimized Mode，再单测封装或核心 C-state 限制。AMD 分开测 Global C-state Control 和 Data Fabric C-states | 空闲退出可能拖慢下一次提交。以 P99 改善和空闲功耗预算决定是否保留。深度空闲状态驻留时间和唤醒延迟用于分析原因。 |
 | 同型号 EPYC 节点间差异大 | 若支持，允许手动选择 Determinism Slider。固定功率上限，比较 Performance 和 Power | 前者重视同型号性能一致性，后者允许各颗 CPU 利用功率预算发挥性能。比较最慢节点、节点间离散度和总吞吐。 |
 
-SMC SYS-822GS-NB3RT 的 BIOS 2.0 样本把 Latency Optimized Mode 的 Auto 映射为 Enable。该版本从 Auto 改为 Enabled 可能没有实际变化。先核对本机选项说明。
+**Latency Optimized Mode** 可显式设为 Enabled，以统一节点配置。SMC SYS-822GS-NB3RT BIOS 2.0 的选项说明将 Auto 定义为启用。该版本上，Auto 与 Enabled 属于同一策略。评估收益应比较 Disabled 与 Enabled，并固定 C-state 设置。
 
-### 远端访问和缓存竞争
+### 预取与缓存策略
 
-先固定 GPU、CPU 和内存位置。若把缓冲区移回本地就能恢复性能，优先修正分配策略。确实存在跨插槽共享时，再单独测试以下选项。
+下表给出新部署的测试基线。已有生产节点保留经验证的配置。调整前固定 CPU、GPU 和内存位置，排除跨插槽分配造成的干扰。
 
-| 选项 | 机制和实验 |
-|---|---|
-| KTI Prefetch | 提前发起跨 UPI 的远端内存读取。远端延迟高时试开。比较远端读延迟、链路流量和提交间隔，注意多余读取占用带宽。 |
-| Stale AtoS | 在特定读取和一致性探测结果下把目录状态从 A 转为 S。分别测多核共享读和读写交替。后一种场景还要考虑后续写入取得独占权限的成本。 |
-| LLC Dead Line Alloc | 控制被判定为低复用的缓存行是否有机会进入末级缓存。流式数据挤占热点数据时试关。若重复访问增加内存读取，恢复原值。 |
-| Hardware Prefetcher | 针对可预测访问流提前取数。顺序扫描与随机访问分开测试，结合内存带宽和每单位工作量的缓存缺失判读。 |
+| 选项 | 建议基线 | 调整条件与判据 |
+|---|---|---|
+| Hardware Prefetcher | KAYTUS KR9288-X3 保持 Enabled | 对随机访问占比高、内存带宽受限的负载，单独测试 Disabled。按单位工作量比较内存读取量，同时检查吞吐和 P99。 |
+| KTI Prefetch | KR9288-X3 保持 Auto，其他平台采用厂商默认值 | 持续存在远端读取时，测试 Enabled 能否通过提前发起读取降低延迟。同步核对 UPI 流量及整机吞吐。 |
+| LLC Dead Line Alloc | 保留平台默认值 | 流式访问挤占末级缓存时，测试 Disabled 对低复用缓存行分配的影响。比较缓存缺失和内存读取量。 |
+| Stale AtoS | 保留平台默认值 | 该项影响一致性目录从 A 到 S 的状态转换。共享读取和读写交替应分别测试，比较跨插槽流量与尾延迟。 |
+
+**KAYTUS KR9288-X3 的验证范围**。两台双路 Xeon 6767P 样机的[只读记录](hardware/aivres/hgx/kr9288-x3/bios-profiles/README.md)显示，BIOS 04.00.07 下硬件预取为 Enabled，KTI 预取为 Auto。关闭硬件预取的参考来自[单路 KR2280V3、Xeon 6761P 的 SPEC CPU 测试](https://www.spec.org/cpu2017/results/res2025q3/cpu2017-20250701-49042.html)。在 KR9288-X3 上应分别测试两项变更，再决定是否批量部署。
 
 机制参考 [Intel 平台选项说明](https://spec.org/cpu2026/flags/Intel-Platform-Settings-EMR-v2.2026-08-11.html) 和 [AMD EPYC 9005 调优指南](https://docs.amd.com/api/khub/documents/HqJLF4VcKZh3WwXP1kNbLA/content)。不同代际的 Auto 策略按固件核实。SPEC CPU 成绩仅用于筛选值得验证的设置。
 
 <a id="policy"></a>
-## 2. BIOS 已交给 OS，Linux 到底在执行什么策略
+## 2. Linux 频率策略与控制权限
 
 以下 Bash 示例把 `cpu` 换成目标线程所在的逻辑 CPU。多插槽或多策略组逐组检查。缺少接口时保留未知状态。
 
@@ -56,7 +66,7 @@ done
 - **Intel active + HWP** 使用 `performance` 时驱动优先将 EPP 设为 0，缺少 EPP 时使用 EPB。此时反复写 EPB 通常没有收益。`no_turbo=1` 禁止睿频。对照 `scaling_max_freq`（kHz）和 `max_perf_pct`，先找上限。
 - **AMD active** 由硬件在约束内依据 EPP 选频。**guided** 由 OS 提供范围，硬件在范围内选择。**passive** 由调速器提出性能请求。Preferred Cores 影响调度偏好，显式绑核会限制可选范围。
 
-### 单独测一次 EPP
+### EPP 单变量对照测试
 
 只在独占测试机上以有权限的 Bash 运行。先确认 `affected_cpus`，排除其他电源管理服务的覆盖。保持调速器不变，先用原策略测一次。下面在当前策略组把 EPP 临时改成 `performance`，在另一个终端重复负载，按回车恢复。驱动拒绝、已处于目标值或不提供该接口时跳过。若原值是自定义数值，先确认驱动支持原值回写。
 
@@ -84,7 +94,7 @@ done
 测试期间和结束后重新读取该文件。若策略被系统服务改回，先确认管理策略归属。驱动细节见 [Intel](https://docs.kernel.org/admin-guide/pm/intel_pstate.html) 和 [AMD](https://docs.kernel.org/admin-guide/pm/amd-pstate.html)。
 
 <a id="load"></a>
-## 3. performance 下频率仍然低
+## 3. performance 策略下的低频诊断
 
 选择稳定负载窗口，保留逐核行和插槽汇总。以下计数器依赖硬件与权限，热节流计数在测试前后各读一次。
 
@@ -102,11 +112,11 @@ CPU    Busy%    Avg_MHz    Bzy_MHz
 ```
 
 - CPU 16 忙时已达 4 GHz。平均 1 GHz 来自占空比。检查线程在等数据、同步还是等调度。
-- CPU 17 一直忙。先查策略上限和 PCT 分类。把同一线程移到同插槽空闲物理核，固定内存位置。若频率随核心变化，查优先级和同核竞争。
+- CPU 17 在采样周期内持续运行。先查策略上限和 PCT 分类。把同一线程移到同插槽空闲物理核，固定内存位置。若频率随核心变化，查优先级和同核竞争。
 - 若整个插槽降频，对齐 `PkgWatt`、`PkgTmp` 与限频计数。热节流计数增加支持温度限制的判断。功耗贴近上限时还需平台限功率事件佐证。只在 GPU 联合负载下降时，检查整机功率预算和风道。
 
 <a id="map"></a>
-## 4. 给 GPU 分配物理核和内存
+## 4. GPU 本地物理核与内存分配
 
 每插槽一个 NUMA 域的起点是 Intel 关闭 SNC，AMD 选 NPS1 并关闭 L3 Cache as NUMA Domain。保持跨插槽内存交织关闭。重启后检查实际拓扑。EPYC 上一个 NUMA 域可能包含多个 CCD，同域内仍需比较共享 L3 和跨 CCD 分布。多实例尝试更细分域时，必须重新定位 GPU、网卡和内存。
 
@@ -145,7 +155,7 @@ numactl --physcpubind=2-5 --preferred=0 ./app
 | [6776P](https://www.intel.com/content/www/us/en/products/sku/243691/intel-xeon-6776p-processor-336m-cache-2-30-ghz/specifications.html) | 64 | 2 | 8 | 4.6 GHz |
 | [6774P](https://www.intel.com/content/www/us/en/products/sku/243692/intel-xeon-6774p-processor-336m-cache-2-50-ghz/specifications.html) | 64 | 1 | 8 | 4.6 GHz |
 
-### 一颗核能跑多快，先看两张表
+### 睿频上限与物理核优先级
 
 **SST-TF（Turbo Frequency）决定睿频上限。** 高优先级表按核心数量分档，再按指令类型给出频率上限。普通核另有频率限制（clip）。查表时要看关键线程所在的那一档。实际运行频率还受封装功耗和温度约束。
 
@@ -179,7 +189,7 @@ sudo intel-speed-select --cpu 18 core-power get-config -c 3
 - **等级是否生效**。每个封装或独立控制的 die 选一颗 CPU 执行 `core-power info`，核对 `clos-enable-status` 和 `priority-type`。TF 或等级控制关闭时，即使查到 CLOS 0 也无法确认 PCT 生效。
 - **线程用到了哪颗核**。从 `get-assoc` 中选同一路、不同等级的两颗核，分别替换 `--cpu` 和 `-c`。例如 [Intel 自定义配置，第 12 页][intel] 将 CLOS 0 设为 4600–4600 MHz、CLOS 3 设为 800–2500 MHz。这是示例配置范围。用 `taskset -pc "$tid"` 查关键线程允许使用的 CPU。若跨等级，分别固定在两颗本地核上运行同一负载，对照忙时频率 `Bzy_MHz` 和整机吞吐。
 
-### 如何分配优先核
+### 优先核分配
 
 [NVIDIA 的双路 6776P 示例][nv]中，首个插槽的优先核对应逻辑 CPU 0、1、16、17、32、33、48、49 及其兄弟线程。四张本地 GPU 可各分两个优先核给关键提交线程。把后台线程放在其他物理核，观察普通核是否拖慢数据准备。核号由本机映射决定。若固件锁定分配，保留原配置，只比较线程位置。
 
@@ -188,7 +198,7 @@ sudo intel-speed-select --cpu 18 core-power get-config -c 3
 [nv]: https://docs.nvidia.com/ai-enterprise/planning-resource/optimizing-vm-configuration-ai-inference-blackwell-ultra-hgx/configuring-virtual-machines/
 
 <a id="test"></a>
-## 6. 如何决定保留哪项改动
+## 6. 对照测试与验收标准
 
 先约定业务目标和可接受的功耗、错误率与 P99 延迟。固定节点、固件、GPU 功率上限、容器、模型、并行度、输入、并发、内存策略和缓存状态。每组预热至频率和吞吐稳定，交替运行 A/B 与 B/A，建议至少五对。保留每次结果。端到端计时需等待设备工作完成。
 
@@ -208,7 +218,7 @@ sudo intel-speed-select --cpu 18 core-power get-config -c 3
 |---|---|---:|---:|---|---:|---|---|
 | A/1 | | | | | | | |
 
-按每对计算吞吐变化 `(B/A−1)×100%` 和延迟降幅 `(1−B/A)×100%`，汇总中位数和范围。若方向反复或变化小于基线波动，记录为未分辨出收益。回退后重跑基准，检查环境漂移。
+按每对计算吞吐变化 `(B/A−1)×100%` 和延迟降幅 `(1−B/A)×100%`，汇总中位数和范围。若方向反复或变化小于基线波动，记录为收益未超过基线波动。回退后重跑基准，检查环境漂移。
 
 ### 公开结果的适用范围
 

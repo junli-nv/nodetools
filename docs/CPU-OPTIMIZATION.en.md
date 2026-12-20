@@ -2,16 +2,22 @@
 
 [Chinese edition](CPU-OPTIMIZATION.md) · [Index](README.md)
 
-When a few eight-GPU servers lag behind their peers, compare a slow host with a healthy one at the same point in the workload. Identify the thread submitting GPU work, its physical core, its busy frequency and the socket supplying its data. A machine-wide average can hide one slow core.
+This guide covers bare-metal GPU servers configured with one NUMA domain per socket and CPU virtualization disabled. Evaluate CPU policy against sustained throughput, tail latency and power under a fixed workload. For node-to-node comparisons, match the workload phase and check thread placement, busy frequency and memory locality.
 
 [BIOS](#bios) · [Linux policy](#policy) · [Loaded clocks](#load) · [Placement](#map) · [Intel PCT](#pct) · [Controlled tests](#test)
 
 <a id="bios"></a>
-## 1. Choose a firmware experiment
+## 1. Firmware baseline and acceptance criteria
 
-Record firmware versions and active values. Change one independent control during maintenance. Export every dependent change when switching profiles. Reboot as directed by the vendor. If the new value appears only in pending settings, discard that run.
+| Control | Deployment policy | Verification |
+|---|---|---|
+| NUMA | Enable NUMA. Disable cross-socket memory interleaving and virtual NUMA. Disable Intel SNC. On AMD select NPS1 and disable L3 Cache as NUMA Domain. | Verify one CPU-bearing NUMA node per socket using Section 4. Account for memory-only nodes separately. |
+| CPU virtualization | Disable Intel VMX or AMD SVM for this deployment. | Read back the active setting after reboot. This policy leaves VT-d and IOMMU settings independent. Exclude it from performance claims. |
+| Power management | Select OS Controls EPB on Supermicro systems where Linux manages energy preferences. Check workload profile overrides. | Delegating control leaves the preference itself to the OS. Verify HWP, EPP and frequency limits in Section 2. |
 
-### Frequency and power
+Capture active settings and firmware revisions before maintenance. Vary one independent parameter per trial. Record all dependent changes when applying a profile. Exclude trials where the change remains pending after reboot.
+
+### Frequency, power and wake latency
 
 | Observation | Experiment and decision |
 |---|---|
@@ -20,21 +26,25 @@ Record firmware versions and active values. Change one independent control durin
 | Bursty submissions have long tails | Test latency mode and idle limits independently. On AMD separate Global C-state Control from Data Fabric C-states. Check deep residency, wake latency, workload P99 and idle watts together. |
 | EPYC hosts vary at equal power limits | Where available, enable manual Determinism Slider selection. Performance targets consistency across parts. Power lets individual parts exploit the budget. Compare slowest node, spread and aggregate throughput. |
 
-On the sampled Supermicro SYS-822GS-NB3RT BIOS 2.0, Auto maps to Enabled for Latency Optimized Mode. Check the installed revision before treating this change as an experiment.
+Explicitly enabling Latency Optimized Mode provides a consistent fleet setting. On Supermicro SYS-822GS-NB3RT BIOS 2.0, Auto already selects Enabled according to the firmware description. Compare Disabled with Enabled at fixed C-state settings to measure the effect.
 
-### Remote reads and cache pressure
+### Prefetch and cache policy
 
-Fix CPU, GPU and page placement first. If restoring local buffers solves the problem, keep that placement. For persistent cross-socket traffic, test one option at a time.
+Use the following starting points for new deployments. Retain validated production settings. Fix CPU, GPU and page placement before testing.
 
-- **KTI Prefetch** starts remote reads across UPI earlier. Measure remote latency, link traffic and submission gaps. Speculative reads cost bandwidth.
-- **Stale AtoS** changes directory state from A to S on certain reads after snoop responses. Compare shared reads with alternating reads and writes that need exclusive ownership.
-- **LLC Dead Line Alloc** can admit lines predicted to see little reuse. Try disabling it for streams displacing hot data. Revert if repeated reads increase memory traffic.
-- **Hardware Prefetcher** anticipates access streams. Compare sequential and random access using bandwidth and cache misses per unit of work.
+| Control | Baseline | When to evaluate a change |
+|---|---|---|
+| Hardware Prefetcher | Enabled on KR9288-X3 | For bandwidth-limited random access, test Disabled. Measure memory reads per unit of work, throughput and P99 latency. |
+| KTI Prefetch | Auto on KR9288-X3, platform default elsewhere | For sustained remote reads, test Enabled. Measure whether earlier reads reduce latency and track UPI traffic and throughput. |
+| LLC Dead Line Alloc | Platform default | If streaming data displaces reusable lines, test Disabled to restrict admission of low-reuse lines. Compare cache misses and memory reads. |
+| Stale AtoS | Platform default | This setting affects directory transitions from A to S. Measure inter-socket traffic and tail latency separately for shared reads and alternating reads and writes. |
+
+**KAYTUS KR9288-X3 evidence.** [Read-only checks](hardware/aivres/hgx/kr9288-x3/bios-profiles/README.md) on two dual-socket Xeon 6767P systems running BIOS 04.00.07 recorded Hardware Prefetcher enabled and KTI Prefetch on Auto. The reference for disabling hardware prefetch comes from a [single-socket KR2280V3 with a Xeon 6761P](https://www.spec.org/cpu2017/results/res2025q3/cpu2017-20250701-49042.html). Measure each change independently on the target GPU platform before fleet deployment.
 
 See [Intel platform settings](https://spec.org/cpu2026/flags/Intel-Platform-Settings-EMR-v2.2026-08-11.html) and the [AMD EPYC 9005 guide](https://docs.amd.com/api/khub/documents/HqJLF4VcKZh3WwXP1kNbLA/content). Check Auto behavior by generation. Use SPEC CPU results to select experiments and measure gains on the GPU workload.
 
 <a id="policy"></a>
-## 2. Check the policy that actually governs the thread
+## 2. Linux CPU frequency policy and control scope
 
 Set `cpu` to the logical CPU used by the submitting thread. Repeat for each relevant policy and socket. Treat missing attributes as unknown.
 
@@ -55,7 +65,7 @@ done
 
 **AMD.** Active mode delegates selection to hardware with EPP guidance. Guided mode lets the OS supply a range. Passive mode takes a performance request from the governor. Explicit affinity limits the scheduler's ability to use preferred cores.
 
-### Isolate EPP
+### Controlled EPP comparison
 
 Use a privileged Bash shell on a dedicated test host. Check `affected_cpus` and policy management services. Keep the governor fixed and measure the original policy. Skip this test if writes are unsupported or the target is already active. For a numeric preference verify that the driver accepts it on restore. Run the workload in another terminal and press Enter to restore.
 
@@ -83,7 +93,7 @@ Use a privileged Bash shell on a dedicated test host. Check `affected_cpus` and 
 Read back the preference during and after the run. Investigate any service that resets it. See the kernel guides for [Intel](https://docs.kernel.org/admin-guide/pm/intel_pstate.html) and [AMD](https://docs.kernel.org/admin-guide/pm/amd-pstate.html).
 
 <a id="load"></a>
-## 3. Explain low clocks under performance policy
+## 3. Low frequency under the performance governor
 
 Collect per-core and socket rows under steady load. Compare thermal counters before and after where available. Access depends on hardware and permissions.
 
@@ -105,7 +115,7 @@ CPU 16 runs at 4 GHz while busy. Its duty cycle explains the 1 GHz average. Chec
 For socket-wide drops align package watts, temperature and throttle counts. A rise in thermal events supports a thermal diagnosis. Confirm power limiting with platform events. If the drop only occurs under combined load, check chassis power and airflow.
 
 <a id="map"></a>
-## 4. Allocate cores and memory per GPU
+## 4. CPU and memory locality per GPU
 
 For one domain per socket start with Intel SNC off or AMD NPS1 with L3 Cache as NUMA Domain off. Keep inter-socket memory interleaving off. Check the resulting topology. A single EPYC domain may span CCDs. Compare sharing L3 with distributing threads. Remap GPUs, NICs and memory when testing finer domains.
 
@@ -144,7 +154,7 @@ Intel lists the following PCT limits for each processor. For newer parts look up
 | [6776P](https://www.intel.com/content/www/us/en/products/sku/243691/intel-xeon-6776p-processor-336m-cache-2-30-ghz/specifications.html) | 64 | 2 | 8 | 4.6 GHz |
 | [6774P](https://www.intel.com/content/www/us/en/products/sku/243692/intel-xeon-6774p-processor-336m-cache-2-50-ghz/specifications.html) | 64 | 1 | 8 | 4.6 GHz |
 
-### How the frequency budget reaches a core
+### Turbo limits and physical core priorities
 
 **SST-TF (Turbo Frequency)** sets the turbo limits for high- and low-priority cores. Read the high-priority table by core count and instruction mix. The low-priority clip limits the remaining cores. These limits describe what the processor permits under the current profile. Power and temperature still determine how much frequency it can sustain.
 
@@ -152,7 +162,7 @@ Intel lists the following PCT limits for each processor. For newer parts look up
 
 **PCT (Priority Core Turbo)** combines these controls on selected SKUs. With an eight-core first bucket, assigning a ninth high-priority core can move the group to a lower turbo limit. If eight GPUs each need one CPU thread, count the GPUs local to each socket and reserve one physical core per thread there. Leave room for communication on that socket and check its busy clocks after enabling PCT. [Intel PCT technical article, pp. 11–13][intel]
 
-### Check the host
+### Firmware configuration and runtime verification
 
 On Supermicro firmware that exposes the control, look under `Advanced → CPU Configuration → Advanced Power Management Configuration → CPU P State Control → PCT Enable`. This field example varies by firmware. Record the original value and partition count. Select `Enabled`, save and reboot. Use `Disabled` for the control run. If absent, consult the OEM for that SKU and leave ordinary Turbo unchanged.
 
@@ -176,7 +186,7 @@ sudo intel-speed-select --cpu 18 core-power get-config -c 3
 Read the results in order. Substitute local IDs before running the examples.
 
 1. **Profile.** Replace `-l 0` with the active SST-PP level for each domain. Check `speed-select-turbo-freq` there. `disabled` means the profile permits TF but it is off. `unsupported` rules it out at that level. SST-BF redistributes base frequency independently of this check.
-2. **Class policy.** Run `core-power info` on one CPU per package or die. Check `clos-enable-status` and `priority-type`. CLOS 0 alone proves nothing when TF or class control is off.
+2. **Class policy.** Run `core-power info` on one CPU per package or die. Check `clos-enable-status` and `priority-type`. Confirm that TF and class control are active before interpreting CLOS 0 as a priority assignment.
 3. **Placement.** Use `get-assoc` to pick two local CPUs in different classes. Match `--cpu` and `-c` to each result. For example, Intel's custom policy sets CLOS 0 to 4600–4600 MHz and CLOS 3 to 800–2500 MHz. These are example bounds. Check `taskset -pc "$tid"` and sample `Bzy_MHz` under load on the selected cores. If the mask spans both classes, pin one thread to a single local core for the comparison. [Intel example, p. 12][intel]
 
 ### Allocate priority cores
@@ -188,7 +198,7 @@ In [NVIDIA's dual 6776P example][nv], socket 0 has priority CPUs 0, 1, 16, 17, 3
 [nv]: https://docs.nvidia.com/ai-enterprise/planning-resource/optimizing-vm-configuration-ai-inference-blackwell-ultra-hgx/configuring-virtual-machines/
 
 <a id="test"></a>
-## 6. Decide what to keep
+## 6. Controlled trials and acceptance criteria
 
 Agree on limits for power, errors and P99 latency. Fix hardware, firmware, GPU power cap, container, model, parallelism, input, concurrency, memory policy and cache state. Warm up to stable clocks and throughput. Alternate AB and BA order for at least five pairs where practical. Wait for device completion before stopping the timer.
 
