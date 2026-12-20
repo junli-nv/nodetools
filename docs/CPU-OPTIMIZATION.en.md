@@ -4,7 +4,7 @@
 
 This guide covers bare-metal GPU servers configured with one NUMA domain per socket and CPU virtualization disabled. Evaluate CPU policy against sustained throughput, tail latency and power under a fixed workload. For node-to-node comparisons, match the workload phase and check thread placement, busy frequency and memory locality.
 
-[BIOS](#bios) · [Linux policy](#policy) · [Loaded clocks](#load) · [Placement](#map) · [Intel PCT](#pct) · [Controlled tests](#test)
+[BIOS](#bios) · [Linux policy](#policy) · [Loaded clocks](#load) · [Placement](#map) · [6767P SST](#sst-6767p) · [Intel PCT](#pct) · [Controlled tests](#test)
 
 <a id="bios"></a>
 ## 1. Firmware baseline and acceptance criteria
@@ -143,8 +143,48 @@ numactl --physcpubind=2-5 --preferred=0 ./app
 
 Bind before allocating buffers. The last trial permits fallback. Expect little change if pages were already local. Compare two samples of `/proc/interrupts` and move critical threads off busy NIC interrupt cores before changing IRQ policy.
 
+<a id="sst-6767p"></a>
+## 5. Xeon 6767P performance profiles and core priorities
+
+Start with the active profile on each socket. [Intel specifies two SST-PP levels for the 6767P](https://www.intel.com/content/www/us/en/products/sku/241845/intel-xeon-6767p-processor-336m-cache-2-40-ghz/specifications.html). Compute Mode raises the rated base frequency by 400 MHz while retaining all 64 cores. The change in busy frequency depends on the workload.
+
+| SST-PP | Physical cores per socket | Base frequency | TDP |
+|---|---:|---:|---:|
+| Level 0 · Server Mode | 64 | 2.4 GHz | 350 W |
+| Level 1 · Compute Mode | 64 | 2.8 GHz | 350 W |
+
+### Establish the running configuration
+
+The [Supermicro SYS-822GS-NB3RT firmware descriptions](hardware/smc/hgx/sys-822gs-nb3rt/redfish-archives/) define `IntelSST_PP=Auto` as retaining the current level. If socket masks differ, firmware selects the lowest common level. The menu covers levels 0–4 across processor models. Restrict the 6767P comparison to levels 0 and 1.
+
+On this platform, `DynamicSST_PP` requires HWP Native Mode for runtime switching. Firmware configuration of SST-BF requires HWP Native Mode with No Legacy Support. Verify static selection and runtime switching separately. The [KAYTUS KR9288-X3 captures](hardware/aivres/hgx/kr9288-x3/redfish-archives/) show `Intel SST-PP=Auto`. Read the active level from Linux on each host.
+
+Use the [read-only SST queries][sst] below for supported levels and features. Record lock status and results per package and power domain.
+
+```bash
+sudo intel-speed-select --info
+sudo intel-speed-select perf-profile get-config-current-level
+sudo intel-speed-select perf-profile get-lock-status
+for level in 0 1; do
+    sudo intel-speed-select perf-profile info -l "$level"
+    sudo intel-speed-select turbo-freq info -l "$level"
+    sudo intel-speed-select base-freq info -l "$level"
+done
+sudo intel-speed-select core-power info
+```
+
+### Isolate the effects of each control
+
+1. **SST-PP.** Compare enabled CPUs, instruction-specific base frequencies, turbo limits, uncore range and maximum memory frequency. [Reported fields][fields] vary by platform and tool version. Mark missing values as unknown.
+2. **SST-TF and SST-CP.** Hold the profile constant. Verify class membership as described in Section 6. For four local GPUs per socket, start with one local physical core per GPU. Check the next turbo limit before expanding the priority set. Monitor communication threads on ordinary cores. The 6776P peak of 4.6 GHz does not apply to the 6767P.
+3. **SST-BF.** Intel lists 24 high-priority cores at 2.5 GHz and 40 low-priority cores at 2.0 GHz per socket. These counts describe base frequency allocation only. Check the active level's `base-freq info` for the CPU list and measure the effect on low-priority work separately.
+
+For the first trial, hold BF, TF, affinity, memory placement and GPU power limits constant. Alternate profiles using Section 7 and verify each domain after every switch. Report coupled changes as a combined policy. Keep the validated production profile until a same-host comparison establishes a benefit within throughput, P99 and power targets. The archived captures provide firmware settings only.
+
+[fields]: https://github.com/torvalds/linux/blob/master/tools/power/x86/intel-speed-select/isst-display.c
+
 <a id="pct"></a>
-## 5. Intel Priority Core Turbo
+## 6. Intel Priority Core Turbo
 
 Intel lists the following PCT limits for each processor. For newer parts look up Max PCT cores and Max PCT core frequency in Intel ARK. The [6767P](https://www.intel.com/content/www/us/en/products/sku/241845/intel-xeon-6767p-processor-336m-cache-2-40-ghz/specifications.html) has the same core count as the 6776P but its specification omits PCT limits.
 
@@ -198,7 +238,7 @@ In [NVIDIA's dual 6776P example][nv], socket 0 has priority CPUs 0, 1, 16, 17, 3
 [nv]: https://docs.nvidia.com/ai-enterprise/planning-resource/optimizing-vm-configuration-ai-inference-blackwell-ultra-hgx/configuring-virtual-machines/
 
 <a id="test"></a>
-## 6. Controlled trials and acceptance criteria
+## 7. Controlled trials and acceptance criteria
 
 Agree on limits for power, errors and P99 latency. Fix hardware, firmware, GPU power cap, container, model, parallelism, input, concurrency, memory policy and cache state. Warm up to stable clocks and throughput. Alternate AB and BA order for at least five pairs where practical. Wait for device completion before stopping the timer.
 

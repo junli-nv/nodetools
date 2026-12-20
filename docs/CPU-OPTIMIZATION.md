@@ -4,7 +4,7 @@
 
 本手册适用于裸机 GPU 服务器。部署基线要求每个 CPU 插槽对应一个 NUMA 域，并关闭 CPU 虚拟化。性能调优以相同负载下的整机吞吐、尾延迟和功耗为验收指标。节点间性能存在差异时，优先比较关键线程的物理核位置、忙时频率和内存访问路径。
 
-[BIOS](#bios) · [Linux 策略](#policy) · [带载判读](#load) · [绑核与内存](#map) · [Intel PCT](#pct) · [对照实验](#test)
+[BIOS](#bios) · [Linux 策略](#policy) · [带载判读](#load) · [绑核与内存](#map) · [6767P SST](#sst-6767p) · [Intel PCT](#pct) · [对照实验](#test)
 
 <a id="bios"></a>
 ## 1. BIOS 配置基线与调整依据
@@ -144,8 +144,48 @@ numactl --physcpubind=2-5 --preferred=0 ./app
 
 在分配缓冲区前完成绑定。第三组允许本地内存不足时回退。若页面原已在本地，第二、三组接近符合预期。若关键核抖动，比较两次 `/proc/interrupts`，先让关键线程避开繁忙网卡中断，再评估 IRQ 调整。
 
+<a id="sst-6767p"></a>
+## 5. Xeon 6767P 的 SST 调优
+
+[6767P 产品规格](https://www.intel.com/content/www/us/en/products/sku/241845/intel-xeon-6767p-processor-336m-cache-2-40-ghz/specifications.html)列出两档 SST-PP。两档均保留全部物理核，标称 TDP 相同。切换前先确认当前档位，再判断关键线程是否受频率限制。
+
+| SST-PP | 每插槽物理核 | 基础频率 | TDP |
+|---|---:|---:|---:|
+| Level 0 · Server Mode | 64 | 2.4 GHz | 350 W |
+| Level 1 · Compute Mode | 64 | 2.8 GHz | 350 W |
+
+### 固件设置与运行状态
+
+[SMC SYS-822GS-NB3RT 快照](hardware/smc/hgx/sys-822gs-nb3rt/redfish-archives/)中的 `IntelSST_PP=Auto` 表示保留当前档位。双路支持的档位掩码不一致时，固件选择最低共同档位。菜单列出的 Level 0–4 覆盖多种处理器。6767P 只按上表两档评估。
+
+SMC 的动态切档选项 `DynamicSST_PP` 要求 HWP Native Mode。由 BIOS 配置 SST-BF 时还要求关闭 Legacy 支持。静态选档与运行时切档分别核验。[KAYTUS KR9288-X3 快照](hardware/aivres/hgx/kr9288-x3/redfish-archives/)记录了 `Intel SST-PP=Auto`，其活动档位须从 Linux 读取。
+
+在宿主机运行以下[只读查询][sst]。逐个封装和电源控制域记录当前档位、锁定状态及两档参数。仅查询固件公布的档位和功能。
+
+```bash
+sudo intel-speed-select --info
+sudo intel-speed-select perf-profile get-config-current-level
+sudo intel-speed-select perf-profile get-lock-status
+for level in 0 1; do
+    sudo intel-speed-select perf-profile info -l "$level"
+    sudo intel-speed-select turbo-freq info -l "$level"
+    sudo intel-speed-select base-freq info -l "$level"
+done
+sudo intel-speed-select core-power info
+```
+
+### 参数判读与测试顺序
+
+1. **SST-PP**。对照可用 CPU 列表、各指令集基础频率、睿频分档、Uncore 频率范围和内存频率上限。[工具输出字段][fields]随平台和版本变化，缺失项记为未知。基础频率提高 400 MHz，实际忙时频率可能保持不变。
+2. **SST-TF 与 SST-CP**。固定档位，按第 6 节核对服务等级和核心归属。每路直连四张 GPU 时，可按每卡一个本地物理核起测。增加优先核前核对睿频分档，并监测普通核上的通信线程。6776P 的 4.6 GHz 上限仅适用于对应型号。
+3. **SST-BF**。Intel 公布每路 24 个高优先核和 40 个普通核，基础频率分别为 2.5 和 2.0 GHz。这组数量仅描述基础频率分配。用当前档位的 `base-freq info` 核对高优先核列表，单独评估普通核降频的代价。
+
+首次对照保持绑核、内存位置和 GPU 功率上限一致，固定 BF 和 TF 状态。按第 7 节交替测试两档，每次切换后回读各域档位。若其他功能联动变化，按组合策略记录。以整机吞吐、P99 和功耗决定是否采用 Level 1。当前快照缺少同机双档负载对照，生产环境建议保留已验证档位。
+
+[fields]: https://github.com/torvalds/linux/blob/master/tools/power/x86/intel-speed-select/isst-display.c
+
 <a id="pct"></a>
-## 5. Intel Priority Core Turbo
+## 6. Intel Priority Core Turbo
 
 下表按 Intel 官方产品规格整理。新型号查 Intel ARK 的 Max PCT cores 和 Max PCT core frequency。[6767P](https://www.intel.com/content/www/us/en/products/sku/241845/intel-xeon-6767p-processor-336m-cache-2-40-ghz/specifications.html) 与 6776P 都有 64 核，只有后者的规格页列出 PCT 核数和频率。
 
@@ -198,7 +238,7 @@ sudo intel-speed-select --cpu 18 core-power get-config -c 3
 [nv]: https://docs.nvidia.com/ai-enterprise/planning-resource/optimizing-vm-configuration-ai-inference-blackwell-ultra-hgx/configuring-virtual-machines/
 
 <a id="test"></a>
-## 6. 对照测试与验收标准
+## 7. 对照测试与验收标准
 
 先约定业务目标和可接受的功耗、错误率与 P99 延迟。固定节点、固件、GPU 功率上限、容器、模型、并行度、输入、并发、内存策略和缓存状态。每组预热至频率和吞吐稳定，交替运行 A/B 与 B/A，建议至少五对。保留每次结果。端到端计时需等待设备工作完成。
 
