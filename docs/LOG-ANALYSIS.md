@@ -2,291 +2,446 @@
 
 [English](LOG-ANALYSIS.en.md)
 
-以下命令摘自旧版 OEM 脚本末尾的注释，仅将 `./python3-hostlist/pshbak -C` 替换为 `./nodetools bak -C`。脚本名、字段位置和 `dshbak -c` 均沿用原文。
+在仓库根目录用 Bash 执行。将 NODELIST 设为同一机型的节点范围。已有日志可跳过采集。每批先保存上次的文件，tee 会覆盖同名文件。
 
-原文中，Compal 调用 `nodeinventory.giga`，Dell 写入 `bios-raw.txt` 后读取 `bios.txt`，GB200 固件示例最后会删除 `/tmp/nodeinventory.log`。
+```bash
+set -o pipefail
+umask 077
+NODELIST='HGX[001-008]'
+```
+
+先核对采集错误和节点数。`-C` 标记组内差异，行数或顺序不同还要查看完整分组。低功率阈值用于初筛，结合负载判断。
 
 ## SMC
 
-### `nodebios.smc`
+### nodebios
+
+按差异项回查原始日志，列出每个取值对应的节点。
 
 ```bash
-./nodebios.smc $NODELIST | tee bios.txt
-for i in $(cat bios.txt | ./nodetools bak -C|grep DIFF|cut -d'=' -f1); do echo -e "\n=============${i}=============";cat bios.txt | grep ${i}. | dshbak -c; done
+./nodebios "$NODELIST" | tee bios.txt
+
+./nodetools bak -C bios.txt |
+    grep -E '\[DIFF[0-9]+\]' | cut -d'=' -f1 | sort -u |
+while IFS= read -r key; do
+    echo "============= $key ============="
+    awk -v k="$key" '{s=$0; sub(/^[^:]+: */,"",s)}
+        index(s,k "=")==1' bios.txt | ./nodetools bak -c
+done
 ```
 
-### `nodefan.smc`
+### nodefan
 
 ```bash
-./nodefan.smc $NODELIST check|tee fan.txt
-awk -F ',' '($(NF-1)<100 || $NF!="OK"){print $0}' fan.txt
-cat fan.txt | cut -f1 -d','|sort|dshbak -c
+./nodefan "$NODELIST" check | tee fan.txt
+
+awk -F, 'NF<4 || $NF!="OK" || $(NF-1)=="NA" ||
+    ($(NF-1)!~/%$/ && $(NF-1)+0<100)' fan.txt
+
+cut -d, -f1 fan.txt | sort | ./nodetools bak -c
 ```
 
-### `nodeinventory.smc`
+### nodeinventory
 
 ```bash
-./nodeinventory.smc $NODELIST | tee log.txt
-for i in BIOS BMC CPLD  GPU MCU NIC PCIeSwitch PowerSupply; do echo -e "\n=============${i}============="; grep ${i} log.txt|dshbak -c; done
+./nodeinventory "$NODELIST" | tee fw.txt
+
+for part in BIOS BMC CPLD GPU MCU NIC PCIeSwitch PowerSupply; do
+    echo "============= $part ============="
+    if grep -Fq "$part" fw.txt; then grep -F "$part" fw.txt | ./nodetools bak -c; fi
+done
 ```
 
-### `nodepsu.smc`
+### nodepsu
 
 ```bash
-./nodepsu.smc $NODELIST|tee psu.txt
-awk -F ',' '($NF<100 || $(NF-2)!="OK"){print $0}' psu.txt
-cat psu.txt|cut -f1 -d','|sort|dshbak -c
+./nodepsu "$NODELIST" | tee psu.txt
+
+awk -F, '
+    NF!=3 || $2!="OK" {print; next}
+    $3!~/(^|\/)out=[0-9]+([.][0-9]+)?W$/ {print "NO_OUTPUT_READING", $0; next}
+    {w=$3; sub(/^.*out=/,"",w); if(w+0<100) print}
+' psu.txt
+
+cut -d, -f1 psu.txt | sort | ./nodetools bak -c
 ```
 
 ## Aivres / KAYTUS
 
-### `nodebios.avr`
+### nodebios
 
 ```bash
-./nodebios.avr $NODELIST | tee bios.txt
-cat bios.txt | ./nodetools bak -C | tee bios-diff.txt
-for i in $(grep DIFF bios-diff.txt | cut -d':' -f1 | tr ' ' '_'); do echo -e "\n=============${i}=============";cat bios.txt | tr ' ' '_' | grep ${i}. | dshbak -c; done
+./nodebios "$NODELIST" | tee bios.txt
+
+./nodetools bak -C bios.txt |
+    grep -E '\[DIFF[0-9]+\]' | cut -d':' -f1 | sort -u |
+while IFS= read -r key; do
+    echo "============= $key ============="
+    awk -v k="$key" '{s=$0; sub(/^[^:]+: */,"",s)}
+        index(s,k ":")==1' bios.txt | ./nodetools bak -c
+done
 ```
 
-### `nodefan.avr`
+### nodefan
 
 ```bash
-./nodefan.avr $NODELIST check|tee fan.txt
-awk -F ',' '($(NF-1)<100 || $NF!="OK"){print $0}' fan.txt
+./nodefan "$NODELIST" check | tee fan.txt
+
+awk -F, 'NF<4 || $NF!="OK" || $(NF-1)=="NA" ||
+    ($(NF-1)!~/%$/ && $(NF-1)+0<100)' fan.txt
 ```
 
-### `nodeinventory.avr`
+### nodeinventory
 
 ```bash
-./nodeinventory.avr $NODELIST | tee fw.txt
-for i in $(cat fw.txt|./nodetools bak -C |grep DIFF|awk '{print $1}'); do echo -e "\n=============${i}============="; cat fw.txt | grep -w ${i} | dshbak -c; done|less
+./nodeinventory "$NODELIST" | tee fw.txt
+
+./nodetools bak -C fw.txt |
+    awk '/\[DIFF[0-9]+\]/{print $1}' | sort -u |
+while IFS= read -r part; do
+    echo "============= $part ============="
+    awk -v p="$part" '{s=$0; sub(/^[^:]+: */,"",s); split(s,a); if(a[1]==p) print}' fw.txt |
+        ./nodetools bak -c
+done
 ```
 
-### `nodepsu.avr`
+### nodepsu
 
 ```bash
-./nodepsu.avr $NODELIST|tee psu.txt
-awk -F ',' '($NF<100 || $(NF-2)!="OK"){print $0}' psu.txt
+./nodepsu "$NODELIST" | tee psu.txt
+
+awk -F, '
+    NF!=3 || $2!="OK" {print; next}
+    $3!~/(^|\/)out=[0-9]+([.][0-9]+)?W$/ {print "NO_OUTPUT_READING", $0; next}
+    {w=$3; sub(/^.*out=/,"",w); if(w+0<100) print}
+' psu.txt
 ```
 
 ## Dell
 
-### `nodebios.dell`
+### nodebios
 
 ```bash
-./nodebios.dell $NODELIST 2>&1 | tee bios-raw.txt
-cat bios-raw.txt | grep '=' | sort | ./nodetools bak -C | tee bios-diff.txt
-for i in $(grep DIFF bios-diff.txt | cut -d'=' -f1); do echo -e "\n=============${i}=============";cat bios.txt | grep ${i}. | dshbak -c; done
+./nodebios "$NODELIST" | tee bios-raw.txt
+
+grep '=' bios-raw.txt | LC_ALL=C sort > bios.txt
+./nodetools bak -C bios.txt |
+    grep -E '\[DIFF[0-9]+\]' | cut -d'=' -f1 | sort -u |
+while IFS= read -r key; do
+    echo "============= $key ============="
+    awk -v k="$key" '{s=$0; sub(/^[^:]+: */,"",s)}
+        index(s,k "=")==1' bios.txt | ./nodetools bak -c
+done
 ```
 
-### `nodefan.dell`
+### nodefan
 
 ```bash
-./nodefan.dell $NODELIST check | tee fan.txt
-grep RedundancyType fan.txt | dshbak -c; grep Cooling fan.txt | grep -v ,OK; grep Fan fan.txt | awk -F ',' '($NF<1000){print $0}'
+./nodefan "$NODELIST" check | tee fan.txt
+
+awk -F, 'NF<4 || $NF!="OK" || $(NF-1)=="NA" ||
+    ($(NF-1)!~/%$/ && $(NF-1)+0<1000)' fan.txt
 ```
 
-### `nodeinventory.dell`
+以下两条只用于含冗余和冷却板记录的旧日志。
 
 ```bash
-./nodeinventory.dell $NODELIST | tee fw.txt
-for i in $(cat fw.txt| cut -f2 -d'='|tr '_' '.'|cut -f1 -d'.' |sort|uniq|sort); do echo -e "\n=============${i}=============";cat fw.txt | grep ${i}. | dshbak -c; done | tee fw-diff.txt
+grep RedundancyType fan.txt | ./nodetools bak -c
+grep Cooling fan.txt | grep -v ',OK'
 ```
 
-### `nodepsu.dell`
+### nodeinventory
 
 ```bash
-./nodepsu.dell $NODELIST | tee psu.txt
-awk -F ',' '($NF<100 || $(NF-1)!="OK"){print $0}' psu.txt
+./nodeinventory "$NODELIST" | tee fw.txt
+
+awk '{sub(/^[^:]+: */,""); key=$1; sub(/[._].*/,"",key); print key}' fw.txt |
+    sort -u |
+while IFS= read -r part; do
+    echo "============= $part ============="
+    awk -v p="$part" '{s=$0; sub(/^[^:]+: */,"",s); split(s,a); key=a[1]; sub(/[._].*/,"",key); if(key==p) print}' fw.txt |
+        LC_ALL=C sort | ./nodetools bak -c
+done | tee fw-diff.txt
 ```
 
-### `nodetemp.dell`
+### nodepsu
 
 ```bash
-./nodetemp.dell $NODELIST
+./nodepsu "$NODELIST" | tee psu.txt
+
+awk -F, '
+    NF!=3 || $2!="OK" {print; next}
+    $3!~/(^|\/)out=[0-9]+([.][0-9]+)?W$/ {print "NO_OUTPUT_READING", $0; next}
+    {w=$3; sub(/^.*out=/,"",w); if(w+0<100) print}
+' psu.txt
+```
+
+### nodetemp
+
+```bash
+./nodetemp "$NODELIST" | tee temp.txt
+
+awk -F, 'NF<4 || $(NF-1)!="OK" || $NF=="NA"' temp.txt
 ```
 
 ## Lenovo
 
-### `nodebios.lenovo`
+### nodebios
 
 ```bash
-./nodebios.lenovo $NODELIST 2>&1 | tee bios_tmp.txt
-for i in $(cat bios_tmp.txt | cut -f2- -d':'|cut -f1 -d'_'|sort -u|paste -s -d ' '|tr -s ' '); do echo -e "\n=============${i}=============";cat bios_tmp.txt | grep ${i}. | dshbak -c; done | tee bios-diff.txt
+./nodebios "$NODELIST" | tee bios.txt
+
+awk '{sub(/^[^:]+: */,""); key=$1; sub(/[_=].*/,"",key); print key}' bios.txt |
+    sort -u |
+while IFS= read -r part; do
+    echo "============= $part ============="
+    awk -v p="$part" '{s=$0; sub(/^[^:]+: */,"",s); split(s,a); key=a[1]; sub(/[_=].*/,"",key); if(key==p) print}' bios.txt |
+        LC_ALL=C sort | ./nodetools bak -c
+done | tee bios-diff.txt
 ```
 
-### `nodeinventory.lenovo`
+### nodeinventory
 
 ```bash
-./nodeinventory.lenovo $NODELIST | tee fw.txt
-a=($(cat fw.txt| grep -v -e Drive_ | awk '{print $2}' | tr '-' '_'|cut -d'_' -f1|tr -d '[0-9]'|sort|uniq|sort))
-a=( BMC- boot_drive Bundle.Current ExpBoard HGX_FW_BMC HGX_FW_ConnectX HGX_FW_ERoT HGX_FW_FPGA HGX_FW_GPU HGX_FW_NV HGX_FW_SXM HGX_InfoROM HPM Interposer LXPM PCIeDevice PSU Retimer SCM UEFI )
-for i in ${a[@]}; do echo -e "\n=============${i}=============";cat fw.txt | grep ${i}. | dshbak -c; done | tee fw-diff.txt
+./nodeinventory "$NODELIST" | tee fw.txt
+
+for part in BMC- boot_drive Bundle.Current ExpBoard HGX_FW_BMC HGX_FW_ConnectX HGX_FW_ERoT HGX_FW_FPGA HGX_FW_GPU HGX_FW_NV HGX_FW_SXM HGX_InfoROM HPM Interposer LXPM PCIeDevice PSU Retimer SCM UEFI; do
+    echo "============= $part ============="
+    if grep -Fq "$part" fw.txt; then grep -F "$part" fw.txt | ./nodetools bak -c; fi
+done | tee fw-diff.txt
 ```
 
 ## Compal
 
-### `nodebios.cpl`
+### nodebios
 
 ```bash
-./nodebios.cpl $NODELIST | tee bios.txt
-cat bios.txt | ./nodetools bak -C | tee bios-diff.txt
-for i in $(grep DIFF bios-diff.txt | cut -d'=' -f1); do echo -e "\n=============${i}=============";cat bios.txt | grep ${i}. | dshbak -c; done
+./nodebios "$NODELIST" | tee bios.txt
+
+./nodetools bak -C bios.txt |
+    grep -E '\[DIFF[0-9]+\]' | cut -d'=' -f1 | sort -u |
+while IFS= read -r key; do
+    echo "============= $key ============="
+    awk -v k="$key" '{s=$0; sub(/^[^:]+: */,"",s)}
+        index(s,k "=")==1' bios.txt | ./nodetools bak -c
+done
 ```
 
-### `nodefan.cpl`
+### nodefan
 
 ```bash
-./nodefan.cpl $NODELIST|tee fan.txt
-awk -F ',' '($(NF-1)<100 || $NF!="OK"){print $0}' fan.txt
+./nodefan "$NODELIST" check | tee fan.txt
+
+awk -F, 'NF<4 || $NF!="OK" || $(NF-1)=="NA" ||
+    ($(NF-1)!~/%$/ && $(NF-1)+0<100)' fan.txt
 ```
 
-### `nodeinventory.cpl`
+### nodeinventory
 
 ```bash
-./nodeinventory.giga $NODELIST | tee fw.txt
-cat fw.txt | ./nodetools bak -C | tee fw-diff.txt
+./nodeinventory "$NODELIST" | tee fw.txt
+
+./nodetools bak -C fw.txt | tee fw-diff.txt
 ```
 
-### `nodepsu.cpl`
+### nodepsu
 
 ```bash
-./nodepsu.cpl $NODELIST|tee psu.txt
-awk -F ',' '($NF<100 || $(NF-1)!="OK"){print $0}' psu.txt
+./nodepsu "$NODELIST" | tee psu.txt
+
+awk -F, '
+    NF!=3 || $2!="OK" {print; next}
+    $3!~/(^|\/)out=[0-9]+([.][0-9]+)?W$/ {print "NO_OUTPUT_READING", $0; next}
+    {w=$3; sub(/^.*out=/,"",w); if(w+0<100) print}
+' psu.txt
 ```
 
 ## Gigabyte
 
-### `nodebios.giga`
+### nodebios
 
 ```bash
-./nodebios.giga $NODELIST | tee bios.txt
-cat bios.txt | ./nodetools bak -C | tee bios-diff.txt
-for i in $(grep DIFF bios-diff.txt | cut -d'=' -f1); do echo -e "\n=============${i}=============";cat bios.txt | grep ${i}. | dshbak -c; done
+./nodebios "$NODELIST" | tee bios.txt
+
+./nodetools bak -C bios.txt |
+    grep -E '\[DIFF[0-9]+\]' | cut -d'=' -f1 | sort -u |
+while IFS= read -r key; do
+    echo "============= $key ============="
+    awk -v k="$key" '{s=$0; sub(/^[^:]+: */,"",s)}
+        index(s,k "=")==1' bios.txt | ./nodetools bak -c
+done
 ```
 
-### `nodeinventory.giga`
+### nodeinventory
 
 ```bash
-./nodeinventory.giga $NODELIST | tee fw.txt
-cat fw.txt | ./nodetools bak -C | tee fw-diff.txt
+./nodeinventory "$NODELIST" | tee fw.txt
+
+./nodetools bak -C fw.txt | tee fw-diff.txt
 ```
 
 ## AMI
 
-### `nodebios.ami`
+### nodebios
 
 ```bash
-./nodebios.ami $NODELIST | dshbak -c | grep -v '='
+./nodebios "$NODELIST" | tee bios.txt
+
+./nodetools bak -c bios.txt | grep -v '='
 ```
 
-### `nodeinventory.ami`
+### nodeinventory
 
 ```bash
-./nodeinventory.ami $NODELIST | grep -v null | dshbak -c
+./nodeinventory "$NODELIST" | tee fw.txt
+
+grep -w null fw.txt
+grep -v -w null fw.txt | ./nodetools bak -c
 ```
 
 ## BYD
 
-### `nodebios.byd`
+### nodebios
 
 ```bash
-./nodebios.byd $NODELIST | dshbak -c | grep -v '='
+./nodebios "$NODELIST" | tee bios.txt
+
+./nodetools bak -c bios.txt | grep -v '='
 ```
 
-### `nodeinventory.byd`
+### nodeinventory
 
 ```bash
-./nodeinventory.byd $NODELIST | grep -v null | dshbak -c
+./nodeinventory "$NODELIST" | tee fw.txt
+
+grep -w null fw.txt
+grep -v -w null fw.txt | ./nodetools bak -c
 ```
 
 ## DGX
 
-### `nodebios.dgx`
+### nodebios
 
 ```bash
-./nodebios.dgx $NODELIST | dshbak -c | grep -v '='
+./nodebios "$NODELIST" | tee bios.txt
+
+./nodetools bak -c bios.txt | grep -v '='
 ```
 
-### `nodeinventory.dgx`
+### nodeinventory
 
 ```bash
-./nodeinventory.dgx $NODELIST | grep -v null | dshbak -c
+./nodeinventory "$NODELIST" | tee fw.txt
+
+grep -w null fw.txt
+grep -v -w null fw.txt | ./nodetools bak -c
 ```
 
 ## Netweb
 
-### `nodebios.nw`
+### nodebios
 
 ```bash
-./nodebios.nw $NODELIST | dshbak -c | grep -v '='
+./nodebios "$NODELIST" | tee bios.txt
+
+./nodetools bak -c bios.txt | grep -v '='
 ```
 
-### `nodeinventory.nw`
+### nodeinventory
 
 ```bash
-./nodeinventory.nw $NODELIST | grep -v null | dshbak -c
+./nodeinventory "$NODELIST" | tee fw.txt
+
+grep -w null fw.txt
+grep -v -w null fw.txt | ./nodetools bak -c
 ```
 
-### `nodepsu.nw`
+### nodepsu
 
 ```bash
-./nodepsu.nw $NODELIST | tee psu.txt
+./nodepsu "$NODELIST" | tee psu.txt
+
 grep -i Critical psu.txt
 ```
 
 ## GB200 NVL
 
-### `nodebios`
+NODELIST 选择计算托盘，SWITCHES 选择交换托盘，SHELVES 选择电源架。
+
+### nodebios
 
 ```bash
-./nodebios $NODELIST 2>&1 | tee bios.txt
-cat bios.txt | ./nodetools bak -C | tee bios-diff.txt
-for i in $(grep DIFF bios-diff.txt | cut -d'=' -f1); do echo -e "\n=============${i}=============";cat bios.txt | grep ${i}. | dshbak -c; done
+./nodebios "$NODELIST" | tee bios.txt
+
+./nodetools bak -C bios.txt |
+    grep -E '\[DIFF[0-9]+\]' | cut -d'=' -f1 | sort -u |
+while IFS= read -r key; do
+    echo "============= $key ============="
+    awk -v k="$key" '{s=$0; sub(/^[^:]+: */,"",s)}
+        index(s,k "=")==1' bios.txt | ./nodetools bak -c
+done
 ```
 
-### `nodeeventlog`
+### nodeeventlog
 
 ```bash
-./nodeeventlog $NODELIST | tee log.txt
-cat log.txt | grep -o  property.*detected|sort|uniq
-for i in THERM_OVERT_INT TEMP_ALERT_INT ThrottleReason SEC_FPGA_THERM_OVERT_L FPGA_THERM_OVERT_L RUN_POWER_FAULT_L PS_RUN_PWR_FAULT FAN_FAIL_IN_L PCB_TEMP_ALERT-I; do echo "==========${i}=========="; cat log.txt | grep $i; done
+./nodeeventlog "$NODELIST" | tee events.txt
+
+grep -o 'property.*detected' events.txt | sort -u
+for key in THERM_OVERT_INT TEMP_ALERT_INT ThrottleReason SEC_FPGA_THERM_OVERT_L FPGA_THERM_OVERT_L RUN_POWER_FAULT_L PS_RUN_PWR_FAULT FAN_FAIL_IN_L PCB_TEMP_ALERT-I; do
+    echo "============= $key ============="
+    grep -Fw "$key" events.txt
+done
 ```
 
-### `nodefan`
+### nodefan
 
 ```bash
-./nodefan $NODELIST | tee fan.txt
-grep -v ,OK fan.txt
+./nodefan "$NODELIST" check | tee fan.txt
+
+grep -v ',OK$' fan.txt
 ```
 
-### `nodeinventory`
+### nodeinventory
 
 ```bash
-NODELIST=$(grep PhysicalNode hosts.list|awk '{print $2}'|paste -s -d',')
-./nodeinventory ${NODELIST} | tee /tmp/nodeinventory.log
-for i in $(cut -f2 -d':' /tmp/nodeinventory.log|awk '{print $1}'|sed -e 's/_[0-9]$//g'|sort|uniq); do echo -e "\n=============${i}=============";cat /tmp/nodeinventory.log | grep ${i}. | dshbak -c; done | tee fw.txt
-rm -f /tmp/nodeinventory.log
+./nodeinventory "$NODELIST" | tee fw.txt
+
+awk '{sub(/^[^:]+: */,""); key=$1; sub(/_[0-9]+$/,"",key); print key}' fw.txt |
+    sort -u |
+while IFS= read -r part; do
+    echo "============= $part ============="
+    awk -v p="$part" '{s=$0; sub(/^[^:]+: */,"",s); split(s,a); key=a[1]; sub(/_[0-9]+$/,"",key); if(key==p) print}' fw.txt |
+        LC_ALL=C sort | ./nodetools bak -c
+done | tee fw-diff.txt
 ```
 
-### `nvsweventlog`
+### nvsweventlog
 
 ```bash
-./nvsweventlog $NODELIST | tee log.txt
-grep Critical log.txt
+./nvsweventlog "$SWITCHES" | tee switch.txt
+
+grep -i Critical switch.txt
 ```
 
-### `nvswhc`
+### nvswhc
 
 ```bash
-./nvswhc $(grep nvsw-01 hosts.list | awk '{print $1}'|paste -s -d',') | tee log.txt
-grep -v RIP:0 log.txt
-grep -v IB_TIMEOUT:0 log.txt
+./nvswhc "$SWITCHES" --check logs,rip --since 24h | tee hc.txt
+
+grep -E '(^|,)(RIP|IB_TIMEOUT):([1-9][0-9]*|NA)(,|$)|: (ERROR|UNKNOWN)' hc.txt
 ```
 
-### `pspsu`
+### pspsu
+
+NO_OUTPUT_READING 表示缺少输出功率读数。
 
 ```bash
-./pspsu $NODELIST | tee psu.txt
-awk -F ',' '($NF<100 || $(NF-2)!="OK"){print $0}' psu.txt
+./pspsu "$SHELVES" | tee psu.txt
+
+awk -F, '
+    NF!=3 || $2!="OK" {print; next}
+    $3!~/(^|\/)out=[0-9]+([.][0-9]+)?W$/ {print "NO_OUTPUT_READING", $0; next}
+    {w=$3; sub(/^.*out=/,"",w); if(w+0<100) print}
+' psu.txt
 ```
