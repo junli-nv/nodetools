@@ -1,182 +1,140 @@
-# CPU performance optimization for GPU workloads
+# BIOS and Linux CPU tuning for GPU servers
 
 [Chinese edition](CPU-OPTIMIZATION.md) · [Index](README.md)
 
-Start with a slow training step or a missed inference deadline. Trace the delay to a host thread, a memory transfer or a collective, then test one change against the same workload. Use the table below to choose your first measurement.
+When a few eight-GPU servers lag behind their peers, compare a slow host with a healthy one at the same point in the workload. Identify the thread submitting GPU work, its physical core, its busy frequency and the socket supplying its data. A machine-wide average can hide one slow core.
 
-[Topology](#map) · [Profiling](#trace) · [Training](#train) · [Inference](#serve) · [Communication](#comm) · [Linux](#linux) · [BIOS](#bios) · [PCT](#pct) · [Validation](#test)
+[BIOS](#bios) · [Linux policy](#policy) · [Loaded clocks](#load) · [Placement](#map) · [Intel PCT](#pct) · [Controlled tests](#test)
 
-| Symptom | First experiment | Interpretation |
-|---|---|---|
-| Gap before each step | Replay batches from host RAM | Smaller gaps implicate storage, decoding or prefetch |
-| GPU stalls with low aggregate CPU use | Sample individual threads | One scheduler can saturate a core |
-| Poor scaling | Align collective entry times | A late rank can stall peers |
-| Slow only in containers | Compare CPU sets and quotas | A large CPU set can still be throttled |
-| Outlier nodes | Compare active settings, clocks, power and topology | Retest one difference at a time |
+<a id="bios"></a>
+## 1. Choose a firmware experiment
 
-```text
-CPU   [prepare n] [submit n] [prepare n+1 ........] [submit n+1]
-GPU               [copy n][compute n] [idle ......] [copy n+1]
-```
+Record firmware versions and active values. Change one independent control during maintenance. Export every dependent change when switching profiles. Reboot as directed by the vendor. If the new value appears only in pending settings, discard that run.
 
-Only waits on the critical path extend completion time. When compute already hides input preparation, extra loader threads may compete with communication.
+### Frequency and power
 
-<a id="map"></a>
-## 1. Map the machine from inside the job
+| Observation | Experiment and decision |
+|---|---|
+| Changing Intel EPB has no effect | With Power Performance Tuning set to OS Controls EPB, check HWP and EPP first. Leave SpeedStep and Hardware P-States unchanged for this test. Hardware chooses frequency within power, thermal and policy limits. |
+| Busy cores fall below expectations | Check Turbo Boost or AMD Core Performance Boost and OS boost limits. Compare the same core under light parallelism, all-core load and combined CPU/GPU load. Use separate targets for each. |
+| Bursty submissions have long tails | Test latency mode and idle limits independently. On AMD separate Global C-state Control from Data Fabric C-states. Check deep residency, wake latency, workload P99 and idle watts together. |
+| EPYC hosts vary at equal power limits | Where available, enable manual Determinism Slider selection. Performance targets consistency across parts. Power lets individual parts exploit the budget. Compare slowest node, spread and aggregate throughput. |
 
-Run the inspection commands in Bash inside the Linux job. Examples assume NVIDIA GPUs. Use a separate test allocation for launch examples, substitute your own scripts and verify flags against installed versions. Match devices across host and container by UUID or PCI address. Record each local rank's GPU, NIC, NUMA node and allowed CPUs.
+On the sampled Supermicro SYS-822GS-NB3RT BIOS 2.0, Auto maps to Enabled for Latency Optimized Mode. Check the installed revision before treating this change as an experiment.
+
+### Remote reads and cache pressure
+
+Fix CPU, GPU and page placement first. If restoring local buffers solves the problem, keep that placement. For persistent cross-socket traffic, test one option at a time.
+
+- **KTI Prefetch** starts remote reads across UPI earlier. Measure remote latency, link traffic and submission gaps. Speculative reads cost bandwidth.
+- **Stale AtoS** changes directory state from A to S on certain reads after snoop responses. Compare shared reads with alternating reads and writes that need exclusive ownership.
+- **LLC Dead Line Alloc** can admit lines predicted to see little reuse. Try disabling it for streams displacing hot data. Revert if repeated reads increase memory traffic.
+- **Hardware Prefetcher** anticipates access streams. Compare sequential and random access using bandwidth and cache misses per unit of work.
+
+See [Intel platform settings](https://spec.org/cpu2026/flags/Intel-Platform-Settings-EMR-v2.2026-08-11.html) and the [AMD EPYC 9005 guide](https://docs.amd.com/api/khub/documents/HqJLF4VcKZh3WwXP1kNbLA/content). Check Auto behavior by generation. Use SPEC CPU results to select experiments and measure gains on the GPU workload.
+
+<a id="policy"></a>
+## 2. Check the policy that actually governs the thread
+
+Set `cpu` to the logical CPU used by the submitting thread. Repeat for each relevant policy and socket. Treat missing attributes as unknown.
 
 ```bash
-lscpu -e=CPU,CORE,SOCKET,NODE
-numactl --hardware
-nvidia-smi --query-gpu=index,uuid,pci.bus_id,name --format=csv
-nvidia-smi topo -m
-grep -E '^(Cpus|Mems)_allowed_list' /proc/self/status
-for f in /sys/class/infiniband/*/device/numa_node; do
-    if test -r "$f"; then echo "$f $(cat "$f")"; fi
+cpu=0
+root=/sys/devices/system/cpu
+p=$root/cpu$cpu/cpufreq
+readlink -f "$p"
+for f in "$root"/{intel_pstate,amd_pstate}/status \
+         "$root"/intel_pstate/{no_turbo,max_perf_pct} "$root"/cpufreq/boost \
+         "$root/cpu$cpu/power/energy_perf_bias" \
+         "$p"/{affected_cpus,scaling_driver,scaling_governor,scaling_min_freq,scaling_max_freq,cpuinfo_max_freq,boost,energy_performance_preference,energy_performance_available_preferences}; do
+    if test -r "$f"; then echo "$f = $(cat "$f")"; fi
 done
 ```
 
-Count distinct socket/core pairs. Check `thread_siblings_list` for SMT siblings. NIC node -1 means unknown. `SYS` crosses a NUMA interconnect and `PIX` traverses at most one PCIe bridge. NVLink connectivity between GPUs says little about NIC locality.
+**Intel active with HWP.** The performance governor requests EPP 0, falling back to EPB where EPP is unavailable. Rewriting EPB on an EPP system is unlikely to help. Check for `no_turbo=1` and inspect both `scaling_max_freq` in kHz and `max_perf_pct`.
 
-```text
-Example HGX
-socket 0   NUMA 0   GPU 0–3   local NICs
-socket 1   NUMA 1   GPU 4–7   local NICs
+**AMD.** Active mode delegates selection to hardware with EPP guidance. Guided mode lets the OS supply a range. Passive mode takes a performance request from the governor. Explicit affinity limits the scheduler's ability to use preferred cores.
+
+### Isolate EPP
+
+Use a privileged Bash shell on a dedicated test host. Check `affected_cpus` and policy management services. Keep the governor fixed and measure the original policy. Skip this test if writes are unsupported or the target is already active. For a numeric preference verify that the driver accepts it on restore. Run the workload in another terminal and press Enter to restore.
+
+```bash
+(
+    set -eu
+    f=${p:?run the policy check first}/energy_performance_preference
+    test -w "$f"
+    old=$(cat "$f")
+    echo "Original EPP: $old"
+    test "$old" != performance || exit 0
+    grep -qw performance "$p/energy_performance_available_preferences"
+    restore_epp() {
+        echo "$old" > "$f" && test "$(cat "$f")" = "$old" ||
+            echo "Check EPP restoration: $f" >&2
+    }
+    trap restore_epp EXIT
+    trap 'exit 1' INT TERM HUP
+    echo performance > "$f"
+    cat "$f"
+    read -r -p 'Press Enter after the run to restore EPP'
+)
 ```
 
-With 64 physical cores per socket, reserve eight for shared services and divide 56 among four ranks. Each gets up to 14 cores including loading and communication. A single socket with eight GPUs gives seven each. Recalculate from the job allocation.
+Read back the preference during and after the run. Investigate any service that resets it. See the kernel guides for [Intel](https://docs.kernel.org/admin-guide/pm/intel_pstate.html) and [AMD](https://docs.kernel.org/admin-guide/pm/amd-pstate.html).
 
-On [Grace platforms][grace], GB200 and GB300 trays connect CPUs and GPUs via NVLink-C2C. GPU memory can appear as NUMA nodes without CPUs. Locate Grace CPUs by their CPU lists and use GPU topology for proximity.
+<a id="load"></a>
+## 3. Explain low clocks under performance policy
 
-[grace]: https://docs.nvidia.com/dccpu/grace-perf-tuning-guide/system.html
+Collect per-core and socket rows under steady load. Compare thermal counters before and after where available. Access depends on hardware and permissions.
 
-<a id="trace"></a>
-## 2. Locate the stall
+```bash
+grep -H . /sys/devices/system/cpu/cpu*/thermal_throttle/*throttle_count 2>/dev/null
+sudo turbostat --quiet --interval 1 --num_iterations 10
+```
 
-Find the worker PID with `nvidia-smi`. Replace 12345 and sample in the same PID namespace.
+Illustrative readings
+
+```text
+CPU    Busy%    Avg_MHz    Bzy_MHz
+ 16     25.0       1000       4000
+ 17    100.0       2300       2300
+```
+
+CPU 16 runs at 4 GHz while busy. Its duty cycle explains the 1 GHz average. Check for data, synchronization or scheduler waits. CPU 17 stays busy. Check frequency limits and PCT class. Move that thread to a free core on the same socket with memory fixed to test priority and sibling contention.
+
+For socket-wide drops align package watts, temperature and throttle counts. A rise in thermal events supports a thermal diagnosis. Confirm power limiting with platform events. If the drop only occurs under combined load, check chassis power and airflow.
+
+<a id="map"></a>
+## 4. Allocate cores and memory per GPU
+
+For one domain per socket start with Intel SNC off or AMD NPS1 with L3 Cache as NUMA Domain off. Keep inter-socket memory interleaving off. Check the resulting topology. A single EPYC domain may span CCDs. Compare sharing L3 with distributing threads. Remap GPUs, NICs and memory when testing finer domains.
 
 ```bash
 pid=12345
+lscpu -e=CPU,CORE,SOCKET,NODE
+nvidia-smi topo -m
 taskset -apc "$pid"
 ps -L -p "$pid" -o tid,psr,pcpu,comm
+grep -E '^(Cpus|Mems)_allowed_list' "/proc/$pid/status"
 numastat -p "$pid"
-pidstat -t -u -w -p "$pid" 1 10
-perf stat -e task-clock,context-switches,cpu-migrations -p "$pid" -- sleep 10
 ```
 
-`PSR` identifies the last CPU used. Compare each thread's allowed list with observed placement. For frequent migrations try a narrower local set. `numastat` reports page residency. Measure access cost separately.
+Substitute the worker PID. Compare each thread mask with the last CPU used (`PSR`). Page residency from `numastat` needs hardware traffic counters to establish remote access rates.
 
-Inside a cgroup v2 job verify the mount path and compare counters before and after load.
+On a two-socket host with 64 physical cores and four local GPUs per socket, reserving eight cores per socket leaves up to 14 per GPU. Recalculate from the actual allocation. Sweep 4, 8 and 14 physical cores per GPU. Compare scheduler delay on the slowest worker and system throughput. Add SMT siblings in a separate trial.
+
+Assume CPUs 2–5 represent distinct physical cores local to GPU and memory node 0. Replace the IDs and `./app` with a representative command. Launch the same input three times.
 
 ```bash
-cg=/sys/fs/cgroup$(awk -F: '$1=="0"{print $3}' "/proc/$pid/cgroup")
-for f in cpu.max cpu.stat cpuset.cpus.effective cpuset.mems.effective; do
-    if test -r "$cg/$f"; then echo "$f"; cat "$cg/$f"; fi
-done
+./app
+taskset -c 2-5 ./app
+numactl --physcpubind=2-5 --preferred=0 ./app
 ```
 
-A `cpu.max` of `400000 100000` gives the group four CPUs of time on average. Rising `nr_throttled` warrants checking parent limits and concurrency. Review Docker options, Enroot/Pyxis job allocations or Kubernetes Pod limits and verify inside the container.
-
-Use Nsight Systems on a short reproducible run. Replace `python train.py` with the workload and inspect steady state.
-
-```bash
-nsys profile --trace=cuda,nvtx,osrt --sample=none -o "trace-$$" python train.py
-```
-
-Trace gaps back to submission, copies and synchronization. If kernels are queued, check stream dependencies first. [NVIDIA's llama.cpp analysis][ns] separates sampling and graph preparation between tokens from kernel launch gaps. Time production runs without profiling.
-
-[ns]: https://developer.nvidia.com/blog/optimizing-llama-cpp-ai-inference-with-cuda-graphs/
-
-<a id="train"></a>
-## 3. Training throughput
-
-How much of a step does the input pipeline cost? Run the same forward pass, backward pass and collectives with three sources. Keep shapes, precision and batch size constant. After warmup, record samples per second, median step time and the slowest rank's P95.
-
-| Source | What a slowdown suggests |
-|---|---|
-| Replay a batch in GPU memory | Establish the compute and communication reference. |
-| Replay prepared batches from host RAM | Inspect host-to-device transfers, page placement and synchronization. |
-| Restore the real dataset | Time storage reads, tokenization, image decoding and augmentation separately. |
-
-**Size the loader pool across all ranks.** Sweep `num_workers` through 0, 2 and 4 per rank. Eight DDP ranks with four workers each launch 32 loader processes. A `prefetch_factor` of two allows up to 64 prefetched batches. Watch RAM and `/dev/shm`. Test `pin_memory=True` and `.to(device, non_blocking=True)` separately. Look for overlap on the GPU timeline.
-
-For an eight-GPU DDP script that selects its device by `LOCAL_RANK`, compare two launches with identical sample order and global batch size. Check support in your installed PyTorch version. Start with one OpenMP thread to limit contention.
-
-```bash
-torchrun --help | grep -i numa
-OMP_NUM_THREADS=1 torchrun --standalone --nproc-per-node=8 train.py
-OMP_NUM_THREADS=1 torchrun --standalone --nproc-per-node=8 --numa-binding=node train.py
-```
-
-Inspect actual worker placement after each launch. See [PyTorch data loading](https://docs.pytorch.org/tutorials/intermediate/intermediate_data_loading_tutorial.html) and [NUMA binding](https://docs.pytorch.org/docs/stable/distributed/elastic/numa.html).
-
-**Megatron and NeMo.** Compare mock and real inputs at fixed sequence length, microbatch size, gradient accumulation and tensor, pipeline and data parallel degrees. Use PyTorch Profiler ranges around batch fetch, forward, backward and communication. Report validation, checkpointing and pipeline fill separately. For multimodal inputs fix resolution and frame count.
-
-<a id="serve"></a>
-## 4. Inference latency
-
-Replay one request trace at a fixed arrival rate, concurrency cap, length distribution and cache hit rate. Track total tokens per second and goodput under an explicit latency objective.
-
-- If time to first token (TTFT) rises, split the delay into queueing, tokenization, scheduling and prefill.
-- If time per output token (TPOT) varies, inspect sampling, scheduler contention and gaps in GPU submission.
-
-In [vLLM](https://docs.vllm.ai/en/stable/configuration/optimization/), leave physical cores for EngineCore and the API server. Compare observed defaults with explicit NUMA placement and [priority cores](#pct) at fixed parallelism.
-
-For [SGLang](https://docs.sglang.io/docs/get-started/quickstart), compare text requests with equivalent token IDs where supported. Hold scheduling and model settings fixed and inspect the tokenizer queue. For [TensorRT-LLM on Triton](https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/tensorrtllm_backend/README.html), compare the core model with the complete serving pipeline and account for batching, queues and pre/postprocessing.
-
-<a id="comm"></a>
-## 5. Diagnose a slow collective
-
-Start with a local eight-GPU run of nccl-tests. Adjust the path and message sizes. Use verbose initialization once, then measure with logging off.
-
-```bash
-NCCL_DEBUG=INFO NCCL_DEBUG_SUBSYS=INIT,GRAPH,NET \
-  ./build/all_reduce_perf -b 8M -e 256M -f 2 -g 8
-./build/all_reduce_perf -b 8M -e 256M -f 2 -g 8
-```
-
-Record `algbw`, `busbw` and validation errors by size. A local NVLink test leaves the network untested. On two allocated nodes launch an MPI-enabled build with eight ranks per host and `-g 1` per rank. Check which NIC and transport NCCL selected and whether it used GPUDirect RDMA. For MoE, also test AllToAll at representative sizes.
-
-Use `srun --cpu-bind=verbose` or `mpirun --report-bindings` with the workload. Give one launcher responsibility for placement. Inspect thread affinity after all workers have started. [NCCL](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/troubleshooting/performance_and_tuning.html) intersects inherited CPU affinity with GPU locality and retains inherited affinity for an empty intersection. If the masks conflict, try `NCCL_IGNORE_CPU_AFFINITY=1` for one run and restore the environment.
-
-When benchmarks look healthy, align rank timelines. Find the last rank to enter the collective and check input delays and compute overlap there.
-
-<a id="linux"></a>
-## 6. Test Linux policies under load
-
-```bash
-mpstat -P ALL 1 5
-cpupower frequency-info
-grep -H . /sys/devices/system/cpu/cpufreq/policy0/{scaling_driver,scaling_governor,energy_performance_preference}
-turbostat --quiet --interval 1 --num_iterations 5
-grep -Ei 'mlx5|nvidia' /proc/interrupts
-```
-
-Check each policy group. Drivers expose different files. Where supported and permitted, correlate busy MHz and idle residency with package power and temperature. Check cooling and power caps first if sustained clocks fall.
-
-- P-states govern active performance. C-states govern idle depth. Identify `intel_pstate`, `amd_pstate` or the actual driver. Treat EPP and EPB as preferences. Test frequency policy and wake latency independently. Track power and restore previous settings.
-- Try `taskset -c 2-5 ./app`, then `numactl --physcpubind=2-5 --preferred=0 ./app` with valid local IDs. Bind before buffer initialization and keep first-touch placement consistent.
-- Compare interrupt samples. Move a critical thread away from a busy IRQ before reserving cores. Check irqbalance. Test huge pages for address translation pressure and watch compaction stalls. Pinning pages for DMA serves a different purpose.
-
-<a id="bios"></a>
-## 7. Select hardware and firmware settings
-
-For serial dispatch compare sustained single-core rates. For concurrent decoding compare available cores and cache. For CPU offload measure populated memory channels, bandwidth, PCIe width and slot placement. Hold the GPU stack and input constant. SPEC CPU recipes suggest experiments. Measure results on the intended GPU workload.
-
-| Control | Experiment |
-|---|---|
-| Intel SNC, AMD NPS | Start with SNC off or NPS1 with L3 Cache as NUMA Domain off for one domain per socket. For multiple instances try finer domains, rebind and measure remote traffic and bandwidth. |
-| AMD CCD, IOD and Data Fabric | Compare sharing a CCD cache with spreading threads. Trace traffic to the I/O die and NIC. Check CPPC and Preferred Cores when investigating scheduling preferences. |
-| Turbo, Core Performance Boost | Compare power and sustained clocks. On AMD measure variation across nodes under performance and power determinism. |
-| SMT and Hyper-Threading | Keep physical cores fixed. Add sibling threads and measure contention and throughput. |
-| EPB, latency and cache policy | Identify OS or BIOS control. Vary KTI Prefetch, LLC Dead Line Alloc and Stale AtoS separately. Track bandwidth, misses and latency. |
-| VMX and SVM | Check virtualization dependencies before disabling either feature. |
-
-Save original values. Change one setting during maintenance. After reboot verify active firmware values, OS topology and application performance separately. If pending and active differ, record versions, tasks and differences before drawing performance conclusions. Repeat the checks after rollback. See the [AMD EPYC 9005 guide](https://docs.amd.com/api/khub/documents/HqJLF4VcKZh3WwXP1kNbLA/content).
+Bind before allocating buffers. The last trial permits fallback. Expect little change if pages were already local. Compare two samples of `/proc/interrupts` and move critical threads off busy NIC interrupt cores before changing IRQ policy.
 
 <a id="pct"></a>
-## 8. Intel Priority Core Turbo
+## 5. Intel Priority Core Turbo
 
 Intel lists the following PCT limits for each processor. For newer parts look up Max PCT cores and Max PCT core frequency in Intel ARK. The [6767P](https://www.intel.com/content/www/us/en/products/sku/241845/intel-xeon-6767p-processor-336m-cache-2-40-ghz/specifications.html) has the same core count as the 6776P but its specification omits PCT limits.
 
@@ -186,7 +144,13 @@ Intel lists the following PCT limits for each processor. For newer parts look up
 | [6776P](https://www.intel.com/content/www/us/en/products/sku/243691/intel-xeon-6776p-processor-336m-cache-2-30-ghz/specifications.html) | 64 | 2 | 8 | 4.6 GHz |
 | [6774P](https://www.intel.com/content/www/us/en/products/sku/243692/intel-xeon-6774p-processor-336m-cache-2-50-ghz/specifications.html) | 64 | 1 | 8 | 4.6 GHz |
 
-[Intel][intel] uses SST-TF for turbo distribution and SST-CP classes of service (CLOS) for priority. Lower clocks on other cores may slow loaders or communication. Measure the full workload. SST-PP defines performance profiles and SST-BF allocates base frequency. Neither establishes PCT activation.
+### How the frequency budget reaches a core
+
+**SST-TF (Turbo Frequency)** sets the turbo limits for high- and low-priority cores. Read the high-priority table by core count and instruction mix. The low-priority clip limits the remaining cores. These limits describe what the processor permits under the current profile. Power and temperature still determine how much frequency it can sustain.
+
+**SST-CP (Core Power)** associates physical cores with up to four classes of service (CLOS 0–3). In ordered mode, class 0 has first priority. Proportional mode uses weights. Check each class's frequency bounds and the active priority mode. Both SMT threads share the core's class. A thread that migrates takes on the destination core's policy. [Linux SST guide][sst]
+
+**PCT (Priority Core Turbo)** combines these controls on selected SKUs. With an eight-core first bucket, assigning a ninth high-priority core can move the group to a lower turbo limit. If eight GPUs each need one CPU thread, count the GPUs local to each socket and reserve one physical core per thread there. Leave room for communication on that socket and check its busy clocks after enabling PCT. [Intel PCT technical article, pp. 11–13][intel]
 
 ### Check the host
 
@@ -195,36 +159,36 @@ On Supermicro firmware that exposes the control, look under `Advanced → CPU Co
 Use the [SST tool][sst] matching the host kernel. Runtime changes may override BIOS placement. If permissions, firmware locks or API compatibility prevent inspection, record the state as unknown.
 
 ```bash
-sudo intel-speed-select turbo-freq info
-sudo intel-speed-select core-power info
-lscpu -p=CPU,CORE,SOCKET,NODE | grep -v '^#' |
+sudo intel-speed-select perf-profile get-config-current-level
+sudo intel-speed-select perf-profile info
+sudo intel-speed-select turbo-freq info -l 0
+sudo intel-speed-select --cpu 0 core-power info
+sudo -v
+lscpu -b -p=CPU,CORE,SOCKET,NODE | grep -v '^#' |
 while IFS=, read -r cpu core socket node; do
-    echo "socket=$socket node=$node core=$core cpu=$cpu"
-    sudo -n intel-speed-select --cpu "$cpu" core-power get-assoc || break
+    echo "CPU=$cpu core=$core socket=$socket NUMA=$node"
+    sudo -n intel-speed-select --cpu "$cpu" core-power get-assoc </dev/null || exit 1
 done
-sudo intel-speed-select --cpu 0 core-power get-config -c 0
+sudo intel-speed-select --cpu 16 core-power get-config -c 0
+sudo intel-speed-select --cpu 18 core-power get-config -c 3
 ```
 
-Repeat the last query for the actual CPU and class IDs. Match class frequency limits to the SST-TF enable state on each socket. Group SMT siblings by physical core. Confirm busy clocks under load. A single sample above 4 GHz or an eight-core capability label cannot identify the active priority set.
+Read the results in order. Substitute local IDs before running the examples.
 
-### Place eight inference workers
+1. **Profile.** Replace `-l 0` with the active SST-PP level for each domain. Check `speed-select-turbo-freq` there. `disabled` means the profile permits TF but it is off. `unsupported` rules it out at that level. SST-BF redistributes base frequency independently of this check.
+2. **Class policy.** Run `core-power info` on one CPU per package or die. Check `clos-enable-status` and `priority-type`. CLOS 0 alone proves nothing when TF or class control is off.
+3. **Placement.** Use `get-assoc` to pick two local CPUs in different classes. Match `--cpu` and `-c` to each result. For example, Intel's custom policy sets CLOS 0 to 4600–4600 MHz and CLOS 3 to 800–2500 MHz. These are example bounds. Check `taskset -pc "$tid"` and sample `Bzy_MHz` under load on the selected cores. If the mask spans both classes, pin one thread to a single local core for the comparison. [Intel example, p. 12][intel]
 
-[NVIDIA's dual 6776P example][nv] has four partitions per socket with two priority cores each. The following layout assumes visible GPUs 0–3 on node 0 and 4–7 on node 1. Substitute verified physical core representatives, set `MODEL` to a local model path and check `vllm serve --help=all`. Strict memory binding requires enough RAM per node, especially with CPU offload.
+### Allocate priority cores
 
-```bash
-vllm serve "${MODEL:?set MODEL}" --tensor-parallel-size 8 \
-  --numa-bind --numa-bind-nodes 0 0 0 0 1 1 1 1 \
-  --numa-bind-cpus 0-1 16-17 32-33 48-49 64-65 80-81 96-97 112-113
-```
-
-Check the CPU list for each worker after launch. For VMs verify vCPU placement on the host. If EngineCore or input threads queue up, retest with a wider local set.
+In [NVIDIA's dual 6776P example][nv], socket 0 has priority CPUs 0, 1, 16, 17, 32, 33, 48 and 49 plus their SMT siblings. Try two priority cores per local GPU for submission threads. Keep background work on separate physical cores and check whether ordinary cores can keep up with input preparation. Derive IDs locally. If firmware locks the map, compare placement alone.
 
 [intel]: https://cdrdv2-public.intel.com/846906/846906_PCT_Technology_Technical_Article_Rev_1_5_1.pdf
 [sst]: https://www.kernel.org/doc/html/next/admin-guide/pm/intel-speed-select.html
 [nv]: https://docs.nvidia.com/ai-enterprise/planning-resource/optimizing-vm-configuration-ai-inference-blackwell-ultra-hgx/configuring-virtual-machines/
 
 <a id="test"></a>
-## 9. Decide what to keep
+## 6. Decide what to keep
 
 Agree on limits for power, errors and P99 latency. Fix hardware, firmware, GPU power cap, container, model, parallelism, input, concurrency, memory policy and cache state. Warm up to stable clocks and throughput. Alternate AB and BA order for at least five pairs where practical. Wait for device completion before stopping the timer.
 
