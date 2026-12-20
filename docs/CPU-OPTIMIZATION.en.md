@@ -1,21 +1,94 @@
-# BIOS and Linux CPU tuning for GPU servers
+# BIOS and Linux CPU tuning for GPU inference
 
 [Chinese edition](CPU-OPTIMIZATION.md) · [Index](README.md)
 
-This guide covers bare-metal GPU servers configured with one NUMA domain per socket and CPU virtualization disabled. Evaluate CPU policy against sustained throughput, tail latency and power under a fixed workload. For node-to-node comparisons, match the workload phase and check thread placement, busy frequency and memory locality.
+[Diagnosis](#start) · [BIOS](#bios) · [Linux](#policy) · [NUMA](#map) · [Scheduling](#sched) · [Uncore](#cache) · [6767P](#sst-6767p) · [PCT](#pct) · [Acceptance](#test) · [Evidence](#evidence)
 
-[BIOS](#bios) · [Linux policy](#policy) · [Loaded clocks](#load) · [Placement](#map) · [6767P SST](#sst-6767p) · [Intel PCT](#pct) · [Controlled tests](#test)
+<a id="start"></a>
+## 1. Inference bottleneck diagnosis
+
+### How CPU behavior affects inference
+
+| Inference objective | CPU mechanisms | Evidence to seek |
+|---|---|---|
+| Reduce time to first token (TTFT) | Dispatch, single-thread speed, wake latency and locality | Fix prompt length and arrival rate. Separate queuing, host preparation and GPU prefill |
+| Reduce inter-token latency (ITL) | Preemption, migration and low busy clocks | Match late launches to GPU gaps. Check collective waits and output buffering |
+| Increase serving capacity | Physical cores, CPU quota and memory bandwidth | Hold GPU settings fixed and compare qualifying requests per second after adding local cores |
+| Reduce tail latency | IRQs, SMT contention, idle exits and quota throttling | Correlate TTFT and ITL P99 spikes separately with host interference |
+
+[Metric definitions][metrics]. TTFT includes network and queue time. Mean time per output token (TPOT) can obscure individual stalls. Retain the ITL distribution for streaming tests.
+
+[metrics]: https://docs.nvidia.com/nim/benchmarking/llm/latest/metrics.html
+
+### Select the first experiment
+
+Select the configuration that sustains the highest request rate within first-token, streaming, error and power limits. Capture a baseline before choosing a test below. Start new hosts at [firmware setup](#bios) and qualify them with the [capacity test](#test).
+
+| Symptom | Correlate over the same interval | First comparison |
+|---|---|---|
+| Slow first token after a burst gap | Wake latency and queue time | Replay identical gaps with one idle limit changed |
+| Pauses during generation | GPU gaps and runnable delay of the submitting thread | Reserve a local core with an idle sibling |
+| Early throughput plateau | Quota throttling and run queue delay | Remove the test quota bottleneck before varying core count |
+| One slow rank or host | GPU, NIC, CPU and page locality | Hold transport fixed and change CPU then memory placement |
+
+If shorter CPU waits or execution times leave GPU gaps and goodput unchanged across repeated trials, retain the baseline and investigate device execution, communication and queuing.
+
+### Priorities by deployment
+
+| Deployment | First comparison | Acceptance measure |
+|---|---|---|
+| Interactive, light load | [Dedicated cores](#map), then priority and idle policies | Tail TTFT, ITL and idle power |
+| High concurrency | [Quota and runnable delay](#sched), then SMT and core count | Sustained rate within latency limits |
+| Long context | [Local pages](#map), then uncore policy | TTFT at matched input length and cache hit rate |
+| Colocated instances | Separate physical cores and siblings before testing [cache contention](#cache) | Per-instance tails and aggregate throughput |
+| Multiple hosts | Align GPU, NIC and communication threads. Avoid [busy IRQs](#sched) | Slowest rank and cluster throughput |
 
 <a id="bios"></a>
-## 1. Firmware baseline and acceptance criteria
+## 2. Firmware starting points
 
-| Control | Deployment policy | Verification |
+The SMC column uses firmware defaults from the [SYS-822GS-NB3RT archive](hardware/smc/hgx/sys-822gs-nb3rt/redfish-archives/) with BMC 01.12.02.03 and a 6767P. A dash marks unverified or inapplicable entries. Default refers to local firmware. For example, KTI Prefetch was active as Enabled with a default of Auto. Retain validated settings on production hosts.
+
+The bare-metal deployment requires one NUMA domain per socket and CPU virtualization disabled. Use the remaining settings as trial baselines. Record active values, firmware revision and any profile overrides first.
+
+### Intel Xeon 6 starting configuration for inference
+
+| Control | SMC default | Trial baseline | Rationale |
+|---|---|---|---|
+| Workload Profile | Disabled | Disabled | Allow manual policy control |
+| Turbo Mode | Enabled | Enabled | Permit turbo |
+| SpeedStep | Enabled | Enabled | Retain dynamic scaling |
+| Hardware P-States | Native Mode | Native Mode | Check HWP and driver |
+| Power Performance Tuning | OS Controls EPB | OS Controls EPB | Delegate preference to Linux |
+| Linux EPP | — | performance | OS trial in Section 3 |
+| Latency Optimized Mode | Auto | Enabled | Check Auto semantics first |
+| NUMA | Enabled | Enabled | Maintain socket locality |
+| SNC | Auto | Disabled | One domain per socket |
+| Node Interleaving | — | Disabled | Keep memory socket-local |
+| Intel Virtualization Technology | Enabled | Disabled | Bare-metal policy |
+| Hyper-Threading | — | Enabled | Compare exclusive cores and SMT off |
+| Package C-State | Auto | Auto | Test for slow first requests after idle |
+| Core C-states | — | Default | Separate from package limits |
+| Hardware Prefetcher | Enabled | Enabled | Test off for bandwidth-heavy random reads |
+| KTI Prefetch | Auto | Auto | Test on for slow remote reads |
+| LLC Dead Line Alloc | Enabled | Enabled | Test off for cache pollution |
+| Stale AtoS | Auto | Auto | Compare shared reads and write contention |
+| Uncore Frequency | — | Default | Measure memory latency first |
+| 6767P SST-PP | Auto | Auto | Read active level before testing 0 and 1 |
+| 6776P PCT | — | Off / On | Compare on identical cores in Section 8 |
+
+### AMD EPYC
+
+| BIOS control | Starting point | Decision |
 |---|---|---|
-| NUMA | Enable NUMA. Disable cross-socket memory interleaving and virtual NUMA. Disable Intel SNC. On AMD select NPS1 and disable L3 Cache as NUMA Domain. | Verify one CPU-bearing NUMA node per socket using Section 4. Account for memory-only nodes separately. |
-| CPU virtualization | Disable Intel VMX or AMD SVM for this deployment. | Read back the active setting after reboot. This policy leaves VT-d and IOMMU settings independent. Exclude it from performance claims. |
-| Power management | Select OS Controls EPB on Supermicro systems where Linux manages energy preferences. Check workload profile overrides. | Delegating control leaves the preference itself to the OS. Verify HWP, EPP and frequency limits in Section 2. |
+| NPS / L3 Cache as NUMA Domain / SVM | NPS1 / Disabled / Disabled | Verify CPU and memory locality |
+| Core Performance Boost / CPPC | Enable where supported | Check Linux driver and preference |
+| SMT | Enabled | Test exclusive physical cores first |
+| Global / DF C-states | Defaults | Compare latency and power separately |
+| Determinism | Platform policy | Compare the slowest host and aggregate throughput |
 
-Capture active settings and firmware revisions before maintenance. Vary one independent parameter per trial. Record all dependent changes when applying a profile. Exclude trials where the change remains pending after reboot.
+[AMD EPYC 9005 platform reference](https://www.amd.com/content/dam/amd/en/documents/epyc-technical-docs/tuning-guides/58479_amd-epyc-9005-tg-hpc.pdf)
+
+**After reboot**, check active settings and the socket map in Section 4. Disable virtual NUMA where exposed. Account for memory-only nodes separately. VMX and SVM policy leaves VT-d and IOMMU independent. Exclude trials with pending changes only.
 
 ### Frequency, power and wake latency
 
@@ -28,23 +101,8 @@ Capture active settings and firmware revisions before maintenance. Vary one inde
 
 Explicitly enabling Latency Optimized Mode provides a consistent fleet setting. On Supermicro SYS-822GS-NB3RT BIOS 2.0, Auto already selects Enabled according to the firmware description. Compare Disabled with Enabled at fixed C-state settings to measure the effect.
 
-### Prefetch and cache policy
-
-Use the following starting points for new deployments. Retain validated production settings. Fix CPU, GPU and page placement before testing.
-
-| Control | Baseline | When to evaluate a change |
-|---|---|---|
-| Hardware Prefetcher | Enabled on KR9288-X3 | For bandwidth-limited random access, test Disabled. Measure memory reads per unit of work, throughput and P99 latency. |
-| KTI Prefetch | Auto on KR9288-X3, platform default elsewhere | For sustained remote reads, test Enabled. Measure whether earlier reads reduce latency and track UPI traffic and throughput. |
-| LLC Dead Line Alloc | Platform default | If streaming data displaces reusable lines, test Disabled to restrict admission of low-reuse lines. Compare cache misses and memory reads. |
-| Stale AtoS | Platform default | This setting affects directory transitions from A to S. Measure inter-socket traffic and tail latency separately for shared reads and alternating reads and writes. |
-
-**KAYTUS KR9288-X3 evidence.** [Read-only checks](hardware/aivres/hgx/kr9288-x3/bios-profiles/README.md) on two dual-socket Xeon 6767P systems running BIOS 04.00.07 recorded Hardware Prefetcher enabled and KTI Prefetch on Auto. The reference for disabling hardware prefetch comes from a [single-socket KR2280V3 with a Xeon 6761P](https://www.spec.org/cpu2017/results/res2025q3/cpu2017-20250701-49042.html). Measure each change independently on the target GPU platform before fleet deployment.
-
-See [Intel platform settings](https://spec.org/cpu2026/flags/Intel-Platform-Settings-EMR-v2.2026-08-11.html) and the [AMD EPYC 9005 guide](https://docs.amd.com/api/khub/documents/HqJLF4VcKZh3WwXP1kNbLA/content). Check Auto behavior by generation. Use SPEC CPU results to select experiments and measure gains on the GPU workload.
-
 <a id="policy"></a>
-## 2. Linux CPU frequency policy and control scope
+## 3. Linux frequency and idle policy
 
 Set `cpu` to the logical CPU used by the submitting thread. Repeat for each relevant policy and socket. Treat missing attributes as unknown.
 
@@ -93,7 +151,7 @@ Use a privileged Bash shell on a dedicated test host. Check `affected_cpus` and 
 Read back the preference during and after the run. Investigate any service that resets it. See the kernel guides for [Intel](https://docs.kernel.org/admin-guide/pm/intel_pstate.html) and [AMD](https://docs.kernel.org/admin-guide/pm/amd-pstate.html).
 
 <a id="load"></a>
-## 3. Low frequency under the performance governor
+### Low frequency under the performance governor
 
 Collect per-core and socket rows under steady load. Compare thermal counters before and after where available. Access depends on hardware and permissions.
 
@@ -114,8 +172,19 @@ CPU 16 runs at 4 GHz while busy. Its duty cycle explains the 1 GHz average. Chec
 
 For socket-wide drops align package watts, temperature and throttle counts. A rise in thermal events supports a thermal diagnosis. Confirm power limiting with platform events. If the drop only occurs under combined load, check chassis power and airflow.
 
+### First request after idle
+
+```bash
+cpu=0
+d=/sys/devices/system/cpu/cpu$cpu
+cat "$d/topology/thread_siblings_list"
+grep -H . "$d"/cpuidle/state*/{name,latency,usage,time}
+```
+
+Select the logical CPU running the critical thread. Compare changes in usage and time across identical bursts. [CPUIdle](https://docs.kernel.org/admin-guide/pm/cpuidle.html) reports a driver latency parameter. Measure the first request after each gap separately from subsequent requests. Restrict one deep state and compare TTFT against idle power. For persistent stalls, check scheduling first.
+
 <a id="map"></a>
-## 4. CPU and memory locality per GPU
+## 4. GPU locality and SMT
 
 For one domain per socket start with Intel SNC off or AMD NPS1 with L3 Cache as NUMA Domain off. Keep inter-socket memory interleaving off. Check the resulting topology. A single EPYC domain may span CCDs. Compare sharing L3 with distributing threads. Remap GPUs, NICs and memory when testing finer domains.
 
@@ -143,8 +212,89 @@ numactl --physcpubind=2-5 --preferred=0 ./app
 
 Bind before allocating buffers. The last trial permits fallback. Expect little change if pages were already local. Compare two samples of `/proc/interrupts` and move critical threads off busy NIC interrupt cores before changing IRQ policy.
 
+### SMT trials
+
+| SMT state | Critical thread placement | Question |
+|---|---|---|
+| On, shared | Sibling available to other work | Production capacity |
+| On, exclusive | Same core, move other work and busy IRQs off its sibling | Cost of sibling contention |
+| Off | Rebuild the same physical allocation after reboot | Net effect including reduced background capacity |
+
+For a service spanning sockets, reserve separate cores for shared scheduling. Place each GPU worker and its pages locally. Ensure the parent mask permits all worker placements. [NVIDIA communication guidance](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/troubleshooting/performance_and_tuning.html)
+
+<a id="sched"></a>
+## 5. CPU quotas, scheduling and interrupts
+
+Run on the host with the standard cgroup v2 mount. Substitute the service PID and critical thread ID. Compare counter deltas over a steady interval.
+
+```bash
+pid=12345
+tid=12346
+(
+    set -eu
+    t=/proc/$pid/task/$tid
+    rel=$(awk -F: '$1=="0" {print $3}' "$t/cgroup")
+    test -n "$rel"
+    for sample in 1 2; do
+        date +%s
+        cat "$t/schedstat"
+        grep -E 'Cpus_allowed_list|Mems_allowed_list' "$t/status"
+        g=$(realpath -e "/sys/fs/cgroup$rel")
+        while [[ $g == /sys/fs/cgroup/* ]]; do
+            echo "$g"
+            for f in cpu.max cpu.stat cpu.pressure cpuset.cpus.effective; do
+                if test -r "$g/$f"; then grep -H . "$g/$f"; fi
+            done
+            g=$(dirname "$g")
+        done
+        grep -E 'CPU0|mlx5|nvme' /proc/interrupts
+        if test "$sample" = 1; then sleep 10; fi
+    done
+)
+```
+
+| Evidence | Next test |
+|---|---|
+| [cpu.stat][cg] shows rising nr_throttled and throttled_usec | Inspect cpu.max up the hierarchy. A quota of 200000 per 100000 µs averages two CPUs even with a wide mask |
+| Large increase in [schedstat][schedstat] column two | Compare runnable wait in ns with execution time in column one and CPU pressure. Move competing work off the core |
+| NIC or storage interrupts land on the core or its sibling | Match local driver names. Move the thread first. Test IRQs on local housekeeping cores and recheck irqbalance and network throughput |
+
+[cg]: https://docs.kernel.org/admin-guide/cgroup-v2.html
+[schedstat]: https://docs.kernel.org/scheduler/sched-stats.html
+
+<a id="cache"></a>
+## 6. Uncore, prefetch and cache policy
+
+### Intel Uncore
+
+```bash
+u=/sys/devices/system/cpu/intel_uncore_frequency
+if test -d "$u"; then
+    grep -H . "$u"/*/{min,max,current}_freq_khz 2>/dev/null
+fi
+```
+
+Resolve remote memory and scheduling delays first. If memory latency remains high, test a higher uncore floor at the same ceiling where supported. Track each domain, busy core clocks, package power and goodput together. Restore the baseline if higher clocks deliver no benefit. Missing interfaces leave the result unknown. [Kernel reference][uncore]
+
+[uncore]: https://docs.kernel.org/6.2/admin-guide/pm/intel_uncore_frequency_scaling.html
+
+### Prefetch and cache policy
+
+Use the following starting points for new deployments. Retain validated production settings. Fix CPU, GPU and page placement before testing.
+
+| Control | Baseline | When to evaluate a change |
+|---|---|---|
+| Hardware Prefetcher | Enabled on KR9288-X3 | For bandwidth-limited random access, test Disabled. Measure memory reads per unit of work, throughput and P99 latency. |
+| KTI Prefetch | Auto on KR9288-X3, platform default elsewhere | For sustained remote reads, test Enabled. Measure whether earlier reads reduce latency and track UPI traffic and throughput. |
+| LLC Dead Line Alloc | Platform default | If streaming data displaces reusable lines, test Disabled to restrict admission of low-reuse lines. Compare cache misses and memory reads. |
+| Stale AtoS | Platform default | This setting affects directory transitions from A to S. Measure inter-socket traffic and tail latency separately for shared reads and alternating reads and writes. |
+
+**KAYTUS KR9288-X3 evidence.** [Read-only checks](hardware/aivres/hgx/kr9288-x3/bios-profiles/README.md) on two dual-socket Xeon 6767P systems running BIOS 04.00.07 recorded Hardware Prefetcher enabled and KTI Prefetch on Auto. The reference for disabling hardware prefetch comes from a [single-socket KR2280V3 with a Xeon 6761P](https://www.spec.org/cpu2017/results/res2025q3/cpu2017-20250701-49042.html). Measure each change independently on the target GPU platform before fleet deployment.
+
+See [Intel platform settings](https://spec.org/cpu2026/flags/Intel-Platform-Settings-EMR-v2.2026-08-11.html) and the [AMD EPYC 9005 guide](https://docs.amd.com/api/khub/documents/HqJLF4VcKZh3WwXP1kNbLA/content). Check Auto behavior by generation. Use SPEC CPU results to select experiments and measure gains on the GPU workload.
+
 <a id="sst-6767p"></a>
-## 5. Xeon 6767P performance profiles and core priorities
+## 7. Xeon 6767P performance profiles
 
 Start with the active profile on each socket. [Intel specifies two SST-PP levels for the 6767P](https://www.intel.com/content/www/us/en/products/sku/241845/intel-xeon-6767p-processor-336m-cache-2-40-ghz/specifications.html). Compute Mode raises the rated base frequency by 400 MHz while retaining all 64 cores. The change in busy frequency depends on the workload.
 
@@ -176,15 +326,15 @@ sudo intel-speed-select core-power info
 ### Isolate the effects of each control
 
 1. **SST-PP.** Compare enabled CPUs, instruction-specific base frequencies, turbo limits, uncore range and maximum memory frequency. [Reported fields][fields] vary by platform and tool version. Mark missing values as unknown.
-2. **SST-TF and SST-CP.** Hold the profile constant. Verify class membership as described in Section 6. For four local GPUs per socket, start with one local physical core per GPU. Check the next turbo limit before expanding the priority set. Monitor communication threads on ordinary cores. The 6776P peak of 4.6 GHz does not apply to the 6767P.
+2. **SST-TF and SST-CP.** Hold the profile constant. Verify class membership as described in Section 8. For four local GPUs per socket, start with one local physical core per GPU. Check the next turbo limit before expanding the priority set. Monitor communication threads on ordinary cores. The 6776P peak of 4.6 GHz does not apply to the 6767P.
 3. **SST-BF.** Intel lists 24 high-priority cores at 2.5 GHz and 40 low-priority cores at 2.0 GHz per socket. These counts describe base frequency allocation only. Check the active level's `base-freq info` for the CPU list and measure the effect on low-priority work separately.
 
-For the first trial, hold BF, TF, affinity, memory placement and GPU power limits constant. Alternate profiles using Section 7 and verify each domain after every switch. Report coupled changes as a combined policy. Keep the validated production profile until a same-host comparison establishes a benefit within throughput, P99 and power targets. The archived captures provide firmware settings only.
+For the first trial, hold BF, TF, affinity, memory placement and GPU power limits constant. Alternate profiles using Section 9 and verify each domain after every switch. Report coupled changes as a combined policy. Keep the validated production profile until a same-host comparison establishes a benefit within throughput, P99 and power targets. The archived captures provide firmware settings only.
 
 [fields]: https://github.com/torvalds/linux/blob/master/tools/power/x86/intel-speed-select/isst-display.c
 
 <a id="pct"></a>
-## 6. Intel Priority Core Turbo
+## 8. Xeon 6776P and Intel Priority Core Turbo
 
 Intel lists the following PCT limits for each processor. For newer parts look up Max PCT cores and Max PCT core frequency in Intel ARK. The [6767P](https://www.intel.com/content/www/us/en/products/sku/241845/intel-xeon-6767p-processor-336m-cache-2-40-ghz/specifications.html) has the same core count as the 6776P but its specification omits PCT limits.
 
@@ -209,8 +359,7 @@ On Supermicro firmware that exposes the control, look under `Advanced → CPU Co
 Use the [SST tool][sst] matching the host kernel. Runtime changes may override BIOS placement. If permissions, firmware locks or API compatibility prevent inspection, record the state as unknown.
 
 ```bash
-sudo intel-speed-select perf-profile get-config-current-level
-sudo intel-speed-select perf-profile info
+sudo intel-speed-select --info
 sudo intel-speed-select turbo-freq info -l 0
 sudo intel-speed-select --cpu 0 core-power info
 sudo -v
@@ -225,7 +374,7 @@ sudo intel-speed-select --cpu 18 core-power get-config -c 3
 
 Read the results in order. Substitute local IDs before running the examples.
 
-1. **Profile.** Replace `-l 0` with the active SST-PP level for each domain. Check `speed-select-turbo-freq` there. `disabled` means the profile permits TF but it is off. `unsupported` rules it out at that level. SST-BF redistributes base frequency independently of this check.
+1. **Turbo limits.** The 6776P supports TF and CP. Intel lists PP and BF as unavailable. Use level 0 to query the default turbo table if exposed. Check enablement separately. Record unavailable telemetry as unknown.
 2. **Class policy.** Run `core-power info` on one CPU per package or die. Check `clos-enable-status` and `priority-type`. Confirm that TF and class control are active before interpreting CLOS 0 as a priority assignment.
 3. **Placement.** Use `get-assoc` to pick two local CPUs in different classes. Match `--cpu` and `-c` to each result. For example, Intel's custom policy sets CLOS 0 to 4600–4600 MHz and CLOS 3 to 800–2500 MHz. These are example bounds. Check `taskset -pc "$tid"` and sample `Bzy_MHz` under load on the selected cores. If the mask spans both classes, pin one thread to a single local core for the comparison. [Intel example, p. 12][intel]
 
@@ -238,7 +387,34 @@ In [NVIDIA's dual 6776P example][nv], socket 0 has priority CPUs 0, 1, 16, 17, 3
 [nv]: https://docs.nvidia.com/ai-enterprise/planning-resource/optimizing-vm-configuration-ai-inference-blackwell-ultra-hgx/configuring-virtual-machines/
 
 <a id="test"></a>
-## 7. Controlled trials and acceptance criteria
+## 9. Inference capacity and acceptance criteria
+
+### Workload matrix
+
+| Request mix | Light load | Production rate | Rate sweep |
+|---|---|---|---|
+| Short prompts, long outputs | Baseline ITL | ITL P99 and TPOT | Output tokens/s and stalls |
+| Long prompts, short outputs | Baseline TTFT | Queue and prefill | First-token limit |
+| Production replay | First request after idle | Split by prompt length | Sustainable request rate |
+
+**Screen settings before measuring capacity.** Replay the same trace at a matched arrival rate. Increase offered load for each finalist, refining the interval between the last pass and first failure. Check actual arrivals, completions and backlog. Reject client-limited runs and growing queues.
+
+Request goodput counts successful requests meeting all per-request limits per measured second. Report output tokens/s, timeouts and errors separately. The example pools adjacent token intervals for ITL P99 and measures TTFT per request. [vLLM request criteria](https://docs.vllm.ai/en/latest/cli/bench/serve/#goodput) cover TTFT, TPOT and end-to-end latency. Check ITL separately.
+
+### Worked example
+
+Illustrative limits are 500 ms for TTFT P99 and 50 ms for ITL P99. All trials meet power, error and backlog limits.
+
+| Policy | Arrivals/s | TTFT P99 (ms) | ITL P99 (ms) | Pass |
+|---|---:|---:|---:|---|
+| A | 80 | 450 | 44 | Yes |
+| A | 90 | 550 | 48 | No |
+| B | 90 | 470 | 46 | Yes |
+| B | 100 | 490 | 58 | No |
+
+For a 90 requests/s target, select B. A exceeds the first-token limit at 90. B fails the streaming limit at 100. The highest passing rates tested are 80 and 90. Repeat near both boundaries before reporting a capacity gain.
+
+### Controlled comparison of PCT and placement
 
 Agree on limits for power, errors and P99 latency. Fix hardware, firmware, GPU power cap, container, model, parallelism, input, concurrency, memory policy and cache state. Warm up to stable clocks and throughput. Alternate AB and BA order for at least five pairs where practical. Wait for device completion before stopping the timer.
 
@@ -258,8 +434,9 @@ Map priority cores first. Verify actual masks even for automatic policies. Match
 
 Calculate throughput gain `(B/A−1)×100%` and latency reduction `(1−B/A)×100%` per pair. Report median and range. Treat inconsistent changes or effects within baseline variation as inconclusive. Repeat the baseline after rollback to detect drift.
 
-### What the published results establish
+<a id="evidence"></a>
+## 10. Scope of published benchmarks
 
 - [AMD](https://www.amd.com/en/products/processors/server/epyc/ai/9004-host-cpu-gpu.html) tested two custom EPYC 9554 processors with eight H100s. Raising CPU frequency from 2 to 3 GHz reduced mean Llama 2 7B fine-tuning time from 649.38 to 507.10 seconds. At fixed work this implies about 28% more throughput in that proof of concept.
-- [Supermicro and Intel](https://www.supermicro.com/products/brief/product-brief-Supermicro-Intel-PCT-Benefits.pdf) reported 121 and 218 tokens/s of goodput for Qwen3-235B with 100K context on eight B300s. CPU variants and placement enter the comparison. Small latency changes near a service threshold can substantially shift the number of qualifying requests.
-- [vLLM PR 43270](https://github.com/vllm-project/vllm/pull/43270) reports 64.4% higher total token throughput on a DGX B300 with PCT already active. Worker and EngineCore placement changed together. The benchmark leaves the independent effect of switching PCT on unmeasured.
+- [Supermicro and Intel](https://www.supermicro.com/products/brief/product-brief-Supermicro-Intel-PCT-Benefits.pdf) reported 121 and 218 tokens/s of goodput for Qwen3-235B with 100K context on eight B300s. Figure 1 compares different SKUs, limiting attribution to PCT alone. Small latency changes near a service threshold can substantially shift the number of qualifying requests.
+- [vLLM PR 43270](https://github.com/vllm-project/vllm/pull/43270) reports 64.4% higher total token throughput on a DGX B300 with PCT already active. Each request had 32,000 input and only two output tokens. The result primarily reflects prompt processing. Worker and EngineCore placement changed together. The benchmark leaves the independent effect of switching PCT on unmeasured.

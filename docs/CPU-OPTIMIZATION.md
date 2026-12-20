@@ -1,23 +1,94 @@
-# GPU 服务器的 BIOS 与 Linux CPU 调优
+# GPU 推理服务器的 BIOS 与 Linux CPU 调优
 
 [English](CPU-OPTIMIZATION.en.md) · [文档索引](README.md)
 
-本手册适用于裸机 GPU 服务器。部署基线要求每个 CPU 插槽对应一个 NUMA 域，并关闭 CPU 虚拟化。性能调优以相同负载下的整机吞吐、尾延迟和功耗为验收指标。节点间性能存在差异时，优先比较关键线程的物理核位置、忙时频率和内存访问路径。
+[定位](#start) · [BIOS](#bios) · [Linux](#policy) · [NUMA](#map) · [调度](#sched) · [Uncore](#cache) · [6767P](#sst-6767p) · [PCT](#pct) · [验收](#test) · [案例](#evidence)
 
-[BIOS](#bios) · [Linux 策略](#policy) · [带载判读](#load) · [绑核与内存](#map) · [6767P SST](#sst-6767p) · [Intel PCT](#pct) · [对照实验](#test)
+<a id="start"></a>
+## 1. 推理瓶颈定位
+
+### CPU 对推理性能的影响
+
+| 优化目标 | CPU 侧影响因素 | 判断依据 |
+|---|---|---|
+| 降低首 Token 延迟（TTFT） | 请求调度、单核执行、唤醒和内存局部性 | 固定输入长度和到达率，分开观察排队、CPU 准备和 GPU 预填充时间 |
+| 缩短相邻输出 Token 间隔（ITL） | 提交线程被抢占、迁核、忙时频率下降 | 对齐提交延迟与 GPU 空档，排除通信等待和输出缓冲 |
+| 提高并发吞吐 | 可用物理核、CPU 时间配额、内存带宽 | 固定 GPU 配置，增加本地物理核后比较达标请求率 |
+| 降低尾延迟 | IRQ、SMT 竞争、深度空闲退出、周期性限流 | 分别统计 TTFT 和 ITL 的 P99，核对尖峰是否与干扰同步 |
+
+[指标定义][metrics]。TTFT 包含网络和排队时间。按请求计算的平均每输出 Token 时间（TPOT）会掩盖个别停顿，流式验收需保留 ITL 分布。
+
+[metrics]: https://docs.nvidia.com/nim/benchmarking/llm/latest/metrics.html
+
+### 现场排查顺序
+
+在首 Token 延迟、输出间隔、错误率和整机功耗均达标的条件下，选择能持续处理最多请求的配置。先记录生产基线，再按下表选择一次对照。新机部署从[第 2 节](#bios)开始，容量验收见[第 9 节](#test)。
+
+| 现场症状 | 同一时间窗口核查 | 首轮对照 |
+|---|---|---|
+| 突发请求首 Token 慢 | 空闲后的首次唤醒、排队时间 | 固定到达节奏，单测深度空闲限制 |
+| 生成期间间歇停顿 | GPU 工作间隙与提交线程等待是否重合 | 将该线程移至空闲本地物理核，避开同核竞争 |
+| 高并发吞吐提前饱和 | CPU 配额限流、可运行线程积压 | 先解除测试组的配额瓶颈，再比较核数 |
+| 单卡或跨节点慢 | GPU、网卡、CPU 与内存所属 NUMA 节点 | 固定通信路径，分别调整线程和内存位置 |
+
+若关键线程的等待或执行时间已缩短，GPU 工作间隙和达标吞吐却无可重复的改善，保留原配置，转查 GPU 执行、通信和请求排队。
+
+### 按推理场景选择优化方向
+
+| 场景 | 首选对照 | 验收重点 |
+|---|---|---|
+| 低并发交互 | [独占物理核](#map)，再测优先核和空闲策略 | TTFT、ITL P99 和空闲功耗 |
+| 高并发在线服务 | [配额和调度等待](#sched)，再测 SMT 与核数 | 延迟达标的最大持续请求率 |
+| 长上下文 | [本地内存](#map)，再测 Uncore | 相同输入长度和缓存命中率下的 TTFT |
+| 多实例共机 | 分离物理核及兄弟线程，再查[缓存竞争](#cache) | 各实例 P99 和总吞吐 |
+| 多节点 | 对齐 GPU、NIC 与通信线程，避开[繁忙 IRQ](#sched) | 最慢节点的等待时间和集群吞吐 |
 
 <a id="bios"></a>
-## 1. BIOS 配置基线与调整依据
+## 2. BIOS 起始配置
 
-### 拓扑与处理器策略
+“SMC 默认值”取自 [SYS-822GS-NB3RT 固件选项说明](hardware/smc/hgx/sys-822gs-nb3rt/redfish-archives/)（BMC 01.12.02.03，6767P）。“—”表示未在该样本确认或不适用。Default 指本机固件默认值。以 KTI Prefetch 为例，样本生效值为 Enabled，默认值为 Auto。生产节点保留经验证配置。
 
-| 配置项 | 建议值 | 验收依据 |
+本手册面向裸机。部署要求为每插槽一个 NUMA 域、关闭 CPU 虚拟化。其余项目用于建立可复测的起点。先记录现值和固件版本，核对 OEM 模板联动项，再逐项对照。
+
+### Intel Xeon 6 推理服务器建议起始配置
+
+| 参数 | SMC 默认值 | 建议起点 | 目的或调整条件 |
+|---|---|---|---|
+| Workload Profile | Disabled | Disabled | 手动调优前解除模板覆盖 |
+| Turbo Mode | Enabled | Enabled | 保留睿频 |
+| SpeedStep | Enabled | Enabled | 保留动态选频 |
+| Hardware P-States | Native Mode | Native Mode | 启用 HWP，核对驱动 |
+| Power Performance Tuning | OS Controls EPB | OS Controls EPB | 由系统管理性能偏好 |
+| Linux EPP | — | performance | 第 3 节单测，属于 OS 策略 |
+| Latency Optimized Mode | Auto | Enabled | 先确认 Auto 的含义 |
+| NUMA | Enabled | Enabled | 保留插槽边界 |
+| SNC | Auto | Disabled | 每路一个域 |
+| Node Interleaving | — | Disabled | 关闭跨插槽内存交织 |
+| Intel Virtualization Technology | Enabled | Disabled | 裸机部署要求 |
+| Hyper-Threading | — | Enabled | 对照独占物理核及关闭 SMT |
+| Package C-State | Auto | Auto | 空闲后首请求慢时单测 |
+| Core C-states | — | Default | 与封装限制分开测 |
+| Hardware Prefetcher | Enabled | Enabled | 随机读取占用带宽时对照关闭 |
+| KTI Prefetch | Auto | Auto | 远端读延迟高时测试开启 |
+| LLC Dead Line Alloc | Enabled | Enabled | 流式访问挤占缓存时测试关闭 |
+| Stale AtoS | Auto | Auto | 对照共享读与写入竞争 |
+| Uncore Frequency | — | Default | 先测访存延迟 |
+| 6767P SST-PP | Auto | Auto | 记录活动档位后对照 0 和 1 |
+| 6776P PCT | — | Off / On | 同核对照，按第 8 节验收 |
+
+### AMD EPYC
+
+| BIOS 项目 | 起始值 | 调整依据 |
 |---|---|---|
-| NUMA | 启用 NUMA，关闭跨插槽内存交织和虚拟 NUMA。Intel 关闭 SNC。AMD 选择 NPS1，关闭 L3 Cache as NUMA Domain | 按第 4 节核对每个插槽与 CPU 所属 NUMA 节点的一一对应关系。单独识别无 CPU 的内存节点。 |
-| CPU 虚拟化 | Intel VMX 和 AMD SVM 按部署要求关闭 | 重启后读取生效值。该要求不涉及 VT-d 或 IOMMU，也不计入性能收益。 |
-| 电源策略 | Linux 统一管理偏好时，SMC 可选 OS Controls EPB。采用手动配置时核对 Workload Profile 对各字段的覆盖关系 | 授予操作系统控制权与选择 Performance 偏好是两项独立设置。按第 2 节核对 HWP、EPP 和频率上限。 |
+| NPS / L3 Cache as NUMA Domain / SVM | NPS1 / Disabled / Disabled | 核对每路 CPU 和内存归属 |
+| Core Performance Boost / CPPC | 支持时启用 | 确认 Linux 驱动及偏好策略 |
+| SMT | Enabled | 优先测试独占物理核 |
+| Global / DF C-states | 默认值 | 分开评估唤醒延迟和功耗 |
+| Determinism | 保留平台策略 | 对照最慢节点与整组吞吐 |
 
-维护前保存固件版本和生效值。每轮调整一个独立参数。切换性能模板时记录全部联动项。重启后若仅暂存值变化，该轮数据应从性能比较中剔除。
+[AMD EPYC 9005 平台参考](https://www.amd.com/content/dam/amd/en/documents/epyc-technical-docs/tuning-guides/58479_amd-epyc-9005-tg-hpc.pdf)
+
+**重启验收**。读回生效值，按第 4 节核对插槽与 NUMA 节点的对应关系。存在虚拟 NUMA 选项时关闭，单独识别无 CPU 的内存节点。关闭 VMX 或 SVM 不涉及 VT-d 或 IOMMU。仅暂存值变化的试验不计入性能比较。
 
 ### 频率、功耗与唤醒延迟
 
@@ -30,23 +101,8 @@
 
 **Latency Optimized Mode** 可显式设为 Enabled，以统一节点配置。SMC SYS-822GS-NB3RT BIOS 2.0 的选项说明将 Auto 定义为启用。该版本上，Auto 与 Enabled 属于同一策略。评估收益应比较 Disabled 与 Enabled，并固定 C-state 设置。
 
-### 预取与缓存策略
-
-下表给出新部署的测试基线。已有生产节点保留经验证的配置。调整前固定 CPU、GPU 和内存位置，排除跨插槽分配造成的干扰。
-
-| 选项 | 建议基线 | 调整条件与判据 |
-|---|---|---|
-| Hardware Prefetcher | KAYTUS KR9288-X3 保持 Enabled | 对随机访问占比高、内存带宽受限的负载，单独测试 Disabled。按单位工作量比较内存读取量，同时检查吞吐和 P99。 |
-| KTI Prefetch | KR9288-X3 保持 Auto，其他平台采用厂商默认值 | 持续存在远端读取时，测试 Enabled 能否通过提前发起读取降低延迟。同步核对 UPI 流量及整机吞吐。 |
-| LLC Dead Line Alloc | 保留平台默认值 | 流式访问挤占末级缓存时，测试 Disabled 对低复用缓存行分配的影响。比较缓存缺失和内存读取量。 |
-| Stale AtoS | 保留平台默认值 | 该项影响一致性目录从 A 到 S 的状态转换。共享读取和读写交替应分别测试，比较跨插槽流量与尾延迟。 |
-
-**KAYTUS KR9288-X3 的验证范围**。两台双路 Xeon 6767P 样机的[只读记录](hardware/aivres/hgx/kr9288-x3/bios-profiles/README.md)显示，BIOS 04.00.07 下硬件预取为 Enabled，KTI 预取为 Auto。关闭硬件预取的参考来自[单路 KR2280V3、Xeon 6761P 的 SPEC CPU 测试](https://www.spec.org/cpu2017/results/res2025q3/cpu2017-20250701-49042.html)。在 KR9288-X3 上应分别测试两项变更，再决定是否批量部署。
-
-机制参考 [Intel 平台选项说明](https://spec.org/cpu2026/flags/Intel-Platform-Settings-EMR-v2.2026-08-11.html) 和 [AMD EPYC 9005 调优指南](https://docs.amd.com/api/khub/documents/HqJLF4VcKZh3WwXP1kNbLA/content)。不同代际的 Auto 策略按固件核实。SPEC CPU 成绩仅用于筛选值得验证的设置。
-
 <a id="policy"></a>
-## 2. Linux 频率策略与控制权限
+## 3. Linux 频率与空闲策略
 
 以下 Bash 示例把 `cpu` 换成目标线程所在的逻辑 CPU。多插槽或多策略组逐组检查。缺少接口时保留未知状态。
 
@@ -94,7 +150,7 @@ done
 测试期间和结束后重新读取该文件。若策略被系统服务改回，先确认管理策略归属。驱动细节见 [Intel](https://docs.kernel.org/admin-guide/pm/intel_pstate.html) 和 [AMD](https://docs.kernel.org/admin-guide/pm/amd-pstate.html)。
 
 <a id="load"></a>
-## 3. performance 策略下的低频诊断
+### performance 策略下的低频诊断
 
 选择稳定负载窗口，保留逐核行和插槽汇总。以下计数器依赖硬件与权限，热节流计数在测试前后各读一次。
 
@@ -115,8 +171,19 @@ CPU    Busy%    Avg_MHz    Bzy_MHz
 - CPU 17 在采样周期内持续运行。先查策略上限和 PCT 分类。把同一线程移到同插槽空闲物理核，固定内存位置。若频率随核心变化，查优先级和同核竞争。
 - 若整个插槽降频，对齐 `PkgWatt`、`PkgTmp` 与限频计数。热节流计数增加支持温度限制的判断。功耗贴近上限时还需平台限功率事件佐证。只在 GPU 联合负载下降时，检查整机功率预算和风道。
 
+### 空闲后的首请求延迟
+
+```bash
+cpu=0
+d=/sys/devices/system/cpu/cpu$cpu
+cat "$d/topology/thread_siblings_list"
+grep -H . "$d"/cpuidle/state*/{name,latency,usage,time}
+```
+
+将 cpu 替换为关键线程所在核。对同样的突发请求，在采样前后计算 usage 和 time 的差值。[CPUIdle](https://docs.kernel.org/admin-guide/pm/cpuidle.html) 的 latency 是驱动给出的退出延迟参数。对照组只限制一个深度状态，比较每次空闲后首请求的 TTFT、后续请求和空闲功耗。持续负载也慢时，优先查调度等待。
+
 <a id="map"></a>
-## 4. GPU 本地物理核与内存分配
+## 4. GPU 本地性与 SMT
 
 每插槽一个 NUMA 域的起点是 Intel 关闭 SNC，AMD 选 NPS1 并关闭 L3 Cache as NUMA Domain。保持跨插槽内存交织关闭。重启后检查实际拓扑。EPYC 上一个 NUMA 域可能包含多个 CCD，同域内仍需比较共享 L3 和跨 CCD 分布。多实例尝试更细分域时，必须重新定位 GPU、网卡和内存。
 
@@ -144,8 +211,89 @@ numactl --physcpubind=2-5 --preferred=0 ./app
 
 在分配缓冲区前完成绑定。第三组允许本地内存不足时回退。若页面原已在本地，第二、三组接近符合预期。若关键核抖动，比较两次 `/proc/interrupts`，先让关键线程避开繁忙网卡中断，再评估 IRQ 调整。
 
+### SMT 对照
+
+| 组别 | 关键线程 | 目的 |
+|---|---|---|
+| 开启，共享 | 允许兄弟线程工作 | 记录现网容量 |
+| 开启，独占 | 保持原核，移走兄弟线程上的任务和繁忙 IRQ | 同核竞争是否影响尾延迟 |
+| 关闭 | 重启后重建等量物理核映射 | 计入后台任务可用 CPU 减少的影响 |
+
+跨插槽服务按进程角色分配。每个 GPU 工作进程使用本地核和内存，共享调度进程另留物理核。确认父进程的允许列表覆盖所有工作进程需要的节点。[NVIDIA 通信调优](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/troubleshooting/performance_and_tuning.html)
+
+<a id="sched"></a>
+## 5. CPU 配额、调度与中断
+
+在宿主机的标准 cgroup v2 挂载下，将 pid 和 tid 换成目标进程及关键线程编号。负载稳定后采样两次，按差值判断。
+
+```bash
+pid=12345
+tid=12346
+(
+    set -eu
+    t=/proc/$pid/task/$tid
+    rel=$(awk -F: '$1=="0" {print $3}' "$t/cgroup")
+    test -n "$rel"
+    for sample in 1 2; do
+        date +%s
+        cat "$t/schedstat"
+        grep -E 'Cpus_allowed_list|Mems_allowed_list' "$t/status"
+        g=$(realpath -e "/sys/fs/cgroup$rel")
+        while [[ $g == /sys/fs/cgroup/* ]]; do
+            echo "$g"
+            for f in cpu.max cpu.stat cpu.pressure cpuset.cpus.effective; do
+                if test -r "$g/$f"; then grep -H . "$g/$f"; fi
+            done
+            g=$(dirname "$g")
+        done
+        grep -E 'CPU0|mlx5|nvme' /proc/interrupts
+        if test "$sample" = 1; then sleep 10; fi
+    done
+)
+```
+
+| 观察结果 | 下一步 |
+|---|---|
+| [cpu.stat][cg] 的 nr_throttled 和 throttled_usec 增长 | 逐级查 cpu.max。200000 100000 表示每 100 ms 可用 200 ms CPU 时间，允许列表再长也只有平均两核预算 |
+| [schedstat][schedstat] 第二列增量高 | 该值为可运行线程排队等待的纳秒数。对照第一列执行时间与 cpu.pressure，移走同核竞争任务 |
+| 关键核或兄弟线程上网卡、存储中断集中 | 按实际驱动名调整过滤条件。先迁移关键线程，再评估把 IRQ 分配给同插槽系统核，复查 irqbalance 和网络吞吐 |
+
+[cg]: https://docs.kernel.org/admin-guide/cgroup-v2.html
+[schedstat]: https://docs.kernel.org/scheduler/sched-stats.html
+
+<a id="cache"></a>
+## 6. Uncore、预取与缓存
+
+### Intel Uncore
+
+```bash
+u=/sys/devices/system/cpu/intel_uncore_frequency
+if test -d "$u"; then
+    grep -H . "$u"/*/{min,max,current}_freq_khz 2>/dev/null
+fi
+```
+
+先排除远端内存和调度等待。若访存延迟仍高，在支持的平台上单独提高 Uncore 下限，保持上限不变。同步比较各域频率、核心忙时频率、封装功耗及达标吞吐。频率升高但吞吐无改善时恢复原值。接口缺失记为未知。[内核说明][uncore]
+
+[uncore]: https://docs.kernel.org/6.2/admin-guide/pm/intel_uncore_frequency_scaling.html
+
+### 预取与缓存
+
+下表给出新部署的测试基线。已有生产节点保留经验证的配置。调整前固定 CPU、GPU 和内存位置，排除跨插槽分配造成的干扰。
+
+| 选项 | 建议基线 | 调整条件与判据 |
+|---|---|---|
+| Hardware Prefetcher | KAYTUS KR9288-X3 保持 Enabled | 对随机访问占比高、内存带宽受限的负载，单独测试 Disabled。按单位工作量比较内存读取量，同时检查吞吐和 P99。 |
+| KTI Prefetch | KR9288-X3 保持 Auto，其他平台采用厂商默认值 | 持续存在远端读取时，测试 Enabled 能否通过提前发起读取降低延迟。同步核对 UPI 流量及整机吞吐。 |
+| LLC Dead Line Alloc | 保留平台默认值 | 流式访问挤占末级缓存时，测试 Disabled 对低复用缓存行分配的影响。比较缓存缺失和内存读取量。 |
+| Stale AtoS | 保留平台默认值 | 该项影响一致性目录从 A 到 S 的状态转换。共享读取和读写交替应分别测试，比较跨插槽流量与尾延迟。 |
+
+**KAYTUS KR9288-X3 的验证范围**。两台双路 Xeon 6767P 样机的[只读记录](hardware/aivres/hgx/kr9288-x3/bios-profiles/README.md)显示，BIOS 04.00.07 下硬件预取为 Enabled，KTI 预取为 Auto。关闭硬件预取的参考来自[单路 KR2280V3、Xeon 6761P 的 SPEC CPU 测试](https://www.spec.org/cpu2017/results/res2025q3/cpu2017-20250701-49042.html)。在 KR9288-X3 上应分别测试两项变更，再决定是否批量部署。
+
+机制参考 [Intel 平台选项说明](https://spec.org/cpu2026/flags/Intel-Platform-Settings-EMR-v2.2026-08-11.html) 和 [AMD EPYC 9005 调优指南](https://docs.amd.com/api/khub/documents/HqJLF4VcKZh3WwXP1kNbLA/content)。不同代际的 Auto 策略按固件核实。SPEC CPU 成绩仅用于筛选值得验证的设置。
+
 <a id="sst-6767p"></a>
-## 5. Xeon 6767P 的 SST 调优
+## 7. Xeon 6767P 的 SST 调优
 
 [6767P 产品规格](https://www.intel.com/content/www/us/en/products/sku/241845/intel-xeon-6767p-processor-336m-cache-2-40-ghz/specifications.html)列出两档 SST-PP。两档均保留全部物理核，标称 TDP 相同。切换前先确认当前档位，再判断关键线程是否受频率限制。
 
@@ -177,15 +325,15 @@ sudo intel-speed-select core-power info
 ### 参数判读与测试顺序
 
 1. **SST-PP**。对照可用 CPU 列表、各指令集基础频率、睿频分档、Uncore 频率范围和内存频率上限。[工具输出字段][fields]随平台和版本变化，缺失项记为未知。基础频率提高 400 MHz，实际忙时频率可能保持不变。
-2. **SST-TF 与 SST-CP**。固定档位，按第 6 节核对服务等级和核心归属。每路直连四张 GPU 时，可按每卡一个本地物理核起测。增加优先核前核对睿频分档，并监测普通核上的通信线程。6776P 的 4.6 GHz 上限仅适用于对应型号。
+2. **SST-TF 与 SST-CP**。固定档位，按第 8 节核对服务等级和核心归属。每路直连四张 GPU 时，可按每卡一个本地物理核起测。增加优先核前核对睿频分档，并监测普通核上的通信线程。6776P 的 4.6 GHz 上限仅适用于对应型号。
 3. **SST-BF**。Intel 公布每路 24 个高优先核和 40 个普通核，基础频率分别为 2.5 和 2.0 GHz。这组数量仅描述基础频率分配。用当前档位的 `base-freq info` 核对高优先核列表，单独评估普通核降频的代价。
 
-首次对照保持绑核、内存位置和 GPU 功率上限一致，固定 BF 和 TF 状态。按第 7 节交替测试两档，每次切换后回读各域档位。若其他功能联动变化，按组合策略记录。以整机吞吐、P99 和功耗决定是否采用 Level 1。当前快照缺少同机双档负载对照，生产环境建议保留已验证档位。
+首次对照保持绑核、内存位置和 GPU 功率上限一致，固定 BF 和 TF 状态。按第 9 节交替测试两档，每次切换后回读各域档位。若其他功能联动变化，按组合策略记录。以整机吞吐、P99 和功耗决定是否采用 Level 1。当前快照缺少同机双档负载对照，生产环境建议保留已验证档位。
 
 [fields]: https://github.com/torvalds/linux/blob/master/tools/power/x86/intel-speed-select/isst-display.c
 
 <a id="pct"></a>
-## 6. Intel Priority Core Turbo
+## 8. Xeon 6776P 与 Intel PCT
 
 下表按 Intel 官方产品规格整理。新型号查 Intel ARK 的 Max PCT cores 和 Max PCT core frequency。[6767P](https://www.intel.com/content/www/us/en/products/sku/241845/intel-xeon-6767p-processor-336m-cache-2-40-ghz/specifications.html) 与 6776P 都有 64 核，只有后者的规格页列出 PCT 核数和频率。
 
@@ -209,8 +357,7 @@ sudo intel-speed-select core-power info
 2. 在宿主机使用与内核匹配的 [Intel SST 工具][sst]。按授权读取各插槽的启用状态和优先级。遇到权限、驱动、固件锁定或 API 版本问题，标记为未知。运行时修改可能覆盖 BIOS 分配。
 
 ```bash
-sudo intel-speed-select perf-profile get-config-current-level
-sudo intel-speed-select perf-profile info
+sudo intel-speed-select --info
 sudo intel-speed-select turbo-freq info -l 0
 sudo intel-speed-select --cpu 0 core-power info
 sudo -v
@@ -223,9 +370,9 @@ sudo intel-speed-select --cpu 16 core-power get-config -c 0
 sudo intel-speed-select --cpu 18 core-power get-config -c 3
 ```
 
-3. 按以下顺序判读。命令中的档位、CPU 和等级编号都要换成本机的值。
+3. 按以下顺序判读。命令中的 CPU 和等级编号都要换成本机的值。
 
-- **当前档位**。按各域实际启用的 SST-PP 档位替换 `-l 0`。查看该档的 `speed-select-turbo-freq`。`disabled` 表示支持但未开启，`unsupported` 表示该档不支持。SST-BF 管理基础频率分配，另行查看。
+- **睿频分档**。6776P 支持 TF 和 CP，Intel 规格未提供可切换的 PP 档位或 BF。工具支持时用 `-l 0` 查询默认睿频表。启用状态需单独确认，读不到时记为未知。
 - **等级是否生效**。每个封装或独立控制的 die 选一颗 CPU 执行 `core-power info`，核对 `clos-enable-status` 和 `priority-type`。TF 或等级控制关闭时，即使查到 CLOS 0 也无法确认 PCT 生效。
 - **线程用到了哪颗核**。从 `get-assoc` 中选同一路、不同等级的两颗核，分别替换 `--cpu` 和 `-c`。例如 [Intel 自定义配置，第 12 页][intel] 将 CLOS 0 设为 4600–4600 MHz、CLOS 3 设为 800–2500 MHz。这是示例配置范围。用 `taskset -pc "$tid"` 查关键线程允许使用的 CPU。若跨等级，分别固定在两颗本地核上运行同一负载，对照忙时频率 `Bzy_MHz` 和整机吞吐。
 
@@ -238,7 +385,34 @@ sudo intel-speed-select --cpu 18 core-power get-config -c 3
 [nv]: https://docs.nvidia.com/ai-enterprise/planning-resource/optimizing-vm-configuration-ai-inference-blackwell-ultra-hgx/configuring-virtual-machines/
 
 <a id="test"></a>
-## 7. 对照测试与验收标准
+## 9. 推理容量测试与配置验收
+
+### 测试矩阵
+
+| 请求分布 | 低负载 | 生产负载 | 逐级加压 |
+|---|---|---|---|
+| 短输入、长输出 | ITL 基线 | ITL P99、TPOT | 输出 Token/s 及停顿 |
+| 长输入、短输出 | TTFT 基线 | 排队及预填充 | 首 Token 达标边界 |
+| 生产混合流量 | 空闲后首请求 | 按输入长度分组 | 可持续达标请求率 |
+
+**先筛选，再测容量。** 固定请求轨迹和实际到达率，比较单项配置。对入选配置逐级提高到达率，在最后通过与首次失败之间缩小步长。每档核对实际发出量、完成量和积压趋势。压测端限速或队列持续增长的结果不能用于报送容量。
+
+达标请求率 = 同时满足全部请求级目标的成功请求数 ÷ 测量秒数。另报输出 Token/s、超时和失败率。明确 ITL 的统计口径。下例按全部相邻输出间隔计算 P99，另按请求统计 TTFT。[vLLM 的请求级条件](https://docs.vllm.ai/en/latest/cli/bench/serve/#goodput)支持 TTFT、TPOT 和端到端延迟，ITL 单独验收。
+
+### 示例：选择上线配置
+
+假设 TTFT P99 ≤ 500 ms，ITL P99 ≤ 50 ms。各档功耗、错误率和积压均合格。以下为演示数据。
+
+| 配置 | 到达请求/s | TTFT P99 (ms) | ITL P99 (ms) | 通过 |
+|---|---:|---:|---:|---|
+| A | 80 | 450 | 44 | 是 |
+| A | 90 | 550 | 48 | 否 |
+| B | 90 | 470 | 46 | 是 |
+| B | 100 | 490 | 58 | 否 |
+
+目标为每秒 90 个请求时，选择 B。A 在该速率下首 Token 延迟超限，B 在每秒 100 个请求时输出间隔超限。已测通过的最高档分别为 80 和 90。报告容量增幅前，应在两个边界附近加密测试并复测。
+
+### PCT 与绑核的独立对照
 
 先约定业务目标和可接受的功耗、错误率与 P99 延迟。固定节点、固件、GPU 功率上限、容器、模型、并行度、输入、并发、内存策略和缓存状态。每组预热至频率和吞吐稳定，交替运行 A/B 与 B/A，建议至少五对。保留每次结果。端到端计时需等待设备工作完成。
 
@@ -260,8 +434,9 @@ sudo intel-speed-select --cpu 18 core-power get-config -c 3
 
 按每对计算吞吐变化 `(B/A−1)×100%` 和延迟降幅 `(1−B/A)×100%`，汇总中位数和范围。若方向反复或变化小于基线波动，记录为收益未超过基线波动。回退后重跑基准，检查环境漂移。
 
-### 公开结果的适用范围
+<a id="evidence"></a>
+## 10. 公开测试的适用范围
 
 - [AMD](https://www.amd.com/en/products/processors/server/epyc/ai/9004-host-cpu-gpu.html) 使用定制双路 EPYC 9554 和八张 H100。CPU 从 2 提至 3 GHz 时，Llama 2 7B 微调平均耗时由 649.38 秒降至 507.10 秒。等工作量换算吞吐提升约 28%。这是概念验证。
-- [Supermicro 与 Intel](https://www.supermicro.com/products/brief/product-brief-Supermicro-Intel-PCT-Benefits.pdf) 的八卡 B300、Qwen3-235B、100K 上下文测试报告了 121 和 218 tokens/s 的达标吞吐。比较涉及不同处理器方案和亲和性。延迟门槛会放大达标请求数的变化。
-- [vLLM PR 43270](https://github.com/vllm-project/vllm/pull/43270) 在已开启 PCT 的 DGX B300 上同时调整 worker 和 EngineCore 亲和性，报告总吞吐提高 64.4%。该实验无法单独量化 PCT 开关的收益。
+- [Supermicro 与 Intel](https://www.supermicro.com/products/brief/product-brief-Supermicro-Intel-PCT-Benefits.pdf) 的八卡 B300、Qwen3-235B、100K 上下文测试报告了 121 和 218 tokens/s 的达标吞吐。图 1 比较不同 SKU，无法从中分离同一处理器开关 PCT 的收益。延迟门槛会放大达标请求数的变化。
+- [vLLM PR 43270](https://github.com/vllm-project/vllm/pull/43270) 在已开启 PCT 的 DGX B300 上同时调整 worker 和 EngineCore 亲和性，输入 32,000、输出仅 2 个 Token，总 Token 吞吐提高 64.4%。该结果主要反映长输入处理，无法预测持续生成速度。该实验无法单独量化 PCT 开关的收益。
