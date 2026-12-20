@@ -387,7 +387,7 @@ a pending BIOS setting. Use `Group.Attribute=value` for nested KR9288 settings.
 Check attribute names and types with `nodebios NODE`. Schedule the reboot separately.
 
 SMC HGX `opt` selects a candidate Intel profile by BIOS capability, without a
-model whitelist. All eight target attributes and registry values must be
+model whitelist. All five target attributes and their firmware values must be
 supported; new models must advertise their BIOS settings resource. SMC NVL is
 unsupported. Intel CPU identification is required; AMD opt is not implemented,
 but manual `--set` remains available on AMD. Preview before staging; opt never reboots automatically. Generic
@@ -403,9 +403,11 @@ remains independent and cannot be combined with `opt`.
 
 
 Aivres/KAYTUS HGX provides `nodebios NODE opt --dry-run` and `nodebios NODE opt`.
-Intel candidates disable SNC, VMX and hardware prefetch; AMD uses NPS1 with SVM
-and L3 NUMA splitting disabled. The target is one NUMA domain per socket.
-The policy is one NUMA domain per socket with SNC and CPU virtualization disabled. Seven targets passed live read-only previews on KR9288-X3, BIOS 04.00.07, BMC 2.03.ef/2.03.ee. Where firmware omits option descriptions, validate settings individually using established mappings supported by matching firmware evidence. Exclude unsupported or unconfirmed optional candidates without blocking supported ones. LLC Dead Line Alloc, Stale AtoS and unconfirmed EPB are excluded. Manual `--set` stays independent; staging requires complete readback and opt never reboots. Validation covers read-only previews; writes, activation and performance remain pending; see the [developer guide](DEVELOPMENT.en.md).
+Intel disables SNC and VMX and enables NUMA. AMD uses NPS1 with SVM and L3 NUMA splitting disabled.
+Only Intel KR9288-X3-A0-F0-01 with BIOS 04.00.07 targets Hardware Prefetcher Enabled and KTI Prefetch Auto.
+Other layouts retain both values. Unsupported optional settings are reported and skipped.
+Review pending values before rebooting. Manual changes use a separate invocation of `--set`.
+See the [developer guide](DEVELOPMENT.en.md#aivres--kaytus-bios-opt) for validation scope.
 See [sources and gaps](hardware/aivres/hgx/kr9288-x3/bios-profiles/README.md).
 
 ### Network boot priority by adapter

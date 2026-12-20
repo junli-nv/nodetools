@@ -353,7 +353,7 @@ Redfish 读响应设 `redfish_timeout`（秒），建连设 `redfish_connect_tim
 确认属性名称和类型。提交后由操作者单独安排重启。
 
 SMC HGX 的 `opt` 按 BIOS 能力选择 Intel 候选配置，不再限制为两个型号。
-须完整支持 8 项目标属性及注册表允许值；新型号还须公布 BIOS 暂存路径。
+固件须支持全部五项目标属性及对应取值。新型号还须公布 BIOS 暂存路径。
 还须确认 CPU 为 Intel；AMD 尚无对应 opt 配置，仍可用 `--set` 手动修改。
 SMC NVL 不支持此配置。先预览，再按需暂存；不会自动重启。
 通用适配不代表新型号已经过实机或性能验证。手动 `--set` 保持独立，不能与 `opt` 混用。
@@ -367,8 +367,10 @@ SMC NVL 不支持此配置。先预览，再按需暂存；不会自动重启。
 
 
 Aivres/KAYTUS HGX 也提供 `nodebios NODE opt --dry-run` 和 `nodebios NODE opt`。
-Intel 候选关闭 SNC、VMX 及硬件预取；AMD 设置 NPS1、关闭 SVM 和 L3 NUMA 拆分。
-目标是每插槽一个 NUMA 域，并关闭 SNC 和 CPU 虚拟化。KR9288-X3、BIOS 04.00.07、BMC 2.03.ef/2.03.ee 的七项目标已通过真机只读预览。固件未提供完整 BIOS 选项说明时，使用已有同固件证据确认的字段映射逐项校验；不支持或编码未确认的可选项单独排除，不阻断其余已支持项。LLC Dead Line Alloc、Stale AtoS 和未确认的 EPB 不写入。手动 `--set` 独立保留，暂存逐项回读，不自动重启。验证范围为只读预览；BIOS 写入、生效及性能待验证，详见[开发指南](DEVELOPMENT.md#aivres--kaytus-bios-opt)。
+Intel 关闭 SNC 和 VMX，开启 NUMA。AMD 设置 NPS1，关闭 SVM 和 L3 NUMA 拆分。
+仅 Intel KR9288-X3-A0-F0-01、BIOS 04.00.07 将 Hardware Prefetcher 设为 Enabled、KTI Prefetch 设为 Auto。
+其他型号或固件保留这两项的现值。无法确认支持的可选项逐项提示并跳过。
+重启前核对暂存值。手动调整请单独使用 `--set`。验证范围见[开发指南](DEVELOPMENT.md#aivres--kaytus-bios-opt)。
 SPEC 来源和未验收范围见 [参考说明](hardware/aivres/hgx/kr9288-x3/bios-profiles/README.md)。
 
 ### 按网卡设置网络启动优先级

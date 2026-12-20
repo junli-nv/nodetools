@@ -30,9 +30,6 @@ OPT_INTEL = {
     "IntelVirtualizationTechnology": "Disabled",
     "PowerPerformanceTuning": "OS Controls EPB",
     "LatencyOptimizedMode": "Enabled",
-    "LLCDeadLineAlloc": "Disabled",
-    "KTIPrefetch": "Enabled",
-    "StaleAtoS": "Disabled",
 }
 
 

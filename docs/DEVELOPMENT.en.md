@@ -732,11 +732,12 @@ readback still have separate implementations and remain consolidation work.
 
 Initial SMC HGX opt scope: SYS-822GS-NBRT (B200), SYS-822GS-NB3RT (B300).
 Targets: WorkloadProfile/SNC/IntelVirtualizationTechnology=Disabled;
-PowerPerformanceTuning=OS Controls EPB; LatencyOptimizedMode=Enabled;
-LLCDeadLineAlloc=Disabled; KTIPrefetch=Enabled; StaleAtoS=Disabled.
+PowerPerformanceTuning=OS Controls EPB; LatencyOptimizedMode=Enabled.
+Leave LLCDeadLineAlloc, KTIPrefetch and StaleAtoS unchanged, including any
+values previously staged. Reapplying opt does not reset these fields.
 Do not alter C-states, SMT, memory clocks or MMIO. Base retains its two controls.
 SMC HGX now selects this Intel profile by capability rather than model name.
-All eight string attributes must exist and the firmware registry must permit
+All five string attributes must exist and the firmware registry must permit
 every writable target; incomplete profiles fail before any write. Honor
 explicit system_id and advertised Bios / @Redfish.Settings links, restricted
 to children of the selected resource. Only the two legacy models above on
@@ -749,7 +750,7 @@ information is absent. AMD is x86 too: explicitly reject Intel opt on AMD;
 AMD opt needs its own profile. Manual --set remains available on AMD.
 SMC NVL remains unsupported. Additional models may use capability-based
 selection and require independent hardware acceptance. Manual --set remains
-independent. HGX125 (B200, BIOS 1.5)
+independent. Historical eight-setting profile results follow. HGX125 (B200, BIOS 1.5)
 passed real opt staging and all eight active-value checks after power cycling.
 NUMA changed from 4 to 2; all eight B200 GPUs and Slurm registration were
 verified. DRAIN remains set. B300 opt read-only previews passed for four firmware/BIOS layouts; BIOS writes,
@@ -766,7 +767,7 @@ Profiles). Check the current firmware registry before staging any opt values.
 
 #### Per-setting evaluation and adaptation of BIOS optimizations
 
-- Evaluate each SPEC CPU setting independently. Record the basis for adoption or exclusion, and use the subset confirmed on the target device.
+- Evaluate each SPEC CPU setting independently. Record the basis for adoption or exclusion, and check the [GPU server baseline](CPU-OPTIMIZATION.en.md#bios). Require target GPU workload measurements before adopting SPEC cache or prefetch overrides.
 - Reuse saved evidence and offline results first. Use focused research or read-only collection to address gaps affecting the current task.
 - Separate required policy from optional performance candidates. One NUMA domain per socket and disabled CPU virtualization are required. An unresolved field or target value blocks writes and must be reported explicitly.
 - Evaluate optional settings by field availability, CPU/BIOS applicability, type, permitted values and provenance. Preserve current values for unavailable, read-only, ambiguous or unconfirmed settings, report the reason, and continue adapting supported candidates.
@@ -783,11 +784,12 @@ performance candidates are adopted or excluded individually with reasons.
 
 Prefer firmware BIOS option descriptions. The Intel KR9288-X3-A0-F0-01 /
 BIOS 04.00.07 layout also has scoped native string mappings backed by saved
-evidence. Do not guess numeric IDs or fabricate firmware metadata. Read-only
-previews passed on BMC 2.03.ef and 2.03.ee. The seven adopted values disable
-SNC/VMX/virtual NUMA, enable NUMA, disable Hardware Prefetcher and enable
-Latency Optimized Mode/KTI Prefetch. Missing LLC Dead Line Alloc/Stale AtoS
-and unconfirmed EPB encodings are reported and left unchanged.
+evidence. Do not guess numeric IDs or fabricate firmware metadata. The current seven targets disable SNC, VMX and virtual NUMA, enable
+NUMA, Hardware Prefetcher and Latency Optimized Mode, and set KTI Prefetch
+to Auto. Scope both prefetch targets to this exact Intel model and BIOS.
+Preserve LLC Dead Line Alloc, Stale AtoS and unverified EPB encodings.
+The BMC 2.03.ef and 2.03.ee previews covered the previous prefetch values.
+The current profile has offline replay coverage.
 Only unresolved required policy blocks writes; unavailable optional settings
 do not block independently supported candidates. Unknown model/BIOS layouts
 cannot reuse the native mapping, and AMD never uses the Intel mapping.

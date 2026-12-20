@@ -40,7 +40,27 @@ def test_archived_bios_opt_preview(path, expected, monkeypatch):
     try:
         device.odm = oem.for_device(device, configured_read=True)
         lines = device.odm.bios_opt(device, dry_run=True)
-        assert len(lines) == expected["rows"]
+        # The manifest describes the historical site run. Check today's policy separately.
+        if "smc" in path.parts:
+            assert expected["rows"] == 9
+            assert len(lines) == 6
+            targets = {
+                "WorkloadProfile": "Disabled", "SNC": "Disabled",
+                "IntelVirtualizationTechnology": "Disabled",
+                "PowerPerformanceTuning": "OS Controls EPB", "LatencyOptimizedMode": "Enabled",
+            }
+        else:
+            assert expected["rows"] == 12
+            assert len(lines) == 10
+            targets = {
+                "SocketMpLinkConfig.SNC": "Disabled", "SocketProcessorCoreConfig.VMX": "Disabled",
+                "SocketCommonRcConfig.Numa": "Enabled", "SocketCommonRcConfig.Virtual Numa": "Disabled",
+                "SocketPowerManagementConfig.Latency Optimized Mode": "Enabled",
+                "SocketProcessorCoreConfig.Hardware Prefetcher": "Enabled",
+                "SocketMpLinkConfig.KTI Prefetch": "Auto",
+            }
+        assert {line.split(": ")[1]: line.rsplit("target=", 1)[1]
+                for line in lines if ": active=" in line} == targets
         assert any("preview" in line.lower() for line in lines)
         assert [p for p, _ in transport.requests] == expected["requests"]
         assert not transport.missing and not transport.failed

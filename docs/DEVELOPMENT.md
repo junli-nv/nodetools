@@ -644,10 +644,10 @@ GB200 和未知代际继续原有发现流程。
 
 SMC HGX `SYS-822GS-NBRT`（B200）和 `SYS-822GS-NB3RT`（B300）首批
 `opt` 目标为：WorkloadProfile/SNC/IntelVirtualizationTechnology=Disabled，
-PowerPerformanceTuning=OS Controls EPB，LatencyOptimizedMode=Enabled，
-LLCDeadLineAlloc=Disabled，KTIPrefetch=Enabled，StaleAtoS=Disabled。
+PowerPerformanceTuning=OS Controls EPB，LatencyOptimizedMode=Enabled。
+LLCDeadLineAlloc、KTIPrefetch、StaleAtoS 保留现值及已有暂存值。重复执行 opt 不会将其重置。
 不改 C-state、SMT、内存频率和 MMIO；`base` 仍只有原先两项。
-SMC HGX 的 Intel 配置现按能力选择，不再要求上述型号白名单。必须具备全部 8 项
+SMC HGX 的 Intel 配置现按能力选择，不再要求上述型号白名单。必须具备全部 5 项
 字符串属性，且当前固件注册表允许目标值、字段可写；缺项时整套拒绝。
 尊重显式 system_id，使用系统公布的 BIOS 和 @Redfish.Settings 暂存链接，
 链接必须位于所选资源之下。只有上述两款已有型号在 Systems/1 下允许沿用
@@ -658,7 +658,7 @@ Processors 链接读取全部 CPU。无法确认、列表不完整或混合厂�
 AMD 虽然也是 x86，仍明确报告尚无 AMD opt 配置，不能套用 Intel 参数。
 AMD 手动 --set 不受此限制。SMC NVL 仍不支持此配置。
 其他型号可按能力匹配通用适配，其实机验收须分别完成。手动 --set 保持独立。
-HGX125（B200，BIOS 1.5）已验证
+以下为八项配置的历史验证记录。HGX125（B200，BIOS 1.5）已验证
 opt 暂存回读及电源循环后的 8 项 active 值；NUMA 从 4 恢复为 2，
 8 张 B200 及 Slurm 注册通过验收，保留 DRAIN。
 B300 四组固件/BIOS 布局的 opt 只读预览已通过；BIOS 写入、生效及 GPU 性能收益待验证。证据见 `hardware/smc/hgx/sys-822gs-nbrt/bios-profiles/`。
@@ -673,7 +673,7 @@ SMC opt 写入前须检查当前固件注册表，不能假定所有固件允许
 
 #### BIOS 优化的逐项评估与适配
 
-- 将 SPEC CPU 配置中的每个参数作为独立候选，逐项记录采用依据或排除原因。采用本机已确认支持的参数组合。
+- 将 SPEC CPU 配置中的每个参数作为独立候选，逐项记录采用依据或排除原因。按[GPU 服务器基线](CPU-OPTIMIZATION.md#bios)选值。依据 SPEC 调整缓存或预取默认值前，须提供目标 GPU 负载的对照结果。
 - 优先复用已有导出资料和离线结果，针对影响当前任务的证据缺口开展定向查询或只读采集。
 - 区分必需策略与可选性能项。每插槽一个 NUMA 域、关闭 CPU 虚拟化为必需策略；相关字段或目标值无法确认时，报告具体阻塞项并停止写入。
 - 按字段存在性、CPU/BIOS 适用性、类型、允许值及来源评估可选项。缺失、只读、含义歧义或编码未确认的项目保留原值，输出原因；其余已确认支持项继续适配。
@@ -689,10 +689,11 @@ NPS1、关闭 SVM/L3 NUMA 拆分。已公布的 Node/Socket Interleaving 和 Vir
 
 优先验证固件提供的 BIOS 选项说明。Intel KR9288-X3-A0-F0-01 / BIOS 04.00.07
 另有已有样例支持的原生字符串映射，适用于未提供说明的固件；不猜数字编码，不伪造固件数据。
-两组 BMC 固件 2.03.ef/2.03.ee 的只读预览均已通过。当前采用 7 项：
-SNC/VMX 关闭、NUMA 开启、Virtual NUMA 关闭、Hardware Prefetcher 关闭、
-Latency Optimized Mode 开启、KTI Prefetch 开启。缺少 LLC Dead Line Alloc、
-Stale AtoS 字段及 EPB 编码未确认，分别提示并保留原值。只有必需策略无法验证才阻止写入。
+当前七项目标为关闭 SNC、VMX 和 Virtual NUMA，开启 NUMA、Hardware Prefetcher 和
+Latency Optimized Mode，KTI Prefetch 设为 Auto。两项预取设置仅用于上述 Intel 型号和 BIOS 版本。
+保留 LLC Dead Line Alloc、Stale AtoS 及编码未确认的 EPB。
+BMC 2.03.ef 和 2.03.ee 的实机只读预览使用调整前的预取值。当前配置已通过离线回放。
+只有必需策略无法验证才阻止写入。
 未知型号/BIOS 没有对应值映射时不能套用此路径；AMD 不使用 Intel 映射。
 
 预览不写入；暂存使用父 BIOS ETag 和公布的 Settings 链接，回读全部采用项，不自动重启。

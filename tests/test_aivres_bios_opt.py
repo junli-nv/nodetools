@@ -32,6 +32,8 @@ class Redfish:
                        "L3 Cache as NUMA Domain": "Enabled"},
         })
         self.expected = copy.deepcopy(attributes)
+        if cpu == "intel":
+            del self.expected["SocketProcessorCoreConfig"]["Hardware Prefetcher"]
         for group in self.expected.values():
             for key in group:
                 group[key] = "NPS1" if key == "NUMA nodes per socket" else "Enabled" if key == "Numa" else "Disabled"
@@ -106,7 +108,8 @@ def test_opt_preview_staging_readback_and_idempotence(cpu, maker, product):
 @pytest.mark.parametrize("index", [0, 1, 2])
 @pytest.mark.parametrize("failure", ["missing", "readonly", "enum", "duplicate"])
 def test_invalid_required_controls_fail_and_optional_controls_are_excluded(cpu, index, failure):
-    rf = Redfish(cpu)
+    rf = Redfish(cpu, product="KR9288-X3-A0-F0-01")
+    rf.data[SYSTEM]["BiosVersion"] = "04.00.07"
     rows = rf.data[REGISTRY]["RegistryEntries"]["Attributes"]
     row = rows[index]
     if failure == "missing":
@@ -115,7 +118,7 @@ def test_invalid_required_controls_fail_and_optional_controls_are_excluded(cpu, 
     elif failure == "readonly":
         row["ReadOnly"] = True
     elif failure == "enum":
-        row["Value"] = [{"ValueName": "Enabled"}]
+        row["Value"] = [{"ValueName": "Invalid"}]
     else:
         rows.append(copy.deepcopy(row))
     if cpu == "intel" and index == 2:
@@ -174,8 +177,8 @@ def test_real_kaytus_archive_previews_supported_settings_without_fabricating_met
     output = bios.collect(device(rf), "opt", SimpleNamespace(bios_dry_run=True))
     planned = [line for line in output if ": active=" in line]
     assert len(planned) == 7
-    assert any("Hardware Prefetcher" in line and "target=Disabled" in line for line in planned)
-    assert any("KTI Prefetch" in line and "target=Enabled" in line for line in planned)
+    assert any("Hardware Prefetcher" in line and "target=Enabled" in line for line in planned)
+    assert any("KTI Prefetch" in line and "target=Auto" in line for line in planned)
     assert any("Latency Optimized Mode" in line and "target=Enabled" in line for line in planned)
     assert any("Numa: " in line and "target=Enabled" in line for line in planned)
     assert any("EnergyPerf" in line or "ENERGY_PERF" in line for line in output if "skipped" in line)
@@ -282,7 +285,8 @@ def test_missing_option_description_only_uses_established_layout(failure):
 
 
 def test_supported_optional_settings_continue_when_another_candidate_is_readonly():
-    rf = Redfish()
+    rf = Redfish(product="KR9288-X3-A0-F0-01")
+    rf.data[SYSTEM]["BiosVersion"] = "04.00.07"
     attrs = rf.data[PARENT]["Attributes"]
     attrs["SocketPowerManagementConfig"] = {"Latency Optimized Mode": "Disabled"}
     rf.data[REGISTRY]["RegistryEntries"]["Attributes"].append({
@@ -314,10 +318,15 @@ def test_known_layout_staging_never_invents_epb_codes_or_changes_unrelated_setti
     rf.data = {path: row["body"] for path, row in snapshot["resources"].items()
                if row.get("status") == 200 and isinstance(row.get("body"), dict)}
     rf.data[TARGET]["Attributes"] = {"Unrelated": {"Keep": "Original"}}
+    attrs = rf.data[PARENT]["Attributes"]
+    attrs["SocketProcessorCoreConfig"]["Hardware Prefetcher"] = "Disabled"
+    attrs["SocketMpLinkConfig"]["KTI Prefetch"] = "Enabled"
     output = bios.collect(device(rf), "opt", None)
     patch, = [call for call in rf.calls if call[0] == "PATCH"]
     changes = patch[2]["Attributes"]
     assert len(leaves(changes)) == 7
+    assert changes["SocketProcessorCoreConfig"]["Hardware Prefetcher"] == "Enabled"
+    assert changes["SocketMpLinkConfig"]["KTI Prefetch"] == "Auto"
     assert "ENERGY_PERF_BIAS_CFG mode" not in changes.get("SocketPowerManagementConfig", {})
     assert rf.data[TARGET]["Attributes"]["Unrelated"] == {"Keep": "Original"}
     assert any("skipped optional" in line and "ENERGY_PERF" in line for line in output)
@@ -346,8 +355,8 @@ def test_saved_kaytus_layout_through_full_cli_without_live_transport(tmp_path, m
     assert cli.main(["nodebios", "node", "opt", "--dry-run", "-i", str(inventory)]) == 0
     output = capsys.readouterr()
     assert output.out.count(": active=") == 7
-    assert "skipped optional LLCDeadLineAlloc" in output.out
-    assert "skipped optional StaleAtoS" in output.out
+    assert "LLCDeadLineAlloc" not in output.out
+    assert "StaleAtoS" not in output.out
     assert "no settings written" in output.out
     assert not replay.missing and not replay.failed
 
@@ -367,3 +376,28 @@ def test_required_numa_policy_never_becomes_an_optional_exclusion(failure):
     with pytest.raises(CapUnsupported, match="Required BIOS policy"):
         bios.collect(device(rf), "opt", None)
     assert all(call[0] == "GET" for call in rf.calls)
+
+
+@pytest.mark.parametrize("model,version,allowed,apply", [
+    ("KR9288-X3-A0-F0-01", "04.00.07", True, True),
+    ("KR9288-X3-A0-F0-01", "04.00.07", False, False),
+    ("KR9288-X3-A0-F0-01", "04.00.08", True, False),
+    ("NEW-MODEL", "04.00.07", True, False),
+])
+def test_gpu_prefetch_scope(model, version, allowed, apply):
+    rf = Redfish(product=model)
+    rf.data[SYSTEM]["BiosVersion"] = version
+    group = "SocketMpLinkConfig"
+    rows = rf.data[REGISTRY]["RegistryEntries"]["Attributes"]
+    for key in ("KTI Prefetch", "LLC Dead Line Alloc", "Stale AtoS"):
+        rf.data[PARENT]["Attributes"][group][key] = "Enabled"
+        values = ["Enabled", "Disabled"] + (["Auto"] if allowed else [])
+        rows.append({"AttributeName": group + "." + key, "Type": "Enumeration",
+                     "ReadOnly": False, "Value": [{"ValueName": v} for v in values]})
+    bios.collect(device(rf), "opt", None)
+    patch, = [call for call in rf.calls if call[0] == "PATCH"]
+    changes = patch[2]["Attributes"]
+    assert changes[group] == ({"SNC": "Disabled", "KTI Prefetch": "Auto"}
+                              if apply else {"SNC": "Disabled"})
+    prefetch = changes["SocketProcessorCoreConfig"].get("Hardware Prefetcher")
+    assert prefetch == ("Enabled" if model == "KR9288-X3-A0-F0-01" and version == "04.00.07" else None)

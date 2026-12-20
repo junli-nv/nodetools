@@ -14,13 +14,11 @@ OPT_INTEL = {
     "SNC": "Disabled",
     "IntelVirtualizationTechnology": "Disabled",
     "Numa": "Enabled",
-    "HardwarePrefetcher": "Disabled",
     "LatencyOptimizedMode": "Enabled",
-    "KTIPrefetch": "Enabled",
-    "LLCDeadLineAlloc": "Disabled",
-    "StaleAtoS": "Disabled",
     "EnergyPerfBias": "Performance",
 }
+# Restore the GPU baseline only on the matched KR9288 firmware.
+KR9288_PREFETCH = {"HardwarePrefetcher": "Enabled", "KTIPrefetch": "Auto"}
 OPT_AMD = {
     "NumaNodesPerSocket": "NPS1",
     "SVMMode": "Disabled",
@@ -36,7 +34,7 @@ ALIASES = {
                           "ACPI SRAT L3 Cache as NUMA Domain", "LLC as NUMA Domain"),
 }
 # Required policy is independent of optional SPEC performance candidates.
-OPTIONAL_INTEL = frozenset(OPT_INTEL) - {"SNC", "IntelVirtualizationTechnology", "Numa"}
+OPTIONAL_INTEL = frozenset(OPT_INTEL.keys() | KR9288_PREFETCH.keys()) - {"SNC", "IntelVirtualizationTechnology", "Numa"}
 EXTRA_TOPOLOGY = {
     "NodeInterleaving": "Disabled", "SocketInterleaving": "Disabled",
     "VirtualNuma": "Disabled", "Numa": "Enabled",
@@ -44,8 +42,6 @@ EXTRA_TOPOLOGY = {
 ALIASES.update({
     "LatencyOptimizedMode": ("Latency Optimized Mode", "LatencyOptimizedMode"),
     "KTIPrefetch": ("KTI Prefetch", "KTIPrefetch"),
-    "LLCDeadLineAlloc": ("LLC Dead Line Alloc", "LLCDeadLineAlloc"),
-    "StaleAtoS": ("Stale AtoS", "StaleAtoS"),
     "EnergyPerfBias": ("ENERGY_PERF_BIAS_CFG mode", "EnergyPerfBias"),
 })
 # Native string mappings for the saved KR9288 / BIOS 04.00.07 layout.
@@ -81,8 +77,10 @@ def leaves(data, prefix=()):
     return result
 
 
-def choose_fields(current, vendor):
+def choose_fields(current, vendor, known_layout):
     profile = OPT_INTEL if vendor == "intel" else OPT_AMD
+    if known_layout:
+        profile = {**profile, **KR9288_PREFETCH}
     optional_controls = OPTIONAL_INTEL if vendor == "intel" else ()
     selected, optional, notes = {}, set(), []
     for control, target in profile.items():
@@ -154,6 +152,7 @@ def registry_target(rows, path, current, desired):
         raise CapUnsupported("BIOS option has invalid or duplicate enumeration IDs")
     labels = [v.get("ValueDisplayName") for v in values]
     aliases = {
+        "Auto": {"auto"},
         "Disabled": {"disabled", "disable", "off"},
         "Enabled": {"enabled", "enable", "on"},
         "NPS1": {"nps1", "1"},
@@ -175,11 +174,8 @@ def registry_target(rows, path, current, desired):
     return encoded
 
 
-def targets(device, active, current, selected, optional, system, vendor):
+def targets(device, active, current, selected, optional, known_layout):
     rows = registry(device, active)
-    known_layout = (vendor == "intel"
-                    and system.get("Model") == "KR9288-X3-A0-F0-01"
-                    and system.get("BiosVersion") == "04.00.07")
     result, notes = {}, []
     for path, desired in selected.items():
         try:
@@ -221,8 +217,11 @@ def apply_opt(device, dry_run=False):
     settings = settings.get("SettingsObject") if isinstance(settings, dict) else None
     target = child_path(settings.get("@odata.id") if isinstance(settings, dict) else None, parent)
     current = leaves(active.get("Attributes"))
-    selected, optional, notes = choose_fields(current, vendor)
-    expected, value_notes = targets(device, active, current, selected, optional, system, vendor)
+    known_layout = (vendor == "intel"
+                    and system.get("Model") == "KR9288-X3-A0-F0-01"
+                    and system.get("BiosVersion") == "04.00.07")
+    selected, optional, notes = choose_fields(current, vendor, known_layout)
+    expected, value_notes = targets(device, active, current, selected, optional, known_layout)
     notes.extend(value_notes)
     notes = [device.name + ": " + note for note in notes]
     pending = leaves(common.resource(device, target, required=True).get("Attributes"))

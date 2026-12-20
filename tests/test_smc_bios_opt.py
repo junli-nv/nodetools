@@ -269,14 +269,21 @@ def test_opt_hgx125_real_staging_sample():
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     assert f"{digest}  {path.name}" in (folder / "SHA256SUMS").read_text().splitlines()
     sample = json.loads(path.read_text())
+    assert OPT_INTEL == {
+        "WorkloadProfile": "Disabled", "SNC": "Disabled",
+        "IntelVirtualizationTechnology": "Disabled",
+        "PowerPerformanceTuning": "OS Controls EPB", "LatencyOptimizedMode": "Enabled",
+    }
+    historical = {**OPT_INTEL, "KTIPrefetch": "Enabled",
+                  "LLCDeadLineAlloc": "Disabled", "StaleAtoS": "Disabled"}
     assert sample["patch_count"] == 1
-    assert sample["patches"][0]["body"] == {"Attributes": OPT_INTEL}
+    assert sample["patches"][0]["body"] == {"Attributes": historical}
     before = sample["states"]["before"]["resources"]
     after = sample["states"]["after_stage"]["resources"]
     assert before[SYSTEM + "/Bios"]["Attributes"]["SNC"] == "Auto"
     assert before[SYSTEM + "/Bios"]["Attributes"]["IntelVirtualizationTechnology"] == "Enabled"
-    assert after[TARGET]["Attributes"] == OPT_INTEL
-    assert sample["states"]["after_activation"]["resources"][SYSTEM + "/Bios"]["Attributes"] == OPT_INTEL
+    assert after[TARGET]["Attributes"] == historical
+    assert sample["states"]["after_activation"]["resources"][SYSTEM + "/Bios"]["Attributes"] == historical
     assert before[SYSTEM + "/Bios"]["Attributes"] == after[SYSTEM + "/Bios"]["Attributes"]
     rf = Redfish()
     rf.data = copy.deepcopy(before)
@@ -284,7 +291,10 @@ def test_opt_hgx125_real_staging_sample():
     assert [c for c in rf.calls if c[0] == "PATCH"] == [
         ("PATCH", TARGET, {"Attributes": OPT_INTEL}),
     ]
-    assert rf.data[TARGET]["Attributes"] == OPT_INTEL
+    assert rf.data[TARGET]["Attributes"] == {**before[TARGET]["Attributes"], **OPT_INTEL}
+    assert rf.data[TARGET]["Attributes"]["KTIPrefetch"] == "Auto"
+    assert rf.data[TARGET]["Attributes"]["LLCDeadLineAlloc"] == "Enabled"
+    assert rf.data[TARGET]["Attributes"]["StaleAtoS"] == "Auto"
     rf.data.update(copy.deepcopy(sample["states"]["after_activation"]["resources"]))
     rf.calls.clear()
     assert bios.collect(device(rf), "opt", None) == ["HGX002: BIOS opt already active."]

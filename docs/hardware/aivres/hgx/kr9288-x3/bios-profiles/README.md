@@ -1,11 +1,15 @@
 # Aivres/KAYTUS BIOS opt: per-setting references and support
 
 The operator requires one NUMA domain per CPU socket and disabled CPU
-virtualization. SPEC settings are evaluated individually, and supported
-candidates form the adopted profile. CPU benchmark settings provide reference
+virtualization. SPEC settings are evaluated individually, against the
+[GPU server baseline](../../../../../CPU-OPTIMIZATION.en.md#bios). CPU benchmark settings provide reference
 candidates; GPU performance requires separate workload measurements.
 
-## Actual Intel configuration
+## Intel GPU baseline
+
+On KR9288-X3-A0-F0-01 BIOS 04.00.07 the current profile targets Hardware Prefetcher Enabled and KTI Prefetch Auto. These values match the captured active configuration. All other layouts retain both settings. The five remaining targets in the table are unchanged. Offline tests cover preview and simulated staging. Live writes, activation and performance remain unverified.
+
+## Historical Intel preview
 
 Saved evidence identifies KAYTUS KR9288-X3-A0-F0-01, two Xeon 6767P CPUs,
 BIOS 04.00.07. Live read-only opt previews passed on BMC 2.03.ef and
@@ -22,7 +26,7 @@ BIOS 04.00.07. Live read-only opt previews passed on BMC 2.03.ef and
 | SocketPowerManagementConfig.Latency Optimized Mode | Enabled | Optional same-CPU SPEC candidate |
 | SocketMpLinkConfig.KTI Prefetch | Enabled | Optional same-CPU SPEC candidate |
 
-The previews currently propose changing Hardware Prefetcher from Enabled to
+The historical previews proposed changing Hardware Prefetcher from Enabled to
 Disabled and KTI Prefetch from Auto to Enabled; the other five values already
 match on the two representatives. Other machines may have different active
 values, including virtualization enabled; every invocation reads its own values.
