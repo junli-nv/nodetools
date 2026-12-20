@@ -91,18 +91,23 @@ if role == "dell":
 elif role == "gb200":
     report = body("/redfish/v1/TelemetryService/MetricReports/HGX_ProcessorPortMetrics_0")
     keys = {"LinkDownedCount","LinkDownReasonCode","EffectiveError","SymbolErrors","RXBytes","TXBytes"}
-    seen = set()
+    seen = {}
     for row in report.get("MetricValues") or []:
         prop = row.get("MetricProperty") or ""
-        key = prop.rsplit("/", 1)[-1]
+        port, _, key = prop.rpartition("/")
         if key in keys:
+            seen.setdefault(port, set())
             value = row.get("MetricValue")
             print(row.get("Timestamp") or report.get("Timestamp") or "NA", prop,
                   "NA" if value is None else value, sep="\t")
-            if value is not None:
-                seen.add(key)
-    if keys - seen:
-        sys.exit("MISSING " + ", ".join(sorted(keys - seen)))
+            if value is not None and str(value).strip().lower() not in ("", "na", "null"):
+                seen[port].add(key)
+    if not seen:
+        sys.exit("MISSING port metrics")
+    missing = [port + " " + ", ".join(sorted(keys - fields))
+               for port, fields in sorted(seen.items()) if keys - fields]
+    if missing:
+        sys.exit("MISSING " + "\nMISSING ".join(missing))
 else:
     sys.exit("ROLE=dell or gb200")
 PYTHON

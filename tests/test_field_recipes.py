@@ -5,6 +5,8 @@ import re
 import subprocess
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 GUIDE = (DOCS / "LOG-ANALYSIS.md").read_text(encoding="utf-8")
@@ -97,5 +99,105 @@ def test_snapshot_evidence(tmp_path):
     r = read("gb200")
     assert r.returncode == 0 and "/GPU_1/Ports/2/LinkDownedCount\t1" in r.stdout
     assert "RXBytes\t0" in r.stdout and "unplanned" in r.stdout
+    for row in rows[::2]:
+        row["MetricProperty"] = row["MetricProperty"].replace("Ports/2", "Ports/3")
+    r = read("gb200")
+    assert r.returncode != 0 and "Ports/2 " in r.stderr and "Ports/3 " in r.stderr
+    for row in rows:
+        row["MetricProperty"] = row["MetricProperty"].replace("Ports/3", "Ports/2")
     rows.pop()
     assert read("gb200").returncode != 0
+
+
+COMMON = ("nodebios", "nodeinventory")
+HEALTH = COMMON + ("nodefan", "nodepsu")
+COVERAGE = {
+    "SMC": HEALTH,
+    "Aivres / KAYTUS": HEALTH,
+    "Dell": HEALTH + ("nodetemp",),
+    "Lenovo": COMMON,
+    "Compal": HEALTH,
+    "Gigabyte": COMMON,
+    "AMI": COMMON,
+    "BYD": COMMON,
+    "DGX": COMMON,
+    "Netweb": COMMON + ("nodepsu",),
+    "GB200 NVL": COMMON + ("nodeeventlog", "nodefan", "nvsweventlog", "nvswhc", "pspsu"),
+}
+SIMPLE = {"AMI", "BYD", "DGX", "Netweb"}
+
+
+@pytest.mark.parametrize("vendor,command", [
+    (vendor, command) for vendor, commands in COVERAGE.items() for command in commands
+])
+def test_vendor_analysis(tmp_path, vendor, command):
+    code = recipe(command, vendor)
+    assert not re.search(r"^\./(?!nodetools bak )", code, re.M)
+    if command == "nodebios":
+        name = "bios-raw.txt" if vendor == "Dell" else "bios.txt"
+        sep = ": " if vendor.startswith("Aivres") else "="
+        (tmp_path / name).write_text(f"n1: CPU_Mode{sep}Enabled\nn2: CPU_Mode{sep}Disabled\n")
+        out = check(tmp_path, code)
+        assert "n1" in out and "n2" in out
+        if vendor in SIMPLE:
+            assert "CPU_Mode" not in out
+        else:
+            assert "Enabled" in out and "Disabled" in out
+        if vendor not in SIMPLE and vendor != "Lenovo":
+            with (tmp_path / "bios.txt").open("a") as f:
+                f.write(f"n1: Turbo{sep}On\n")
+            out = check(tmp_path, recipe(command, vendor, 1))
+            assert "<missing> (1): n2" in out and "Disabled" in out
+    elif command == "nodeinventory":
+        check_inventory(tmp_path, vendor, code)
+    else:
+        check_health(tmp_path, vendor, command, code)
+
+
+def check_inventory(tmp, vendor, code):
+    data = ("n1: ActiveBMC 1.0\nn2: ActiveBMC 2.0\nn1: BackupBMC 1.0\n"
+            "n1: HGX_FW_GPU_0 3.1\nn1: Shared 7\nn2: Shared 7\n")
+    if vendor in SIMPLE:
+        data += "n1: Absent null\n"
+    (tmp / "fw.txt").write_text(data)
+    out = check(tmp, code)
+    assert "n1" in out and "n2" in out
+    if vendor in ("SMC", "Lenovo"):
+        assert "HGX_FW_GPU_0 3.1" in out
+        assert "NO_ROWS CPLD" in out if vendor == "SMC" else "NO_ROWS UEFI" in out
+        label = "GPU" if vendor == "SMC" else "HGX_FW_GPU"
+        assert f"n2\n---------------\nNO_ROWS {label}" in out
+    else:
+        assert "ActiveBMC 1.0" in out and "ActiveBMC 2.0" in out
+    if vendor.startswith("Aivres"):
+        assert "NO_ROWS BackupBMC" in out and "Shared" not in out
+    if vendor in SIMPLE:
+        assert out.count("Absent null") == 1
+
+
+def check_health(tmp, vendor, command, code):
+    if command == "nodefan":
+        path = tmp / "fan.txt"
+        path.write_text("n1: 1,F1,500,OK\nn2: 1,F1,0,Critical\nn3: 1,F1,55%,OK\n")
+        out = check(tmp, code)
+        assert "0,Critical" in out and "55%" not in out
+        assert ("500,OK" in out) == (vendor == "Dell")
+        if vendor == "Dell":
+            path.write_text("n1: RedundancyType,N+1\nn1: Cooling1,OK\nn2: Cooling1,Critical\n")
+            out = check(tmp, recipe(command, vendor, 1))
+            assert "N+1" in out and "Cooling1,Critical" in out and "Cooling1,OK" not in out
+    elif command in ("nodepsu", "pspsu"):
+        (tmp / "psu.txt").write_text("n1: 5,Critical,out=0W\nn2: 5,OK,out=100W\nn3: 5,OK,out=99W\n")
+        out = check(tmp, code)
+        assert "Critical" in out and "100W" not in out
+        assert ("99W" in out) == (vendor != "Netweb")
+    else:
+        name, bad, good = {
+            "nodetemp": ("temp", "0,CPU,OK,NA", "0,CPU,OK,35"),
+            "nodeeventlog": ("events", "property PCB_TEMP_ALERT-I detected", "Boot completed"),
+            "nvsweventlog": ("switch", "Critical fan fault", "Normal"),
+            "nvswhc": ("hc", "WARN,RIP:0,IB_TIMEOUT:3", "OK,RIP:0,IB_TIMEOUT:0"),
+        }[command]
+        (tmp / (name + ".txt")).write_text(f"n1: {bad}\nn2: {good}\n")
+        out = check(tmp, code)
+        assert "n1: " + bad in out and good not in out

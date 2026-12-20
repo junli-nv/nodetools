@@ -58,12 +58,22 @@ cut -d, -f1 fan.txt | sort | ./nodetools bak -c
 
 ### nodeinventory
 
+同型机之间按部件比较。NO_ROWS 表示该节点返回了其他记录，却没有这一类部件。完全无响应和采集错误按本页开头的方法检查。
+
 ```bash
 ./nodeinventory "$NODELIST" | tee fw.txt
 
 for part in BIOS BMC CPLD GPU MCU NIC PCIeSwitch PowerSupply; do
     echo "============= $part ============="
-    awk -v p="$part" '{s=$0; sub(/^[^:]+: */,"",s); split(s,a); if(index(a[1],p)) print}' fw.txt > part.txt
+    awk -v p="$part" '
+        /^[^:]+: *ERROR([ :]|$)/ {next}
+        /^[^:]+: *[^ ]/ {
+            host=$0; sub(/:.*/, "", host); hosts[host]=1
+            sub(/^[^:]+: */, "")
+            if (index($1,p)) {print host ": " $0; found[host]=1}
+        }
+        END {if (length(found)) for (h in hosts) if (!(h in found)) print h ": NO_ROWS " p}
+    ' fw.txt > part.txt
     if test -s part.txt; then
         LC_ALL=C sort part.txt | ./nodetools bak -c
     else
@@ -119,15 +129,34 @@ awk -F, 'NF<4 || $NF!="OK" || $(NF-1)=="NA" ||
 
 ### nodeinventory
 
+同型机之间按部件比较。NO_ROWS 表示该节点返回了其他记录，却没有这一类部件。完全无响应和采集错误按本页开头的方法检查。
+
 ```bash
 ./nodeinventory "$NODELIST" | tee fw.txt
 
-./nodetools bak -C fw.txt |
-    awk '/\[DIFF[0-9]+\]/{print $1}' | sort -u |
+LC_ALL=C sort fw.txt > fw-sorted.txt
+awk '/^[^:]+:/ && !/: *ERROR([ :]|$)/ {sub(/^[^:]+: */, ""); if (NF) print $1}' fw-sorted.txt |
+    sort -u |
 while IFS= read -r part; do
-    echo "============= $part ============="
-    awk -v p="$part" '{s=$0; sub(/^[^:]+: */,"",s); split(s,a); if(a[1]==p) print}' fw.txt |
-        ./nodetools bak -c
+    awk -v p="$part" '
+        /^[^:]+: *ERROR([ :]|$)/ {next}
+        /^[^:]+: *[^ ]/ {
+            h=$0; sub(/:.*/, "", h); hosts[h]=1
+            sub(/^[^:]+: */, "")
+            if ($1==p) {rows[h]=rows[h] h ": " $0 "\n"; values[h]=values[h] $0 "\n"}
+        }
+        END {
+            for (h in hosts) {
+                if (!(h in rows)) rows[h]=h ": NO_ROWS " p "\n"
+                variants[values[h]]=1
+            }
+            if (length(variants)>1) for (h in hosts) printf "%s",rows[h]
+        }
+    ' fw-sorted.txt > part.txt
+    if test -s part.txt; then
+        echo "============= $part ============="
+        ./nodetools bak -c part.txt
+    fi
 done
 ```
 
@@ -234,12 +263,22 @@ done | tee bios-diff.txt
 
 ### nodeinventory
 
+同型机之间按部件比较。NO_ROWS 表示该节点返回了其他记录，却没有这一类部件。完全无响应和采集错误按本页开头的方法检查。
+
 ```bash
 ./nodeinventory "$NODELIST" | tee fw.txt
 
 for part in BMC- boot_drive Bundle.Current ExpBoard HGX_FW_BMC HGX_FW_ConnectX HGX_FW_ERoT HGX_FW_FPGA HGX_FW_GPU HGX_FW_NV HGX_FW_SXM HGX_InfoROM HPM Interposer LXPM PCIeDevice PSU Retimer SCM UEFI; do
     echo "============= $part ============="
-    awk -v p="$part" '{s=$0; sub(/^[^:]+: */,"",s); split(s,a); if(index(a[1],p)) print}' fw.txt > part.txt
+    awk -v p="$part" '
+        /^[^:]+: *ERROR([ :]|$)/ {next}
+        /^[^:]+: *[^ ]/ {
+            host=$0; sub(/:.*/, "", host); hosts[host]=1
+            sub(/^[^:]+: */, "")
+            if (index($1,p)) {print host ": " $0; found[host]=1}
+        }
+        END {if (length(found)) for (h in hosts) if (!(h in found)) print h ": NO_ROWS " p}
+    ' fw.txt > part.txt
     if test -s part.txt; then
         LC_ALL=C sort part.txt | ./nodetools bak -c
     else
