@@ -12,6 +12,15 @@ NODELIST='HGX[001-008]'
 
 先核对采集错误和节点数。`-C` 标记组内差异，行数或顺序不同还要查看完整分组。低功率阈值用于初筛，结合负载判断。
 
+按采集时的目标清单检查漏报。以下以 fan.txt 为例，其他日志可替换文件名。NO_ROWS 包括只返回错误和完全无响应的节点，结合标准错误区分。见[现场排障](TROUBLESHOOTING.md)。
+
+```bash
+./nodelist "$NODELIST" --long | cut -d: -f1 | LC_ALL=C sort -u > expected.txt
+awk -F: '/^[^:]+:/ && !/: *ERROR([ :]|$)/ && $0 !~ /: *$/ {print $1}' fan.txt |
+    LC_ALL=C sort -u > seen.txt
+LC_ALL=C comm -23 expected.txt seen.txt | sed 's/^/NO_ROWS /'
+```
+
 ## SMC
 
 ### nodebios
@@ -28,6 +37,12 @@ while IFS= read -r key; do
     awk -v k="$key" '{s=$0; sub(/^[^:]+: */,"",s)}
         index(s,k "=")==1' bios.txt | ./nodetools bak -c
 done
+```
+
+再按键核对。节点行数不同时，上面的循环可能没有输出。检查 `<missing>` 和未参与比较的节点。
+
+```bash
+./nodetools bak --key-value bios.txt
 ```
 
 ### nodefan
@@ -48,7 +63,12 @@ cut -d, -f1 fan.txt | sort | ./nodetools bak -c
 
 for part in BIOS BMC CPLD GPU MCU NIC PCIeSwitch PowerSupply; do
     echo "============= $part ============="
-    if grep -Fq "$part" fw.txt; then grep -F "$part" fw.txt | ./nodetools bak -c; fi
+    awk -v p="$part" '{s=$0; sub(/^[^:]+: */,"",s); split(s,a); if(index(a[1],p)) print}' fw.txt > part.txt
+    if test -s part.txt; then
+        LC_ALL=C sort part.txt | ./nodetools bak -c
+    else
+        echo "NO_ROWS $part"
+    fi
 done
 ```
 
@@ -80,6 +100,12 @@ while IFS= read -r key; do
     awk -v k="$key" '{s=$0; sub(/^[^:]+: */,"",s)}
         index(s,k ":")==1' bios.txt | ./nodetools bak -c
 done
+```
+
+再按键核对。节点行数不同时，上面的循环可能没有输出。检查 `<missing>` 和未参与比较的节点。
+
+```bash
+sed -E 's/^([^:]+: *[^:]+): /\1=/' bios.txt | ./nodetools bak --key-value
 ```
 
 ### nodefan
@@ -134,6 +160,12 @@ while IFS= read -r key; do
 done
 ```
 
+再按键核对。节点行数不同时，上面的循环可能没有输出。检查 `<missing>` 和未参与比较的节点。
+
+```bash
+./nodetools bak --key-value bios.txt
+```
+
 ### nodefan
 
 ```bash
@@ -143,7 +175,7 @@ awk -F, 'NF<4 || $NF!="OK" || $(NF-1)=="NA" ||
     ($(NF-1)!~/%$/ && $(NF-1)+0<1000)' fan.txt
 ```
 
-以下两条只用于含冗余和冷却板记录的旧日志。
+以下两条只用于含冗余和冷却板记录的日志。
 
 ```bash
 grep RedundancyType fan.txt | ./nodetools bak -c
@@ -207,7 +239,12 @@ done | tee bios-diff.txt
 
 for part in BMC- boot_drive Bundle.Current ExpBoard HGX_FW_BMC HGX_FW_ConnectX HGX_FW_ERoT HGX_FW_FPGA HGX_FW_GPU HGX_FW_NV HGX_FW_SXM HGX_InfoROM HPM Interposer LXPM PCIeDevice PSU Retimer SCM UEFI; do
     echo "============= $part ============="
-    if grep -Fq "$part" fw.txt; then grep -F "$part" fw.txt | ./nodetools bak -c; fi
+    awk -v p="$part" '{s=$0; sub(/^[^:]+: */,"",s); split(s,a); if(index(a[1],p)) print}' fw.txt > part.txt
+    if test -s part.txt; then
+        LC_ALL=C sort part.txt | ./nodetools bak -c
+    else
+        echo "NO_ROWS $part"
+    fi
 done | tee fw-diff.txt
 ```
 
@@ -225,6 +262,12 @@ while IFS= read -r key; do
     awk -v k="$key" '{s=$0; sub(/^[^:]+: */,"",s)}
         index(s,k "=")==1' bios.txt | ./nodetools bak -c
 done
+```
+
+再按键核对。节点行数不同时，上面的循环可能没有输出。检查 `<missing>` 和未参与比较的节点。
+
+```bash
+./nodetools bak --key-value bios.txt
 ```
 
 ### nodefan
@@ -270,6 +313,12 @@ while IFS= read -r key; do
     awk -v k="$key" '{s=$0; sub(/^[^:]+: */,"",s)}
         index(s,k "=")==1' bios.txt | ./nodetools bak -c
 done
+```
+
+再按键核对。节点行数不同时，上面的循环可能没有输出。检查 `<missing>` 和未参与比较的节点。
+
+```bash
+./nodetools bak --key-value bios.txt
 ```
 
 ### nodeinventory
@@ -382,10 +431,18 @@ while IFS= read -r key; do
 done
 ```
 
+再按键核对。节点行数不同时，上面的循环可能没有输出。检查 `<missing>` 和未参与比较的节点。
+
+```bash
+./nodetools bak --key-value bios.txt
+```
+
 ### nodeeventlog
 
 ```bash
-./nodeeventlog "$NODELIST" | tee events.txt
+./nodeeventlog "$NODELIST" bmc | tee bmc.txt
+./nodeeventlog "$NODELIST" hmc | tee hmc.txt
+cat bmc.txt hmc.txt > events.txt
 
 grep -o 'property.*detected' events.txt | sort -u
 for key in THERM_OVERT_INT TEMP_ALERT_INT ThrottleReason SEC_FPGA_THERM_OVERT_L FPGA_THERM_OVERT_L RUN_POWER_FAULT_L PS_RUN_PWR_FAULT FAN_FAIL_IN_L PCB_TEMP_ALERT-I; do

@@ -1516,3 +1516,5 @@ For cross-layer changes, run the full suite and clean wheel checks on Python 3.8
 For new models and output changes, review filters in legacy scripts and comments. Update both language editions with Shell examples for the vendor, role and actual fields. Test missing components, fleet-wide faults, normal variation and collection failures with sanitized logs or snapshots. Document threshold scope. Keep bak vendor-neutral.
 
 [Batch log analysis](LOG-ANALYSIS.en.md)
+
+Write operator guides for a first-time user. Start with symptoms, commands, interpretation and recovery checks. Keep source history and migration decisions in OEM-CROSSWALK.md. Test the documented output using tests/test_field_recipes.py.

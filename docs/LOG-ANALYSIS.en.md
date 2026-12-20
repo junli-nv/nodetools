@@ -12,6 +12,15 @@ NODELIST='HGX[001-008]'
 
 Check collection errors and host counts first. Review the full `-C` output for missing or reordered rows. Interpret low power readings in light of system load.
 
+Compare against the original target list. Run this example on fan.txt or replace it with the log under review. NO_ROWS includes failed and silent hosts. Check stderr separately. See [troubleshooting](TROUBLESHOOTING.en.md).
+
+```bash
+./nodelist "$NODELIST" --long | cut -d: -f1 | LC_ALL=C sort -u > expected.txt
+awk -F: '/^[^:]+:/ && !/: *ERROR([ :]|$)/ && $0 !~ /: *$/ {print $1}' fan.txt |
+    LC_ALL=C sort -u > seen.txt
+LC_ALL=C comm -23 expected.txt seen.txt | sed 's/^/NO_ROWS /'
+```
+
 ## SMC
 
 ### nodebios
@@ -28,6 +37,12 @@ while IFS= read -r key; do
     awk -v k="$key" '{s=$0; sub(/^[^:]+: */,"",s)}
         index(s,k "=")==1' bios.txt | ./nodetools bak -c
 done
+```
+
+Also compare by key. Different row counts can hide changes from the DIFF loop. Check `<missing>` and the hosts excluded from comparison.
+
+```bash
+./nodetools bak --key-value bios.txt
 ```
 
 ### nodefan
@@ -48,7 +63,12 @@ cut -d, -f1 fan.txt | sort | ./nodetools bak -c
 
 for part in BIOS BMC CPLD GPU MCU NIC PCIeSwitch PowerSupply; do
     echo "============= $part ============="
-    if grep -Fq "$part" fw.txt; then grep -F "$part" fw.txt | ./nodetools bak -c; fi
+    awk -v p="$part" '{s=$0; sub(/^[^:]+: */,"",s); split(s,a); if(index(a[1],p)) print}' fw.txt > part.txt
+    if test -s part.txt; then
+        LC_ALL=C sort part.txt | ./nodetools bak -c
+    else
+        echo "NO_ROWS $part"
+    fi
 done
 ```
 
@@ -80,6 +100,12 @@ while IFS= read -r key; do
     awk -v k="$key" '{s=$0; sub(/^[^:]+: */,"",s)}
         index(s,k ":")==1' bios.txt | ./nodetools bak -c
 done
+```
+
+Also compare by key. Different row counts can hide changes from the DIFF loop. Check `<missing>` and the hosts excluded from comparison.
+
+```bash
+sed -E 's/^([^:]+: *[^:]+): /\1=/' bios.txt | ./nodetools bak --key-value
 ```
 
 ### nodefan
@@ -134,6 +160,12 @@ while IFS= read -r key; do
 done
 ```
 
+Also compare by key. Different row counts can hide changes from the DIFF loop. Check `<missing>` and the hosts excluded from comparison.
+
+```bash
+./nodetools bak --key-value bios.txt
+```
+
 ### nodefan
 
 ```bash
@@ -143,7 +175,7 @@ awk -F, 'NF<4 || $NF!="OK" || $(NF-1)=="NA" ||
     ($(NF-1)!~/%$/ && $(NF-1)+0<1000)' fan.txt
 ```
 
-Use these two checks only for archived logs with redundancy and cooling board rows.
+Use these two checks only for logs with redundancy and cooling board rows.
 
 ```bash
 grep RedundancyType fan.txt | ./nodetools bak -c
@@ -207,7 +239,12 @@ done | tee bios-diff.txt
 
 for part in BMC- boot_drive Bundle.Current ExpBoard HGX_FW_BMC HGX_FW_ConnectX HGX_FW_ERoT HGX_FW_FPGA HGX_FW_GPU HGX_FW_NV HGX_FW_SXM HGX_InfoROM HPM Interposer LXPM PCIeDevice PSU Retimer SCM UEFI; do
     echo "============= $part ============="
-    if grep -Fq "$part" fw.txt; then grep -F "$part" fw.txt | ./nodetools bak -c; fi
+    awk -v p="$part" '{s=$0; sub(/^[^:]+: */,"",s); split(s,a); if(index(a[1],p)) print}' fw.txt > part.txt
+    if test -s part.txt; then
+        LC_ALL=C sort part.txt | ./nodetools bak -c
+    else
+        echo "NO_ROWS $part"
+    fi
 done | tee fw-diff.txt
 ```
 
@@ -225,6 +262,12 @@ while IFS= read -r key; do
     awk -v k="$key" '{s=$0; sub(/^[^:]+: */,"",s)}
         index(s,k "=")==1' bios.txt | ./nodetools bak -c
 done
+```
+
+Also compare by key. Different row counts can hide changes from the DIFF loop. Check `<missing>` and the hosts excluded from comparison.
+
+```bash
+./nodetools bak --key-value bios.txt
 ```
 
 ### nodefan
@@ -270,6 +313,12 @@ while IFS= read -r key; do
     awk -v k="$key" '{s=$0; sub(/^[^:]+: */,"",s)}
         index(s,k "=")==1' bios.txt | ./nodetools bak -c
 done
+```
+
+Also compare by key. Different row counts can hide changes from the DIFF loop. Check `<missing>` and the hosts excluded from comparison.
+
+```bash
+./nodetools bak --key-value bios.txt
 ```
 
 ### nodeinventory
@@ -382,10 +431,18 @@ while IFS= read -r key; do
 done
 ```
 
+Also compare by key. Different row counts can hide changes from the DIFF loop. Check `<missing>` and the hosts excluded from comparison.
+
+```bash
+./nodetools bak --key-value bios.txt
+```
+
 ### nodeeventlog
 
 ```bash
-./nodeeventlog "$NODELIST" | tee events.txt
+./nodeeventlog "$NODELIST" bmc | tee bmc.txt
+./nodeeventlog "$NODELIST" hmc | tee hmc.txt
+cat bmc.txt hmc.txt > events.txt
 
 grep -o 'property.*detected' events.txt | sort -u
 for key in THERM_OVERT_INT TEMP_ALERT_INT ThrottleReason SEC_FPGA_THERM_OVERT_L FPGA_THERM_OVERT_L RUN_POWER_FAULT_L PS_RUN_PWR_FAULT FAN_FAIL_IN_L PCB_TEMP_ALERT-I; do

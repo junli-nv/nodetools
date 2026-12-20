@@ -124,6 +124,20 @@ nodeconsole compute01
 # Confluent 串口退出：Ctrl+E，然后 c，再按 .
 ```
 
+## 现场经验与验证范围
+
+操作入口见[现场排障](TROUBLESHOOTING.md)、[批量分析](LOG-ANALYSIS.md)和英文版 [Troubleshooting](TROUBLESHOOTING.en.md)、[Batch analysis](LOG-ANALYSIS.en.md)。原始资料独立受限归档。227 个常规文件按相对路径排序的 FILES.sha256 摘要为 `3505e1d9d95dffa3ce4cf82973f3ce6c9569d07203b17cd892b0c4c29eba95cf`。hgx-legacy-map.json 的 128 条摘要一致。源码一致性与设备验收分别记录。
+
+| 检查对象 | 需要保留的现场判断 | 证据和验收边界 |
+| --- | --- | --- |
+| BIOS 与固件 | 按差异项回查节点和实例。缺行时增加按键比较，单独核对采集失败 | tests/test_field_recipes.py 覆盖 500 台模拟节点、带空格的键、缺项和 GPU 实例 |
+| 风扇和电源 | 同批告警、缺失编号和低读数分开判定 | 同一测试覆盖共同故障、正常波动、输入功率单列、静默节点 |
+| Dell nodefan.dell | 风扇冗余、冷却板健康、PWM 和 RPM 分层核对 | XE9780 快照只见电源冗余。附录用构造样本验证解析。待核对 ThermalSubsystem、DellFanBoards 及成员和实际风扇字段 |
+| GB200 nodemon_nvlink | 按链路保留收发计数、错误及断链原因，区分 BER 与计数 | 附录检查 HGX_ProcessorPortMetrics_0。构造数据验证；仍需匹配固件的双时点样本及端口清单 |
+| GB200 nodeeventlog、nvswuphy | 留存 SEL、HMC、供电与温度证据，保留事件顺序和复测条件 | 日志筛选和操作后回读要求见排障指南。重置或更换单独授权 |
+| nodecable、nodeflapping | LLDP 三元组、BF3 模式、MTU、端口错误增量 | 参考说明与执行脚本的发包数量不同，不能当成通用通过标准 |
+| nodetime、nodeAC、SOL、账户 | 记录 NTP 状态、电源终态、会话所有权和授权窗口 | 不隐式关闭 NTP、延迟开机、接管会话或批量改密。剩余能力见下表 |
+
 ## 旧工具行为复核 / Legacy behavior review
 
 HGX 清单的 128 份文件按源文件摘要核对。以下按动作区分差异。GB200 属于 NVL。文件匹配仅用于确认版本。
