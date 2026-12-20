@@ -702,6 +702,49 @@ Stale AtoS 字段及 EPB 编码未确认，分别提示并保留原值。只有�
 
 ## 6. 如何扩展
 
+<a id="shell-prototype"></a>
+### Shell 探索与 Python 实现
+
+在仓库根目录使用 Bash 和 jq。直连时导出三个变量，查询清单节点用 `-n`，离线读取快照用 `-f`。按实际返回的 ID 选择路径。
+
+```bash
+export bmc_ip=192.0.2.10
+export bmc_username=admin
+read -rsp 'BMC password: ' bmc_password
+echo
+export bmc_password
+./rf
+./rf Chassis | jq -r '.Members[]."@odata.id"'
+./rf -n HGX436 /redfish/v1/Chassis/1/Power | jq '.PowerSupplies[]'
+unset bmc_password
+```
+
+用 SMC B200 快照对比六个电源的 `nodepsu` 输出。展开集合提供编号和健康状态，沿各自的 Metrics 链接读取功率。用单引号保留 `$expand`。
+
+```bash
+(
+set -eo pipefail
+f=docs/hardware/smc/hgx/sys-822gs-nbrt/redfish-archives/supermicro-hgx-b200-sys-822gs-nbrt-bmc-01.07.07.00-20261218-active.redfish.json.gz
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+./rf -f "$f" 'Chassis/1/PowerSubsystem/PowerSupplies?$expand=.' |
+  jq -er '.Members[] | [.Id,.Status.Health,.Metrics."@odata.id"] | @tsv' |
+  while IFS=$'\t' read -r id health uri; do
+    ./rf -f "$f" "$uri" | jq -er --arg id "$id" --arg h "$health" '
+      def watts: if . == null then "NA" else "\(round)W" end;
+      "snapshot: \($id),\($h),in=\(.InputPowerWatts.Reading|watts)/out=\(.OutputPowerWatts.Reading|watts)"'
+  done > "$tmp/shell"
+./nodetools redfish replay "$f" nodepsu > "$tmp/python"
+cat "$tmp/shell"
+diff -u "$tmp/shell" "$tmp/python"
+)
+```
+
+预期输出六行，diff 无差异。适配新机型时，用 jq 查看 JSON，用 awk 试验筛选条件。确认输出后，将原型、样例和目标 OEM 交给 Codex。临时脚本保留在仓库外，可复用的管道整理到 LOG-ANALYSIS。快照只补采缺失资源。`-x` 写入 stderr，终端会显示密码，请勿分享调试记录。
+
+以用户确认的 Shell 原型和输出样例为验收依据。在对应 OEM 实现厂商逻辑。用同一输入比对并测试字段、顺序、单位、精度、缺失值、零值和异常。过滤、排序、去重或改变语义前须取得用户确认。
+
+
 ### 新增一个对象（fan/psu/temp 之外的 subject）
 
 1. 在 `config.CAPS` 加入对象名（`arguments.SUBJECTS` 由它派生）。

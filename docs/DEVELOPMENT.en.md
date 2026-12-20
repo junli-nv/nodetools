@@ -800,6 +800,49 @@ See [the per-setting sources and scope](hardware/aivres/hgx/kr9288-x3/bios-profi
 
 ## 6. How to extend
 
+<a id="shell-prototype"></a>
+### Shell prototypes and Python implementation
+
+Use Bash and jq from the repository root. Export the three variables for direct GET. Use `-n` for one inventory node or `-f` for an offline snapshot. Follow the returned IDs.
+
+```bash
+export bmc_ip=192.0.2.10
+export bmc_username=admin
+read -rsp 'BMC password: ' bmc_password
+echo
+export bmc_password
+./rf
+./rf Chassis | jq -r '.Members[]."@odata.id"'
+./rf -n HGX436 /redfish/v1/Chassis/1/Power | jq '.PowerSupplies[]'
+unset bmc_password
+```
+
+Compare the six SMC B200 supplies with `nodepsu`. Read IDs and health from the expanded collection and watts from each Metrics link. Quote `$expand` literally.
+
+```bash
+(
+set -eo pipefail
+f=docs/hardware/smc/hgx/sys-822gs-nbrt/redfish-archives/supermicro-hgx-b200-sys-822gs-nbrt-bmc-01.07.07.00-20261218-active.redfish.json.gz
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+./rf -f "$f" 'Chassis/1/PowerSubsystem/PowerSupplies?$expand=.' |
+  jq -er '.Members[] | [.Id,.Status.Health,.Metrics."@odata.id"] | @tsv' |
+  while IFS=$'\t' read -r id health uri; do
+    ./rf -f "$f" "$uri" | jq -er --arg id "$id" --arg h "$health" '
+      def watts: if . == null then "NA" else "\(round)W" end;
+      "snapshot: \($id),\($h),in=\(.InputPowerWatts.Reading|watts)/out=\(.OutputPowerWatts.Reading|watts)"'
+  done > "$tmp/shell"
+./nodetools redfish replay "$f" nodepsu > "$tmp/python"
+cat "$tmp/shell"
+diff -u "$tmp/shell" "$tmp/python"
+)
+```
+
+Expect six lines and no diff. For a new model, inspect the JSON with jq, try filters with awk and confirm the desired output. Give Codex the prototype, sample output and target OEM. Keep scratch scripts outside Git. Document reusable pipelines in LOG-ANALYSIS. Capture only missing resources. `-x` writes to stderr and exposes the password on a terminal. Keep traces private.
+
+Treat confirmed Shell prototypes and sample output as acceptance criteria. Implement vendor logic in the OEM adapter. Compare identical inputs and test fields, order, units, precision, missing values, zeros and errors. Obtain approval before filtering, sorting, deduplicating or changing semantics.
+
+
 ### Add a sensor subject (beyond fan/psu/temp)
 
 1. Add the subject name to `config.CAPS` (`arguments.SUBJECTS` derives from it).

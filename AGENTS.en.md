@@ -24,6 +24,8 @@ For new models, vendor reviews, shared device changes and firmware compatibility
 - Keep the ae00fcb architecture baseline independent of the implementation under test. Document the rationale, affected users, migration and regression results for approved changes. Update only approved differences.
 - Use one interface for equivalent operations. Shared layers own vendor-neutral interfaces and workflows. Explain and regression-test new shared extension points.
 
+- Treat confirmed Shell prototypes and sample output as acceptance criteria. Implement vendor logic in the OEM adapter. Compare identical inputs and test fields, order, units, precision, missing values, zeros and errors. Obtain approval before filtering, sorting, deduplicating or changing semantics.
+
 ## 2. OEM adapters
 
 ### Layout and responsibilities

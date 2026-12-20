@@ -22,6 +22,8 @@ do not automatically create a hardware report.
    evidence and restoration separately. Read success is not control success;
    missing paired/required bulk evidence blocks whole-model-complete claims.
 
+- [ ] When a [Shell prototype](DEVELOPMENT.en.md#shell-prototype) is available, confirm expected output and record same-input differences and regression results.
+
 ## Clause mapping
 
 | Standard clause | Inspection |

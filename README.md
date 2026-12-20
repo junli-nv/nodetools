@@ -80,6 +80,8 @@ chmod 600 inventory.ini
 
 机型复验、固件兼容性检查和功能扩展等任务见[认证流程与提示词模板](docs/templates/procedure.md)。
 
+新机型适配可用 Shell 和 jq 探索 Redfish 字段，详见 [PSU 开发示例](docs/DEVELOPMENT.md#shell-prototype)。
+
 ## 文档
 
 [清单配置与导入](docs/COMMANDS.md#清单导入与节点选择) · [命令参考](docs/COMMANDS.md) · [批量日志分析](docs/LOG-ANALYSIS.md) · [实机验证](docs/HARDWARE-VALIDATION.md) · [开发指南](docs/DEVELOPMENT.md)

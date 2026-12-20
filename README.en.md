@@ -80,6 +80,8 @@ Start Codex or another AI coding tool in the repository root. Replace HGX001 in 
 
 See the [qualification procedure and prompt templates](docs/templates/procedure.en.md) for model revalidation, firmware compatibility checks and capability extensions.
 
+Explore Redfish fields with Shell and jq using the [PSU walkthrough](docs/DEVELOPMENT.en.md#shell-prototype).
+
 ## Documentation
 
 [Inventory and import](docs/COMMANDS.en.md#inventory-import-and-selection) · [Command reference](docs/COMMANDS.en.md) · [Batch log analysis](docs/LOG-ANALYSIS.en.md) · [Hardware validation](docs/HARDWARE-VALIDATION.en.md) · [Developer guide](docs/DEVELOPMENT.en.md)

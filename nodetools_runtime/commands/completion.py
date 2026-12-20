@@ -131,6 +131,7 @@ def bash_script():
         "}\n"
         "complete -o bashdefault -o default -F _nodetools_complete "
         + shlex.join(bindings) + "\n"
+        "complete -o default -W \"-n --node -f --file -x --debug --help --help-zh --help-full --help-full-zh Systems Chassis Managers\" ./rf\n"
     )
 
 
