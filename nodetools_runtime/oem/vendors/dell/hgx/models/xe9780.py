@@ -291,9 +291,14 @@ class XE9780(Dell):
                 or sorted(order) != sorted(staged) or len(set(order)) != len(order)
                 or any(netboot.reference(k) not in names for k in order)):
             raise CapUnsupported("incomplete, duplicate or conflicting boot order")
-        if system.get("BiosVersion") == "1.10.5" and family == "ipv4":
+        if family == "ipv4":
             from .. import pxe_binding
-            return pxe_binding.plan(device, filters, adapters, preview)
+            bios_settings = activation.read(device, pxe_binding.SETTINGS)
+            timing = bios_settings.get("@Redfish.SettingsApplyTime") or {}
+            if timing.get("ApplyTime") == "Deferred":
+                return pxe_binding.plan(device, filters, adapters, preview)
+            if timing:
+                raise CapUnsupported("unexpected BIOS apply time")
         lines = activation.prefer(device, options, filters, family, names, order, staged, preview)
         if preview and boot.get("BootSourceOverrideEnabled") in ("Once", "Continuous"):
             lines.append("Existing boot override remains active")
@@ -364,6 +369,10 @@ class XE9780(Dell):
         if device.vars.get("system_id", self.read_system_id) != self.read_system_id:
             from nodetools_runtime.errors import CapUnsupported
             raise CapUnsupported("XE9780 BIOS requires the host system")
+        if action in ("netboot-stat", "netboot-init"):
+            from .. import pxe_binding
+            handler = pxe_binding.status if action == "netboot-stat" else pxe_binding.initialize
+            return self._label_lines(device, handler(device))
         from .. import bf3_link
         if action in bf3_link.TARGETS:
             return self._label_lines(device, bf3_link.run(device, action))

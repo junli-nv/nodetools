@@ -70,3 +70,59 @@ def test_registry_read_only(setup):
     with pytest.raises(CapUnsupported):
         link.run(dev, "bf3-eth")
     dev.redfish.patch.assert_not_called()
+
+
+def test_linked_functions_and_missing_port(monkeypatch):
+    dev = Mock()
+    dev.redfish.get.side_effect = lambda path: {"@odata.id": path, "Status": {"State": "Enabled"}}
+    card = link.ROOT + "/Adapter-A"
+    base = card + "/NetworkDeviceFunctions"
+    physical = card + "/Ports"
+    funcs = []
+    rows = {link.ROOT: [(card, dict(Id="Adapter-A", Model="BlueField 3 DPU"))],
+            physical: [(physical + "/" + k, dict(Id=k, Status={"State": "Disabled"}))
+                       for k in ("left", "right")], base: funcs}
+
+    def add(name, port):
+        ref = {"@odata.id": physical + "/" + port}
+        funcs.append((base + "/" + name, dict(Id=name, Links={"PhysicalNetworkPortAssignment": ref})))
+
+    def read(device, path):
+        if path.endswith("/Settings"):
+            return {"Attributes": {}}
+        return {"Attributes": {"NetworkLinkType": "Ethernet"},
+                "@Redfish.Settings": {"SettingsObject": {"@odata.id": path + "/Settings"},
+                                      "SupportedApplyTimes": ["OnReset"]}}
+
+    monkeypatch.setattr(link.boot_nics, "members", lambda d, path, required: rows[path])
+    monkeypatch.setattr(link.activation, "read", read)
+    monkeypatch.setattr(link, "check_host", Mock())
+    assert all("Unknown" in line for line in link.run(dev, "bf3-stat"))
+    with pytest.raises(CapUnsupported, match="No configurable"):
+        link.run(dev, "bf3-ib")
+    add("func-72", "right")
+    lines = link.run(dev, "bf3-stat")
+    assert any("left Ports.State=Disabled NetworkPorts.State=Enabled Mode=Unknown" in line for line in lines)
+    assert any("func-72 Mode=Ethernet" in line for line in lines)
+    result = link.run(dev, "bf3-eth")
+    assert any("WARNING" in line and "left" in line for line in result)
+    assert result[-1] == "Result: 1 ready, 0 pending, 1 skipped"
+    dev.redfish.patch.assert_not_called()
+    add("func-19", "left")
+    assert link.run(dev, "bf3-eth")[-1] == "Result: 2 ready, 0 pending, 0 skipped"
+    dev.redfish.patch.assert_not_called()
+    add("duplicate", "left")
+    with pytest.raises(CapUnsupported, match="ambiguous"):
+        link.run(dev, "bf3-stat")
+
+
+@pytest.mark.parametrize("action,mode", [("bf3-eth", "IB"), ("bf3-ib", "Ethernet")])
+def test_missing_first_port_stages_second_once(setup, action, mode):
+    dev, rows = setup
+    rows["p1"] = (None, "Unknown", {}, [], "Disabled")
+    rows["p2"] = ("p2", mode, {}, ["OnReset"], "Deferred")
+    for _ in range(2):
+        assert "Result: 0 ready, 1 pending, 1 skipped" in link.run(dev, action)
+    dev.redfish.patch.assert_called_once()
+    assert dev.redfish.patch.call_args.args[0] == "p2"
+    assert dev.redfish.patch.call_args.args[1]["Attributes"] == {link.KEY: link.TARGETS[action]}

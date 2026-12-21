@@ -1,4 +1,160 @@
-# Dell PowerEdge XE9780 旧脚本对照
+# Dell PowerEdge XE9780 快速用户手册
+
+## 新机 IPMI 初始化与验收
+
+从 nodetools 根目录操作。先在 inventory.ini 中核对目标节点、管理地址、Dell HGX 分组和 BMC/IPMI 凭据。只选择一台新机。下面用 Bash 读取实际节点名，后续各段在同一终端按需执行。不要整篇批量执行。
+
+### 1. 先判断是否需要修改
+
+~~~bash
+read -r -p '输入清单内的单台节点名 ' node
+./nodebmc "$node" account list
+./nodebmc "$node" ipmi
+./nodepower "$node" status --backend redfish
+./nodepower "$node" status --backend ipmi
+~~~
+
+IPMI 返回 On 或 Off 即通过电源状态查询。此时无需重设密码或重写开关，按需转到第 5 步验证 SOL。Redfish 成功只说明 HTTPS 管理可用。若 Redfish 也失败，先核对节点名、地址、路由和凭据。不要把 NODE 当实际节点名。
+
+### 2. 核对账号与全局开关
+
+已有 root 需为 Enabled。确需管理员权限并获授权后才执行第一条写入，它会同时设置角色、IPMI LAN 权限及账号 SOL。按用户名定位，避免把空槽 9 当成 root。第二条用于开启全局 IPMI LAN 和 SOL，保留原有通道权限上限。
+
+~~~bash
+./nodebmc "$node" account role root Administrator
+./nodebmc "$node" ipmi --set enable
+./nodebmc "$node" account list
+./nodebmc "$node" ipmi
+~~~
+
+最后两条是回读。若启用命令末尾的电源查询失败，仍需回读开关，再查第 4 步。不要循环写入。
+
+### 3. 仅在确需初始化本地密码时操作
+
+若设备曾通过哈希配置导入账号，参见 [Dell KB 000178105](https://www.dell.com/support/kbdoc/en-us/000178105/idrac-ipmi-over-lan-connections-fail-after-importing-server-configuration-profile)。未收到通道能力应答时先排查网络。以下命令会修改 iDRAC 本地账号，即使输入相同密码也提交一次。预先确认备用管理通道。关闭命令跟踪，密码不会写进示例或命令历史，但执行期间仍可能出现在进程参数中。
+
+~~~bash
+set +x
+read -rs -p '输入目标密码 ' pw
+echo
+./nodebmc "$node" account password root "$pw" --timeout 45 --node-timeout 75
+unset pw
+~~~
+
+命令先验证新 Redfish 登录，再用同一凭据查询 IPMI。若提示 Redfish 已验证、IPMI 失败，不要重复改密。写入超时表示结果未知，先查 iDRAC 日志和登录状态。同值密码登录成功不能单独证明写入。工具不会修改清单，仅在实际凭据变化时同步。45/75 秒是本次成功提交所用的显式时限。Dell 密码 PATCH 的默认请求时限现为 20 秒，仍受节点预算约束，尚未用该默认值实机写入。
+
+### 4. RMCP+ 会话失败时定位
+
+在管理端另开终端，输入本机清单中的 BMC IPv4 地址，仅抓包头摘要。随后在原终端执行一次第 5 步的 IPMI 状态查询。
+
+~~~bash
+read -r -p 'BMC IPv4 ' bmc
+ip route get "$bmc"
+timeout 15 tcpdump -nn -q -i any "udp and host $bmc and port 623"
+~~~
+
+| 观察结果 | 处理 |
+|---|---|
+| 无出站请求 | 查本机工具、路由、出站规则及命令错误 |
+| 只有出站请求，通道能力查询无应答 | 以相同时间、源地址和源端口在网关与 BMC 接入侧核对。请求未到查转发和 ACL。请求已到但无响应查 iDRAC 服务与策略。应答已发出查回程和 NAT。 |
+| 有双向报文，明确返回认证或权限错误 | 核对对应用户、通道权限、IPMI 凭据和 iDRAC 日志。依据协商报错检查加密套件。 |
+| 仅 SOL 失败 | 先确认 IPMI 状态查询通过，再检查全局 SOL、账号 SOL、会话占用和主机串口输出。 |
+
+旧脚本的 RACADM 设置为 iDRAC.IPMILan.Enable=1、iDRAC.IPMILan.PrivLimit=4，后者是全局管理员权限上限。不要默认提升所有节点的权限。Users.2.ProtocolEnable 在本次注册表中指 SNMPv3，不控制 IPMI。
+
+### 5. 验收
+
+~~~bash
+./nodepower "$node" status --backend ipmi
+~~~
+
+仅在状态查询通过并确认没有占用其他控制台时，执行下列交互命令。确认收到目标主机串口输出，按 Ctrl-] 退出，核实会话已释放。不要强制关闭他人会话。
+
+~~~bash
+./nodeconsole "$node" open
+~~~
+
+**现场记录（2026-12-21，iDRAC 1.30.65.51）** 单台新机 Redfish 可登录，IPMI LAN 与 SOL 已开启，用户和通道权限均为管理员。原生 ipmitool 在 Get Channel Authentication Capabilities 阶段发出两次请求，无 UDP 623 应答。RACADM 同值重写两项成功并回读，复测仍失败。未定位到具体丢包点。该机 IPMI 未通过，SOL 未验收。下文历史样本不代表本次结果。
+
+参考 [Dell iDRAC10 用户指南](https://www.dell.com/support/manuals/en-us/idrac10-lifecycle-controller-v3-xx-series/idrac10_1.30.xx_ug/Revision-history?guid=guid-9c3f29cc-789c-43e1-9423-c6d874934fa3&lang=en-us) 和 [1.30.65.51 发布说明](https://www.dell.com/support/manuals/en-us/idrac10-lifecycle-controller-v3-xx-series/idrac10_pub_rn_maj_1.30.65.51/iDRAC10-1306551-Release-Notes?guid=guid-d517bb2f-5a63-43b6-9912-c52ac57b0d47&lang=en-us)。
+
+## 设置网络启动优先级
+
+适用于 XE9780 无 VLAN 的 IPv4 环境。槽位内某个端口缺少 MAC 时，prefer 会告警并跳过该口，只更新选中端口需要的绑定。明确指定缺少 MAC 的端口会报错，不自动改选其他端口。LinkDown 不阻止配置，但启动时需要链路可用。按实际 BIOS 属性及接口能力检查，不限定 BIOS 或 iDRAC 版本。
+
+- 执行 `./nodebios NODE netboot-stat` 查看 PXE 和 HTTP 各四项的开关、接口与待生效变更。
+- 可选执行 `./nodebios NODE netboot-init`，仅开启 PXE 和 HTTP 各四项，保留现有接口绑定。只提交差异并安排 BIOS 作业，不改 BootOrder，不自动重启。需要 UEFI 和四个 PXE 设备。即使只识别到两个以太网口也可初始化。此操作不会使 BF3 自动出现，目标槽位有可验证的 MAC 后再用 prefer 绑定。
+- 确认作业 Scheduled 并排空业务后再重启。启动后用 `netboot-stat` 核对。也可以直接用 `nodenetboot NODE prefer --slot 6`，已有正确绑定会跳过初始化。
+
+管理端需安装 RACADM。先核对网卡和预览，首次配置可能替换原来的 InfiniBand 启动绑定。
+
+### 1. 查看当前启动项和物理网口
+
+本例目标是优先从 Slot 6 的 BlueField-3（BF3）端口 1 通过 IPv4 PXE 启动。其他机器应先核对插槽和端口，不要照搬本例的 Boot 编号。
+
+~~~bash
+read -r -p '输入单台节点名 ' node
+./nodebootorder "$node"
+./nodemacs "$node"
+~~~
+
+本例配置前只有 Boot0002，指向板载 InfiniBand 控制器的 PXE。网卡清单显示 Slot 6 的两个端口均为 LinkUp、400000 Mbps，Slot 1 端口 1 为 LinkUp、1000 Mbps，端口 2 为 LinkDown。两个 BF3 端口上报相同的 UEFI 路径，分别用网口 ID 和 MAC 核对。选择整张卡用 --slot 6。
+
+### 2. 预览并设置 Slot 6 优先
+
+~~~bash
+./nodenetboot "$node" prefer --slot 6 --dry-run
+~~~
+
+确认目标后执行一次。需要改动时，工具暂存配置、回读并安排 BIOS 作业，不自动重启，也无需另跑 nodebios apply。
+
+~~~bash
+./nodenetboot "$node" prefer --slot 6
+~~~
+
+- 相同设置已暂存且没有活动作业，只补建作业。匹配的作业已 Scheduled 时，重复执行会显示原作业编号。
+- 出现冲突、作业运行中或结果不明，先查 ./nodebios "$node" jobs 和 ./nodebios "$node" pending。不要并发提交、删除作业或盲目重试。
+- 仅在作业已 Scheduled、业务已排空、允许断电且 BIOS Setup 没有待保存修改时，执行下一条命令。No changes required 时无需重启。
+
+### 3. 在维护窗口通过 Redfish 断电重启
+
+~~~bash
+./nodepower "$node" cycle --backend redfish
+~~~
+
+### 4. 重启后核对启动顺序
+
+检查对应作业是否 Completed 100% OK。等固件完成设备枚举后再查看启动项。如果首次查询没有输出，先检查作业状态，稍后重新查询启动顺序，不要直接重复提交配置。
+
+~~~bash
+./nodebios "$node" jobs
+./nodebootorder "$node"
+./nodenetboot "$node" prefer --slot 6 --dry-run
+~~~
+
+### 5. 判断是否需要再次排序
+
+本例重启后实际出现以下 8 个 IPv4 启动项。第一项 Boot0002 保留了编号，但已从板载 InfiniBand 切换到 Slot 6 端口 1。验收时要核对协议、插槽、端口及对应 MAC。
+
+| 顺序 | UEFI 编号 | 启动设备 | 物理网口 |
+|---:|---|---|---|
+| 1 | Boot0002 | PXE Device 1 | NIC.Slot.6-1-1 |
+| 2 | Boot0000 | HTTP Device 1 | NIC.Slot.6-1-1 |
+| 3 | Boot0001 | HTTP Device 2 | NIC.Slot.6-2-1 |
+| 4 | Boot0003 | HTTP Device 3 | NIC.Slot.1-1-1 |
+| 5 | Boot0004 | HTTP Device 4 | NIC.Slot.1-2-1 |
+| 6 | Boot0005 | PXE Device 2 | NIC.Slot.6-2-1 |
+| 7 | Boot0006 | PXE Device 3 | NIC.Slot.1-1-1 |
+| 8 | Boot0007 | PXE Device 4 | NIC.Slot.1-2-1 |
+
+- **只要求 BF3 端口 1 的 PXE 排第一**，本例已满足，无需再改。
+- **要求 BF3 两个端口的 PXE 分列第一、第二**，本例端口 2 仍在第六位。核对第 4 步预览的前两项是否为 Boot0002、Boot0005。确认后再执行第 2 步的写入命令，按新作业状态安排重启和复查。
+
+本例确认了启动项生成和首选设备。实际从网络加载镜像及系统启动结果未验证。
+
+旧固件 BIOS 1.9.16 沿用手动 apply 流程。下文为历史记录。
+
+## 旧脚本对照与历史验收
 
 样本为 B300、Xeon 6767P、iDRAC 1.30.60.52、BIOS 1.9.16。表中命令省略主机名。读数、预览和写入分别验收。
 
@@ -142,7 +298,7 @@ nodebios 默认显示 SysProfileSettings（保留原 23 项）、ProcSettings（
 - 从 IB 切换到以太网，执行 `./nodebios NODE bf3-eth`。
 - 从以太网切回 IB，执行 `./nodebios NODE bf3-ib`。依赖该卡的 Ethernet PXE 将受影响。
 
-两条设置命令均请求两个端口在下次重启时生效，不自动重启，不支持 `--dry-run`。
+两条设置命令逐端口处理。缺少 NetworkDeviceFunction 的端口会显示 WARNING 并计入 skipped，其他可配置端口继续处理。ready 表示协议已符合目标，pending 表示待重启生效，skipped 不代表成功。两个端口均不可配置时返回错误。变更请求在下次重启时生效，不自动重启，不支持 `--dry-run`。
 已有相同 OnReset 配置时跳过。若部分失败、存在冲突或任务异常，先核对 `bf3-stat` 和 iDRAC 作业，暂停重启。
 确认两个端口配置及作业正常，排空业务后执行 `./nodepower NODE cycle --backend redfish`。
 启动完成后复查 `./nodebios NODE bf3-stat`。切到 Ethernet 后用 `./nodemacs NODE` 确认槽位，再配置 `nodenetboot`。

@@ -25,10 +25,8 @@ def check_host(device):
         if device.vars.get(field) not in (None, "", path.rsplit("/", 1)[1]):
             raise CapUnsupported("requires XE9780 host and iDRAC")
     h = read(device, SYSTEM)
-    if (h.get("Model") != "PowerEdge XE9780" or h.get("Manufacturer") != "Dell Inc."
-            or h.get("BiosVersion") != "1.9.16"
-            or read(device, MANAGER).get("FirmwareVersion") != "1.30.60.52"):
-        raise CapUnsupported("requires XE9780 BIOS 1.9.16 and iDRAC 1.30.60.52")
+    if h.get("Model") != "PowerEdge XE9780" or h.get("Manufacturer") != "Dell Inc.":
+        raise CapUnsupported("requires Dell PowerEdge XE9780")
     return h
 
 
@@ -81,19 +79,21 @@ def report(j):
 
 
 def job(device, action, options):
-    if read(device, SYSTEM).get("BiosVersion") == "1.10.5":
-        from . import pxe_binding
-        pxe_binding.host_info(device)
-        snapshot = pxe_binding.for_job
-    else:
-        check_host(device)
-        snapshot = staged
+    check_host(device)
     if action == "jobs":
         rows = [report(j) for j in queue(device) if j["Name"] == CONFIG]
         return netboot.label(device, rows or ["No BIOS configuration jobs"])
     if action != "apply":
         raise CapUnsupported("unknown BIOS job action")
+    values = read(device, BIOS + "/Settings").get("Attributes")
+    snapshot = staged
+    if isinstance(values, dict) and any(k.startswith(("PxeDev", "HttpDev")) for k in values):
+        from . import pxe_binding
+        snapshot = (pxe_binding.enabled_snapshot if set(values).issubset(pxe_binding.SWITCHES)
+                    else pxe_binding.for_job)
     before = snapshot(device)
+    if before[2] != values:
+        raise TransportError("pending settings changed during validation")
     current, pending, attrs = before
     order = ",".join(pending)
     lines = ["Current: " + ",".join(current), "Settings: " + order]
@@ -110,9 +110,17 @@ def job(device, action, options):
         return netboot.label(device, ["No pending changes; no job created"])
     if snapshot(device) != before:
         raise TransportError("pending settings changed concurrently")
+    return netboot.label(device, lines + [create_job(device), "No reboot requested; verify after reboot"])
+
+
+def create_job(device):
+    """Submit once after caller checks the pending settings and queue. Never reboot."""
     from .racadm import Racadm
     client = Racadm(device.address, device.cred("bmc_username"), device.cred("bmc_password"), timeout=36)
-    out = client.run("jobqueue", "create", "BIOS.Setup.1-1", "-s", "TIME_NOW")
+    try:
+        out = client.run("jobqueue", "create", "BIOS.Setup.1-1", "-s", "TIME_NOW")
+    except TransportError as exc:
+        raise TransportError(f"{exc}. Check ./nodebios {device.name} jobs before retrying") from None
     ids = set(re.findall(r"\bJID_\d+\b", out))
     if len(ids) != 1:
         raise TransportError("job ID uncertain; inspect nodebios NODE jobs before retrying")
@@ -126,8 +134,8 @@ def job(device, action, options):
         state = j.get("Oem", {}).get("Dell", {}).get("OemJobState") or j.get("JobState")
         if j.get("JobState") in ENDED:
             break
-        if state == "Scheduled":
-            return netboot.label(device, lines + [report(j), "No reboot requested; verify after reboot"])
+        if state == "Scheduled" and j.get("JobStatus", "OK") == "OK":
+            return report(j)
     raise TransportError(jid + " scheduling unconfirmed; check nodebios NODE jobs")
 
 

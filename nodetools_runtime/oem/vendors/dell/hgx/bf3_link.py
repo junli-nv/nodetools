@@ -10,25 +10,53 @@ KEY = "NetworkLinkType"
 TARGETS = {"bf3-stat": None, "bf3-eth": "Ethernet", "bf3-ib": "IB"}
 
 
+def valid_id(value):
+    return isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", value)
+
+
 def ports(device):
     cards = [(path, row) for path, row in boot_nics.members(device, ROOT, required=True)
-             if "BlueField-3" in str(row.get("Model"))]
+             if re.search(r"BlueField[- ]?3\b", str(row.get("Model")), re.I)]
     if len(cards) != 1:
-        raise CapUnsupported("expected exactly one BlueField-3 adapter")
+        raise CapUnsupported(f"found {len(cards)} BlueField-3 adapters, expected one")
     path, card = cards[0]
-    ident = card.get("Id", "")
-    if not re.fullmatch(r"(NIC|InfiniBand)\.Slot\.\d+", ident) or path != ROOT + "/" + ident:
+    ident = card.get("Id")
+    if not valid_id(ident) or path != ROOT + "/" + ident:
         raise CapUnsupported("unexpected BF3 adapter identity")
+    physical = {}
+    for uri, row in boot_nics.members(device, path + "/Ports", required=True):
+        key = row.get("Id")
+        if not valid_id(key) or uri != path + "/Ports/" + key or key in physical:
+            raise CapUnsupported("ambiguous BF3 physical port")
+        physical[key] = (row.get("Status") or {}).get("State", "Unknown")
     base = path + "/NetworkDeviceFunctions"
-    suffix = "-1" if ident.startswith("NIC.") else ""
-    expected = {f"{ident}-{i}{suffix}" for i in (1, 2)}
-    result = {}
-    for uri, port in boot_nics.members(device, base, required=True):
+    result, mapped = {}, set()
+    functions = list(boot_nics.members(device, base, required=False))
+    for uri, port in functions:
         name = port.get("Id")
-        if name not in expected or uri != base + "/" + name:
+        if not valid_id(name) or uri != base + "/" + name or name in result:
             raise CapUnsupported("unexpected BF3 function")
-        expected.remove(name)
+        links = port.get("Links") or {}
+        assignments = set()
+        for ref in (links.get("PhysicalNetworkPortAssignment"), links.get("PhysicalPortAssignment"),
+                    port.get("PhysicalPortAssignment")):
+            if not ref:
+                continue
+            dest = ref.get("@odata.id", "")
+            key = dest.rsplit("/", 1)[-1]
+            if key not in physical or dest not in (path + "/Ports/" + key, path + "/NetworkPorts/" + key):
+                raise CapUnsupported("unverified physical port for " + name)
+            assignments.add(key)
+        if not assignments:
+            assignments = {k for k in physical if name in (k, k + "-1")}
+        if len(assignments) != 1 or mapped & assignments:
+            raise CapUnsupported("ambiguous BF3 port mapping for " + name)
+        mapped.update(assignments)
         attr = uri + "/Oem/Dell/DellNetworkAttributes/" + name
+        dell = (links.get("Oem") or {}).get("Dell") or {}
+        advertised = dell.get("DellNetworkAttributes")
+        if advertised and advertised.get("@odata.id") != attr:
+            raise CapUnsupported("unexpected attributes link for " + name)
         active = activation.read(device, attr)
         settings = active.get("@Redfish.Settings") or {}
         dest = attr + "/Settings"
@@ -42,8 +70,17 @@ def ports(device):
             raise CapUnsupported("invalid BF3 link attributes for " + name)
         result[name] = (dest, mode, changes, settings.get("SupportedApplyTimes") or [],
                         (pending.get("@Redfish.SettingsApplyTime") or {}).get("ApplyTime"))
-    if expected:
-        raise CapUnsupported("incomplete BF3 port inventory")
+    for key in physical.keys() - mapped:
+        if key in result:
+            raise CapUnsupported("ambiguous port and function identity " + key)
+        legacy = path + "/NetworkPorts/" + key
+        view = device.redfish.get(legacy) or {}
+        state = physical[key]
+        if isinstance(view, dict) and view.get("@odata.id") == legacy:
+            state += " NetworkPorts.State=" + str((view.get("Status") or {}).get("State", "Unknown"))
+        result[key] = (None, "Unknown", {}, [], state)
+    if len(physical) != 2:
+        raise CapUnsupported(f"{ident}: found {len(physical)} physical ports, expected two")
     return result
 
 
@@ -76,21 +113,38 @@ def run(device, action):
     if target:
         check_host(device)
     lines, writes = [], []
+    ready = pending = skipped = 0
     for name, (path, mode, changes, times, apply) in sorted(ports(device).items()):
-        lines.append(f"{name} Mode={mode} Pending={changes.get(KEY, 'None')}")
+        if path is None:
+            reason = f"{name} Ports.State={apply} Mode=Unknown NetworkDeviceFunction unavailable"
+            if target:
+                skipped += 1
+                reason = "WARNING: " + reason + ", skipped"
+            lines.append(reason)
+            continue
         if not target:
+            lines.append(f"{name} Mode={mode} Pending={changes.get(KEY, 'None')}")
             continue
         if changes:
             if changes != {KEY: target} or apply != "OnReset":
                 raise CapUnsupported("review pending settings before changing " + name)
-            lines.append(name + " already pending on reset")
+            pending += 1
+            lines.append(f"{name} Mode={mode} Pending={target} OnReset (unchanged)")
         elif mode != target:
             if "OnReset" not in times:
                 raise CapUnsupported("OnReset unavailable for " + name)
             check_link(device, name, target)
             writes.append((name, path))
-    if not writes:
+        else:
+            ready += 1
+            lines.append(f"{name} Mode={mode} (unchanged)")
+    if not target:
         return lines
+    if not (ready or pending or writes):
+        raise CapUnsupported("No configurable BF3 ports. " + " | ".join(lines))
+    summary = f"Result: {ready} ready, {pending + len(writes)} pending, {skipped} skipped"
+    if not writes:
+        return lines + [summary]
     activation.idle(device)
     body = {"Attributes": {KEY: target}, "@Redfish.SettingsApplyTime": {"ApplyTime": "OnReset"}}
     confirmed = []
@@ -106,4 +160,4 @@ def run(device, action):
                                  f"Check bf3-stat and iDRAC jobs before retry or reboot. {exc}") from exc
         confirmed.append(name)
         lines.append(f"{name} Pending={target} OnReset")
-    return lines + ["Verify iDRAC jobs before a separate power cycle. Then run bf3-stat."]
+    return lines + [summary, "Verify iDRAC jobs before a separate power cycle. Then run bf3-stat."]

@@ -481,3 +481,7 @@ QuietBoot 和 PXE 暂存恢复通过，862 项当前/待生效属性及两组启
 ### 2026-12-18 nodevm 回程诊断与 SMC B200 清理
 
 在基线 46d73d7 上直接 Redfish 复验：修正临时 HTTP 回程后，两个槽位成功挂载并弹出，最终三个槽位为空；启动设置未变，临时策略已撤销。无主机/BMC 重启，主机光驱可见性未验证。后续新 diagnose CLI 的实机只读检查覆盖默认探测、实际来源/接口建议、空观察窗口：15 次 GET，零设备写入，路由规则未变。新 CLI 的抓包与实际 BMC 挂载组合未重做；既有脱敏包头做离线回放。IPv6、HTTPS 和其他厂商网络诊断仅有自动测试或待实机验证，不转移此机的验收结论。见[机型及证据](hardware/smc/hgx/sys-822gs-nbrt/README.md)和[排障指南](VIRTUAL-MEDIA-NETWORK.md)。
+
+## Dell XE9780 · IPv4 PXE / HTTP · BIOS 1.10.5 · iDRAC 1.30.65.51
+
+操作人员提供的重启前后回读显示，单台 XE9780 从一个板载 InfiniBand PXE 项变为四个 PXE 和四个 HTTP IPv4 项。Boot0002 已指向 Slot 6 端口 1 的 PXE，端口 2 的 PXE 为第六项 Boot0005。此记录仅验证启动项生成及顺序，未验证镜像加载或新建作业分支。 [Dell XE9780](DELL-XE9780.md)

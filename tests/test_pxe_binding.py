@@ -28,6 +28,66 @@ class TestPreference(unittest.TestCase):
         self.device = SimpleNamespace(name="test", redfish=Mock(),
                                       options=SimpleNamespace(netboot_dry_run=False, netboot_count=1, netboot_filters={'slot': '6'}))
 
+    def test_init_and_repeat(self):
+        delta = px.enable_changes(self.attrs, self.entries)
+        self.assertEqual(set(delta), set(px.SWITCHES) - {"PxeDev1EnDis"})
+        pending = (*self.state[:3], delta, *self.state[4:])
+        reordered = (*self.state[:4], self.entries[::-1], None)
+        with patch.object(px, "state", side_effect=[self.state, reordered, pending, pending, pending]), \
+                patch.object(px, "scheduled", side_effect=[None, None, "JID_1", "JID_1"]), \
+                patch.object(px.jobs, "idle"), patch.object(px.jobs, "create_job", return_value="JID_1") as create, \
+                patch.object(px.common, "patch", return_value=(200, {})) as write:
+            px.initialize(self.device)
+            self.assertIn("already Scheduled", px.initialize(self.device)[0])
+            create.assert_called_once_with(self.device)
+            write.assert_called_once_with(self.device, px.SETTINGS, {"Attributes": delta})
+            for call in px.state.call_args_list:
+                self.assertEqual(call.kwargs, {"with_ports": False})
+
+    def test_enable_only_refuses_readonly(self):
+        next(r for r in self.entries if r["AttributeName"] == "HttpDev4EnDis")["ReadOnly"] = True
+        with self.assertRaises(px.CapUnsupported):
+            px.enable_changes(self.attrs, self.entries)
+
+    def test_init_noop_and_conflicts(self):
+        current = (*self.state[:2], self.active, {}, self.entries, self.ports)
+        conflict = (*self.state[:3], {"Other": "Enabled"}, self.entries, self.ports)
+        with patch.object(px, "state", side_effect=[current, conflict]), \
+                patch.object(px.jobs, "create_job") as create:
+            self.assertIn("No changes", px.initialize(self.device)[0])
+            with self.assertRaises(px.CapUnsupported):
+                px.initialize(self.device)
+            create.assert_not_called()
+            self.device.redfish.patch.assert_not_called()
+
+    def test_host_without_version_pin(self):
+        self.device.vars = {}
+        host = dict(Model="PowerEdge XE9780", Manufacturer="Dell Inc.", BiosVersion="99.7")
+        with patch.object(px.jobs, "read", return_value=host):
+            self.assertEqual(px.jobs.check_host(self.device), host)
+            host["Model"] = "Other"
+            with self.assertRaises(px.CapUnsupported):
+                px.jobs.check_host(self.device)
+
+    def test_slot_with_missing_mac(self):
+        missing, valid = self.selected
+        self.ports[missing] = (None, "")
+        selected = px.select(self.ports, {"slot": "6"}, {})
+        self.assertEqual(selected, [valid])
+        with self.assertRaises(px.CapUnsupported):
+            px.select(self.ports, {"slot": "6", "port": "1"}, {})
+        self.attrs.update({k: "Enabled" for k in px.SWITCHES})
+        delta = px.binding(self.attrs, self.entries, self.ports, selected)
+        self.assertEqual(delta, {"PxeDev1Interface": valid, "HttpDev1Interface": valid})
+        active = {**self.attrs, **delta}
+        self.assertEqual(px.binding(active, self.entries, self.ports, selected), {})
+        pending = (*self.state[:3], delta, self.entries, self.ports)
+        with patch.object(px, "state", return_value=pending):
+            self.assertEqual(px.for_job(self.device)[2], delta)
+            delta["HttpDev2Interface"] = missing
+            with self.assertRaises(px.CapUnsupported):
+                px.for_job(self.device)
+
     def test_select(self):
         self.assertEqual(self.selected, px.select(self.ports, {"uefi_path": "Root/6"}, {}))
         for filters in ({"slot": "6", "port": "2"}, {"mac": "020000000062"}):
@@ -53,7 +113,7 @@ class TestPreference(unittest.TestCase):
                 px.for_job(self.device)
 
     def test_preflight(self):
-        with patch.object(px, "state", return_value=self.state), patch.object(px.jobs, "idle"), \
+        with patch.object(px, "state", return_value=self.state), patch.object(px.jobs, "queue", return_value=[]), \
                 patch.object(px.common, "patch", return_value=(200, {})) as write:
             px.plan(self.device, {"slot": "6"}, {}, True)
             plan = px.plan(self.device, {"slot": "6"}, {}, False)
@@ -62,9 +122,13 @@ class TestPreference(unittest.TestCase):
                 with self.assertRaises(px.TransportError):
                     px.netboot.apply(self.device, plan)
                 write.assert_not_called()
+                self.device.options.netboot_plans = {"test": plan}
                 collect.return_value = plan
-                with patch.object(px.jobs, "read", return_value={"Attributes": self.delta}):
+                with patch.object(px.jobs, "read", return_value={"Attributes": self.delta}), \
+                        patch.object(px, "for_job", return_value=(*self.state[:2], self.delta)), \
+                        patch.object(px.jobs, "create_job", return_value="JID_1 Scheduled") as create:
                     px.netboot.apply(self.device, plan)
+                create.assert_called_once_with(self.device)
                 write.assert_called_once_with(self.device, px.SETTINGS, {"Attributes": self.delta}, etag_source=None)
 
     def test_order(self):
@@ -83,27 +147,72 @@ class TestPreference(unittest.TestCase):
 
     def test_guidance(self):
         filters = {"uefi_path": "PciRoot(0x13)/Pci(0x9,0x0)"}
-        lines = px.next_steps(self.device, filters)
-        self.assertIn("./nodebios test pending", lines[2])
-        self.assertIn("apply --dry-run", lines[3])
-        self.assertTrue(lines[4].endswith("./nodebios test apply"))
-        self.assertIn("Scheduled", lines[6])
-        self.assertIn("./nodepower test cycle", lines[7])
-        self.assertIn("--uefi-path 'PciRoot(0x13)/Pci(0x9,0x0)' --dry-run", lines[-2])
-        order = px.next_steps(self.device, filters, ["Boot0003", "Boot0002"])
-        self.assertIn("apply --boot-order Boot0003,Boot0002", order[4])
+        lines = px.next_steps(self.device, filters, "JID_1 Scheduled")
+        self.assertIn("./nodepower test cycle --backend redfish", lines[1])
+        self.assertIn("--uefi-path 'PciRoot(0x13)/Pci(0x9,0x0)' --dry-run", lines[2])
+        self.assertNotIn("nodebios test apply", " ".join(lines))
+
+    def test_repeated_prefer(self):
+        pending = (*self.state[:3], self.delta, *self.state[4:])
+        job = dict(Id="JID_15", Name=px.jobs.CONFIG, JobState="Starting", JobStatus="OK",
+                   Oem={"Dell": {"OemJobState": "Scheduled"}})
+        queue = []
+        with patch.object(px, "state", return_value=pending), \
+                patch.object(px.jobs, "queue", return_value=queue), \
+                patch.object(px.jobs, "read", return_value=job), \
+                patch.object(px.jobs, "create_job", return_value="JID_15 Scheduled") as create, \
+                patch.object(px.common, "patch") as write:
+            def request(preview=False):
+                return px.plan(self.device, {"slot": "6"}, {}, preview)
+            request(True)
+            create.assert_not_called()
+            for n in range(3):
+                plan = request()
+                self.device.options.netboot_plans = {"test": plan}
+                with patch.object(px.netboot, "collect", side_effect=lambda *args: request()):
+                    lines = px.netboot.apply(self.device, plan)
+                self.assertIn("JID_15", " ".join(lines))
+                if not n:
+                    queue.append(job)
+            create.assert_called_once_with(self.device)
+            with self.assertRaises(px.CapUnsupported):
+                px.plan(self.device, {"slot": "1"}, {}, False)
+            job["Oem"]["Dell"]["OemJobState"] = "Running"
+            with self.assertRaises(px.CapUnsupported):
+                request()
+            queue.append(dict(job, Id="JID_16"))
+            with self.assertRaises(px.CapUnsupported):
+                request()
+            write.assert_not_called()
+            self.device.redfish.post.assert_not_called()
+
+    def test_already_active(self):
+        current = (["Boot0002"], ["Boot0002"], self.active, {}, self.entries, self.ports)
+        with patch.object(px, "state", return_value=current), patch.object(px.jobs, "check_host"), \
+                patch.object(px.netboot, "boot_items"), patch.object(px, "prioritize", return_value=current[0]), \
+                patch.object(px.jobs, "queue", return_value=[]), patch.object(px.jobs, "create_job") as create:
+            plan = px.plan(self.device, {"slot":"6"}, {}, False)
+            with patch.object(px.netboot, "collect", return_value=plan):
+                self.assertIn("No changes required", " ".join(px.netboot.apply(self.device, plan)))
+            create.assert_not_called()
+            self.device.redfish.patch.assert_not_called()
 
     def test_boot_order_contract(self):
         target = px.jobs.SETTINGS
         after = {"BootOrder": ["Boot0002", "Boot0001"]}
         plan = px.Preference(target, px.jobs.SYSTEM, {"BootOrder": ["Boot0001", "Boot0002"]},
                              after, {}, set())
+        plan.current, plan.needs_job, plan.existing = plan.before["BootOrder"], True, None
+        self.device.options.netboot_plans = {"test": plan}
         rf = self.device.redfish
         rf.url.return_value = target
         rf._etags = {}
         with patch.object(px.netboot, "collect", return_value=plan), \
                 patch.object(px.common, "patch", return_value=(202, {})) as write, \
                 patch.object(px.jobs, "read", side_effect=[{"Boot": plan.before}, {"Boot": after}]), \
+                patch.object(px, "for_job", return_value=(plan.current, after["BootOrder"], {})), \
+                patch.object(px.jobs, "queue", return_value=[]), \
+                patch.object(px.jobs, "create_job", return_value="JID_2 Scheduled") as create, \
                 patch("time.sleep"):
             with self.assertRaises(px.TransportError):
                 px.netboot.apply(self.device, plan)
@@ -112,4 +221,5 @@ class TestPreference(unittest.TestCase):
             lines = px.netboot.apply(self.device, plan)
             write.assert_called_once_with(self.device, target, {
                 "Boot": after, "@Redfish.SettingsApplyTime": {"ApplyTime": "Deferred"}}, etag_source=target)
-            self.assertIn("--boot-order Boot0002,Boot0001", " ".join(lines))
+            create.assert_called_once_with(self.device)
+            self.assertIn("JID_2 Scheduled", " ".join(lines))

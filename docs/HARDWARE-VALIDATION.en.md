@@ -432,3 +432,7 @@ QuietBoot and PXE staging/restoration passed. All 862 active/pending BIOS attrib
 ### 2026-12-18 nodevm reply-path diagnosis and SMC B200 cleanup
 
 Direct Redfish recovery on base 46d73d7 completed mounts/ejects in two slots after temporary HTTP reply routing; all three slots ended empty, boot settings unchanged and temporary policy removed. No host/BMC restart; host optical visibility unverified. The new diagnose CLI was then checked read-only on hardware: default probe, observed source/interface suggestions and empty capture window, 15 GETs, no device writes and unchanged routing rules. New-CLI capture combined with a BMC mount was not repeated; existing sanitized packet headers have offline replay. IPv6, HTTPS and other OEM network diagnosis have automated-only or pending hardware scope. See the [model evidence](hardware/smc/hgx/sys-822gs-nbrt/README.en.md) and [procedure](VIRTUAL-MEDIA-NETWORK.en.md).
+
+## Dell XE9780 · IPv4 PXE / HTTP · BIOS 1.10.5 · iDRAC 1.30.65.51
+
+Operator-provided pre- and post-reboot output on one XE9780 showed one embedded InfiniBand PXE entry replaced by four PXE and four HTTP IPv4 entries. Boot0002 now selects PXE on Slot 6 port 1 first. Port 2 PXE is sixth (Boot0005). This verifies enumeration and order only. Image loading and creation of a new job were not verified. [Dell XE9780](DELL-XE9780.md)
