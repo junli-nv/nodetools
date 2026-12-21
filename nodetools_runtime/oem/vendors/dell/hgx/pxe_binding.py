@@ -170,32 +170,39 @@ def next_steps(device, filters, order=None):
 
 
 class Preference(netboot.Plan):
+    _submitted = False
+
     def describe(self, device, order=None, message=None):
+        if order is not None and self.before != self.after:
+            boot = self.after.get("BootOrder")
+            return netboot.label(device, next_steps(device, device.options.netboot_filters, boot))
         return netboot.label(device, self.notes)
 
-    def apply_preference(self, device):
+    def read_order(self, device):
+        if self._submitted:
+            row = jobs.read(device, self.target)
+            if self.target == SETTINGS:
+                return row.get("Attributes")
+            return {"BootOrder": (row.get("Boot") or {}).get("BootOrder")}
         if device.options.netboot_dry_run or device.options.netboot_count != 1:
             raise CapUnsupported("requires single-node write")
         device.redfish.use_identity_encoding()
         fresh = netboot.collect(device, "prefer", device.options)
         if fresh != self:
             raise TransportError("network boot state changed after preflight")
-        if self.before == self.after:
-            return self.describe(device)
+        if self.target == jobs.SETTINGS and self.before != self.after:
+            if not device.redfish._etags.get(device.redfish.url(self.target)):
+                raise TransportError("missing BootOrder ETag")
+        return fresh.before
+
+    def request(self):
+        if self._submitted:
+            raise TransportError("re-run prefer to review pending settings before retrying")
+        self._submitted = True
         if self.target == SETTINGS:
-            common.patch_and_confirm(device, SETTINGS, self.after,
-                                     lambda: jobs.read(device, SETTINGS).get("Attributes") == self.after,
-                                     inspect_command="nodebios NODE pending")
-            return netboot.label(device, next_steps(device, device.options.netboot_filters))
-        if not device.redfish._etags.get(device.redfish.url(jobs.SETTINGS)):
-            raise TransportError("missing BootOrder ETag")
-        boot = jobs.BootPlan(jobs.SETTINGS, jobs.SYSTEM, self.before, self.after, {}, set())
-        payload, source = boot.request()
-        response = common.patch(device, jobs.SETTINGS, payload, etag_source=source)
-        common.require_write_success(jobs.SETTINGS, response)
-        if jobs.read(device, jobs.SETTINGS).get("Boot", {}).get("BootOrder") != self.after["BootOrder"]:
-            raise TransportError("BootOrder readback mismatch; inspect settings before retrying")
-        return netboot.label(device, next_steps(device, device.options.netboot_filters, self.after["BootOrder"]))
+            return {"Attributes": self.after}, None
+        return jobs.BootPlan.request(self)
+
 
 
 def plan(device, filters, adapters, preview):

@@ -311,8 +311,6 @@ def confirmed(actual, expected):
 
 
 def apply(device, plan):
-    if hasattr(plan, "apply_preference"):
-        return plan.apply_preference(device)
     current = read_plan_order(device, plan)
     if current != plan.before:
         raise TransportError("boot order changed after preflight; run the command again")

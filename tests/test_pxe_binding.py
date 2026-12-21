@@ -54,7 +54,7 @@ class TestPreference(unittest.TestCase):
 
     def test_preflight(self):
         with patch.object(px, "state", return_value=self.state), patch.object(px.jobs, "idle"), \
-                patch.object(px.common, "patch_and_confirm") as write:
+                patch.object(px.common, "patch", return_value=(200, {})) as write:
             px.plan(self.device, {"slot": "6"}, {}, True)
             plan = px.plan(self.device, {"slot": "6"}, {}, False)
             write.assert_not_called()
@@ -63,8 +63,9 @@ class TestPreference(unittest.TestCase):
                     px.netboot.apply(self.device, plan)
                 write.assert_not_called()
                 collect.return_value = plan
-                px.netboot.apply(self.device, plan)
-                self.assertEqual(write.call_args.args[2], self.delta)
+                with patch.object(px.jobs, "read", return_value={"Attributes": self.delta}):
+                    px.netboot.apply(self.device, plan)
+                write.assert_called_once_with(self.device, px.SETTINGS, {"Attributes": self.delta}, etag_source=None)
 
     def test_order(self):
         items = []
@@ -91,3 +92,24 @@ class TestPreference(unittest.TestCase):
         self.assertIn("--uefi-path 'PciRoot(0x13)/Pci(0x9,0x0)' --dry-run", lines[-2])
         order = px.next_steps(self.device, filters, ["Boot0003", "Boot0002"])
         self.assertIn("apply --boot-order Boot0003,Boot0002", order[4])
+
+    def test_boot_order_contract(self):
+        target = px.jobs.SETTINGS
+        after = {"BootOrder": ["Boot0002", "Boot0001"]}
+        plan = px.Preference(target, px.jobs.SYSTEM, {"BootOrder": ["Boot0001", "Boot0002"]},
+                             after, {}, set())
+        rf = self.device.redfish
+        rf.url.return_value = target
+        rf._etags = {}
+        with patch.object(px.netboot, "collect", return_value=plan), \
+                patch.object(px.common, "patch", return_value=(202, {})) as write, \
+                patch.object(px.jobs, "read", side_effect=[{"Boot": plan.before}, {"Boot": after}]), \
+                patch("time.sleep"):
+            with self.assertRaises(px.TransportError):
+                px.netboot.apply(self.device, plan)
+            write.assert_not_called()
+            rf._etags[target] = "etag"
+            lines = px.netboot.apply(self.device, plan)
+            write.assert_called_once_with(self.device, target, {
+                "Boot": after, "@Redfish.SettingsApplyTime": {"ApplyTime": "Deferred"}}, etag_source=target)
+            self.assertIn("--boot-order Boot0002,Boot0001", " ".join(lines))

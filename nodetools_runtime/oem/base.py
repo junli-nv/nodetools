@@ -99,9 +99,6 @@ class Oem:
     def bmc_account(self, device, operation, name=None, value=None):
         raise CapUnsupported("BMC account operations unavailable for " + self.name)
 
-    def verify_ipmi_lan(self, device, status, detail):
-        device.ipmi.power("status")
-
     def set_ipmi_lan(self, device, path, current, enabled):
         raise CapUnsupported("IPMI over LAN changes unsupported for " + self.name)
 
