@@ -131,13 +131,48 @@ def test_invalid(args):
     assert error.value.code == 2
 
 
-def test_batch(tmp_path, monkeypatch, capsys):
+@pytest.mark.parametrize("action,flags,workers", [("enable", ["--jobs", "100"], 100),
+                                                   ("enable", [], 18), ("disable", [], 18)])
+def test_batch(tmp_path, monkeypatch, action, flags, workers):
+    import threading
     p = tmp_path / "hosts.ini"
-    p.write_text(DEFAULTS + "[compute]\nx1 host=192.0.2.1\nx2 host=192.0.2.2\n")
-    args = ["x[1-2]", "-x", "ipmi", "-i", str(p)]
-    monkeypatch.setattr(management_cli.firmware_cli, "build_device", Mock(side_effect=AssertionError))
-    assert management_cli.main(args + ["--set", "enable"], "nodebmc") == 1
-    assert "exactly one" in capsys.readouterr().err
+    names = [f"x{i}" for i in range(1, 145)]
+    p.write_text(DEFAULTS + "[compute]\n" + "".join(
+        f"{name} host=192.0.2.{i}\n" for i, name in enumerate(names, 1)))
+    seen = []
+    lock = threading.Lock()
+    gate = threading.Barrier(workers, timeout=10)
+
+    def build(host, options, **kw):
+        assert options.jobs == workers
+        return SimpleNamespace(name=host.name, close=lambda: None)
+
+    def run(device, command, value, **kw):
+        assert (command, value) == ("ipmi", action)
+        with lock:
+            seen.append(device.name)
+            first = len(seen) <= workers
+        if first:
+            gate.wait()
+        return [device.name + ": mock"]
+
+    monkeypatch.setattr(management_cli.firmware_cli, "build_device", build)
+    monkeypatch.setattr(management, "bmc", run)
+    args = [",".join(names), "ipmi", "--set", action, *flags, "-i", str(p)]
+    assert management_cli.main(args, "nodebmc") == 0
+    assert sorted(seen) == sorted(names)
+
+
+@pytest.mark.parametrize("action", [["ipmi", "--set", "enable"], ["reset"]])
+def test_batch_guards(tmp_path, monkeypatch, capsys, action):
+    p = tmp_path / "hosts.ini"
+    p.write_text(DEFAULTS + "[compute]\nx1 host=192.0.2.1\nx2 host=192.0.2.1\n")
+    build = Mock(side_effect=AssertionError)
+    monkeypatch.setattr(management_cli.firmware_cli, "build_device", build)
+    assert management_cli.main(["x[1-2]", *action, "-i", str(p)], "nodebmc") == 1
+    reason = "exactly one" if action == ["reset"] else "share a BMC address"
+    assert reason in capsys.readouterr().err
+    build.assert_not_called()
 
 
 @pytest.mark.parametrize("case", ["other_vendor", "wrong_server", "power_diagnosis"])

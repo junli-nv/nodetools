@@ -410,7 +410,7 @@ GBXX 使用持久 `BootOrder`，优先使用 BMC 公布的设置资源。整批�
 ./nodefru 'HGX[601-602]'
 ```
 
-`nodetask` 查询 Redfish 任务状态和进度。`nodebmc` 默认查询 BMC 信息，`time` 查询时钟，`time --set` 在支持的 Redfish Manager 上写入时钟，`reset` 重启管理控制器。写入和重启每次仅接收一个节点。`nodefru` 只查询 System 序列号，必要时读取 IPMI 主 FRU 的产品序列号。
+`nodetask` 查询 Redfish 任务状态和进度。`nodebmc` 默认查询 BMC 信息，`time` 查询时钟，`time --set` 在支持的 Redfish Manager 上写入时钟，`reset` 重启管理控制器。设置时钟和重启 BMC 每次仅接收一个节点。IPMI 开关支持批量操作。`nodefru` 只查询 System 序列号，必要时读取 IPMI 主 FRU 的产品序列号。
 
 `nodetask` 默认列出 BMC 当前保留的全部任务，包括成功、失败和运行中的任务。用 `nodetask NODE ID` 或 `--task ID` 查看该任务的起止时间和 BMC 消息。BMC 清理任务记录后，旧 ID 可能返回找不到。
 
@@ -457,7 +457,7 @@ BF3 暂存、任务提交和生效分别核对，重启由操作者单独安排�
 | SMC | `list`、`add USER PASSWORD`、`delete USER`、`check USER PASSWORD` | Redfish AccountService；添加管理员并启用 Redfish/IPMI。 |
 | Aivres/KAYTUS | 同上 | Redfish 列举；IPMI 通道 1 配置账号、权限和 SOL。 |
 | Lenovo | `list`、`add USER PASSWORD`、`check USER PASSWORD` | OneCLI 配置四种访问协议，IPMI 验证；不依赖主机 OS。 |
-| Dell | `role [ID] [Administrator]`、`list [ID]` | RACADM 查询或设置账号角色，默认 ID 9。 |
+| Dell | `list [ID]`, `role ACCOUNT [Administrator]`, `password ACCOUNT PASSWORD` | 用户名或数字 ID。管理员设置补齐 IPMI 管理员权限和 SOL，不启用禁用账号。同值密码也提交一次，分别验证 Redfish 和 IPMI。IPMI 失败时密码可能已生效。不改清单。密码可能出现在进程列表和 Shell 历史。 |
 | DGX | `list`、`add USER PASSWORD`、`password USER PASSWORD`、`check USER PASSWORD` | Redfish；新账号角色保留旧实现的 Operator。 |
 
 ```bash
@@ -465,11 +465,12 @@ BF3 暂存、任务提交和生效分别核对，重启由操作者单独安排�
 ./nodebmc smc01 account add operator 'NEW_PASSWORD'
 ./nodebmc smc01 account check operator 'NEW_PASSWORD'
 ./nodebmc smc01 account delete operator
-./nodebmc dell01 account role 9 Administrator
+./nodebmc dell01 account list
+./nodebmc dell01 account role root Administrator
+./nodebmc dell01 account password root 'NEW_PASSWORD'
 ```
 
-密码由操作者提供，示例中的占位值须替换。账号写入默认限制单节点；显式 `--jobs N`
-启用范围操作。失败时报告已完成步骤，先检查状态再决定重试。
+密码由操作者提供，示例中的占位值须替换。账号读写均支持节点范围，例如 `./nodebmc "$NODELIST" account role root Administrator`。并发数优先使用 `--jobs N`，其次使用清单 jobs，未设置时为 18。批量写入拒绝重复的 BMC 地址。失败时报告已完成步骤，先检查状态再决定重试。
 
 DGX B100/B200 固件更新保留 `nvfwupd` 路径，HGX 和主板使用各自官方包及 JSON 配置。
 `check` 只做预检，`update` 才执行更新；生效和重启单独安排。
@@ -639,7 +640,7 @@ UPHY 按端口读取，默认节点时限至少 300 秒，可用 `--node-timeout
 ## IPMI over LAN 管理
 
 `./nodebmc HOSTS ipmi` 用 Redfish 查询协议状态，支持分组和范围。
-Dell PowerEdge XE9780 单机可用 `./nodebmc HOST ipmi --set enable` 或
+Dell PowerEdge XE9780 支持批量操作，例如 `./nodebmc "$NODELIST" ipmi --set enable --jobs 100`。省略 `--jobs` 时使用清单 jobs，未配置时默认 18。单机可用 `./nodebmc HOST ipmi --set enable` 或
 `./nodebmc HOST ipmi --set disable`。开启前确认管理网络访问范围。
 仅修改协议开关，保留权限上限，不重启。关闭后 IPMI 命令将无法连接。
 开启后会查询电源状态，若验证失败，先回读开关，变更可能已经生效。

@@ -37,7 +37,8 @@ def parser(prog):
     cli.add_argument("nodes", metavar="NODE(S)")
     cli.add_argument("-i", "--inventory", help="inventory file")
     cli.add_argument("-x", "--debug", action="store_true", help="show transport diagnostics")
-    cli.add_argument("--jobs", type=int, help="parallel node queries")
+    cli.add_argument("--jobs", type=int, help=("parallel queries, IPMI and account operations (inventory jobs or 18)"
+                                          if prog == "nodebmc" else "parallel node queries"))
     add_timeout_options(cli)
     if prog == "nodetask":
         cli.add_argument("task_id", metavar="TASK_ID", nargs="?", help="show task details")
@@ -45,7 +46,7 @@ def parser(prog):
     if prog == "nodebmc":
         cli.add_argument("action", nargs="?", choices=("info", "time", "reset", "ipmi", "account"), default="info",
                          help="info shows firmware and clock; time reads the clock; reset restarts the BMC; ipmi reads IPMI over LAN; account manages OEM out-of-band users")
-        cli.add_argument("--set", help="time: ISO 8601 with offset; ipmi: enable or disable (one node)")
+        cli.add_argument("--set", help="time: ISO 8601 with offset (one node); ipmi: enable or disable (node ranges supported)")
         cli.add_argument("--manager-id", help="select one Redfish Manager resource")
         cli.add_argument("--reset-type", choices=("GracefulRestart", "ForceRestart"),
                          help="advertised Manager.Reset method")
@@ -125,6 +126,5 @@ def main(argv, prog):
     if prog == "nodebmc" and args.action == "account":
         write = (args.account_operation in ("add", "delete", "password")
                  or args.account_operation == "role" and args.account_value is not None)
-        return firmware_cli.run_selected(args, prog, run,
-                                         single=write and args.jobs is None, write=write)
-    return firmware_cli.run_selected(args, prog, run, single=write, write=write)
+    single = write and args.action not in ("account", "ipmi")
+    return firmware_cli.run_selected(args, prog, run, single=single, write=write)

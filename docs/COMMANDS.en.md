@@ -449,7 +449,7 @@ while the generic IPMI path now sets one-time PXE.
 ./nodefru 'HGX[601-602]'
 ```
 
-`nodetask` reads Redfish task state and progress. `nodebmc` shows BMC information by default. `time` reads the clock and `time --set` writes it on supported Redfish Managers. `reset` restarts the management controller. Writes and resets require one node. `nodefru` reads the system serial, with the primary IPMI FRU product serial as fallback.
+`nodetask` reads Redfish task state and progress. `nodebmc` shows BMC information by default. `time` reads the clock and `time --set` writes it on supported Redfish Managers. `reset` restarts the management controller. Clock changes and BMC resets require one node. IPMI changes accept node ranges. `nodefru` reads the system serial, with the primary IPMI FRU product serial as fallback.
 
 `nodetask` lists every task currently retained by the BMC, including successful, failed, and running tasks. Use `nodetask NODE ID` or `--task ID` to read its timestamps and BMC messages. Old IDs may disappear when the BMC clears its records.
 
@@ -499,7 +499,7 @@ Use `nodebmc NODE account OPERATION ACCOUNT VALUE` for direct BMC access.
 | SMC | `list`, `add USER PASSWORD`, `delete USER`, `check USER PASSWORD` | AccountService; create Administrator with Redfish/IPMI access. |
 | Aivres/KAYTUS | Same | Redfish listing; IPMI channel 1 account, privileges and SOL. |
 | Lenovo | `list`, `add USER PASSWORD`, `check USER PASSWORD` | OneCLI with four access protocols and IPMI verification; no host OS dependency. |
-| Dell | `role [ID] [Administrator]`, `list [ID]` | RACADM role query/update, default ID 9. |
+| Dell | `list [ID]`, `role ACCOUNT [Administrator]`, `password ACCOUNT PASSWORD` | Username or ID. Administrator includes IPMI admin and SOL without enabling disabled accounts. Even unchanged passwords are submitted once. IPMI may fail after Redfish succeeds. Inventory stays unchanged. Arguments may appear in shell history and process listings. |
 | DGX | `list`, `add USER PASSWORD`, `password USER PASSWORD`, `check USER PASSWORD` | Redfish; retain the legacy Operator role for new accounts. |
 
 ```bash
@@ -507,11 +507,12 @@ Use `nodebmc NODE account OPERATION ACCOUNT VALUE` for direct BMC access.
 ./nodebmc smc01 account add operator 'NEW_PASSWORD'
 ./nodebmc smc01 account check operator 'NEW_PASSWORD'
 ./nodebmc smc01 account delete operator
-./nodebmc dell01 account role 9 Administrator
+./nodebmc dell01 account list
+./nodebmc dell01 account role root Administrator
+./nodebmc dell01 account password root 'NEW_PASSWORD'
 ```
 
-Supply passwords explicitly and replace placeholders. Account writes default to a single node.
-Use explicit `--jobs N` for a node range. Failures report completed steps; inspect state before retrying.
+Supply passwords explicitly and replace placeholders. Account reads and writes accept node ranges, e.g. `./nodebmc "$NODELIST" account role root Administrator`. Concurrency uses `--jobs N`, then the inventory jobs value, then 18. Batch writes reject duplicate BMC addresses. Failures report completed steps; inspect state before retrying.
 
 DGX B100/B200 firmware updates use `nvfwupd`, with separate official HGX/motherboard packages
 and JSON configurations. `check` performs preflight; `update` runs the updater.
@@ -696,7 +697,7 @@ Omitting `--dry-run` stages only disabled ports, applies, saves and verifies. Pr
 ## IPMI over LAN management
 
 `./nodebmc HOSTS ipmi` reads Redfish protocol state for nodes, groups or ranges.
-On a single Dell PowerEdge XE9780, use `./nodebmc HOST ipmi --set enable`
+For a Dell XE9780 batch, use `./nodebmc "$NODELIST" ipmi --set enable --jobs 100`. Without `--jobs`, the inventory jobs value applies, defaulting to 18. On one host, use `./nodebmc HOST ipmi --set enable`
 or `./nodebmc HOST ipmi --set disable`. Review management network access first.
 Only the protocol setting changes. The privilege limit stays intact and no reset runs.
 Disabling blocks IPMI access. Enabling checks IPMI power status. If verification

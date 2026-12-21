@@ -110,13 +110,72 @@ def test_aivres_stops_on_password_failure():
     assert len(client.calls)==3
 
 
-def test_dell_exact_legacy_role_readback():
-    device=node("dell")
-    device.odm._racadm=Mock(side_effect=["Role=Operator","ok","Role=Administrator"])
-    assert "Role=Administrator" in device.odm.bmc_account(device,"role","9","Administrator")[0]
-    assert [call.args[1:] for call in device.odm._racadm.call_args_list]==[
-        ("get","iDRAC.Users.9.Role"),("set","iDRAC.Users.9.Role","Administrator"),
-        ("get","iDRAC.Users.9.Role")]
+@pytest.mark.parametrize("selector", ["9", "operator"])
+def test_dell_admin_readback(selector):
+    from nodetools_runtime.oem.vendors.dell.hgx.accounts import URI
+    rf = Mock()
+    rf.url.side_effect = str
+    rf._etags = {URI: "etag"}
+    attrs = {"Users.9.UserName": "operator", "Users.9.Enable": "Enabled",
+             "Users.9.Role": "Operator", "Users.9.IpmiLanPrivilege": "User", "Users.9.SolEnable": "Enabled"}
+    rf.get.return_value = {"Attributes": attrs}
+    def update(path, body):
+        assert path == URI
+        assert body == {"Attributes": {"Users.9.Role": "Administrator", "Users.9.IpmiLanPrivilege": "Administrator"}}
+        attrs.update(body["Attributes"])
+        return 204, {}
+    rf.patch.side_effect = update
+    d = node("dell", redfish=rf)
+    for expected in ("verified", "unchanged"):
+        assert expected in d.odm.bmc_account(d, "role", selector, "Administrator")[0]
+    assert rf.patch.call_count == 1
+    assert [c.args for c in rf.get.call_args_list] == [(URI,)] * 3
+
+
+@pytest.mark.parametrize("failure", ["none", "patch", "login", "ipmi", "disabled", "missing", "duplicate"])
+def test_dell_password(monkeypatch, failure):
+    from nodetools_runtime.oem.vendors.dell.hgx import accounts as a
+    rf = Mock(debug_label="debug")
+    d = node("dell", redfish=rf)
+    path = a.BASE+"/2"
+    rf.url.side_effect = str
+    rf._etags = {path: "etag"}
+    attrs = {"Users.2.UserName": "root", "Users.2.Enable": "Disabled" if failure == "disabled" else "Enabled"}
+    if failure == "duplicate":
+        attrs["Users.3.UserName"] = "root"
+    row = {"Id": "2", "@odata.id": path, "UserName": "root", "Enabled": True}
+    rf.get.side_effect = {a.URI: {"Attributes": attrs}, path: row}.get
+    fresh, ipmi = Mock(), Mock()
+    monkeypatch.setattr(a, "Redfish", fresh)
+    monkeypatch.setattr(a, "Ipmi", ipmi)
+    fresh.return_value.get.return_value = None if failure == "login" else row
+    secret = d.cred("bmc_password")
+    def write(uri, body, etag_source):
+        assert rf.debug_label is None
+        if failure == "patch":
+            raise TransportError(secret)
+        return 204, {}
+    rf.patch.side_effect = write
+    if failure == "ipmi":
+        ipmi.return_value.run.side_effect = TransportError(secret)
+    def run():
+        return d.odm.bmc_account(d, "password", "absent" if failure == "missing" else "root", secret)
+    if failure == "none":
+        assert "IPMI status verified" in run()[0]
+    else:
+        with pytest.raises(NodetoolsError) as error:
+            run()
+        assert secret not in str(error.value)
+    assert rf.debug_label == "debug"
+    if failure in ("disabled", "missing", "duplicate"):
+        rf.patch.assert_not_called()
+        return
+    rf.patch.assert_called_once_with(path, {"Password": secret}, etag_source=path)
+    if failure in ("login", "patch"):
+        ipmi.assert_not_called()
+    else:
+        ipmi.assert_called_once_with(d.address, "root", secret, use_env=True)
+        ipmi.return_value.run.assert_called_once_with("power", "status")
 
 
 def test_lenovo_onecli_protocols_and_ipmi_check(monkeypatch):
@@ -194,3 +253,45 @@ def test_dgx_operator_create_password_and_verification(monkeypatch):
     device.odm.bmc_account(device, "password", "operator", "changed-secret")
     rf.patch.assert_called_once_with(smc.BASE + "/8", {"Password": "changed-secret"})
     assert verify.call_count == 2
+
+
+@pytest.mark.parametrize("kind, expected", [
+    ("401", "HTTP 401"), ("403", "HTTP 403"), ("redirect", "redirect refused"),
+    ("timeout", "timeout"), ("connection", "ConnectionError"), ("deadline", "no write sent")])
+def test_dell_password_diagnostics(kind, expected):
+    from nodetools_runtime.oem.vendors.dell.hgx import accounts as a
+    path = a.BASE + "/2"
+    rf = Mock(debug_label="debug")
+    rf.url.side_effect = str
+    rf._etags = {path: "etag"}
+    rf.get.return_value = {"Id": "2", "UserName": "root", "Enabled": True, "@odata.id": path}
+    secret = "test-only-secret"
+    exc = {"redirect": a.WriteRedirect(secret), "timeout": a.TransportTimeout(secret),
+           "connection": TransportError(secret),
+           "deadline": TransportError("deadline exceeded before PATCH " + path)}.get(
+               kind, a.AuthError(secret + " returned " + kind))
+    if kind == "connection":
+        exc.__cause__ = ConnectionError(secret)
+    rf.patch.side_effect = exc
+    with pytest.raises(TransportError) as error:
+        a.password(node("dell", redfish=rf), "2", "root", secret)
+    assert expected in str(error.value) and secret not in str(error.value)
+    assert rf.debug_label == "debug" and rf.patch.call_count == 1
+
+
+@pytest.mark.parametrize("explicit,configured,expected", [
+    (False, None, {"timeout": 20}), (True, None, {}), (False, "8", {})])
+def test_dell_password_timeout(explicit, configured, expected):
+    from nodetools_runtime.oem.vendors.dell.hgx import accounts as a
+    path = a.BASE + "/2"
+    rf = Mock(timeout=8)
+    rf.url.side_effect = str
+    rf._etags = {path: "etag"}
+    rf.get.return_value = {"Id": "2", "UserName": "root", "Enabled": True, "@odata.id": path}
+    rf.patch.return_value = (403, {})
+    d = node("dell", redfish=rf)
+    d.options.timeout_explicit = explicit
+    d.vars["redfish_timeout"] = configured
+    with pytest.raises(TransportError):
+        a.password(d, "2", "root", "placeholder")
+    rf.patch.assert_called_once_with(path, {"Password": "placeholder"}, etag_source=path, **expected)
