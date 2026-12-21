@@ -436,3 +436,11 @@ Direct Redfish recovery on base 46d73d7 completed mounts/ejects in two slots aft
 ## Dell XE9780 · IPv4 PXE / HTTP · BIOS 1.10.5 · iDRAC 1.30.65.51
 
 Operator-provided pre- and post-reboot output on one XE9780 showed one embedded InfiniBand PXE entry replaced by four PXE and four HTTP IPv4 entries. Boot0002 now selects PXE on Slot 6 port 1 first. Port 2 PXE is sixth (Boot0005). This verifies enumeration and order only. Image loading and creation of a new job were not verified. [Dell XE9780](DELL-XE9780.md)
+
+## NVIDIA DGX B300 · DGXB300 · BMC 01.01.44 · 2026-12-21
+
+One compute node, BIOS 01.00.08, dual Xeon 6776P, 2048 GiB, eight B300 SXM6 AC GPUs. With oem=nvidia platform=hgx gpu=b300, Thermal provides 64 RPM readings (40 chassis, 24 PSU) in one GET. The expanded PSU collection and 12 Metrics GETs provide output watts only. Input and health are unknown. Without gpu, five identity GETs precede each read. Thermal includes 121 readings and one absent TEMP_MB_1G_LAN. Monitor uses average chassis watts. GPU power is unavailable. Six host interfaces including one virtual and two manager interfaces match CLI output. Twelve network functions lack MACs. BF3 mapping remains open. Virtual media disabled, zero slots. No control, console or physical batch verification. See manifest for replay gaps.
+
+[DGX B300](hardware/nvidia/hgx/dgx-b300/redfish-archives/manifests/compute/dgx-b300.json)
+
+Default inventory reads succeeded for BMC info and time, FRU, GPU, current and pending BIOS and network boot listing. nodeinventory returned 70 lines once and timed out on retest. nodefw show timed out. Full firmware inventory remains unverified. Offline firmware results cover only captured BIOS and manager versions.

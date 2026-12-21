@@ -1,0 +1,132 @@
+"""DGXB300, BMC 01.01.44."""
+import math
+
+from nodetools_runtime.caps import psu
+from nodetools_runtime.oem.base import _jq_r
+from nodetools_runtime.subjects import common
+from nodetools_runtime.transport.collections import collection_members
+from nodetools_runtime.errors import TransportError
+
+from .dgx import DgxBlackwell
+
+_SUPPLIES = "/redfish/v1/Chassis/DGX/PowerSubsystem/PowerSupplies"
+_SLOTS = frozenset("PSU_" + str(i) for i in range(12))
+
+
+class DgxB300(DgxBlackwell):
+    product_name = "DGX B300"
+    fan_read_ipmi = False
+    temp_read_chassis = "DGX"
+    network_inventory_chassis = ("DGX",)
+    read_manager_id = "BMC"
+    monitor_chassis = "DGX"
+    monitor_power_control = "Chassis Power Control"
+    fan_scoped_fallback = True
+    direct_read_sets = {
+        "fan": ({
+            "path": "/redfish/v1/Chassis/DGX/Thermal",
+            "kind": "Fans",
+            "readings": {str(i): {"unit": "RPM"} for i in range(64)},
+        },),
+    }
+
+    def psu_read(self, device):
+        if device.vars.get("chassis_id") not in (None, "DGX"):
+            return None
+        rf = device.redfish
+        for suffix in ("?$expand=.", ""):
+            data = rf.get(_SUPPLIES + suffix)
+            if not isinstance(data, dict) or data.get("@odata.id") != _SUPPLIES:
+                continue
+            members = data.get("Members")
+            if (not isinstance(members, list) or len(members) != len(_SLOTS)
+                    or data.get("Members@odata.nextLink")
+                    or data.get("Members@odata.count", len(members)) != len(members)):
+                continue
+            rows = {}
+            for member in members:
+                path = member.get("@odata.id") if isinstance(member, dict) else None
+                slot = path.rsplit("/", 1)[-1] if isinstance(path, str) else None
+                if slot not in _SLOTS or slot in rows or path != _SUPPLIES + "/" + slot:
+                    break
+                detail = member if "Id" in member else rf.get(path)
+                if (not isinstance(detail, dict) or detail.get("Id") != slot
+                        or detail.get("@odata.id") != path
+                        or detail.get("Metrics") != {"@odata.id": path + "/Metrics"}):
+                    break
+                metrics = rf.get(path + "/Metrics")
+                if not isinstance(metrics, dict) or metrics.get("@odata.id") != path + "/Metrics":
+                    break
+                power = metrics.get("OutputPowerWatts")
+                watts = power.get("Reading") if isinstance(power, dict) else None
+                if (not isinstance(watts, (float, int)) or isinstance(watts, bool)
+                        or not math.isfinite(watts) or watts < 0
+                        or power.get("DataSourceUri") != "/redfish/v1/Chassis/DGX/Sensors/PWR_PSU" + slot[4:]):
+                    break
+                rows[slot] = psu._supply_reading(rf, dict(detail, PowerMetrics=metrics), self)
+            if rows.keys() == _SLOTS:
+                return list(rows.values())
+        raise TransportError("incomplete psu data: expected 12 DGX power supply output readings")
+
+    def _interfaces(self, device, base, fields):
+        path = base + "/EthernetInterfaces"
+        expanded = path + "?$expand=."
+        page = common.resource(device, expanded)
+        if not isinstance(page.get("Members"), list):
+            expanded = path
+            page = common.resource(device, path, required=True)
+
+        def fetch(uri):
+            return common.resource(device, uri, required=True)
+
+        lines = []
+        for row in collection_members(expanded, fetch, first=page):
+            uri = row.get("@odata.id")
+            if not isinstance(uri, str) or not uri.startswith(path + "/"):
+                raise TransportError("unexpected Ethernet interface at " + path)
+            if "Id" not in row or fields[1] not in row:
+                row = fetch(uri)
+            if not row.get("Id") or row.get("@odata.id", uri) != uri:
+                raise TransportError("mismatched interface identity at " + uri)
+            lines.append(self._label(device, "\t".join(_jq_r(row.get(k)) for k in fields)))
+        return lines
+
+    def macs(self, device, action):
+        system = device.vars.get("system_id") or "DGX"
+        lines = self._interfaces(device, "/redfish/v1/Systems/" + system,
+                                 ("Id", "MACAddress", "UefiDevicePath"))
+        return lines + self.bmc_macs(device)
+
+    def bmc_macs(self, device):
+        manager = device.vars.get("manager_id") or "BMC"
+        return self._interfaces(device, "/redfish/v1/Managers/" + manager,
+                                ("Id", "PermanentMACAddress"))
+
+    def _vm_manager_id(self, device):
+        return device.vars.get("manager_id") or self.read_manager_id
+
+    def vm(self, device, action, options=None):
+        if (action or "status").strip().lower() == "status":
+            manager = self._vm_manager_id(device)
+            path = "/redfish/v1/Managers/" + manager
+            parent = common.resource(device, path, required=True)
+            media = ((parent.get("Oem") or {}).get("Ami") or {}).get("VirtualMedia") or {}
+            if media.get("RMediaStatus") == "Disabled":
+                page = common.resource(device, path + "/VirtualMedia", required=True)
+                if (page.get("Members") == [] and page.get("Members@odata.count") == 0
+                        and not page.get("Members@odata.nextLink")):
+                    return ["BMC_ID={}, RMediaStatus=Disabled, slots=0".format(manager)]
+        return super().vm(device, action, options)
+
+
+def host_manager_candidate(controllers):
+    return set(controllers) == {"/redfish/v1/Managers/BMC", "/redfish/v1/Managers/HGX_BMC_0"}
+
+
+def host_pair(systems):
+    path = "/redfish/v1/Systems/DGX"
+    if set(systems) == {path, "/redfish/v1/Systems/HGX_Baseboard_0"}:
+        host = systems[path]
+        if (host.get("Model") == "DGXB300" and host.get("Manufacturer") == "NVIDIA"
+                and (host.get("Links") or {}).get("ManagedBy") == [{"@odata.id": "/redfish/v1/Managers/BMC"}]):
+            return host

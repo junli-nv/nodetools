@@ -56,6 +56,11 @@ def prepare(record, monkeypatch):
         fixture = ROOT / "tests/fixtures/certified" / (record["fixture"] + ".json")
         nvos_stdout = json.loads(fixture.read_text())[record["direct_requests"][0]]
         data = {}
+    elif record["fixture"] == "dgx_b300_010144":
+        from nodetools_runtime.audit import redfish_snapshot
+        folder = ROOT / "docs/hardware/nvidia/hgx/dgx-b300/redfish-archives"
+        snapshot = redfish_snapshot.load(next(folder.glob("*.redfish.json.gz")))
+        data = {path: entry["body"] for path, entry in snapshot["resources"].items()}
     elif record["fixture"].startswith(("hgx_b300_", "nvl_gb300_")):
         fixture = ROOT / "tests/fixtures/certified" / (record["fixture"] + ".json")
         data = json.loads(fixture.read_text())
@@ -143,6 +148,7 @@ def test_certified_read_uses_exact_runtime_request_contract(record, monkeypatch)
     assert transport.requests == record["direct_requests"]
     assert len(transport.requests) == record["request_count"]
     counts = {
+        "dgx_b300_fan": 1, "dgx_b300_psu": 13,
         "smc_gb300_psu": 2, "liteon_pf1333_psu": 1, "liteon_pf1333_psu_details": 8,
         "smc_gb300_fan": 1, "smc_gb300_temp": 9,
         "smc_gb300_inlet": 1, "smc_gb300_monitor": 2, "nvidia_n5500_temp": 3, "nvidia_n5500_hsc": 1,
@@ -165,7 +171,12 @@ def test_certified_read_uses_exact_runtime_request_contract(record, monkeypatch)
     assert record["request_count"] == counts[key]
     assert record["status"] == "verified"
     assert record["model"] and record["bmc_firmware"] and record["unverified_scope"]
-    if record["capability"] == "psu":
+    if record["id"] == "dgx_b300_psu":
+        assert {r["id"] for r in rows} == {"PSU_" + str(i) for i in range(12)}
+        for row, path in zip(rows, transport.requests[1:]):
+            assert row["input_watts"] is None
+            assert row["output_watts"] == transport.data[path]["OutputPowerWatts"]["Reading"]
+    elif record["capability"] == "psu":
         assert all(r.get("input_watts") is not None for r in result["readings"])
     elif record["capability"] == "macs":
         assert all(re.search(r"(?:[0-9a-f]{2}:){5}[0-9a-f]{2}", row, re.I) for row in rows)
@@ -181,6 +192,7 @@ def test_certified_read_uses_exact_runtime_request_contract(record, monkeypatch)
         for row in result["readings"]:
             units[row["unit"]] = units.get(row["unit"], 0) + 1
         expected = {
+            "dgx_b300_fan": {"RPM": 64},
             "smc_gb300_fan": {"%": 8, "RPM": 16},
             "smc_gb300_temp": {"Cel": 50},
             "nvidia_n5500_temp": {"Cel": 3},
@@ -536,3 +548,100 @@ def test_disabled_registration_never_falls_back(monkeypatch):
     with pytest.raises(CapUnsupported):
         oem.for_device(device)
     assert oem.for_device(model.Device(Host("unknown"))) is oem._GENERIC
+
+
+@pytest.mark.parametrize("cap", ["fan", "psu"])
+@pytest.mark.parametrize("case", ["zero", "missing", "invalid", "selected", "identity"])
+def test_dgx_b300_layout(cap, case, monkeypatch):
+    record = next(r for r in RECORDS if r["id"] == "dgx_b300_" + cap)
+    runner, host, wire = prepare(record, monkeypatch)
+    paths = record["direct_requests"]
+    page = wire.data[paths[0]]
+    items = page["Fans" if cap == "fan" else "Members"]
+    if case == "identity":
+        host.vars.pop("gpu")
+        host.vars.pop("generation", None)
+        monkeypatch.setattr(runtime.scan, "load", lambda d: {"model": "DGXB300"})
+    elif case == "selected":
+        host.vars["chassis_id"] = "other"
+    elif case == "missing":
+        items.pop()
+    elif case == "invalid":
+        if cap == "fan":
+            items[0]["ReadingUnits"] = "%"
+        else:
+            wire.data[paths[1]]["OutputPowerWatts"]["DataSourceUri"] = "/wrong"
+    elif cap == "fan":
+        items[0]["Reading"] = 0
+    else:
+        wire.data[paths[1]]["OutputPowerWatts"]["Reading"] = 0
+    result = runner._one(host)
+    if case == "selected":
+        assert wire.requests and all("/DGX/" not in path for path in wire.requests)
+    elif case in ("missing", "invalid"):
+        assert result["error"]
+        assert wire.requests[-1] == paths[0].split("?")[0]
+    else:
+        assert result["error"] is None
+        assert wire.requests == paths
+        if case == "zero":
+            assert result["readings"][0]["value" if cap == "fan" else "output_watts"] == 0
+
+
+@pytest.mark.parametrize("action", ["on", "off"])
+def test_dgx_b300_power_transport(action):
+    from unittest.mock import Mock
+    host = Host("fixture", "192.0.2.1", dict(platform="hgx", oem="nvidia", gpu="b300"), ["compute"])
+    device = model.Device(host)
+    device.ipmi = Mock()
+    device.ipmi.power.return_value = "Chassis Power Control: " + action
+    adapter = oem.for_device(device)
+    assert type(adapter).__name__ == "DgxB300"
+    assert adapter.power(device, action) == ["fixture: Chassis Power Control: " + action]
+    device.ipmi.power.assert_called_once_with(action)
+
+
+def test_dgx_b300_unexpanded_supplies(monkeypatch):
+    record = next(r for r in RECORDS if r["id"] == "dgx_b300_psu")
+    runner, host, wire = prepare(record, monkeypatch)
+    path = record["direct_requests"][0]
+    base = path.split("?")[0]
+    members = wire.data.pop(path)["Members"]
+    wire.data[base] = {"@odata.id": base, "Members": [{"@odata.id": x["@odata.id"]} for x in members]}
+    expected = [path, base]
+    for row in members:
+        uri = row["@odata.id"]
+        wire.data[uri] = row
+        expected.extend([uri, uri + "/Metrics"])
+    result = runner._one(host)
+    assert result["error"] is None and len(result["readings"]) == 12
+    assert wire.requests == expected
+
+
+def test_dgx_b300_discovered_manager_requires_unique_host_link(monkeypatch):
+    from nodetools_runtime.subjects import management
+    record = next(r for r in RECORDS if r["id"] == "dgx_b300_fan")
+    _, host, wire = prepare(record, monkeypatch)
+    host.vars.pop("generation")
+    host.vars.pop("gpu")
+    device = model.Device(host)
+    device.redfish = wire
+    managers = "/redfish/v1/Managers/"
+    for key in ("BMC", "HGX_BMC_0"):
+        wire.data[managers + key]["ManagerType"] = "BMC"
+    assert management.bmc(device, "time")
+    assert "/redfish/v1/Systems/DGX" in wire.requests
+    wire.data["/redfish/v1/Systems/DGX"]["Links"]["ManagedBy"] = []
+    from nodetools_runtime.errors import CapUnsupported
+    with pytest.raises(CapUnsupported, match="unique host BMC"):
+        management.bmc(device, "info")
+
+
+def test_dgx_b300_disabled_media_is_read_only(monkeypatch):
+    record = next(r for r in RECORDS if r["id"] == "dgx_b300_fan")
+    _, host, wire = prepare(record, monkeypatch)
+    device = model.Device(host)
+    device.redfish = wire
+    adapter = oem.for_device(device)
+    assert adapter.vm(device, "status") == ["BMC_ID=BMC, RMediaStatus=Disabled, slots=0"]
+    assert wire.requests == ["/redfish/v1/Managers/BMC", "/redfish/v1/Managers/BMC/VirtualMedia"]

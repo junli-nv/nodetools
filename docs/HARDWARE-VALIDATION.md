@@ -485,3 +485,11 @@ QuietBoot 和 PXE 暂存恢复通过，862 项当前/待生效属性及两组启
 ## Dell XE9780 · IPv4 PXE / HTTP · BIOS 1.10.5 · iDRAC 1.30.65.51
 
 操作人员提供的重启前后回读显示，单台 XE9780 从一个板载 InfiniBand PXE 项变为四个 PXE 和四个 HTTP IPv4 项。Boot0002 已指向 Slot 6 端口 1 的 PXE，端口 2 的 PXE 为第六项 Boot0005。此记录仅验证启动项生成及顺序，未验证镜像加载或新建作业分支。 [Dell XE9780](DELL-XE9780.md)
+
+## NVIDIA DGX B300 · DGXB300 · BMC 01.01.44 · 2026-12-21
+
+单台计算节点，BIOS 01.00.08，双路 Xeon 6776P，2048 GiB，8 个 B300 SXM6 AC。配置 oem=nvidia platform=hgx gpu=b300 时，Thermal 一次 GET 返回 64 条 RPM（机箱 40，电源 24）。PSU 展开集合及 12 个 Metrics 共 13 次 GET，仅报告输出瓦数，输入与健康未知。未配置 gpu 时各增加 5 次身份读取。温度 121 条有效，TEMP_MB_1G_LAN 为 Absent。监控使用机箱平均瓦数，GPU 功率缺失。主机 6 个接口（含 1 个虚拟接口）和管理器 2 个接口与 CLI 一致，12 个网络功能缺少 MAC，BF3 映射待核实。虚拟介质禁用，零槽位。未验证控制、串口及物理批量。回放缺口见清单。
+
+[DGX B300](hardware/nvidia/hgx/dgx-b300/redfish-archives/manifests/compute/dgx-b300.json)
+
+默认清单只读复测通过 BMC 信息与时间、FRU、GPU、BIOS 当前与 pending、网启列表。nodeinventory 一次返回 70 行，复测超时。nodefw show 超时。完整固件清单仍未通过，离线仅覆盖已采 BIOS 与管理器版本。

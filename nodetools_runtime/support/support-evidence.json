@@ -1163,5 +1163,29 @@
     "model": "SYS-822GS-NBRT",
     "bmc_firmware": "01.07.07.00",
     "capability": "monitor"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "nvidia",
+      "role": "compute",
+      "gpu": "b300",
+      "generation": "b300"
+    },
+    "model": "DGXB300",
+    "bmc_firmware": "01.01.44",
+    "capability": "fan"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "nvidia",
+      "role": "compute",
+      "gpu": "b300",
+      "generation": "b300"
+    },
+    "model": "DGXB300",
+    "bmc_firmware": "01.01.44",
+    "capability": "psu"
   }
 ]

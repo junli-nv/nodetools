@@ -111,6 +111,7 @@ _GENERATION = re.compile(r"\b(gb|b)[ _-]?(200|300)\b", re.I)
 
 # Identity-only hints do not imply an adapter or hardware validation.
 _MODEL_GENERATIONS = {
+    ("dgx", "DGXB300"): "b300",
     ("cisco", "UCS C880A M8"): "b300",
     ("cisco", "UCS C880A M8 RACK SERVER"): "b300",
     ("cisco", "UCSC-C880A-M8"): "b300",

@@ -158,6 +158,19 @@
       "product_model": "PowerEdge XE9780",
       "index": "dell/hgx/poweredge-xe9780/redfish-archives/MANIFEST.json",
       "manifest": "dell/hgx/poweredge-xe9780/redfish-archives/manifests/compute/poweredge-xe9780.json"
+    },
+    {
+      "vendor": "nvidia",
+      "source_oem": "nvidia",
+      "product_vendor": null,
+      "platform": "hgx",
+      "generation": "b300",
+      "role": "compute",
+      "model": "DGXB300",
+      "model_slug": "dgx-b300",
+      "index": "nvidia/hgx/dgx-b300/redfish-archives/MANIFEST.json",
+      "manifest": "nvidia/hgx/dgx-b300/redfish-archives/manifests/compute/dgx-b300.json",
+      "product_model": "DGX B300"
     }
   ],
   "payload_sha256": {
@@ -190,6 +203,7 @@
     "smc/hgx/sys-822gs-nbrt/os-evidence/inventory.json": "5ad04795645f89d694e0319c21b8bb364d6a5650ede1a531cc32584f7076613f",
     "smc/hgx/sys-822gs-nbrt/vm-evidence/cleared-slots.redfish.json.gz": "a2da9cb0006bc2260fa55bc85c64e036fe3c54db3113334a21d756ab18f9d2dd",
     "smc/hgx/sys-822gs-nbrt/vm-evidence/recovery.json": "d99e5af349062d191bbf2aba429ac418cb443223eea7e6f0a234400de7a45b81",
-    "smc/hgx/sys-822gs-nbrt/vm-evidence/incoming-syn.txt": "882d14a9d334930a0ecbf38211681bac40e7580e8392237ee436f87a95f8c321"
+    "smc/hgx/sys-822gs-nbrt/vm-evidence/incoming-syn.txt": "882d14a9d334930a0ecbf38211681bac40e7580e8392237ee436f87a95f8c321",
+    "nvidia/hgx/dgx-b300/redfish-archives/nvidia-hgx-b300-dgx-b300-bmc-01.01.44-20261221.redfish.json.gz": "d9a7948a0b766e5edc6f3051c506cc892bd4592f536e72ac22f1483f56fb8488"
   }
 }

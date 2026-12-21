@@ -356,6 +356,18 @@ def test_compute_archive_mac_coverage(capsys):
                      if "/Systems/" in k and "/EthernetInterfaces?$expand=" in k]
             for row in body["Members"]:
                 expected.append(["null" if row.get(k) is None else str(row[k]) for k in fields])
+        elif archive.name.startswith("nvidia-hgx-b300-dgx-b300-"):
+            for base, fields, count in (
+                ("Systems/DGX", ("Id", "MACAddress", "UefiDevicePath"), 6),
+                ("Managers/BMC", ("Id", "PermanentMACAddress"), 2),
+            ):
+                path = "/redfish/v1/" + base + "/EthernetInterfaces?$expand=."
+                interfaces = resources[path]["body"]["Members"]
+                assert len(interfaces) == count
+                for interface in interfaces:
+                    line = "\t".join("null" if interface.get(k) is None else str(interface[k])
+                                     for k in fields)
+                    expected.append(next(csv.reader([line])))
         elif archive.name.startswith("supermicro-hgx-b200-"):
             fields = ("Id", "Name", "Description", "MACAddress", "LinkStatus", "SpeedMbps")
             host = "/redfish/v1/Systems/1/EthernetInterfaces"

@@ -23,7 +23,8 @@ from nodetools_runtime.oem.vendors.wistron.nvl.gb300.powershelf import DeltaPowe
 from nodetools_runtime.oem.vendors.wistron.nvl.gb300.powershelf import DeltaPowerShelfGb300
 from nodetools_runtime.oem.vendors.wistron.nvl.gb300.powershelf import legacy_psu_readings
 from nodetools_runtime.oem.vendors.nvidia.hgx.dgx import Dgx
-from nodetools_runtime.oem.vendors.nvidia.hgx.dgx import DgxBlackwell
+from nodetools_runtime.oem.vendors.nvidia.hgx.dgx_b200 import DgxB200
+from nodetools_runtime.oem.vendors.nvidia.hgx import dgx_b300
 from nodetools_runtime.oem.vendors.hpe.hgx import HpeHgx
 from nodetools_runtime.oem.vendors.nvidia.nvl.gb300.nvswitch_tray import NvidiaN5500
 from nodetools_runtime.oem.vendors.nvidia.nvl.common import NvidiaNvl
@@ -71,7 +72,7 @@ _MODULES = {
 _NVL_COMPUTE = ReadOnlyCompute()
 _GENERIC_FALLBACKS = {"hpe": HpeGeneric(name="generic", family="generic")}
 _GENERIC_COMPUTE = ReadOnlyCompute(name="generic", family="generic")
-_DGX_BLACKWELL = DgxBlackwell()
+_DGX_B300 = dgx_b300.DgxB300()
 
 _PLATFORM_MODULES = {
     ("hgx", "gigabyte", "compute", "b300"): GigabyteB300(),
@@ -85,8 +86,8 @@ _PLATFORM_MODULES = {
     ("nvl", "hpe", "compute", "gb300"): HpeGb300(),
     ("hgx", "hpe", "compute", None): HpeHgx(),
     ("hgx", "cisco", "compute", None): CiscoHgx(),
-    ("hgx", "dgx", "compute", "b200"): _DGX_BLACKWELL,
-    ("hgx", "dgx", "compute", "b300"): _DGX_BLACKWELL,
+    ("hgx", "dgx", "compute", "b200"): DgxB200(),
+    ("hgx", "dgx", "compute", "b300"): _DGX_B300,
     ("nvl", "smc", "compute", "gb300"): SmcGb300(),
     ("nvl", "smc", "compute", None): SmcNvl(),
     ("nvl", "wiwynn", "compute", None): WiwynnNvl(),
@@ -108,6 +109,7 @@ _POWER_SHELF_PSU_FALLBACKS = dict.fromkeys(
 
 _GENERIC = Oem()
 _PRODUCT_ADAPTERS = {
+    "dgx300": _DGX_B300,
     "dl325": HpeDl325(), "dl380": HpeDl380Gen11(), "xe9780": xe9780.XE9780(),
     "smc300": SmcB300(), "smc200": SmcB200(), "kr9288": KaytusKr9288(),
 }
@@ -135,6 +137,7 @@ register_product_roles(VENDORS)
 
 
 _IDENTITY_HANDLERS = {"Dell": xe9780}
+_HOST_HANDLERS = (*_IDENTITY_HANDLERS.values(), dgx_b300)
 _SSH_CONSOLES = {"dell-xe9780": xe9780.ssh_console}
 
 
@@ -155,11 +158,11 @@ def direct_identity(vendor, redfish):
 
 
 def host_manager_candidate(controllers):
-    return sum(bool(h.host_manager_candidate(controllers)) for h in _IDENTITY_HANDLERS.values()) == 1
+    return sum(bool(h.host_manager_candidate(controllers)) for h in _HOST_HANDLERS) == 1
 
 
 def compute_host(systems):
-    matches = [host for h in _IDENTITY_HANDLERS.values() if (host := h.host_pair(systems))]
+    matches = [host for h in _HOST_HANDLERS if (host := h.host_pair(systems))]
     return matches[0] if len(matches) == 1 else None
 
 

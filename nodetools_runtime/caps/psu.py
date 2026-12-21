@@ -335,6 +335,12 @@ def _from_legacy_slots(device, specification):
 
 
 def collect(device):
+    # Some layouts need to validate the entire slot-to-metrics mapping.
+    reader = getattr(getattr(device, "odm", None), "psu_read", None)
+    if reader:
+        rows = reader(device)
+        if rows is not None:
+            return rows
     steps = []
     legacy_slots = getattr(getattr(device, "odm", None), "psu_legacy_slots", None)
     if legacy_slots and (not getattr(getattr(device, "options", None), "details", False)

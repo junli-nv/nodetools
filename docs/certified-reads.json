@@ -3279,6 +3279,82 @@
         "firmware and reboot-dependent controls",
         "per-rotor RPM"
       ]
+    },
+    {
+      "id": "dgx_b300_fan",
+      "status": "verified",
+      "model": "DGXB300",
+      "bmc_firmware": "01.01.44",
+      "configuration": {
+        "platform": "hgx",
+        "oem": "nvidia",
+        "role": "compute",
+        "gpu": "b300",
+        "generation": "b300"
+      },
+      "command": "nodefan",
+      "capability": "fan",
+      "direct_requests": [
+        "/redfish/v1/Chassis/DGX/Thermal"
+      ],
+      "request_count": 1,
+      "expected_rows": 64,
+      "interpretation": "40 chassis and 24 PSU RPM readings",
+      "fallback": "Retry Thermal once, reject incomplete RPM set",
+      "fixture": "dgx_b300_010144",
+      "test": "tests/test_direct_read_contract.py",
+      "live_validation": "2026-12-21 default CLI; without gpu the field inventory additionally reads five identity resources",
+      "unverified_scope": [
+        "other firmware",
+        "writes",
+        "physical batch",
+        "PSU input watts"
+      ],
+      "adapter": "nodetools_runtime.oem.vendors.nvidia.hgx.dgx_b300.DgxB300"
+    },
+    {
+      "id": "dgx_b300_psu",
+      "status": "verified",
+      "model": "DGXB300",
+      "bmc_firmware": "01.01.44",
+      "configuration": {
+        "platform": "hgx",
+        "oem": "nvidia",
+        "role": "compute",
+        "gpu": "b300",
+        "generation": "b300"
+      },
+      "command": "nodepsu",
+      "capability": "psu",
+      "direct_requests": [
+        "/redfish/v1/Chassis/DGX/PowerSubsystem/PowerSupplies?$expand=.",
+        "/redfish/v1/Chassis/DGX/PowerSubsystem/PowerSupplies/PSU_0/Metrics",
+        "/redfish/v1/Chassis/DGX/PowerSubsystem/PowerSupplies/PSU_1/Metrics",
+        "/redfish/v1/Chassis/DGX/PowerSubsystem/PowerSupplies/PSU_10/Metrics",
+        "/redfish/v1/Chassis/DGX/PowerSubsystem/PowerSupplies/PSU_11/Metrics",
+        "/redfish/v1/Chassis/DGX/PowerSubsystem/PowerSupplies/PSU_2/Metrics",
+        "/redfish/v1/Chassis/DGX/PowerSubsystem/PowerSupplies/PSU_3/Metrics",
+        "/redfish/v1/Chassis/DGX/PowerSubsystem/PowerSupplies/PSU_4/Metrics",
+        "/redfish/v1/Chassis/DGX/PowerSubsystem/PowerSupplies/PSU_5/Metrics",
+        "/redfish/v1/Chassis/DGX/PowerSubsystem/PowerSupplies/PSU_6/Metrics",
+        "/redfish/v1/Chassis/DGX/PowerSubsystem/PowerSupplies/PSU_7/Metrics",
+        "/redfish/v1/Chassis/DGX/PowerSubsystem/PowerSupplies/PSU_8/Metrics",
+        "/redfish/v1/Chassis/DGX/PowerSubsystem/PowerSupplies/PSU_9/Metrics"
+      ],
+      "request_count": 13,
+      "expected_rows": 12,
+      "interpretation": "Physical PSU output watts only; health unknown when absent",
+      "fallback": "Retry unexpanded collection and member details, reject incomplete output set",
+      "fixture": "dgx_b300_010144",
+      "test": "tests/test_direct_read_contract.py",
+      "live_validation": "2026-12-21 default CLI; without gpu the field inventory additionally reads five identity resources",
+      "unverified_scope": [
+        "other firmware",
+        "writes",
+        "physical batch",
+        "PSU input watts"
+      ],
+      "adapter": "nodetools_runtime.oem.vendors.nvidia.hgx.dgx_b300.DgxB300"
     }
   ],
   "legacy_baseline_commit": "f6373fe63f6ea7b162b13d82f2699c0aaa9968ec",
@@ -3330,7 +3406,7 @@
     "nodetools_runtime.oem.vendors.lenovo.nvl.gb300.compute_tray.LenovoNvl": [
       "fan"
     ],
-    "nodetools_runtime.oem.vendors.nvidia.hgx.dgx.DgxBlackwell": [
+    "nodetools_runtime.oem.vendors.nvidia.hgx.dgx_b200.DgxB200": [
       "fan",
       "psu"
     ]

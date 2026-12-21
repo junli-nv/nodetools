@@ -328,7 +328,7 @@
       "compute",
       "b200"
     ],
-    "adapter": "nodetools_runtime.oem.vendors.nvidia.hgx.dgx.DgxBlackwell",
+    "adapter": "nodetools_runtime.oem.vendors.nvidia.hgx.dgx_b200.DgxB200",
     "fixed": [
       "fan",
       "psu"
@@ -347,7 +347,7 @@
       "compute",
       "b300"
     ],
-    "adapter": "nodetools_runtime.oem.vendors.nvidia.hgx.dgx.DgxBlackwell",
+    "adapter": "nodetools_runtime.oem.vendors.nvidia.hgx.dgx_b300.DgxB300",
     "fixed": [
       "fan",
       "psu"

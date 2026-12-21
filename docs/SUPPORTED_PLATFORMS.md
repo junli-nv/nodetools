@@ -34,6 +34,7 @@ Component supplier rows are not standalone NVL system products. Product ownershi
 | hgx | kaytus | compute | b300 | KR9288-X3-A0-F0-01 | 2.03.ef | hardware_verified | fan,inlet,macs,monitor,psu,temp |
 | hgx | lenovo | compute | unknown | * | - | adapter_only |  |
 | hgx | netweb | compute | unknown | * | - | adapter_only |  |
+| hgx | nvidia | compute | b300 | DGXB300 | 01.01.44 | hardware_verified | fan,psu |
 | hgx | smc | compute | b200 | SYS-822GS-NBRT | 01.07.07.00 | hardware_verified | fan,inlet,monitor,psu,temp |
 | hgx | smc | compute | b300 | SYS-822GS-NB3RT | 01.07.04.00 | hardware_verified | fan,inlet,macs,monitor,psu,temp |
 | hgx | smc | compute | b300 | SYS-822GS-NB3RT | 01.12.02.03 | hardware_verified | fan,inlet,macs,monitor,psu,temp |

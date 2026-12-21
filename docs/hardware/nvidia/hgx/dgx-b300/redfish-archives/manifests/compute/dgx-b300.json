@@ -1,0 +1,83 @@
+{
+  "schema": 2,
+  "platform": "hgx",
+  "generation": "b300",
+  "oem": "nvidia",
+  "role": "compute",
+  "model": "DGXB300",
+  "samples": [
+    {
+      "oem": "nvidia",
+      "role": "compute",
+      "model": "DGXB300",
+      "bmc_version": "01.01.44",
+      "bios_version": "01.00.08",
+      "file": "nvidia-hgx-b300-dgx-b300-bmc-01.01.44-20261221.redfish.json.gz",
+      "verified_replays": [
+        {
+          "capability": "fan",
+          "readings": 64,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/DGX/Thermal"
+          ]
+        },
+        {
+          "capability": "psu",
+          "readings": 12,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/DGX/PowerSubsystem/PowerSupplies?$expand=.",
+            "/redfish/v1/Chassis/DGX/PowerSubsystem/PowerSupplies/PSU_0/Metrics",
+            "/redfish/v1/Chassis/DGX/PowerSubsystem/PowerSupplies/PSU_1/Metrics",
+            "/redfish/v1/Chassis/DGX/PowerSubsystem/PowerSupplies/PSU_10/Metrics",
+            "/redfish/v1/Chassis/DGX/PowerSubsystem/PowerSupplies/PSU_11/Metrics",
+            "/redfish/v1/Chassis/DGX/PowerSubsystem/PowerSupplies/PSU_2/Metrics",
+            "/redfish/v1/Chassis/DGX/PowerSubsystem/PowerSupplies/PSU_3/Metrics",
+            "/redfish/v1/Chassis/DGX/PowerSubsystem/PowerSupplies/PSU_4/Metrics",
+            "/redfish/v1/Chassis/DGX/PowerSubsystem/PowerSupplies/PSU_5/Metrics",
+            "/redfish/v1/Chassis/DGX/PowerSubsystem/PowerSupplies/PSU_6/Metrics",
+            "/redfish/v1/Chassis/DGX/PowerSubsystem/PowerSupplies/PSU_7/Metrics",
+            "/redfish/v1/Chassis/DGX/PowerSubsystem/PowerSupplies/PSU_8/Metrics",
+            "/redfish/v1/Chassis/DGX/PowerSubsystem/PowerSupplies/PSU_9/Metrics"
+          ]
+        }
+      ],
+      "monitor_csv": [
+        "34",
+        "7181",
+        "NA",
+        "15008",
+        "32512"
+      ],
+      "offline_reads": {
+        "rows": {
+          "nodefan": 64,
+          "nodefan/check": 64,
+          "nodepsu": 12,
+          "nodepsu/details": 12,
+          "nodetemp": 122,
+          "nodeinlet": 4,
+          "nodeinlet/check": 4,
+          "nodemon": 17,
+          "nodeinventory/gpu": 8,
+          "nodeinventory/gpu-identity": 8,
+          "nodebootorder": 6,
+          "nodenetboot": 1,
+          "nodemacs": 8,
+          "nodebios": 101,
+          "nodebios/pending": 101,
+          "nodevm": 1,
+          "nodebmc/info": 4,
+          "nodebmc/time": 1,
+          "nodefru": 1,
+          "nodefw/show": 3
+        },
+        "gaps": {
+          "nodepower": "ipmi",
+          "nodeinventory": "missing",
+          "nodeinventory/details": "missing"
+        }
+      },
+      "scope": "Targeted GETs. BIOS values restricted to a non-sensitive subset. MAC addresses pseudonymized. Firmware inventory and chassis collection incomplete. No IPMI replay."
+    }
+  ]
+}

@@ -11,6 +11,7 @@ class Product(NamedTuple):
 
 
 PRODUCTS = (
+    Product('nvidia', 'DGXB300', 'hgx', 'b300', 'dgx300'),
     Product('hpe', 'PROLIANT DL325 GEN10 PLUS', 'generic', 'gen10plus', 'dl325'),
     Product('hpe', 'PROLIANT DL380 GEN11', 'generic', 'gen11', 'dl380'),
     Product('dell', 'POWEREDGE XE9780', 'hgx', 'b300', 'xe9780'),

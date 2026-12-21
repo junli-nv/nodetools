@@ -1,0 +1,16 @@
+{
+  "schema": 2,
+  "platform": "hgx",
+  "generation": "b300",
+  "models": [
+    {
+      "oem": "nvidia",
+      "role": "compute",
+      "model": "DGXB300",
+      "firmware": [
+        "01.01.44"
+      ],
+      "manifest": "manifests/compute/dgx-b300.json"
+    }
+  ]
+}
