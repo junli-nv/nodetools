@@ -1,0 +1,441 @@
+{
+  "/redfish/v1/Systems/DGX": {
+    "Model": "DGXB300",
+    "Manufacturer": "NVIDIA",
+    "ProcessorSummary": {
+      "Model": "Intel(R) Xeon(R) 6776P",
+      "Status": {
+        "Health": "OK",
+        "State": "Enabled"
+      }
+    },
+    "BiosVersion": "01.00.08"
+  },
+  "/redfish/v1/Registries/BiosAttributeRegistry108.en-US.1.0.8.json": {
+    "Id": "BiosAttributeRegistry108.en-US.1.0.8",
+    "RegistryEntries": {
+      "Attributes": [
+        {
+          "AttributeName": "ProcessorLpEnable",
+          "ReadOnly": false,
+          "Type": "Enumeration",
+          "Value": [
+            {
+              "ValueDisplayName": "ALL LPs",
+              "ValueName": "ALL LPs"
+            },
+            {
+              "ValueDisplayName": "Single LP",
+              "ValueName": "Single LP"
+            }
+          ]
+        },
+        {
+          "AttributeName": "MlcStreamerPrefetcherEnable",
+          "ReadOnly": false,
+          "Type": "Enumeration",
+          "Value": [
+            {
+              "ValueDisplayName": "Enable",
+              "ValueName": "Enable"
+            },
+            {
+              "ValueDisplayName": "Disable",
+              "ValueName": "Disable"
+            }
+          ]
+        },
+        {
+          "AttributeName": "MlcSpatialPrefetcherEnable",
+          "ReadOnly": false,
+          "Type": "Enumeration",
+          "Value": [
+            {
+              "ValueDisplayName": "Enable",
+              "ValueName": "Enable"
+            },
+            {
+              "ValueDisplayName": "Disable",
+              "ValueName": "Disable"
+            }
+          ]
+        },
+        {
+          "AttributeName": "DCUStreamerPrefetcherEnable",
+          "ReadOnly": false,
+          "Type": "Enumeration",
+          "Value": [
+            {
+              "ValueDisplayName": "Enable",
+              "ValueName": "Enable"
+            },
+            {
+              "ValueDisplayName": "Disable",
+              "ValueName": "Disable"
+            },
+            {
+              "ValueDisplayName": "Auto",
+              "ValueName": "Auto"
+            }
+          ]
+        },
+        {
+          "AttributeName": "DCUIPPrefetcherEnable",
+          "ReadOnly": false,
+          "Type": "Enumeration",
+          "Value": [
+            {
+              "ValueDisplayName": "Enable",
+              "ValueName": "Enable"
+            },
+            {
+              "ValueDisplayName": "Disable",
+              "ValueName": "Disable"
+            }
+          ]
+        },
+        {
+          "AttributeName": "ProcessorVmxEnable",
+          "ReadOnly": false,
+          "Type": "Enumeration",
+          "Value": [
+            {
+              "ValueDisplayName": "Disable",
+              "ValueName": "Disable"
+            },
+            {
+              "ValueDisplayName": "Enable",
+              "ValueName": "Enable"
+            }
+          ]
+        },
+        {
+          "AttributeName": "NumaEn",
+          "ReadOnly": false,
+          "Type": "Enumeration",
+          "Value": [
+            {
+              "ValueDisplayName": "Disable",
+              "ValueName": "Disable"
+            },
+            {
+              "ValueDisplayName": "Enable",
+              "ValueName": "Enable"
+            }
+          ]
+        },
+        {
+          "AttributeName": "VirtualNumaEnable",
+          "ReadOnly": false,
+          "Type": "Enumeration",
+          "Value": [
+            {
+              "ValueDisplayName": "Disable",
+              "ValueName": "Disable"
+            },
+            {
+              "ValueDisplayName": "Enable",
+              "ValueName": "Enable"
+            }
+          ]
+        },
+        {
+          "AttributeName": "TurboMode",
+          "ReadOnly": false,
+          "Type": "Enumeration",
+          "Value": [
+            {
+              "ValueDisplayName": "Disable",
+              "ValueName": "Disable"
+            },
+            {
+              "ValueDisplayName": "Enable",
+              "ValueName": "Enable"
+            }
+          ]
+        },
+        {
+          "AttributeName": "PackageCState",
+          "ReadOnly": false,
+          "Type": "Enumeration",
+          "Value": [
+            {
+              "ValueDisplayName": "C0/C1 state",
+              "ValueName": "C0/C1 state"
+            },
+            {
+              "ValueDisplayName": "C2 state",
+              "ValueName": "C2 state"
+            },
+            {
+              "ValueDisplayName": "C6(non Retention) state",
+              "ValueName": "C6(non Retention) state"
+            },
+            {
+              "ValueDisplayName": "No Limit",
+              "ValueName": "No Limit"
+            },
+            {
+              "ValueDisplayName": "Auto",
+              "ValueName": "Auto"
+            }
+          ]
+        },
+        {
+          "AttributeName": "C6Enable",
+          "ReadOnly": false,
+          "Type": "Enumeration",
+          "Value": [
+            {
+              "ValueDisplayName": "Disable",
+              "ValueName": "Disable"
+            },
+            {
+              "ValueDisplayName": "C6 as ACPI C2",
+              "ValueName": "C6 as ACPI C2"
+            },
+            {
+              "ValueDisplayName": "C6 as ACPI C3",
+              "ValueName": "C6 as ACPI C3"
+            },
+            {
+              "ValueDisplayName": "C6-P as ACPI C2",
+              "ValueName": "C6-P as ACPI C2"
+            },
+            {
+              "ValueDisplayName": "C6-P as ACPI C3",
+              "ValueName": "C6-P as ACPI C3"
+            },
+            {
+              "ValueDisplayName": "Auto",
+              "ValueName": "Auto"
+            }
+          ]
+        },
+        {
+          "AttributeName": "PwrPerfTuning",
+          "ReadOnly": false,
+          "Type": "Enumeration",
+          "Value": [
+            {
+              "ValueDisplayName": "OS Controls EPB",
+              "ValueName": "OS Controls EPB"
+            },
+            {
+              "ValueDisplayName": "BIOS Controls EPB",
+              "ValueName": "BIOS Controls EPB"
+            },
+            {
+              "ValueDisplayName": "PECI Controls EPB",
+              "ValueName": "PECI Controls EPB"
+            }
+          ]
+        },
+        {
+          "AttributeName": "AltEngPerfBIAS",
+          "ReadOnly": false,
+          "Type": "Enumeration",
+          "Value": [
+            {
+              "ValueDisplayName": "Performance",
+              "ValueName": "Performance"
+            },
+            {
+              "ValueDisplayName": "Balanced Performance",
+              "ValueName": "Balanced Performance"
+            },
+            {
+              "ValueDisplayName": "Balanced Power",
+              "ValueName": "Balanced Power"
+            },
+            {
+              "ValueDisplayName": "Power",
+              "ValueName": "Power"
+            }
+          ]
+        },
+        {
+          "AttributeName": "ProcessorC1eEnable",
+          "ReadOnly": false,
+          "Type": "Enumeration",
+          "Value": [
+            {
+              "ValueDisplayName": "Disable",
+              "ValueName": "Disable"
+            },
+            {
+              "ValueDisplayName": "Enable",
+              "ValueName": "Enable"
+            }
+          ]
+        },
+        {
+          "AttributeName": "WorkLdConfig",
+          "ReadOnly": false,
+          "Type": "Enumeration",
+          "Value": [
+            {
+              "ValueDisplayName": "Balanced",
+              "ValueName": "Balanced"
+            },
+            {
+              "ValueDisplayName": "I/O sensitive",
+              "ValueName": "I/O sensitive"
+            }
+          ]
+        },
+        {
+          "AttributeName": "LatencyOptimizedMode",
+          "ReadOnly": false,
+          "Type": "Enumeration",
+          "Value": [
+            {
+              "ValueDisplayName": "Disable",
+              "ValueName": "Disable"
+            },
+            {
+              "ValueDisplayName": "Enabled",
+              "ValueName": "Enabled"
+            }
+          ]
+        },
+        {
+          "AttributeName": "UncoreFreqCtrl",
+          "ReadOnly": false,
+          "Type": "Enumeration",
+          "Value": [
+            {
+              "ValueDisplayName": "Mode 0",
+              "ValueName": "Mode 0"
+            },
+            {
+              "ValueDisplayName": "Mode 1",
+              "ValueName": "Mode 1"
+            }
+          ]
+        },
+        {
+          "AttributeName": "UncoreFreqCtrlIo",
+          "ReadOnly": false,
+          "Type": "Enumeration",
+          "Value": [
+            {
+              "ValueDisplayName": "Mode 0",
+              "ValueName": "Mode 0"
+            },
+            {
+              "ValueDisplayName": "Mode 1",
+              "ValueName": "Mode 1"
+            }
+          ]
+        },
+        {
+          "AttributeName": "ProcessorHWPMEnable",
+          "ReadOnly": false,
+          "Type": "Enumeration",
+          "Value": [
+            {
+              "ValueDisplayName": "Disable",
+              "ValueName": "Disable"
+            },
+            {
+              "ValueDisplayName": "Native Mode",
+              "ValueName": "Native Mode"
+            },
+            {
+              "ValueDisplayName": "Out of Band Mode",
+              "ValueName": "Out of Band Mode"
+            },
+            {
+              "ValueDisplayName": "Native Mode with No Legacy Support",
+              "ValueName": "Native Mode with No Legacy Support"
+            }
+          ]
+        },
+        {
+          "AttributeName": "PctEnable",
+          "ReadOnly": false,
+          "Type": "Enumeration",
+          "Value": [
+            {
+              "ValueDisplayName": "Disable",
+              "ValueName": "Disable"
+            },
+            {
+              "ValueDisplayName": "Enable",
+              "ValueName": "Enable"
+            }
+          ]
+        }
+      ],
+      "Dependencies": [
+        {
+          "Dependency": {
+            "MapFrom": [
+              {
+                "MapFromAttribute": "ProcessorLtsxEnable",
+                "MapFromCondition": "EQU",
+                "MapFromProperty": "CurrentValue",
+                "MapFromValue": "Enable"
+              }
+            ],
+            "MapToAttribute": "ProcessorVmxEnable",
+            "MapToProperty": "GrayOut",
+            "MapToValue": "true"
+          },
+          "DependencyFor": "ProcessorLtsxEnable",
+          "Type": "Map"
+        },
+        {
+          "Dependency": {
+            "MapFrom": [
+              {
+                "MapFromAttribute": "NumaEn",
+                "MapFromCondition": "EQU",
+                "MapFromProperty": "CurrentValue",
+                "MapFromValue": "Disable"
+              }
+            ],
+            "MapToAttribute": "VirtualNumaEnable",
+            "MapToProperty": "Hidden",
+            "MapToValue": "true"
+          },
+          "DependencyFor": "NumaEn",
+          "Type": "Map"
+        }
+      ]
+    }
+  },
+  "/redfish/v1/Systems/DGX/Bios": {
+    "AttributeRegistry": "BiosAttributeRegistry108.1.0.8",
+    "@Redfish.Settings": {
+      "@odata.type": "#Settings.v1_2_2.Settings",
+      "SettingsObject": {
+        "@odata.id": "/redfish/v1/Systems/DGX/Bios/SD"
+      }
+    },
+    "Attributes": {
+      "ProcessorVmxEnable": "Enable",
+      "NumaEn": "Enable",
+      "VirtualNumaEnable": "Disable",
+      "TurboMode": "Enable",
+      "ProcessorLpEnable": "ALL LPs",
+      "ProcessorHWPMEnable": "Native Mode",
+      "PwrPerfTuning": "OS Controls EPB",
+      "AltEngPerfBIAS": "Performance",
+      "LatencyOptimizedMode": "Enabled",
+      "PackageCState": "C0/C1 state",
+      "ProcessorC1eEnable": "Disable",
+      "C6Enable": "Auto",
+      "PctEnable": "Enable",
+      "WorkLdConfig": "I/O sensitive",
+      "UncoreFreqCtrl": "Mode 1",
+      "UncoreFreqCtrlIo": "Mode 1",
+      "MlcStreamerPrefetcherEnable": "Enable",
+      "MlcSpatialPrefetcherEnable": "Enable",
+      "DCUStreamerPrefetcherEnable": "Enable",
+      "DCUIPPrefetcherEnable": "Enable",
+      "ProcessorLtsxEnable": "Disable"
+    }
+  }
+}

@@ -439,6 +439,10 @@ Operator-provided pre- and post-reboot output on one XE9780 showed one embedded 
 
 ## NVIDIA DGX B300 · DGXB300 · BMC 01.01.44 · 2026-12-21
 
+BIOS 01.00.08, Xeon 6776P. Use `nodebios NODE base --dry-run` or `nodebios NODE opt --dry-run`. Each preview uses four GETs after adapter selection (Systems/DGX, Bios, Bios/SD and English registry). BASE disables VMX and virtual NUMA and enables NUMA as targets. OPT includes BASE and checks the observed turbo, logical processor, HWP, EPB, latency, C-state, PCT, I/O, uncore and prefetch settings. Targets follow fleet values and the [CPU guide](CPU-OPTIMIZATION.en.md). No SPEC settings were imported from other models. PCT performance remains untested.
+
+Both previews on one host found only VMX drift. The OS showed one NUMA domain per socket. The registry exposes no SNC control, so BLOCKED means both presets reject staging. Offline comparison used 40 active configurations with one identity and registry. Fleet staging, reboot and activation remain unverified. The [sanitized fixture](hardware/nvidia/hgx/dgx-b300/bios-preview.json) contains identity, settings link, selected values and registry entries. Tests simulate pending data.
+
 One compute node, BIOS 01.00.08, dual Xeon 6776P, 2048 GiB, eight B300 SXM6 AC GPUs. With oem=nvidia platform=hgx gpu=b300, Thermal provides 64 RPM readings (40 chassis, 24 PSU) in one GET. The expanded PSU collection and 12 Metrics GETs provide output watts only. Input and native module health are unknown. Without gpu, five identity GETs precede each read. Thermal includes 121 readings and one absent TEMP_MB_1G_LAN. Monitor uses average chassis watts. GPU power is unavailable. Six host interfaces including one virtual and two manager interfaces match CLI output. Twelve network functions lack MACs. BF3 mapping remains open. Virtual media disabled, zero slots. No control, console or physical batch verification. See manifest for replay gaps.
 
 [DGX B300](hardware/nvidia/hgx/dgx-b300/redfish-archives/manifests/compute/dgx-b300.json)

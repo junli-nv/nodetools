@@ -5,7 +5,8 @@ from nodetools_runtime.caps import psu
 from nodetools_runtime.oem.base import _jq_r
 from nodetools_runtime.subjects import common
 from nodetools_runtime.transport.collections import collection_members
-from nodetools_runtime.errors import TransportError
+from nodetools_runtime.errors import CapUnsupported, TransportError
+from nodetools_runtime.oem.bios_checks import processor_vendor
 
 from .dgx import DgxBlackwell
 
@@ -13,8 +14,122 @@ _SUPPLIES = "/redfish/v1/Chassis/DGX/PowerSubsystem/PowerSupplies"
 _SLOTS = frozenset("PSU_" + str(i) for i in range(12))
 
 
+_SYSTEM = "/redfish/v1/Systems/DGX"
+_BIOS = _SYSTEM + "/Bios"
+_SETTINGS = _BIOS + "/SD"
+_REGISTRY = "BiosAttributeRegistry108.1.0.8"
+_SCHEMA = "BiosAttributeRegistry108.en-US.1.0.8"
+_REG_PATH = "/redfish/v1/Registries/" + _SCHEMA + ".json"
+_BLOCK = "SNC control unavailable in BIOS 01.00.08; cannot verify SNC disabled, staging blocked"
+
+BASE_INTEL = {
+    "ProcessorVmxEnable": "Disable",
+    "NumaEn": "Enable",
+    "VirtualNumaEnable": "Disable",
+}
+OPT_INTEL = {
+    **BASE_INTEL,
+    "TurboMode": "Enable",
+    "ProcessorLpEnable": "ALL LPs",
+    "ProcessorHWPMEnable": "Native Mode",
+    "PwrPerfTuning": "OS Controls EPB",
+    "AltEngPerfBIAS": "Performance",
+    "LatencyOptimizedMode": "Enabled",
+    "PackageCState": "C0/C1 state",
+    "ProcessorC1eEnable": "Disable",
+    "C6Enable": "Auto",
+    "PctEnable": "Enable",
+    "WorkLdConfig": "I/O sensitive",
+    "UncoreFreqCtrl": "Mode 1",
+    "UncoreFreqCtrlIo": "Mode 1",
+    "MlcStreamerPrefetcherEnable": "Enable",
+    "MlcSpatialPrefetcherEnable": "Enable",
+    "DCUStreamerPrefetcherEnable": "Enable",
+    "DCUIPPrefetcherEnable": "Enable",
+}
+
+
+def _unavailable(key, target, current, pending, entries):
+    matches = [a for a in entries["Attributes"] if a.get("AttributeName") == key]
+    if len(matches) != 1:
+        return "missing or ambiguous registry entry"
+    entry = matches[0]
+    if entry.get("ReadOnly") is not False or entry.get("Hidden") or entry.get("GrayOut"):
+        return "not writable"
+    choices = [v.get("ValueName") for v in entry.get("Value", [])]
+    if entry.get("Type") != "Enumeration" or target not in choices:
+        return "unsupported target"
+    if current.get(key) not in choices or (key in pending and pending[key] not in choices):
+        return "missing or invalid BIOS value"
+    for rule in entries["Dependencies"]:
+        dep = rule["Dependency"]
+        if dep.get("MapToAttribute") != key:
+            continue
+        sources = dep.get("MapFrom", [])
+        if len(sources) != 1 or dep.get("MapToProperty") not in ("GrayOut", "Hidden"):
+            return "unverified dependency"
+        src = sources[0]
+        name = src.get("MapFromAttribute")
+        if (src.get("MapFromCondition") != "EQU" or src.get("MapFromProperty") != "CurrentValue"
+                or name not in current or src.get("MapFromValue") in (current[name], pending.get(name))):
+            return "blocked by dependency on " + str(name)
+    return None
+
+
+def _preview(device, profile):
+    system = common.resource(device, _SYSTEM, required=True)
+    summary = system.get("ProcessorSummary")
+    if (device.vars.get("system_id", "DGX") != "DGX"
+            or system.get("Manufacturer") != "NVIDIA" or system.get("Model") != "DGXB300"
+            or system.get("BiosVersion") != "01.00.08"
+            or not isinstance(summary, dict) or not isinstance(summary.get("Model"), str)
+            or processor_vendor(device, _SYSTEM, system) != "intel"
+            or "6776P" not in summary["Model"].split()):
+        raise CapUnsupported("BIOS profile requires NVIDIA DGXB300 / Xeon 6776P / 01.00.08")
+    active = common.resource(device, _BIOS, required=True)
+    link = (active.get("@Redfish.Settings") or {}).get("SettingsObject") or {}
+    if link.get("@odata.id") != _SETTINGS or active.get("AttributeRegistry") != _REGISTRY:
+        raise CapUnsupported("Unexpected DGX BIOS settings path or registry")
+    staged = common.resource(device, _SETTINGS, required=True)
+    registry = common.resource(device, _REG_PATH, required=True)
+    entries = registry.get("RegistryEntries") or {}
+    current, pending = active.get("Attributes"), staged.get("Attributes")
+    if (staged.get("AttributeRegistry") != _REGISTRY or registry.get("Id") != _SCHEMA
+            or not isinstance(current, dict) or not isinstance(pending, dict)
+            or not isinstance(entries.get("Attributes"), list)
+            or not isinstance(entries.get("Dependencies"), list)):
+        raise CapUnsupported("Invalid DGX BIOS attributes or registry")
+    rows = []
+    for key, target in profile.items():
+        reason = _unavailable(key, target, current, pending, entries)
+        if reason:
+            if key in BASE_INTEL:
+                raise CapUnsupported(key + ": " + reason)
+            rows.append(device.name + ": SKIP " + key + ": " + reason)
+            continue
+        state = "OK" if current[key] == pending.get(key, current[key]) == target else "DIFF"
+        rows.append("{}: {} {} active={} pending={} target={}".format(
+            device.name, state, key, current[key], pending.get(key, "<none>"), target))
+    return rows + [device.name + ": BLOCKED " + _BLOCK]
+
+
 class DgxB300(DgxBlackwell):
     product_name = "DGX B300"
+    bios_base_preset = True
+
+    def bios(self, device, action):
+        if action == "base":
+            raise CapUnsupported(_BLOCK)
+        return super().bios(device, action)
+
+    def bios_base_preview(self, device):
+        return _preview(device, BASE_INTEL)
+
+    def bios_opt(self, device, dry_run=False):
+        if not dry_run:
+            raise CapUnsupported(_BLOCK)
+        return _preview(device, OPT_INTEL)
+
     fan_read_ipmi = False
     temp_read_chassis = "DGX"
     network_inventory_chassis = ("DGX",)
