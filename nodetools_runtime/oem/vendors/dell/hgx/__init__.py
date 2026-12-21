@@ -53,6 +53,17 @@ class Dell(Oem):
         "Expiration",
     )
 
+    def verify_ipmi_lan(self, device, status, detail):
+        try:
+            device.ipmi.power("status")
+        except TransportError as exc:
+            confirmed = ", ".join(filter(None, (status, detail)))
+            raise type(exc)(
+                f"{confirmed} confirmed via Redfish. IPMI verification failed: {exc}. "
+                f"Check UDP 623 connectivity and iDRAC IPMI service. "
+                f"Independent power check: ./nodepower {device.name} status --backend redfish"
+            ) from exc
+
     def set_ipmi_lan(self, device, path, current, enabled):
         import time
         if (device.identity.get("manufacturer") != "Dell Inc."
