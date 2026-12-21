@@ -382,6 +382,25 @@ Read the results in order. Substitute local IDs before running the examples.
 
 In [NVIDIA's dual 6776P example][nv], socket 0 has priority CPUs 0, 1, 16, 17, 32, 33, 48 and 49 plus their SMT siblings. Try two priority cores per local GPU for submission threads. Keep background work on separate physical cores and check whether ordinary cores can keep up with input preparation. Derive IDs locally. If firmware locks the map, compare placement alone.
 
+#### Four partitions on a dual-socket DGX B300 with Xeon 6776P
+
+The BIOS shows `PCT Enable = Enable`. `Maximum PCT Partitions per Socket = 08` gives the upper limit. `PCT Partition Count = 4 Partitions` selects four partitions per socket. Under the default selection rule in [Intel PCT Figures 4-1 and 4-2][intel], `PCT Core Selection = 0` starts at the first core in each partition. Each socket divides 64 physical cores into four groups of 16. Distributing eight high-priority (HP) cores evenly selects the first two cores in each group. Across both sockets, 16 HP cores provide 32 logical CPUs with SMT enabled.
+
+The example assumes Linux numbers the first threads consecutively by socket (0–63 and 64–127) and adds 128 for their SMT siblings. Core positions start at zero on each socket. **Verify these expected Linux CPU IDs on the target host before pinning threads.**
+
+| Socket | Partition | Core positions on socket | HP positions on socket | Linux CPUs (first threads) | Linux CPUs (siblings) |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 0 | 0–15 | 0, 1 | 0, 1 | 128, 129 |
+| 0 | 1 | 16–31 | 16, 17 | 16, 17 | 144, 145 |
+| 0 | 2 | 32–47 | 32, 33 | 32, 33 | 160, 161 |
+| 0 | 3 | 48–63 | 48, 49 | 48, 49 | 176, 177 |
+| 1 | 0 | 0–15 | 0, 1 | 64, 65 | 192, 193 |
+| 1 | 1 | 16–31 | 16, 17 | 80, 81 | 208, 209 |
+| 1 | 2 | 32–47 | 32, 33 | 96, 97 | 224, 225 |
+| 1 | 3 | 48–63 | 48, 49 | 112, 113 | 240, 241 |
+
+Check socket and core IDs with `lscpu -e=CPU,SOCKET,CORE,NODE`. Run `cat /sys/devices/system/cpu/cpu0/topology/thread_siblings_list` for each candidate, replacing `cpu0` as needed. Follow the preceding steps to check CLOS assignments, frequency limits and enablement. In one read-only DGX B300 check, each of the two populated power domains per socket reported CLOS 0 positions `0, 1, 16, 17`. Each domain numbers its cores independently. Do not pass these positions directly to `taskset`. That check did not verify every Linux CPU ID in the table. BIOS settings, CLOS assignments or the share of high-frequency threads in one `cpupower monitor` sample alone cannot establish runtime PCT activation.
+
 [intel]: https://cdrdv2-public.intel.com/846906/846906_PCT_Technology_Technical_Article_Rev_1_5_1.pdf
 [sst]: https://www.kernel.org/doc/html/next/admin-guide/pm/intel-speed-select.html
 [nv]: https://docs.nvidia.com/ai-enterprise/planning-resource/optimizing-vm-configuration-ai-inference-blackwell-ultra-hgx/configuring-virtual-machines/

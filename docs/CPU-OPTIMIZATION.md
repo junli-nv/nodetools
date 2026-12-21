@@ -380,6 +380,25 @@ sudo intel-speed-select --cpu 18 core-power get-config -c 3
 
 [NVIDIA 的双路 6776P 示例][nv]中，首个插槽的优先核对应逻辑 CPU 0、1、16、17、32、33、48、49 及其兄弟线程。四张本地 GPU 可各分两个优先核给关键提交线程。把后台线程放在其他物理核，观察普通核是否拖慢数据准备。核号由本机映射决定。若固件锁定分配，保留原配置，只比较线程位置。
 
+#### DGX B300 双路 6776P 的四分区示例
+
+在这台机器的 BIOS 中，`PCT Enable = Enable`，`Maximum PCT Partitions per Socket = 08` 是分区上限，实际选择 `PCT Partition Count = 4 Partitions`。按 [Intel PCT 图 4-1、4-2][intel] 的默认选择规则，`PCT Core Selection = 0` 表示从每个分区的第一个核开始选。每路 64 个物理核分为 4 组，每组 16 核。每路 8 个高优先级核（HP）平均分配，每组取前 2 核。双路合计 16 个 HP 物理核，开启 SMT 后对应 32 个逻辑 CPU。
+
+下表假设 Linux 先按插槽连续编号各物理核的第一个线程（0–63、64–127），再为同核的另一线程加 128。路内序号从 0 开始。**表中的 Linux CPU 号是预期值，绑定前须在目标机核对。**
+
+| 插槽 | 分区 | 路内物理核范围 | 路内 HP 核 | Linux CPU（第一线程） | Linux CPU（兄弟线程） |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 0 | 0–15 | 0, 1 | 0, 1 | 128, 129 |
+| 0 | 1 | 16–31 | 16, 17 | 16, 17 | 144, 145 |
+| 0 | 2 | 32–47 | 32, 33 | 32, 33 | 160, 161 |
+| 0 | 3 | 48–63 | 48, 49 | 48, 49 | 176, 177 |
+| 1 | 0 | 0–15 | 0, 1 | 64, 65 | 192, 193 |
+| 1 | 1 | 16–31 | 16, 17 | 80, 81 | 208, 209 |
+| 1 | 2 | 32–47 | 32, 33 | 96, 97 | 224, 225 |
+| 1 | 3 | 48–63 | 48, 49 | 112, 113 | 240, 241 |
+
+先用 `lscpu -e=CPU,SOCKET,CORE,NODE` 核对插槽和物理核，再查 `cat /sys/devices/system/cpu/cpu0/topology/thread_siblings_list`，将 `cpu0` 换成待核对的 CPU。按上节逐核核对 CLOS 归属、频率限制和启用状态。一次 DGX B300 只读检查中，每路两个有核心的功耗域各自返回 CLOS 0 序号 `0, 1, 16, 17`。这些序号在各域内独立计数，不能直接传给 `taskset`。该次检查未逐一验证表中的 Linux 编号。仅凭 BIOS 选项、CLOS 分配或一次 `cpupower monitor` 的高频线程占比，均无法确认 PCT 已在运行时生效。
+
 [intel]: https://cdrdv2-public.intel.com/846906/846906_PCT_Technology_Technical_Article_Rev_1_5_1.pdf
 [sst]: https://www.kernel.org/doc/html/next/admin-guide/pm/intel-speed-select.html
 [nv]: https://docs.nvidia.com/ai-enterprise/planning-resource/optimizing-vm-configuration-ai-inference-blackwell-ultra-hgx/configuring-virtual-machines/
