@@ -74,6 +74,7 @@ def test_registry_read_only(setup):
 
 def test_linked_functions_and_missing_port(monkeypatch):
     dev = Mock()
+    monkeypatch.setattr(link.activation, "idle", Mock())
     dev.redfish.get.side_effect = lambda path: {"@odata.id": path, "Status": {"State": "Enabled"}}
     card = link.ROOT + "/Adapter-A"
     base = card + "/NetworkDeviceFunctions"
@@ -108,6 +109,9 @@ def test_linked_functions_and_missing_port(monkeypatch):
     assert any("WARNING" in line and "left" in line for line in result)
     assert result[-1] == "Result: 1 ready, 0 pending, 1 skipped"
     dev.redfish.patch.assert_not_called()
+    left = rows[physical].pop(0)
+    assert "1 ready, 0 pending, 1 skipped" in link.run(dev, "bf3-eth")[-1]
+    rows[physical].insert(0, left)
     add("func-19", "left")
     assert link.run(dev, "bf3-eth")[-1] == "Result: 2 ready, 0 pending, 0 skipped"
     dev.redfish.patch.assert_not_called()
@@ -126,3 +130,39 @@ def test_missing_first_port_stages_second_once(setup, action, mode):
     dev.redfish.patch.assert_called_once()
     assert dev.redfish.patch.call_args.args[0] == "p2"
     assert dev.redfish.patch.call_args.args[1]["Attributes"] == {link.KEY: link.TARGETS[action]}
+
+
+@pytest.fixture(autouse=True)
+def no_wait(monkeypatch):
+    monkeypatch.setattr(link.time, "sleep", Mock())
+
+
+def test_inventory_recovers(setup, monkeypatch):
+    dev, rows = setup
+    read = Mock(side_effect=[{"p2": rows["p2"]}, rows])
+    monkeypatch.setattr(link, "ports", read)
+    assert link.run(dev, "bf3-ib") == [
+        "p1 Mode=IB (unchanged)", "p2 Mode=IB (unchanged)",
+        "Result: 2 ready, 0 pending, 0 skipped"]
+    assert read.call_count == 2
+    dev.redfish.patch.assert_not_called()
+
+
+def test_one_physical_port(setup):
+    dev, rows = setup
+    del rows["p1"]
+    dev.name = "sample"
+    for _ in range(2):
+        lines = link.run(dev, "bf3-eth")
+        assert lines[-1] == "Result: 0 ready, 1 pending, 1 skipped"
+        assert any("sample bf3-stat" in x and "reseat" in x for x in lines)
+    dev.redfish.patch.assert_called_once()
+    dev.redfish.post.assert_not_called()
+
+
+def test_job_busy_after_stage(setup):
+    dev, rows = setup
+    link.activation.idle.side_effect = [None, CapUnsupported("active JID_123")]
+    lines = link.run(dev, "bf3-eth")
+    assert any("Hold reboot" in x and "JID_123" in x for x in lines)
+    dev.redfish.post.assert_not_called()

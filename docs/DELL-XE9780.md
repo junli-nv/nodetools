@@ -299,6 +299,8 @@ nodebios 默认显示 SysProfileSettings（保留原 23 项）、ProcSettings（
 - 从以太网切回 IB，执行 `./nodebios NODE bf3-ib`。依赖该卡的 Ethernet PXE 将受影响。
 
 两条设置命令逐端口处理。缺少 NetworkDeviceFunction 的端口会显示 WARNING 并计入 skipped，其他可配置端口继续处理。ready 表示协议已符合目标，pending 表示待重启生效，skipped 不代表成功。两个端口均不可配置时返回错误。变更请求在下次重启时生效，不自动重启，不支持 `--dry-run`。
+如果只发现一个物理口或端口缺少网络功能，工具会等 2 秒再读取一次。仍缺口时只处理映射已核实的端口。批量操作逐台检查，只有两个端口均为目标协议且无 Pending 才算完成。
+出现缺口或待生效配置时会检查活动任务。发现 Hold reboot 时暂停重启。普通重启后即使 LC 已就绪，清单仍可能更新。稍后重复查询双口和 MAC，持续缺口才考虑在维护窗口关机后执行 reseat。LinkDown 单独出现不触发恢复。
 已有相同 OnReset 配置时跳过。若部分失败、存在冲突或任务异常，先核对 `bf3-stat` 和 iDRAC 作业，暂停重启。
 确认两个端口配置及作业正常，排空业务后执行 `./nodepower NODE cycle --backend redfish`。
 启动完成后复查 `./nodebios NODE bf3-stat`。切到 Ethernet 后用 `./nodemacs NODE` 确认槽位，再配置 `nodenetboot`。

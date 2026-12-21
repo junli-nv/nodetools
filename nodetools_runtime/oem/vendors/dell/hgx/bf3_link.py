@@ -1,5 +1,6 @@
 """XE9780 BlueField-3 port protocol. Never change the DPU role or power."""
 import re
+import time
 
 from nodetools_runtime.errors import CapUnsupported, TransportError
 from nodetools_runtime.subjects import boot_nics, common
@@ -79,7 +80,7 @@ def ports(device):
         if isinstance(view, dict) and view.get("@odata.id") == legacy:
             state += " NetworkPorts.State=" + str((view.get("Status") or {}).get("State", "Unknown"))
         result[key] = (None, "Unknown", {}, [], state)
-    if len(physical) != 2:
+    if not physical or len(physical) > 2:
         raise CapUnsupported(f"{ident}: found {len(physical)} physical ports, expected two")
     return result
 
@@ -108,21 +109,51 @@ def check_link(device, name, target):
         raise CapUnsupported("unsupported BF3 link change for " + name)
 
 
+def inventory(device):
+    rows = ports(device)
+    if len(rows) < 2 or any(row[0] is None for row in rows.values()):
+        time.sleep(2)
+        rows = ports(device)
+    return rows
+
+
+def review(device, lines, incomplete, staged):
+    if not (incomplete or staged):
+        return
+    if incomplete:
+        lines.append("WARNING: BF3 incomplete. Mode=Unknown for missing ports. Wait for inventory refresh and repeat "
+                     f"./nodebios {device.name} bf3-stat. If still missing after a normal "
+                     "cycle, consider reseat only during maintenance with the host off.")
+    try:
+        activation.idle(device)
+    except (CapUnsupported, TransportError) as exc:
+        lines.append(f"WARNING: Hold reboot. {exc}. Check ./nodebios {device.name} jobs")
+    else:
+        if staged and not incomplete:
+            lines.append("Pending only. Verify job results before a separate power cycle. "
+                         f"After boot run ./nodebios {device.name} bf3-stat.")
+
+
 def run(device, action):
     target = TARGETS[action]
     if target:
         check_host(device)
     lines, writes = [], []
-    ready = pending = skipped = 0
-    for name, (path, mode, changes, times, apply) in sorted(ports(device).items()):
+    ready = pending = 0
+    rows = inventory(device)
+    skipped = 2 - len(rows)
+    if skipped:
+        lines.append("WARNING: Only one physical BF3 port reported. Missing port skipped.")
+    for name, (path, mode, changes, times, apply) in sorted(rows.items()):
         if path is None:
             reason = f"{name} Ports.State={apply} Mode=Unknown NetworkDeviceFunction unavailable"
+            skipped += 1
             if target:
-                skipped += 1
                 reason = "WARNING: " + reason + ", skipped"
             lines.append(reason)
             continue
         if not target:
+            pending += int(bool(changes))
             lines.append(f"{name} Mode={mode} Pending={changes.get(KEY, 'None')}")
             continue
         if changes:
@@ -139,11 +170,13 @@ def run(device, action):
             ready += 1
             lines.append(f"{name} Mode={mode} (unchanged)")
     if not target:
+        review(device, lines, skipped, pending)
         return lines
     if not (ready or pending or writes):
         raise CapUnsupported("No configurable BF3 ports. " + " | ".join(lines))
     summary = f"Result: {ready} ready, {pending + len(writes)} pending, {skipped} skipped"
     if not writes:
+        review(device, lines, skipped, pending)
         return lines + [summary]
     activation.idle(device)
     body = {"Attributes": {KEY: target}, "@Redfish.SettingsApplyTime": {"ApplyTime": "OnReset"}}
@@ -160,4 +193,5 @@ def run(device, action):
                                  f"Check bf3-stat and iDRAC jobs before retry or reboot. {exc}") from exc
         confirmed.append(name)
         lines.append(f"{name} Pending={target} OnReset")
-    return lines + [summary, "Verify iDRAC jobs before a separate power cycle. Then run bf3-stat."]
+    review(device, lines, skipped, True)
+    return lines + [summary]
