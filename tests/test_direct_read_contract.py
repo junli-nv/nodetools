@@ -148,7 +148,7 @@ def test_certified_read_uses_exact_runtime_request_contract(record, monkeypatch)
     assert transport.requests == record["direct_requests"]
     assert len(transport.requests) == record["request_count"]
     counts = {
-        "dgx_b300_fan": 1, "dgx_b300_psu": 13,
+        "dgx_b300_fan": 1, "dgx_b300_psu": 25,
         "smc_gb300_psu": 2, "liteon_pf1333_psu": 1, "liteon_pf1333_psu_details": 8,
         "smc_gb300_fan": 1, "smc_gb300_temp": 9,
         "smc_gb300_inlet": 1, "smc_gb300_monitor": 2, "nvidia_n5500_temp": 3, "nvidia_n5500_hsc": 1,
@@ -173,9 +173,10 @@ def test_certified_read_uses_exact_runtime_request_contract(record, monkeypatch)
     assert record["model"] and record["bmc_firmware"] and record["unverified_scope"]
     if record["id"] == "dgx_b300_psu":
         assert {r["id"] for r in rows} == {"PSU_" + str(i) for i in range(12)}
-        for row, path in zip(rows, transport.requests[1:]):
+        assert all(row["health"] == "OK" for row in rows)
+        for row, member in zip(rows, transport.data[transport.requests[0]]["Members"]):
             assert row["input_watts"] is None
-            assert row["output_watts"] == transport.data[path]["OutputPowerWatts"]["Reading"]
+            assert row["output_watts"] == member["Metrics"]["OutputPowerWatts"]["Reading"]
     elif record["capability"] == "psu":
         assert all(r.get("input_watts") is not None for r in result["readings"])
     elif record["capability"] == "macs":
@@ -558,6 +559,8 @@ def test_dgx_b300_layout(cap, case, monkeypatch):
     paths = record["direct_requests"]
     page = wire.data[paths[0]]
     items = page["Fans" if cap == "fan" else "Members"]
+    if cap == "psu" and case in ("invalid", "missing"):
+        wire.data.pop(paths[0].split("?")[0] + "?$expand=.")
     if case == "identity":
         host.vars.pop("gpu")
         host.vars.pop("generation", None)
@@ -570,11 +573,11 @@ def test_dgx_b300_layout(cap, case, monkeypatch):
         if cap == "fan":
             items[0]["ReadingUnits"] = "%"
         else:
-            wire.data[paths[1]]["OutputPowerWatts"]["DataSourceUri"] = "/wrong"
+            items[0]["Metrics"]["OutputPowerWatts"]["DataSourceUri"] = "/wrong"
     elif cap == "fan":
         items[0]["Reading"] = 0
     else:
-        wire.data[paths[1]]["OutputPowerWatts"]["Reading"] = 0
+        items[0]["Metrics"]["OutputPowerWatts"]["Reading"] = 0
     result = runner._one(host)
     if case == "selected":
         assert wire.requests and all("/DGX/" not in path for path in wire.requests)
@@ -606,13 +609,15 @@ def test_dgx_b300_unexpanded_supplies(monkeypatch):
     runner, host, wire = prepare(record, monkeypatch)
     path = record["direct_requests"][0]
     base = path.split("?")[0]
-    members = wire.data.pop(path)["Members"]
+    del wire.data[path]
+    members = wire.data.pop(base + "?$expand=.")["Members"]
     wire.data[base] = {"@odata.id": base, "Members": [{"@odata.id": x["@odata.id"]} for x in members]}
-    expected = [path, base]
+    expected = [path, base + "?$expand=.", base]
     for row in members:
         uri = row["@odata.id"]
         wire.data[uri] = row
         expected.extend([uri, uri + "/Metrics"])
+    expected.extend(record["direct_requests"][1:])
     result = runner._one(host)
     assert result["error"] is None and len(result["readings"]) == 12
     assert wire.requests == expected
@@ -684,3 +689,57 @@ def test_dgx_b300_powered_off_fans(case, monkeypatch):
     speeds = render([result], fan_speeds=True)[0].split(": ", 1)[1].split(",")
     assert speeds == [str(x.get("Reading", "NA")) for x in fans]
     assert sum(line.endswith(",NA,Absent") for line in render([result])) == 40
+
+
+@pytest.mark.parametrize("case,expected", [
+    ("missing", "Unknown"), ("wrong_slot", "Unknown"), ("disabled", "Unknown"),
+    ("no_health", "Unknown"), ("unexpected", "Unknown"), ("bool", "Unknown"),
+    ("critical", "Critical"), ("warning", "Warning"), ("native", "Critical"),
+])
+def test_dgx_b300_supply_health(case, expected, monkeypatch):
+    record = next(r for r in RECORDS if r["id"] == "dgx_b300_psu")
+    runner, host, wire = prepare(record, monkeypatch)
+    paths = record["direct_requests"]
+    status, power = paths[1:3]
+    if case == "missing":
+        del wire.data[status]
+    elif case == "wrong_slot":
+        wire.data[power]["Id"] = "PWR_PSU1"
+    elif case == "disabled":
+        wire.data[status]["Status"]["State"] = "Disabled"
+    elif case == "no_health":
+        del wire.data[power]["Status"]["Health"]
+    elif case in ("unexpected", "bool"):
+        wire.data[status]["Reading"] = True if case == "bool" else 3
+    elif case == "native":
+        wire.data[paths[0]]["Members"][0]["Status"] = {"Health": "Critical"}
+    else:
+        wire.data[power]["Status"]["Health"] = expected
+    result = runner._one(host)
+    assert not result["error"]
+    rows = result["readings"]
+    assert [row["health"] for row in rows] == [expected] + ["OK"] * 11
+    assert rows[0]["output_watts"] == wire.data[paths[0]]["Members"][0]["Metrics"]["OutputPowerWatts"]["Reading"]
+    assert wire.requests == (paths[:1] + paths[3:] if case == "native" else paths)
+
+
+@pytest.mark.parametrize("case", ["unsupported", "link_only", "wrong_source"])
+def test_dgx_b300_metrics_fallback(case, monkeypatch):
+    record = next(r for r in RECORDS if r["id"] == "dgx_b300_psu")
+    runner, host, wire = prepare(record, monkeypatch)
+    path, *sensors = record["direct_requests"]
+    shallow = path.split("?")[0] + "?$expand=."
+    links = [x["Metrics"]["@odata.id"] for x in wire.data[shallow]["Members"]]
+    metrics = wire.data[path]["Members"][0]["Metrics"]
+    if case == "link_only":
+        del metrics["OutputPowerWatts"]
+        expected = [path, links[0], *sensors]
+    else:
+        if case == "unsupported":
+            del wire.data[path]
+        else:
+            metrics["OutputPowerWatts"]["DataSourceUri"] = "/wrong"
+        expected = [path, shallow, *links, *sensors]
+    result = runner._one(host)
+    assert not result["error"] and len(result["readings"]) == 12
+    assert wire.requests == expected

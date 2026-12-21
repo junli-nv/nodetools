@@ -56,11 +56,42 @@ class DgxB300(DgxBlackwell):
             return {x.get("MemberId") for x in missing}
         return set()
 
+    @staticmethod
+    def _slot_health(rf, slot):
+        """Fallback indication from the discrete status and output power sensors."""
+        sensors = []
+        for prefix in ("STATUS_PSU", "PWR_PSU"):
+            ident = prefix + slot[4:]
+            path = "/redfish/v1/Chassis/DGX/Sensors/" + ident
+            sensor = rf.get(path)
+            if (not isinstance(sensor, dict) or "error" in sensor
+                    or sensor.get("@odata.id") != path or sensor.get("Id") != ident
+                    or not isinstance(sensor.get("Status"), dict)):
+                sensor = {}
+            sensors.append(sensor)
+        presence, power = sensors
+        states = [sensor.get("Status", {}) for sensor in sensors]
+        for severity in ("Critical", "Warning"):
+            if any(status.get("Health") == severity for status in states):
+                return severity
+        if any(status.get("State") != "Enabled" for status in states):
+            return "Unknown"
+        # On 01.01.44, Reading 1 matches IPMI presence only. Require
+        # independent output sensor health before reporting a normal slot.
+        watts = power.get("Reading")
+        if (type(presence.get("Reading")) is int and presence["Reading"] == 1
+                and states[0].get("Health", "OK") == "OK"
+                and states[1].get("Health") == "OK" and power.get("ReadingType") == "Power"
+                and power.get("ReadingUnits", "W") == "W"
+                and type(watts) in (int, float) and math.isfinite(watts) and watts >= 0):
+            return "OK"
+        return "Unknown"
+
     def psu_read(self, device):
         if device.vars.get("chassis_id") not in (None, "DGX"):
             return None
         rf = device.redfish
-        for suffix in ("?$expand=.", ""):
+        for suffix in ("?$expand=*($levels=2)", "?$expand=.", ""):
             data = rf.get(_SUPPLIES + suffix)
             if not isinstance(data, dict) or data.get("@odata.id") != _SUPPLIES:
                 continue
@@ -69,30 +100,41 @@ class DgxB300(DgxBlackwell):
                     or data.get("Members@odata.nextLink")
                     or data.get("Members@odata.count", len(members)) != len(members)):
                 continue
-            rows = {}
-            for member in members:
-                path = member.get("@odata.id") if isinstance(member, dict) else None
-                slot = path.rsplit("/", 1)[-1] if isinstance(path, str) else None
-                if slot not in _SLOTS or slot in rows or path != _SUPPLIES + "/" + slot:
-                    break
-                detail = member if "Id" in member else rf.get(path)
-                if (not isinstance(detail, dict) or detail.get("Id") != slot
-                        or detail.get("@odata.id") != path
-                        or detail.get("Metrics") != {"@odata.id": path + "/Metrics"}):
-                    break
-                metrics = rf.get(path + "/Metrics")
-                if not isinstance(metrics, dict) or metrics.get("@odata.id") != path + "/Metrics":
-                    break
-                power = metrics.get("OutputPowerWatts")
-                watts = power.get("Reading") if isinstance(power, dict) else None
-                if (not isinstance(watts, (float, int)) or isinstance(watts, bool)
-                        or not math.isfinite(watts) or watts < 0
-                        or power.get("DataSourceUri") != "/redfish/v1/Chassis/DGX/Sensors/PWR_PSU" + slot[4:]):
-                    break
-                rows[slot] = psu._supply_reading(rf, dict(detail, PowerMetrics=metrics), self)
+            rows = self._read_supplies(rf, members)
             if rows.keys() == _SLOTS:
                 return list(rows.values())
         raise TransportError("incomplete psu data: expected 12 DGX power supply output readings")
+
+    def _read_supplies(self, rf, members):
+        rows = {}
+        for member in members:
+            path = member.get("@odata.id") if isinstance(member, dict) else None
+            slot = path.rsplit("/", 1)[-1] if isinstance(path, str) else None
+            if slot not in _SLOTS or slot in rows or path != _SUPPLIES + "/" + slot:
+                return {}
+            detail = member if "Id" in member else rf.get(path)
+            if (not isinstance(detail, dict) or detail.get("Id") != slot
+                    or detail.get("@odata.id") != path
+                    or not isinstance(detail.get("Metrics"), dict)
+                    or detail["Metrics"].get("@odata.id") != path + "/Metrics"):
+                return {}
+            metrics = detail["Metrics"]
+            if "OutputPowerWatts" not in metrics:
+                metrics = rf.get(path + "/Metrics")
+            if not isinstance(metrics, dict) or metrics.get("@odata.id") != path + "/Metrics":
+                return {}
+            power = metrics.get("OutputPowerWatts")
+            watts = power.get("Reading") if isinstance(power, dict) else None
+            if (not isinstance(watts, (float, int)) or isinstance(watts, bool)
+                    or not math.isfinite(watts) or watts < 0
+                    or power.get("DataSourceUri") != "/redfish/v1/Chassis/DGX/Sensors/PWR_PSU" + slot[4:]):
+                return {}
+            rows[slot] = psu._supply_reading(rf, dict(detail, PowerMetrics=metrics), self)
+        for slot, row in rows.items():
+            if row["health"] in ("Unknown", "Enabled"):
+                row["health"] = self._slot_health(rf, slot)
+                row["health_source"] = "STATUS_PSU" + slot[4:] + "+PWR_PSU" + slot[4:]
+        return rows
 
     def _interfaces(self, device, base, fields):
         path = base + "/EthernetInterfaces"

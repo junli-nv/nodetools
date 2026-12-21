@@ -488,10 +488,14 @@ QuietBoot 和 PXE 暂存恢复通过，862 项当前/待生效属性及两组启
 
 ## NVIDIA DGX B300 · DGXB300 · BMC 01.01.44 · 2026-12-21
 
-单台计算节点，BIOS 01.00.08，双路 Xeon 6776P，2048 GiB，8 个 B300 SXM6 AC。配置 oem=nvidia platform=hgx gpu=b300 时，Thermal 一次 GET 返回 64 条 RPM（机箱 40，电源 24）。PSU 展开集合及 12 个 Metrics 共 13 次 GET，仅报告输出瓦数，输入与健康未知。未配置 gpu 时各增加 5 次身份读取。温度 121 条有效，TEMP_MB_1G_LAN 为 Absent。监控使用机箱平均瓦数，GPU 功率缺失。主机 6 个接口（含 1 个虚拟接口）和管理器 2 个接口与 CLI 一致，12 个网络功能缺少 MAC，BF3 映射待核实。虚拟介质禁用，零槽位。未验证控制、串口及物理批量。回放缺口见清单。
+单台计算节点，BIOS 01.00.08，双路 Xeon 6776P，2048 GiB，8 个 B300 SXM6 AC。配置 oem=nvidia platform=hgx gpu=b300 时，Thermal 一次 GET 返回 64 条 RPM（机箱 40，电源 24）。PSU 展开集合及 12 个 Metrics 共 13 次 GET，原始 13 次请求仅提供输出瓦数，输入与模块健康未知。未配置 gpu 时各增加 5 次身份读取。温度 121 条有效，TEMP_MB_1G_LAN 为 Absent。监控使用机箱平均瓦数，GPU 功率缺失。主机 6 个接口（含 1 个虚拟接口）和管理器 2 个接口与 CLI 一致，12 个网络功能缺少 MAC，BF3 映射待核实。虚拟介质禁用，零槽位。未验证控制、串口及物理批量。回放缺口见清单。
 
 [DGX B300](hardware/nvidia/hgx/dgx-b300/redfish-archives/manifests/compute/dgx-b300.json)
 
 默认清单只读复测通过 BMC 信息与时间、FRU、GPU、BIOS 当前与 pending、网启列表。nodeinventory 一次返回 70 行，复测超时。nodefw show 超时。完整固件清单仍未通过，离线仅覆盖已采 BIOS 与管理器版本。
 
 DGXB300 关机复测通过。仅在 Thermal 的 40 个机箱转子均为 Absent 且无读数、24 个 PSU 转子保留 RPM、Systems/DGX 确认 Off 时接受该布局。默认输出保留 40 个 NA 和 24 个转速，check 显示 Absent。开机正常路径不增加请求。[关机样本](hardware/nvidia/hgx/dgx-b300/read-exceptions/fan-off.json.gz)
+
+DGXB300 电源复测（BMC 01.01.44）。原 13 次 GET 后增加 24 次逐槽传感器读取，现场清单另有 5 次身份读取，实测 6.335 秒，12 条综合状态 OK。IPMI 确认全部在位，冗余组健康 OK。模块原生健康和实机故障状态未验证。
+
+DGXB300（01.01.44）电源读取优化。二级展开一次取得 12 组 Metrics，保留 24 次传感器和现场 5 次身份查询，总请求从 42 降至 30。交替测试原路径 4.89/5.73 秒，新路径 4.55/5.03 秒。另一次新路径耗时 8.25 秒。

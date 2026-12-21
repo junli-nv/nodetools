@@ -439,10 +439,14 @@ Operator-provided pre- and post-reboot output on one XE9780 showed one embedded 
 
 ## NVIDIA DGX B300 · DGXB300 · BMC 01.01.44 · 2026-12-21
 
-One compute node, BIOS 01.00.08, dual Xeon 6776P, 2048 GiB, eight B300 SXM6 AC GPUs. With oem=nvidia platform=hgx gpu=b300, Thermal provides 64 RPM readings (40 chassis, 24 PSU) in one GET. The expanded PSU collection and 12 Metrics GETs provide output watts only. Input and health are unknown. Without gpu, five identity GETs precede each read. Thermal includes 121 readings and one absent TEMP_MB_1G_LAN. Monitor uses average chassis watts. GPU power is unavailable. Six host interfaces including one virtual and two manager interfaces match CLI output. Twelve network functions lack MACs. BF3 mapping remains open. Virtual media disabled, zero slots. No control, console or physical batch verification. See manifest for replay gaps.
+One compute node, BIOS 01.00.08, dual Xeon 6776P, 2048 GiB, eight B300 SXM6 AC GPUs. With oem=nvidia platform=hgx gpu=b300, Thermal provides 64 RPM readings (40 chassis, 24 PSU) in one GET. The expanded PSU collection and 12 Metrics GETs provide output watts only. Input and native module health are unknown. Without gpu, five identity GETs precede each read. Thermal includes 121 readings and one absent TEMP_MB_1G_LAN. Monitor uses average chassis watts. GPU power is unavailable. Six host interfaces including one virtual and two manager interfaces match CLI output. Twelve network functions lack MACs. BF3 mapping remains open. Virtual media disabled, zero slots. No control, console or physical batch verification. See manifest for replay gaps.
 
 [DGX B300](hardware/nvidia/hgx/dgx-b300/redfish-archives/manifests/compute/dgx-b300.json)
 
 Default inventory reads succeeded for BMC info and time, FRU, GPU, current and pending BIOS and network boot listing. nodeinventory returned 70 lines once and timed out on retest. nodefw show timed out. Full firmware inventory remains unverified. Offline firmware results cover only captured BIOS and manager versions.
 
 DGXB300 powered-off retest passed. Accept 40 absent chassis rotors without readings only with 24 PSU RPM readings and Off confirmed by Systems/DGX. Default output retains 40 NA values and 24 speeds. The check view shows Absent. Normal powered-on reads require no additional requests. [Off sample](hardware/nvidia/hgx/dgx-b300/read-exceptions/fan-off.json.gz)
+
+DGXB300 PSU health follow-up on BMC 01.01.44. The original 13 GETs plus 24 slot sensor GETs returned 12 OK rows in 6.335 s with five additional identity GETs on the site configuration. IPMI reported presence for all 12 and the redundancy group reported OK. Native PSU health and physical fault behavior remain unverified.
+
+DGXB300 optimized PSU read on 01.01.44. Depth-two expansion includes all 12 Metrics. With 24 sensor GETs and 5 site discovery GETs the total fell from 42 to 30. Paired CLI timings were 4.89/5.73 s before and 4.55/5.03 s after. A separate optimized read took 8.25 s.
