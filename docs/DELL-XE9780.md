@@ -133,3 +133,18 @@ nodebios 默认显示 SysProfileSettings（保留原 23 项）、ProcSettings（
 [单机复核](HARDWARE-VALIDATION.md#xe9780-单机只读复核--2026-12-15-utc)使用代码 `6ae38d5`，固件 1.30.60.52，BIOS 1.9.16。保留原 251 资源标准归档。JobService 不在公开快照范围内。
 
 [脱敏作业字段](../tests/fixtures/xe9780-bios-jobs.json) 来自 `GET /redfish/v1/JobService/Jobs?$expand=*($levels=1)`，保留 37 项次序、状态和完成百分比，重新编号，非 BIOS 名称统一替换为 Other，去除现场消息和时间。SHA-256 为 `3485e54b2d1dfddfcb27a156e43d7f6f54cd5479bd0dd8a0e276063368b7cb2a`。`test_xe9780_recorded_jobs` 验证 BIOS 作业筛选、apply 预览和队列缺项拒绝，其他依赖由测试模拟。未验证真实建任务。
+
+### 配置 PXE 前检查 BF3 端口协议
+
+适用于单张双口 BlueField-3 的 XE9780。先执行 `./nodebios NODE bf3-stat`。
+`Mode` 是当前协议，`Pending` 是待生效协议。双口都为 Ethernet 且无待处理配置时，可直接配置 PXE。
+
+- 从 IB 切换到以太网，执行 `./nodebios NODE bf3-eth`。
+- 从以太网切回 IB，执行 `./nodebios NODE bf3-ib`。依赖该卡的 Ethernet PXE 将受影响。
+
+两条设置命令均请求两个端口在下次重启时生效，不自动重启，不支持 `--dry-run`。
+已有相同 OnReset 配置时跳过。若部分失败、存在冲突或任务异常，先核对 `bf3-stat` 和 iDRAC 作业，暂停重启。
+确认两个端口配置及作业正常，排空业务后执行 `./nodepower NODE cycle --backend redfish`。
+启动完成后复查 `./nodebios NODE bf3-stat`。切到 Ethernet 后用 `./nodemacs NODE` 确认槽位，再配置 `nodenetboot`。
+旧命令 `bf3-status` 和 `bf3` 涉及 DPU/NIC 工作模式，与端口协议独立。
+当前仅完成实机状态查询验证，双向切换及重启生效待实机验收。

@@ -340,6 +340,9 @@ class XE9780(Dell):
         if device.vars.get("system_id", self.read_system_id) != self.read_system_id:
             from nodetools_runtime.errors import CapUnsupported
             raise CapUnsupported("XE9780 BIOS requires the host system")
+        from .. import bf3_link
+        if action in bf3_link.TARGETS:
+            return self._label_lines(device, bf3_link.run(device, action))
         return super().bios(device, action)
 
     def _validate_ports(self, device, path, rows):
