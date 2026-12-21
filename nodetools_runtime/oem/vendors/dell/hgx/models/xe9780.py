@@ -157,14 +157,24 @@ class XE9780(Dell):
                 if data["Links"].get("Chassis") != [{"@odata.id": chassis}]:
                     raise CapUnsupported("system does not identify the XE9780 host chassis")
             else:
-                action = ((data.get("Actions") or {}).get("Oem") or {}).get("#DellOemChassis.ExtendedReset")
-                if action is not None:
-                    if not isinstance(action, dict) or action.get("target") != target:
-                        raise CapUnsupported("unexpected Dell ExtendedReset target")
-                    for field, value in request.items():
-                        allowed = action.get(field + "@Redfish.AllowableValues")
-                        if allowed is not None and (not isinstance(allowed, list) or value not in allowed):
-                            raise CapUnsupported("Dell ExtendedReset does not allow " + value)
+                actions = data.get("Actions") or {}
+                reset = actions.get("#Chassis.Reset") or {}
+                types = reset.get("ResetType@Redfish.AllowableValues") or []
+                if isinstance(types, list) and "FullPowerCycle" in types:
+                    target = chassis + "/Actions/Chassis.Reset"
+                    if reset.get("target") != target:
+                        raise CapUnsupported("unexpected Chassis.Reset target")
+                    request = {"ResetType": "FullPowerCycle"}
+                    continue
+                action = (actions.get("Oem") or {}).get("#DellOemChassis.ExtendedReset")
+                if action is None:
+                    raise CapUnsupported("neither FullPowerCycle nor Dell ExtendedReset advertised. No reset requested")
+                if not isinstance(action, dict) or action.get("target") != target:
+                    raise CapUnsupported("unexpected Dell ExtendedReset target")
+                for field, value in request.items():
+                    allowed = action.get(field + "@Redfish.AllowableValues")
+                    if allowed is not None and (not isinstance(allowed, list) or value not in allowed):
+                        raise CapUnsupported("Dell ExtendedReset does not allow " + value)
         try:
             status, body = common.post(device, target, request)
         except (AuthError, WriteRedirect):
@@ -173,6 +183,8 @@ class XE9780(Dell):
             raise TransportError("Virtual AC Cycle outcome unknown, check iDRAC before retrying") from exc
         if status not in (200, 202, 204) or (isinstance(body, dict) and "error" in body):
             raise TransportError(f"Virtual AC Cycle request failed (HTTP {status})")
+        if request["ResetType"] == "FullPowerCycle":
+            return [f"{device.name}: FullPowerCycle accepted, host expected to power on, completion unverified"]
         return [f"{device.name}: Virtual AC Cycle accepted (FinalState=Off), completion unverified"]
 
     psu_modes = power_policy.MODES

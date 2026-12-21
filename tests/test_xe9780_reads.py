@@ -709,7 +709,21 @@ def vac():
                            redfish=Mock(), ipmi=Mock())
     node.redfish.get.side_effect = docs.get
     target = chassis + "/Actions/Oem/DellOemChassis.ExtendedReset"
+    docs[chassis]["Actions"] = {"Oem": {"#DellOemChassis.ExtendedReset": {
+        "target": target, "FinalState@Redfish.AllowableValues": ["Off", "On"]}}}
     return node, docs, target, lambda: power.collect(node, "reseat", None)
+
+
+@pytest.mark.parametrize("types", [[], ["PowerCycle"]])
+def test_reseat_no_unadvertised_post(vac, types):
+    from nodetools_runtime.errors import CapUnsupported
+    node, docs, target, run = vac
+    docs[dell.BASE.rstrip("/")]["Actions"] = {
+        "#Chassis.Reset": {"ResetType@Redfish.AllowableValues": types}}
+    with pytest.raises(CapUnsupported, match="No reset requested"):
+        run()
+    node.redfish.post.assert_not_called()
+    assert not node.ipmi.mock_calls
 
 
 @pytest.mark.parametrize("status", [200, 202, 204])
@@ -795,3 +809,30 @@ def test_xe9780_recorded_jobs(activation_device):
         a.job(device, "apply", device.options)
     rac.run.assert_not_called()
     device.redfish.patch.assert_not_called()
+
+@pytest.mark.parametrize("case", ["standard", "both", "wrong_target", "on", "failed"])
+def test_reseat_full_power_cycle(vac, case):
+    from nodetools_runtime.errors import CapUnsupported
+    node, docs, _, run = vac
+    path = dell.BASE.rstrip("/")
+    target = path + "/Actions/Chassis.Reset"
+    actions = docs[path]["Actions"]
+    if case == "standard":
+        actions.clear()
+    actions["#Chassis.Reset"] = {"target": "/other" if case == "wrong_target" else target,
+                                 "ResetType@Redfish.AllowableValues": ["PowerCycle", "FullPowerCycle"]}
+    if case == "on":
+        docs[dell.SYSTEM]["PowerState"] = "On"
+    if case in ("wrong_target", "on"):
+        with pytest.raises(CapUnsupported):
+            run()
+        node.redfish.post.assert_not_called()
+        return
+    node.redfish.post.return_value = (404 if case == "failed" else 202), {}
+    if case == "failed":
+        with pytest.raises(TransportError, match="404"):
+            run()
+    else:
+        assert "expected to power on" in run()[0]
+    node.redfish.post.assert_called_once_with(target, {"ResetType": "FullPowerCycle"})
+    assert not node.ipmi.mock_calls

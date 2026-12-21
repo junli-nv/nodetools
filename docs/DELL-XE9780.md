@@ -111,9 +111,9 @@ nodebios 默认显示 SysProfileSettings（保留原 23 项）、ProcSettings（
 
 ## Virtual AC Cycle
 
-`nodepower <节点> reseat` 使用 iDRAC10 的 `DellOemChassis.ExtendedReset`，请求 `ResetType=PowerCycle` 和 `FinalState=Off`。主机与机箱必须均为 Off，且身份、归属和目标路径符合 XE9780 主机 iDRAC。命令不会主动关机、开机或创建 BIOS 作业。
+`nodepower <节点> reseat` 要求主机与机箱均为 Off。若机箱声明支持 `Chassis.Reset` 的 `FullPowerCycle`，优先使用它，**操作后预计自动开机**。未声明该类型时，才考虑已公布的 `DellOemChassis.ExtendedReset`，请求 `ResetType=PowerCycle` 和 `FinalState=Off`。两者均不可用时停止。提交后不会自动重试或改用另一种动作。
 
-固件公开动作时校验目标及允许值。归档缺少动作描述时使用 Dell 文档指定的固定端点。HTTP 成功只表示请求已受理。iDRAC 断连时结果未知，恢复后先检查电源状态与生命周期日志，不自动重发。离线用例模拟关机状态和 POST 响应，实机验收待做。
+固件公开动作时校验目标及允许值。未公布的动作不会被调用。HTTP 成功只表示请求已受理。iDRAC 断连时结果未知，恢复后先检查电源状态与生命周期日志，不自动重发。离线用例模拟关机状态和 POST 响应，实机验收待做。
 
 参考 [Dell Virtual AC Cycle](https://www.dell.com/support/kbdoc/en-ap/000175625/how-do-i-reset-and-drain-power-of-my-dell-poweredge-server) 和 [iDRAC10 1.30.xx 用户指南第 65 页](https://manuals.plus/m/83947af4ab483f0e34e9cf2c7d6dbb67c801ee50b2bfb7f6735a771113298f12_optim.pdf#page=65)。
 
