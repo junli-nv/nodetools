@@ -141,7 +141,8 @@ _COMMAND_HELP_EPILOG = {
 
 Run list first to see available types and positions. An unknown value is shown
 as -. Use a UEFI path from the list when the slot or PCI address is unavailable.
-XE9780 stages IPv4 ports in slot/port order on one node. Review nodebios NODE apply --dry-run.
+XE9780 BIOS 1.10.5: IPv4 prefer stages PXE and HTTP for all four Ethernet ports,
+then prioritizes selected ports after activation. Existing IB bindings may be replaced. Review nodebios NODE apply --dry-run.
 Other supported models keep matched entries in relative order. Reboot separately.""",
     "vm": """Examples
   nodevm HGX390 status

@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 # Dell driver 2FGYM, iDRAC Tools for Linux 11.4.0.0
-url=https://dl.dell.com/FOLDER13988164M/1/Dell-iDRACTools-Web-LX-11.4.0.0-1435_A00.tar.gz
+url=https://downloads.dell.com/FOLDER13988164M/1/Dell-iDRACTools-Web-LX-11.4.0.0-1435_A00.tar.gz
 digest=b706d0ac3f09e74a32a9e6dfa883641e1edb0a8d2cbdd85908766f502417c3ca
 tool=/opt/dell/srvadmin/sbin/racadm
 check() {

@@ -81,13 +81,19 @@ def report(j):
 
 
 def job(device, action, options):
-    if action == "jobs":
+    if read(device, SYSTEM).get("BiosVersion") == "1.10.5":
+        from . import pxe_binding
+        pxe_binding.host_info(device)
+        snapshot = pxe_binding.for_job
+    else:
         check_host(device)
+        snapshot = staged
+    if action == "jobs":
         rows = [report(j) for j in queue(device) if j["Name"] == CONFIG]
         return netboot.label(device, rows or ["No BIOS configuration jobs"])
     if action != "apply":
         raise CapUnsupported("unknown BIOS job action")
-    before = staged(device)
+    before = snapshot(device)
     current, pending, attrs = before
     order = ",".join(pending)
     lines = ["Current: " + ",".join(current), "Settings: " + order]
@@ -102,7 +108,7 @@ def job(device, action, options):
     idle(device)
     if not attrs and current == pending:
         return netboot.label(device, ["No pending changes; no job created"])
-    if staged(device) != before:
+    if snapshot(device) != before:
         raise TransportError("pending settings changed concurrently")
     from .racadm import Racadm
     client = Racadm(device.address, device.cred("bmc_username"), device.cred("bmc_password"), timeout=36)

@@ -267,6 +267,9 @@ class XE9780(Dell):
                 or sorted(order) != sorted(staged) or len(set(order)) != len(order)
                 or any(netboot.reference(k) not in names for k in order)):
             raise CapUnsupported("incomplete, duplicate or conflicting boot order")
+        if system.get("BiosVersion") == "1.10.5" and family == "ipv4":
+            from .. import pxe_binding
+            return pxe_binding.plan(device, filters, adapters, preview)
         lines = activation.prefer(device, options, filters, family, names, order, staged, preview)
         if preview and boot.get("BootSourceOverrideEnabled") in ("Once", "Continuous"):
             lines.append("Existing boot override remains active")
