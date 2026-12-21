@@ -1,8 +1,39 @@
 # Dell PowerEdge XE9780 快速用户手册
 
+从仓库根目录用 Bash 操作。先在 inventory.ini 核对管理地址、Dell HGX 分组和凭据。建议先走通一台，再按相同配置分批。每段按需执行，切勿整页粘贴。
+
+| 目标 | 操作 | 完成标志 |
+|---|---|---|
+| 管理通道 | [单机核查](#新机-ipmi-初始化与验收) → [批量配置](#批量配置-idrac-和-ipmi) | 显式通过 IPMI 读到 On 或 Off |
+| 开启启动设备 | [PXE 与 HTTP 初始化](#批量开启-pxe-和-http) | 各四项 Enabled，无待生效变更 |
+| 切换网口 | [BF3 端口协议](#配置-pxe-前检查-bf3-端口协议) | 双口 Ethernet、无 Pending、两个有效 MAC |
+| 固定首选网卡 | [网络启动顺序](#设置网络启动优先级) | 第一项的协议、端口和 MAC 符合预期 |
+| 只进一次 BIOS | [临时启动](#临时进入-bios-和持续网络启动) | 下次重启进入 Setup |
+
+## 准备管理端和节点列表
+
+在管理端检查 RACADM。仅缺失时以 root 在 Ubuntu 24.04 amd64 执行安装。下载受限时可在 --install 后指定与脚本校验值匹配的本地归档路径。
+
+~~~bash
+bash nodetools_runtime/oem/vendors/dell/hgx/ins-racadm.sh --check
+~~~
+
+~~~bash
+bash nodetools_runtime/oem/vendors/dell/hgx/ins-racadm.sh --install
+~~~
+
+单机用小写 node，批量用大写 NODELIST。清单名用英文逗号连接且不带空格。示例并发 64，先核对展开的目标。dshbak 仅用于归并相同输出，未安装时去掉对应管道。
+
+~~~bash
+set -o pipefail
+read -r -p '查询范围，例如 dell01,dell02 ' NODELIST
+./nodelist --long
+./nodepower "${NODELIST:?}" status --backend redfish --jobs 64
+~~~
+
 ## 新机 IPMI 初始化与验收
 
-从 nodetools 根目录操作。先在 inventory.ini 中核对目标节点、管理地址、Dell HGX 分组和 BMC/IPMI 凭据。只选择一台新机。下面用 Bash 读取实际节点名，后续各段在同一终端按需执行。不要整篇批量执行。
+先选择一台新机。管理端到 iDRAC 的 UDP 623 请求和回程应可通行。
 
 ### 1. 先判断是否需要修改
 
@@ -78,6 +109,197 @@ timeout 15 tcpdump -nn -q -i any "udp and host $bmc and port 623"
 
 参考 [Dell iDRAC10 用户指南](https://www.dell.com/support/manuals/en-us/idrac10-lifecycle-controller-v3-xx-series/idrac10_1.30.xx_ug/Revision-history?guid=guid-9c3f29cc-789c-43e1-9423-c6d874934fa3&lang=en-us) 和 [1.30.65.51 发布说明](https://www.dell.com/support/manuals/en-us/idrac10-lifecycle-controller-v3-xx-series/idrac10_pub_rn_maj_1.30.65.51/iDRAC10-1306551-Release-Notes?guid=guid-d517bb2f-5a63-43b6-9912-c52ac57b0d47&lang=en-us)。
 
+## 批量配置 iDRAC 和 IPMI
+
+先查账号、开关和 IPMI 实际可用性。只对需要同一变更的节点执行相应写入。若各项范围不同，每段重新输入目标。已通过验收的节点跳过。
+
+~~~bash
+./nodebmc "${NODELIST:?}" account list --jobs 64
+./nodebmc "$NODELIST" ipmi --jobs 64
+./nodepower "$NODELIST" status --backend ipmi --jobs 64 | dshbak -c
+~~~
+
+~~~bash
+read -r -p '需开启 IPMI 的节点 ' targets
+./nodebmc "${targets:?}" ipmi --set enable --jobs 64
+~~~
+
+~~~bash
+read -r -p '已批准提升 root 权限的节点 ' targets
+./nodebmc "${targets:?}" account role root Administrator --jobs 64
+~~~
+
+仅在确需重设同一 iDRAC 本地账号密码时执行，先确认备用管理通道。输入会进入进程参数，不要使用 -x。若目标密码与清单一致，无需改清单。Redfish 验证成功但 IPMI 失败时按单机第 4 步排查。
+
+~~~bash
+set +x
+read -r -p '需设置同一密码的节点 ' targets
+read -rs -p '新密码 ' pw
+echo
+if [[ -n $targets && -n $pw ]]; then
+    ./nodebmc "$targets" account password root "$pw" --jobs 64
+fi
+unset pw
+~~~
+
+回读全组。不要通过重启服务器来验证 IPMI。
+
+~~~bash
+./nodebmc "${NODELIST:?}" account list --jobs 64
+./nodebmc "$NODELIST" ipmi --jobs 64
+./nodepower "$NODELIST" status --backend ipmi --jobs 64 | dshbak -c
+~~~
+
+## 批量开启 PXE 和 HTTP
+
+需要统一开启四个 PXE 和四个 HTTP 设备时使用。仅需调整已识别网卡优先级可直接预览 prefer。初始化保留接口和 BootOrder，八项指向同一板载控制器也可能是正常的中间状态。
+
+~~~bash
+./nodebios "${NODELIST:?}" netboot-stat --jobs 64 | dshbak -c
+./nodebios "$NODELIST" pending --jobs 64
+./nodebios "$NODELIST" jobs --jobs 64
+~~~
+
+确认 BootMode=Uefi、NumberOfPxeDevices=4，排除有冲突的节点。保存完整结果，保留 Review 和错误行。
+
+~~~bash
+read -r -p '需要初始化的节点 ' targets
+log=$(mktemp) && echo "$log" && ./nodebios "${targets:?}" netboot-init --jobs 64 2>&1 | tee "$log"
+~~~
+
+### 逐台判断能否重启
+
+~~~bash
+read -r -p '要检查的单台节点 ' node
+./nodebios "${node:?}" pending
+./nodebios "$node" jobs
+./nodetask "$node"
+~~~
+
+如有 JID，用同一节点返回的编号查看详情。
+
+~~~bash
+read -r -p '完整 JID ' jid
+./nodetask "${node:?}" "${jid:?}"
+~~~
+
+| 输出 | 处理 |
+|---|---|
+| No changes required | 本步骤无需重启 |
+| Pending=Enabled | 开关已暂存，继续核对本次作业 |
+| Scheduled 0% OK | 作业已排期。确认 JID 和全部待生效项符合本次意图后，才可安排重启 |
+| Starting / JCP024 | Lifecycle Controller 忙，等待再查原任务 |
+| scheduling unconfirmed | 用返回的 JID 核实状态，禁止直接重提 |
+| active or conflicting iDRAC jobs | 查对应任务的名称、状态及归属，不删除其他作业 |
+| conflicting pending BIOS settings 或 BootOrder | 核对 pending 和现有启动顺序，由变更负责人处理冲突，不直接 apply |
+| expected deferred BIOS settings | BIOS Settings 的 ApplyTime 缺失或不是 Deferred，核实当前设置资源，暂缓写入和重启 |
+
+只对已排期、业务已排空且获准断电的节点执行。不要把失败节点混入重启批次。netboot-init 已安排作业，无需额外 apply。
+
+~~~bash
+read -r -p '已逐台确认可重启的节点 ' reboot_nodes
+./nodepower "${reboot_nodes:?}" cycle --backend redfish
+~~~
+
+Accepted 仅代表已受理。启动后检查本次作业 Completed 100% OK，再比对全组。确认 PxeDev1 到 4 和 HttpDev1 到 4 都是 Enabled，且无 Pending。
+
+~~~bash
+./nodetask "${reboot_nodes:?}"
+./nodebios "$reboot_nodes" jobs
+./nodebios "${NODELIST:?}" netboot-stat --jobs 64 | dshbak -c
+~~~
+
+## 配置 PXE 前检查 BF3 端口协议
+
+
+适用于单张双口 BlueField-3 的 XE9780。先执行 `./nodebios NODE bf3-stat`。
+`Mode` 是当前协议，`Pending` 是待生效协议。双口都为 Ethernet 且无待处理配置时，可直接配置 PXE。
+
+- 从 IB 切换到以太网，执行 `./nodebios NODE bf3-eth`。
+- 从以太网切回 IB，执行 `./nodebios NODE bf3-ib`。依赖该卡的 Ethernet PXE 将受影响。
+
+两条设置命令逐端口处理。缺少 NetworkDeviceFunction 的端口会显示 WARNING 并计入 skipped，其他可配置端口继续处理。ready 表示协议已符合目标，pending 表示待重启生效，skipped 不代表成功。两个端口均不可配置时返回错误。变更请求在下次重启时生效，不自动重启，不支持 `--dry-run`。
+如果只发现一个物理口或端口缺少网络功能，工具会等 2 秒再读取一次。仍缺口时只处理映射已核实的端口。批量操作逐台检查，只有两个端口均为目标协议且无 Pending 才算完成。
+出现缺口或待生效配置时会检查活动任务。发现 Hold reboot 时暂停重启。普通重启后即使 LC 已就绪，清单仍可能更新。稍后重复查询双口和 MAC，持续缺口才考虑在维护窗口关机后执行 reseat。LinkDown 单独出现不触发恢复。
+已有相同 OnReset 配置时跳过。若部分失败、存在冲突或任务异常，先核对 `bf3-stat` 和 iDRAC 作业，暂停重启。
+确认两个端口配置及作业正常，排空业务后执行 `./nodepower NODE cycle --backend redfish`。
+启动完成后复查 `./nodebios NODE bf3-stat`。切到 Ethernet 后用 `./nodemacs NODE` 确认槽位，再配置 `nodenetboot`。
+旧命令 `bf3-status` 和 `bf3` 涉及 DPU/NIC 工作模式，与端口协议独立。
+
+### 小批量切换与验收
+
+先用小范围试点。缺少 MAC 可能与清单刷新有关，单凭这一点无法判定 IB 模式。不要把尚未完成的 BIOS 初始化与端口切换合并重启。
+
+~~~bash
+read -r -p 'BF3 试点节点 ' pilot
+./nodemacs "${pilot:?}"
+./nodebios "$pilot" bf3-stat
+~~~
+
+仅对已确认需要切换的节点写入。Pending=Ethernet OnReset 表示等待重启。
+
+~~~bash
+read -r -p '需切换 Ethernet 的节点 ' targets
+./nodebios "${targets:?}" bf3-eth
+./nodebios "$targets" bf3-stat
+./nodetask "$targets"
+~~~
+
+排除 skipped、Unknown、Hold reboot、作业异常及无需变更的机器。核对两个端口均已就绪或已正确暂存，排空业务后执行。
+
+~~~bash
+read -r -p '已核对并获准重启的 BF3 节点 ' bf3_reboot
+./nodepower "${bf3_reboot:?}" cycle --backend redfish
+~~~
+
+启动完成后只读验收。两口都应显示 Mode=Ethernet Pending=None，并有各自有效的 MAC。LinkDown 表示当前链路未建立，实际 PXE 启动前还需确认网络连通。
+
+~~~bash
+./nodetask "${pilot:?}"
+./nodebios "$pilot" bf3-stat
+./nodemacs "$pilot"
+~~~
+
+现场已观察到双口 Ethernet 和有效 MAC。反向切换到 IB 及新逻辑下的批量写入尚未实机验收。
+
+## Virtual AC Cycle
+
+`nodepower <节点> reseat` 要求主机与机箱均为 Off。若机箱声明支持 `Chassis.Reset` 的 `FullPowerCycle`，优先使用它，**操作后预计自动开机**。未声明该类型时，才考虑已公布的 `DellOemChassis.ExtendedReset`，请求 `ResetType=PowerCycle` 和 `FinalState=Off`。两者均不可用时停止。提交后不会自动重试或改用另一种动作。
+
+固件公开动作时校验目标及允许值。未公布的动作不会被调用。HTTP 成功只表示请求已受理。iDRAC 断连时结果未知，恢复后先检查电源状态与生命周期日志，不自动重发。现场有 FullPowerCycle 后双口恢复的记录。另有普通 cycle 后稍晚才读到双口的记录，不能据此要求每台都做 reseat。
+
+参考 [Dell Virtual AC Cycle](https://www.dell.com/support/kbdoc/en-ap/000175625/how-do-i-reset-and-drain-power-of-my-dell-poweredge-server) 和 [iDRAC10 1.30.xx 用户指南第 65 页](https://manuals.plus/m/83947af4ab483f0e34e9cf2c7d6dbb67c801ee50b2bfb7f6735a771113298f12_optim.pdf#page=65)。
+
+仅在普通重启完成、等待清单刷新后仍持续缺口时考虑。先检查任务和电源，只处理单台故障机。已关机时跳过 off。off 为强制断电，须先排空业务并确认允许强制关机。
+
+~~~bash
+read -r -p '持续缺口的单台故障节点 ' node
+./nodetask "${node:?}"
+./nodepower "$node" status --backend redfish
+~~~
+
+~~~bash
+./nodepower "${node:?}" off --backend redfish
+~~~
+
+~~~bash
+./nodepower "${node:?}" status --backend redfish
+~~~
+
+确认 Off 后单独执行一次。
+
+~~~bash
+./nodepower "${node:?}" reseat
+~~~
+
+待管理通道恢复后核对电源。若返回 FinalState=Off，按维护计划另行开机。主机完成启动和硬件枚举后复查双口。
+
+~~~bash
+./nodepower "${node:?}" status --backend redfish
+./nodebios "$node" bf3-stat
+./nodemacs "$node"
+~~~
+
 ## 设置网络启动优先级
 
 适用于 XE9780 无 VLAN 的 IPv4 环境。槽位内某个端口缺少 MAC 时，prefer 会告警并跳过该口，只更新选中端口需要的绑定。明确指定缺少 MAC 的端口会报错，不自动改选其他端口。LinkDown 不阻止配置，但启动时需要链路可用。按实际 BIOS 属性及接口能力检查，不限定 BIOS 或 iDRAC 版本。
@@ -93,7 +315,7 @@ timeout 15 tcpdump -nn -q -i any "udp and host $bmc and port 623"
 本例目标是优先从 Slot 6 的 BlueField-3（BF3）端口 1 通过 IPv4 PXE 启动。其他机器应先核对插槽和端口，不要照搬本例的 Boot 编号。
 
 ~~~bash
-read -r -p '输入单台节点名 ' node
+read -r -p '要设置启动顺序的单台节点 ' node
 ./nodebootorder "$node"
 ./nodemacs "$node"
 ~~~
@@ -153,6 +375,30 @@ read -r -p '输入单台节点名 ' node
 本例确认了启动项生成和首选设备。实际从网络加载镜像及系统启动结果未验证。
 
 旧固件 BIOS 1.9.16 沿用手动 apply 流程。下文为历史记录。
+
+若 Port 1 的 MAC 为 null，日志可能显示 missing MAC, skipped。此时首项可能是 Port 2，即使作业成功也没有满足 Port 1 优先的要求。待 Port 1 恢复后重新预览，再决定是否提交。
+
+## 临时进入 BIOS 和持续网络启动
+
+- 仅下次进入 BIOS，执行 ./nodeboot NODE bios --backend redfish。
+- 仅下次使用 PXE，执行 ./nodeboot NODE pxe --backend redfish。
+- 持续使用 PXE，执行 ./nodeboot NODE pxe --persistent --backend redfish。
+- 取消覆盖，执行 ./nodeboot NODE clear --backend redfish。
+
+按设备实际支持的模式设置。命令不重启，不修改 BootOrder。回读失败时先核实当前覆盖状态。持续 PXE 不指定网卡，需要指定网卡时使用 nodenetboot prefer。
+
+### 单次进入 Setup
+
+~~~bash
+read -r -p '临时进入 BIOS 的单台节点 ' node
+./nodeboot "${node:?}" bios --backend redfish
+~~~
+
+确认返回一次性 BiosSetup 已受理后，优先按正常维护流程重启。以下 reset 是强制重启，仅在已排空业务并允许强制重启时使用。设置失败时先停止。
+
+~~~bash
+./nodepower "${node:?}" reset --backend redfish
+~~~
 
 ## 旧脚本对照与历史验收
 
@@ -265,14 +511,6 @@ nodebios 默认显示 SysProfileSettings（保留原 23 项）、ProcSettings（
 
 实机补验：新 prefer 命令成功将残留的 Settings 对齐当前双 IPv4 顺序，独立 Redfish 与 OS 回读均为端口 1、端口 2、Ubuntu。BootCurrent 为端口 1。实跑 opt、apply、jobs 分别为 7、9、6 GET，目标已匹配，零写入、零新增任务、未重启。新 CLI 创建任务分支目前仅离线验证。
 
-## Virtual AC Cycle
-
-`nodepower <节点> reseat` 要求主机与机箱均为 Off。若机箱声明支持 `Chassis.Reset` 的 `FullPowerCycle`，优先使用它，**操作后预计自动开机**。未声明该类型时，才考虑已公布的 `DellOemChassis.ExtendedReset`，请求 `ResetType=PowerCycle` 和 `FinalState=Off`。两者均不可用时停止。提交后不会自动重试或改用另一种动作。
-
-固件公开动作时校验目标及允许值。未公布的动作不会被调用。HTTP 成功只表示请求已受理。iDRAC 断连时结果未知，恢复后先检查电源状态与生命周期日志，不自动重发。离线用例模拟关机状态和 POST 响应，实机验收待做。
-
-参考 [Dell Virtual AC Cycle](https://www.dell.com/support/kbdoc/en-ap/000175625/how-do-i-reset-and-drain-power-of-my-dell-poweredge-server) 和 [iDRAC10 1.30.xx 用户指南第 65 页](https://manuals.plus/m/83947af4ab483f0e34e9cf2c7d6dbb67c801ee50b2bfb7f6735a771113298f12_optim.pdf#page=65)。
-
 ## 2026-12-16 离线复核与修复
 
 以下两项已在 `8fe82f9` 修复并离线复测。实机清空 SEL 和 reseat 仍未验证。
@@ -289,29 +527,3 @@ nodebios 默认显示 SysProfileSettings（保留原 23 项）、ProcSettings（
 [单机复核](HARDWARE-VALIDATION.md#xe9780-单机只读复核--2026-12-15-utc)使用代码 `6ae38d5`，固件 1.30.60.52，BIOS 1.9.16。保留原 251 资源标准归档。JobService 不在公开快照范围内。
 
 [脱敏作业字段](../tests/fixtures/xe9780-bios-jobs.json) 来自 `GET /redfish/v1/JobService/Jobs?$expand=*($levels=1)`，保留 37 项次序、状态和完成百分比，重新编号，非 BIOS 名称统一替换为 Other，去除现场消息和时间。SHA-256 为 `3485e54b2d1dfddfcb27a156e43d7f6f54cd5479bd0dd8a0e276063368b7cb2a`。`test_xe9780_recorded_jobs` 验证 BIOS 作业筛选、apply 预览和队列缺项拒绝，其他依赖由测试模拟。未验证真实建任务。
-
-### 配置 PXE 前检查 BF3 端口协议
-
-适用于单张双口 BlueField-3 的 XE9780。先执行 `./nodebios NODE bf3-stat`。
-`Mode` 是当前协议，`Pending` 是待生效协议。双口都为 Ethernet 且无待处理配置时，可直接配置 PXE。
-
-- 从 IB 切换到以太网，执行 `./nodebios NODE bf3-eth`。
-- 从以太网切回 IB，执行 `./nodebios NODE bf3-ib`。依赖该卡的 Ethernet PXE 将受影响。
-
-两条设置命令逐端口处理。缺少 NetworkDeviceFunction 的端口会显示 WARNING 并计入 skipped，其他可配置端口继续处理。ready 表示协议已符合目标，pending 表示待重启生效，skipped 不代表成功。两个端口均不可配置时返回错误。变更请求在下次重启时生效，不自动重启，不支持 `--dry-run`。
-如果只发现一个物理口或端口缺少网络功能，工具会等 2 秒再读取一次。仍缺口时只处理映射已核实的端口。批量操作逐台检查，只有两个端口均为目标协议且无 Pending 才算完成。
-出现缺口或待生效配置时会检查活动任务。发现 Hold reboot 时暂停重启。普通重启后即使 LC 已就绪，清单仍可能更新。稍后重复查询双口和 MAC，持续缺口才考虑在维护窗口关机后执行 reseat。LinkDown 单独出现不触发恢复。
-已有相同 OnReset 配置时跳过。若部分失败、存在冲突或任务异常，先核对 `bf3-stat` 和 iDRAC 作业，暂停重启。
-确认两个端口配置及作业正常，排空业务后执行 `./nodepower NODE cycle --backend redfish`。
-启动完成后复查 `./nodebios NODE bf3-stat`。切到 Ethernet 后用 `./nodemacs NODE` 确认槽位，再配置 `nodenetboot`。
-旧命令 `bf3-status` 和 `bf3` 涉及 DPU/NIC 工作模式，与端口协议独立。
-当前仅完成实机状态查询验证，双向切换及重启生效待实机验收。
-
-### 临时进入 BIOS 和持续网络启动
-
-- 仅下次进入 BIOS，执行 ./nodeboot NODE bios --backend redfish。
-- 仅下次使用 PXE，执行 ./nodeboot NODE pxe --backend redfish。
-- 持续使用 PXE，执行 ./nodeboot NODE pxe --persistent --backend redfish。
-- 取消覆盖，执行 ./nodeboot NODE clear --backend redfish。
-
-按设备实际支持的模式设置。命令不重启，不修改 BootOrder。回读失败时先核实当前覆盖状态。持续 PXE 不指定网卡，需要指定网卡时使用 nodenetboot prefer。
