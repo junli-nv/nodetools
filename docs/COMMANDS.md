@@ -150,7 +150,7 @@ pseventlog   <noderange> [status|clear]
 psinventory  <noderange>
 
 # 启动（仅 compute）
-nodeboot      <noderange> {pxe|disk|bios|cdrom}
+nodeboot      <noderange> {pxe|disk|bios|cdrom|clear} [--backend redfish] [--persistent]
 nodebootorder <noderange>
 nodenetboot   <noderange> [list|status|prefer|pxe]
 nodemacs      <noderange>
@@ -220,6 +220,7 @@ NVSwitch 的 `nvswpsu` 和 `nvswtemp` 通过 SSH 从 NVOS 读取。在 inventory
 与旧脚本逐字对齐，各 ODM 覆盖各自的端点（端点缺失时回退基类）：
 
 * **boot** — `nodeboot` 默认用 IPMI 设置下次启动设备，必须显式指定启动动作，加 `--backend redfish` 则使用 Redfish `Once`。为节点指定 `system_id` 或多个节点共用 BMC 时，写操作需用 Redfish。两种后端各自报告失败。Supermicro B300 的 `bios` 会写入并核实单次 UEFI 启动覆盖。
+  显式指定 --backend redfish 后，pxe、disk 和 cdrom 可加 --persistent 持续覆盖，直到执行 nodeboot NODE clear --backend redfish。clear 也能取消尚未使用的一次性覆盖。bios 只允许一次。命令不改 BootOrder，不自动重启。
 * **bootorder** — `nodebootorder`：读 `BootOptions` 与 `Systems/<id>` 的
   `Boot/BootOrder`，逐项打印 `Id`/`DisplayName`/`UefiDevicePath`。
 * **netboot** — `nodenetboot`：默认和 `status` 只读列出 PXE 项。`prefer` 按网卡特征设置持久优先级。KAYTUS KR9288 的 `status` 同时显示当前和待生效的 PXE 顺序。

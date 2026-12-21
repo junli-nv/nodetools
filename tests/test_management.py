@@ -223,4 +223,4 @@ def test_monitor_uses_inventory_gpu_for_nvl():
 def test_nodeboot_usage_requires_target(flag):
     import subprocess
     usage = subprocess.check_output(["./nodeboot", flag], text=True).splitlines()[0]
-    assert "HOSTS {pxe,disk,bios,cdrom}" in usage
+    assert "HOSTS {pxe,disk,bios,cdrom,clear}" in usage

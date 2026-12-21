@@ -302,3 +302,91 @@ def test_supermicro_b300_redfish_bios_sets_and_checks_uefi_mode(mode):
         }}, SYSTEM),
         ("get", SYSTEM),
     ]
+
+
+@pytest.mark.parametrize("adapter", [oem.SmcB300, oem.KaytusKr9288, oem.HpeHgx, oem.Lenovo,
+                                     oem.Dgx, oem.Gigabyte, oem.Dell, oem.Wistron])
+def test_standard_redfish_override_paths(adapter):
+    device, calls = make_device(system_id="Tray1")
+    device.odm = adapter()
+    base_get = device.redfish.get
+    state = {"BootSourceOverrideEnabled": "Disabled"}
+
+    def get(path):
+        data = base_get(path)
+        data["Boot"].update(state)
+        return data
+
+    original = device.redfish.patch
+
+    def patch(path, body, etag_source=None):
+        assert set(body["Boot"]) <= {"BootSourceOverrideEnabled", "BootSourceOverrideTarget"}
+        state.update(body["Boot"])
+        return original(path, body, etag_source)
+
+    device.redfish = SimpleNamespace(get=get, patch=patch)
+    opts = SimpleNamespace(backend="redfish", boot_persistent=False)
+    boot.collect(device, "pxe", opts)
+    assert state == {"BootSourceOverrideEnabled": "Once", "BootSourceOverrideTarget": "Pxe"}
+    assert [x[0] for x in calls] == ["get", "patch"]
+    calls.clear()
+    opts.boot_persistent = True
+    boot.collect(device, "disk", opts)
+    assert state == {"BootSourceOverrideEnabled": "Continuous", "BootSourceOverrideTarget": "Hdd"}
+    assert [x[0] for x in calls] == ["get", "patch", "get"]
+    opts.boot_persistent = False
+    calls.clear()
+    boot.collect(device, "clear", opts)
+    assert calls[1] == ("patch", SYSTEM, {"Boot": {"BootSourceOverrideEnabled": "Disabled"}}, SYSTEM)
+    assert [x[0] for x in calls] == ["get", "patch", "get"]
+    assert all(x[1] == SYSTEM for x in calls)
+    calls.clear()
+    boot.collect(device, "clear", opts)
+    assert calls == [("get", SYSTEM)]
+
+
+@pytest.mark.parametrize("action,backend,persistent", [
+    ("bios", "redfish", True), ("clear", "redfish", True), ("clear", "ipmi", False),
+    ("pxe", "ipmi", True), ("disk", None, True)])
+def test_invalid_boot_modes_never_write(action, backend, persistent):
+    device, calls = make_device()
+    with pytest.raises(CapUnsupported):
+        boot.collect(device, action, SimpleNamespace(backend=backend, boot_persistent=persistent))
+    assert not calls
+
+
+def test_xe9780_override_requires_link_and_readback():
+    from nodetools_runtime.oem.vendors.dell.hgx.models.xe9780 import XE9780
+    device, calls = make_device(system_id="System.Embedded.1")
+    device.odm = XE9780()
+    host = boot.SYSTEMS + "/System.Embedded.1"
+    dest = host + "/Settings"
+    link = {"@odata.id": "/wrong"}
+    state = {"BootSourceOverrideTarget@Redfish.AllowableValues": ["BiosSetup", "Pxe"],
+             "BootSourceOverrideEnabled": "Disabled"}
+
+    def get(path):
+        calls.append(("get", path))
+        if path == host:
+            return {"@odata.id": host, "@Redfish.Settings": {"SettingsObject": link}}
+        assert path == dest
+        return {"@odata.id": dest, "Boot": state.copy()}
+
+    device.redfish.get = get
+    opts = SimpleNamespace(backend="redfish")
+    with pytest.raises(CapUnsupported):
+        boot.collect(device, "bios", opts)
+    assert calls == [("get", host)]
+    link["@odata.id"] = dest
+    calls.clear()
+    with pytest.raises(TransportError, match="did not confirm"):
+        boot.collect(device, "bios", opts)
+    assert calls == [("get", host), ("get", dest), ("patch", dest, {"Boot": {
+        "BootSourceOverrideEnabled": "Once", "BootSourceOverrideTarget": "BiosSetup"}}, dest),
+        ("get", dest)]
+    calls.clear()
+    state["BootSourceOverrideEnabled@Redfish.AllowableValues"] = ["Once"]
+    opts.boot_persistent = True
+    with pytest.raises(CapUnsupported, match="Continuous"):
+        boot.collect(device, "pxe", opts)
+    assert calls == [("get", host), ("get", dest)]

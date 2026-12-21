@@ -148,3 +148,12 @@ nodebios 默认显示 SysProfileSettings（保留原 23 项）、ProcSettings（
 启动完成后复查 `./nodebios NODE bf3-stat`。切到 Ethernet 后用 `./nodemacs NODE` 确认槽位，再配置 `nodenetboot`。
 旧命令 `bf3-status` 和 `bf3` 涉及 DPU/NIC 工作模式，与端口协议独立。
 当前仅完成实机状态查询验证，双向切换及重启生效待实机验收。
+
+### 临时进入 BIOS 和持续网络启动
+
+- 仅下次进入 BIOS，执行 ./nodeboot NODE bios --backend redfish。
+- 仅下次使用 PXE，执行 ./nodeboot NODE pxe --backend redfish。
+- 持续使用 PXE，执行 ./nodeboot NODE pxe --persistent --backend redfish。
+- 取消覆盖，执行 ./nodeboot NODE clear --backend redfish。
+
+按设备实际支持的模式设置。命令不重启，不修改 BootOrder。回读失败时先核实当前覆盖状态。持续 PXE 不指定网卡，需要指定网卡时使用 nodenetboot prefer。

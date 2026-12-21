@@ -32,7 +32,7 @@ INFO_ACTIONS = {
     "power": ("status", "on", "off", "shutdown", "cycle", "reset", "reseat"),
     "eventlog": ("status", "bmc", "hmc", "alarm", "clear"),
     "inventory": (),
-    "boot": ("pxe", "disk", "bios", "cdrom"),
+    "boot": ("pxe", "disk", "bios", "cdrom", "clear"),
     "bootorder": (),
     "netboot": ("status", "mac", "net", "pxe"),
     "macs": (),

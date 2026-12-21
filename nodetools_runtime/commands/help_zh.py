@@ -64,6 +64,8 @@ MESSAGES = {
     "Read or clear hardware event logs.": "查看或清理硬件事件日志。",
     "Read or control power.": "查看或控制电源。",
     "Read temperatures by sensor ID and name, with health and the reading in Celsius.": "按传感器 ID 和名称查看温度与健康状态，读数为摄氏度。",
+    "clear    Cancel the Redfish boot override without changing BootOrder.": "clear    取消 Redfish 启动覆盖，保留启动顺序。",
+    "keep PXE, disk or CD boot until clear (requires --backend redfish)": "持续从网络、硬盘或光驱启动，直到 clear 取消（需要 --backend redfish）",
     "Read the current boot device order.": "查看当前启动顺序。",
     "Set the next boot device. Reboot separately.": "设置下一次启动设备。重启需另行执行。",
     "Show one intake temperature per node. Use check for threshold status.": "每台显示一个入风温度。用 check 判断是否超过阈值。",

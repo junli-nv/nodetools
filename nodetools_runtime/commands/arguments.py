@@ -86,7 +86,8 @@ _COMMAND_HELP = {
   pxe      Boot from the network. ACTION is required.
   disk     Boot from local storage.
   bios     Enter firmware setup (verified one-time UEFI on Supermicro B300).
-  cdrom    Boot from an optical or virtual-media device, where supported.""",
+  cdrom    Boot from an optical or virtual-media device, where supported.
+  clear    Cancel the Redfish boot override without changing BootOrder.""",
     "bootorder": "Read the current boot device order.",
     "netboot": """Find PXE ports and set persistent network boot priority.
   list/status  List matching PXE ports (default, read-only).
@@ -316,6 +317,9 @@ def _add_info_opts(parser, subject, role):
             parser.add_argument("--" + flag, help=help_text)
         parser.add_argument("--family", choices=("ipv4", "ipv6", "all"), help="PXE address family")
         parser.add_argument("--dry-run", action="store_true", help="preview persistent changes")
+    if subject == "boot":
+        parser.add_argument("--persistent", action="store_true",
+                            help="keep PXE, disk or CD boot until clear (requires --backend redfish)")
     if role == "compute" and subject in ("power", "boot"):
         parser.add_argument("--backend", choices=("ipmi", "redfish"),
                             help="management backend (default ipmi)")
@@ -618,7 +622,7 @@ def build_parser():
                               description=description, epilog=_COMMAND_HELP_EPILOG.get(subject))
         _add_info_opts(info, subject, role)
         if subject == "boot":
-            info.usage = "%(prog)s [options] HOSTS {pxe,disk,bios,cdrom}"
+            info.usage = "%(prog)s [options] HOSTS {pxe,disk,bios,cdrom,clear}"
         if name == "nodepower":
             _add_output_options(info)
         hosts = {"compute": "'HGX[390-394]'", "nvswitch": "nvsw01", "powershelf": "shelf01"}[role]
@@ -636,7 +640,9 @@ def build_parser():
                         "nodebios 'HGX[002-003]' opt --dry-run"]
         elif subject == "boot":
             examples = ["nodeboot HGX504 bios", "nodeboot HGX390 disk --backend ipmi",
-                        "nodeboot HGX390 pxe --backend redfish"]
+                        "nodeboot HGX390 pxe --backend redfish",
+                        "nodeboot HGX390 pxe --persistent --backend redfish",
+                        "nodeboot HGX390 clear --backend redfish"]
         elif subject in ("power", "eventlog"):
             examples = [f"{name} {hosts} status"]
             if name == "nodepower":

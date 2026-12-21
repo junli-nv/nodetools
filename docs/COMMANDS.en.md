@@ -155,7 +155,7 @@ pseventlog   <noderange> [status|clear]
 psinventory  <noderange>
 
 # boot (compute only)
-nodeboot      <noderange> {pxe|disk|bios|cdrom}
+nodeboot      <noderange> {pxe|disk|bios|cdrom|clear} [--backend redfish] [--persistent]
 nodebootorder <noderange>
 nodenetboot   <noderange> [list|status|prefer|pxe]
 nodemacs      <noderange>
@@ -236,6 +236,7 @@ verbatim and each ODM overrides its own endpoints (falling back to the base
 class when an endpoint is absent):
 
 * **boot** — `nodeboot` defaults to IPMI for the next boot and requires an explicit action. Use `--backend redfish` for a Redfish `Once` override. Writes to a configured `system_id` or a shared BMC require Redfish. The command reports failures for the selected backend. On Supermicro B300, `bios` sets and verifies a one-time UEFI override.
+  With --backend redfish, add --persistent to pxe, disk or cdrom for a continuous override. Run nodeboot NODE clear --backend redfish to cancel a continuous or unused one-time override. BIOS setup is one-time only. BootOrder is preserved and no reboot is requested.
 * **bootorder** — `nodebootorder`: reads `BootOptions` and
   `Systems/<id>`'s `Boot/BootOrder`, printing `Id`/`DisplayName`/
   `UefiDevicePath` per entry.

@@ -221,8 +221,13 @@ def _cmd_info(args):
     ).strip().lower()
     if subject == "boot":
         from nodetools_runtime.subjects.boot import TARGETS
-        if action not in TARGETS:
-            raise NodetoolsError("nodeboot requires an explicit action: pxe, disk, bios or cdrom")
+        if action not in TARGETS and action != "clear":
+            raise NodetoolsError("nodeboot requires an explicit action: pxe, disk, bios, cdrom or clear")
+        options.boot_persistent = getattr(args, "persistent", False)
+        if options.boot_persistent and action in ("bios", "clear"):
+            raise NodetoolsError("--persistent requires pxe, disk or cdrom")
+        if (options.boot_persistent or action == "clear") and args.backend != "redfish":
+            raise NodetoolsError("--persistent and clear require --backend redfish")
     json_power = command == "nodepower" and args.format == "json"
     if json_power and action not in _READ_WORDS:
         raise NodetoolsError("--json is available for nodepower status only")

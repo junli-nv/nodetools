@@ -12,6 +12,15 @@ SYSTEMS = common.SYSTEMS
 def collect(device, action, options):
     backend = getattr(options, "backend", None)
     action = (action or "").strip().lower()
+    persistent = getattr(options, "boot_persistent", False)
+    if action == "clear" or persistent:
+        if backend != "redfish" or (persistent and action not in ("pxe", "disk", "cdrom")):
+            raise CapUnsupported("invalid persistent or clear boot request")
+        system_id = device.vars.get("system_id") or getattr(device.odm, "read_system_id", None)
+        enabled = "Disabled" if action == "clear" else "Continuous"
+        target = _override(device, action, system_id, enabled)
+        result = "Boot override cleared" if action == "clear" else "Continuous boot target: " + target
+        return [f"{device.name}: {result} (verified via Redfish)"]
     if action not in TARGETS:
         raise CapUnsupported(f"unsupported boot device {action!r}")
     if backend is None:
@@ -40,23 +49,37 @@ def collect(device, action, options):
 
 
 def redfish_once(device, action, system_id=None, *, mode=None):
-    target = TARGETS[action]
+    return _override(device, action, system_id, "Once", mode)
+
+
+def _override(device, action, system_id, enabled, mode=None):
     path = common.system_path(device, system_id)
-    state = common.resource(device, path, required=True).get("Boot") or {}
-    if target not in (state.get("BootSourceOverrideTarget@Redfish.AllowableValues") or ()):
-        raise CapUnsupported("BMC does not advertise one-time boot target " + target)
+    resource = common.resource(device, path, required=True)
+    resolver = getattr(device.odm, "boot_override_resource", None)
+    if resolver:
+        path, resource = resolver(device, path, resource)
+    state = resource.get("Boot") or {}
+    target = TARGETS.get(action)
+    if target and target not in (state.get("BootSourceOverrideTarget@Redfish.AllowableValues") or ()):
+        raise CapUnsupported("BMC does not advertise boot target " + target)
     modes = state.get("BootSourceOverrideEnabled@Redfish.AllowableValues")
-    if modes is not None and "Once" not in modes:
-        raise CapUnsupported("BMC does not advertise the Once boot override")
-    override = {"BootSourceOverrideEnabled": "Once", "BootSourceOverrideTarget": target}
+    if modes is not None and enabled not in modes:
+        raise CapUnsupported(f"BMC does not advertise the {enabled} boot override")
+    if enabled != "Once" and state.get("BootSourceOverrideEnabled") not in ("Once", "Continuous", "Disabled"):
+        raise CapUnsupported("cannot verify current boot override")
+    override = {"BootSourceOverrideEnabled": enabled}
+    if target:
+        override["BootSourceOverrideTarget"] = target
     if mode is not None:
         supported = state.get("BootSourceOverrideMode@Redfish.AllowableValues")
         if supported is not None and mode not in supported:
             raise CapUnsupported("BMC does not advertise boot override mode " + mode)
         override["BootSourceOverrideMode"] = mode
+    if enabled != "Once" and all(state.get(k) == v for k, v in override.items()):
+        return target
     common.require_write_success(path, common.patch(device, path, {"Boot": override}, etag_source=path))
-    if mode is not None:
+    if mode is not None or resolver or enabled != "Once":
         readback = common.resource(device, path, required=True).get("Boot") or {}
         if any(readback.get(key) != value for key, value in override.items()):
-            raise TransportError("Redfish did not confirm a one-time UEFI BIOS setup override")
+            raise TransportError(f"Redfish did not confirm {enabled} boot override. Check before reboot")
     return target

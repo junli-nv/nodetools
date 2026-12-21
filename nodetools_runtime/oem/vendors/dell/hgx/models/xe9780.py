@@ -112,6 +112,18 @@ class XE9780(Dell):
         return lines
 
     bios_job = staticmethod(activation.job)
+
+    @staticmethod
+    def boot_override_resource(device, path, resource):
+        from nodetools_runtime.errors import CapUnsupported
+        if path != SYSTEM or resource.get("@odata.id") != SYSTEM:
+            raise CapUnsupported("XE9780 boot override requires the host system")
+        if "BootSourceOverrideTarget@Redfish.AllowableValues" in (resource.get("Boot") or {}):
+            return path, resource
+        link = (resource.get("@Redfish.Settings") or {}).get("SettingsObject") or {}
+        if link.get("@odata.id") != activation.SETTINGS:
+            raise CapUnsupported("cannot verify host boot settings link")
+        return activation.SETTINGS, activation.read(device, activation.SETTINGS)
     bios_base_preset = True
 
     @staticmethod
