@@ -444,3 +444,5 @@ One compute node, BIOS 01.00.08, dual Xeon 6776P, 2048 GiB, eight B300 SXM6 AC G
 [DGX B300](hardware/nvidia/hgx/dgx-b300/redfish-archives/manifests/compute/dgx-b300.json)
 
 Default inventory reads succeeded for BMC info and time, FRU, GPU, current and pending BIOS and network boot listing. nodeinventory returned 70 lines once and timed out on retest. nodefw show timed out. Full firmware inventory remains unverified. Offline firmware results cover only captured BIOS and manager versions.
+
+DGXB300 powered-off retest passed. Accept 40 absent chassis rotors without readings only with 24 PSU RPM readings and Off confirmed by Systems/DGX. Default output retains 40 NA values and 24 speeds. The check view shows Absent. Normal powered-on reads require no additional requests. [Off sample](hardware/nvidia/hgx/dgx-b300/read-exceptions/fan-off.json.gz)

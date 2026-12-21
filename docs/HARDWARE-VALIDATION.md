@@ -493,3 +493,5 @@ QuietBoot 和 PXE 暂存恢复通过，862 项当前/待生效属性及两组启
 [DGX B300](hardware/nvidia/hgx/dgx-b300/redfish-archives/manifests/compute/dgx-b300.json)
 
 默认清单只读复测通过 BMC 信息与时间、FRU、GPU、BIOS 当前与 pending、网启列表。nodeinventory 一次返回 70 行，复测超时。nodefw show 超时。完整固件清单仍未通过，离线仅覆盖已采 BIOS 与管理器版本。
+
+DGXB300 关机复测通过。仅在 Thermal 的 40 个机箱转子均为 Absent 且无读数、24 个 PSU 转子保留 RPM、Systems/DGX 确认 Off 时接受该布局。默认输出保留 40 个 NA 和 24 个转速，check 显示 Absent。开机正常路径不增加请求。[关机样本](hardware/nvidia/hgx/dgx-b300/read-exceptions/fan-off.json.gz)

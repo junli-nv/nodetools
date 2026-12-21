@@ -39,6 +39,9 @@ def collect(device, capability):
         if not isinstance(entries, list) or data.get("Members@odata.nextLink"):
             valid = False
             continue
+        # Only a model-specific check may confirm unavailable fan slots.
+        confirm = getattr(device.odm, "confirmed_absent_fans", None) if capability == "fan" else None
+        absent_fans = confirm(device, entries) if confirm else set()
         found = {}
         for item in entries:
             if not isinstance(item, dict):
@@ -57,6 +60,9 @@ def collect(device, capability):
             absent = (kind == "TemperatureReadingsCelsius" and rule.get("check_absence")
                       and source == rule["source"] and "Reading" in item and raw is None
                       and ident not in found and _confirmed_absent(device, rule, ident))
+            if (ident in absent_fans and raw is None and ident not in found
+                    and (item.get("Status") or {}).get("State") == "Absent"):
+                absent = True
             if offline or absent:
                 raw = None
             elif not numeric and not (raw is None and rule.get("nullable")):
@@ -144,6 +150,10 @@ def completeness_error(device, capability, rows):
                  if capability == "psu" else row.get("value"))
         rule = rules.get(ident, {})
         if (value is None or value == "NA") and row.get("available") is False:
+            if (capability == "fan" and row.get("state") == "Absent"
+                    and getattr(adapter, "confirmed_absent_fans", None)
+                    and row.get("unit") == rule.get("unit")):
+                continue
             if rule.get("nullable") or (rule.get("check_absence") and row.get("state") == "Absent"):
                 continue
             invalid.append(ident)

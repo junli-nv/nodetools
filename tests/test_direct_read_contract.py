@@ -645,3 +645,42 @@ def test_dgx_b300_disabled_media_is_read_only(monkeypatch):
     adapter = oem.for_device(device)
     assert adapter.vm(device, "status") == ["BMC_ID=BMC, RMediaStatus=Disabled, slots=0"]
     assert wire.requests == ["/redfish/v1/Managers/BMC", "/redfish/v1/Managers/BMC/VirtualMedia"]
+
+
+@pytest.mark.parametrize("case", ["off", "on", "unknown", "missing", "wrong_name", "psu", "unit"])
+def test_dgx_b300_powered_off_fans(case, monkeypatch):
+    import gzip
+    from nodetools_runtime.core.report import render
+
+    record = next(r for r in RECORDS if r["id"] == "dgx_b300_fan")
+    runner, host, wire = prepare(record, monkeypatch)
+    fixture = ROOT / "docs/hardware/nvidia/hgx/dgx-b300/read-exceptions/fan-off.json.gz"
+    with gzip.open(fixture) as stream:
+        wire.data = json.load(stream)
+    thermal, system = record["direct_requests"][0], "/redfish/v1/Systems/DGX"
+    fans = wire.data[thermal]["Fans"]
+    psu = next(x for x in fans if "PSU" in x["Name"])
+    if case == "on":
+        wire.data[system]["PowerState"] = "On"
+    elif case == "unknown":
+        del wire.data[system]
+    elif case == "missing":
+        fans.pop()
+    elif case == "wrong_name":
+        fans[0]["Name"] = "other"
+    elif case == "psu":
+        del psu["Reading"]
+    elif case == "unit":
+        psu["ReadingUnits"] = "%"
+    result = runner._one(host)
+    if case != "off":
+        assert result["error"]
+        return
+    assert not result["error"] and wire.requests == [thermal, system]
+    rows = result["readings"]
+    assert len(rows) == 64
+    assert [r["name"] for r in rows] == [x["Name"] for x in fans]
+    assert sum(r.get("state") == "Absent" and not r["available"] for r in rows) == 40
+    speeds = render([result], fan_speeds=True)[0].split(": ", 1)[1].split(",")
+    assert speeds == [str(x.get("Reading", "NA")) for x in fans]
+    assert sum(line.endswith(",NA,Absent") for line in render([result])) == 40

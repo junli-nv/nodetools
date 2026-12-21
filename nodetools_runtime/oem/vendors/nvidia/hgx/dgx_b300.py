@@ -30,6 +30,32 @@ class DgxB300(DgxBlackwell):
         },),
     }
 
+    @staticmethod
+    def confirmed_absent_fans(device, entries):
+        """The powered-off chassis omits Reading for all 40 chassis rotors."""
+        if len(entries) != 64 or device.vars.get("system_id") not in (None, "DGX"):
+            return set()
+        missing = [x for x in entries if isinstance(x, dict)
+                   and (x.get("Status") or {}).get("State") == "Absent"]
+        if len(missing) != 40:
+            return set()
+        chassis = {"SPD_FAN_{}_{}_{}".format(bank, slot, side)
+                   for bank in range(1, 5) for slot in range(1, 6) for side in "FR"}
+        supplies = {"SPD_FAN_PSU{}_{}".format(slot, side)
+                    for slot in range(12) for side in "FR"}
+        if (any(not isinstance(x, dict) or x.get("ReadingUnits") != "RPM" for x in entries)
+                or {x.get("Name") for x in entries} != chassis | supplies
+                or {x.get("Name") for x in missing} != chassis
+                or any(x.get("Reading") is not None for x in missing)):
+            return set()
+        path = "/redfish/v1/Systems/DGX"
+        host = device.redfish.get(path)
+        if (isinstance(host, dict) and host.get("@odata.id") == path
+                and host.get("Id") == "DGX" and host.get("Model") == "DGXB300"
+                and host.get("PowerState") == "Off" and "error" not in host):
+            return {x.get("MemberId") for x in missing}
+        return set()
+
     def psu_read(self, device):
         if device.vars.get("chassis_id") not in (None, "DGX"):
             return None
