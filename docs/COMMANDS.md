@@ -388,6 +388,8 @@ SPEC 来源和未验收范围见 [参考说明](hardware/aivres/hgx/kr9288-x3/bi
 
 预览后按需用 `nodebios NODE base` 或 `opt` 暂存 BIOS。用 `nodebios NODE pending` 和 `nodebios NODE apply --dry-run` 复核。仅 BIOS 变更执行 `nodebios NODE apply`。Settings 与 Current 不同时先核实完整顺序，再用 `--boot-order` 提供与 Settings 一致的逗号分隔标识符。旧 Settings 可能覆盖正确的当前顺序。用 `nodebios NODE jobs` 查任务。创建任务依赖 RACADM，不自动重启。另行重启后核对 BIOS、UEFI BootCurrent 和 BootOrder。
 
+XE9780 批量提交前用 `./nodebios dell01,dell02 apply --dry-run` 逐台核对。确认后执行 `./nodebios dell01,dell02 apply --jobs 64`。默认并发取清单 jobs，缺省 18。重复管理地址跳过并报错。失败节点不阻止其他节点，整批返回非零，已提交作业保留。见 [Dell 场景](../userguide/DELL-XE9780.md#已有-bios-暂存配置时如何提交)。
+
 
 `list` 显示 BMC 能确认的型号、槽位、端口、PCI 地址和 UEFI 路径。可组合
 `--type`、`--vendor`、`--slot`、`--port`、`--pci`、`--link`、`--mac` 和 `--uefi-path`。

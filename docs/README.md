@@ -5,6 +5,7 @@
 | 用途 / Purpose | 文档 / Document | 维护职责 / Ownership |
 | --- | --- | --- |
 | 使用与安装 / Usage | [中文 README](../README.md) · [English README](../README.en.md) | 安装、命令、日常操作 |
+| 厂商场景 / Scenarios | [用户手册](../userguide/README.md) | 从现场问题选择命令和验收方法 |
 | 命令 / Commands | [命令参考](COMMANDS.md) · [English](COMMANDS.en.md) | 导入、查询、控制、回放及操作注意事项 |
 | 批量分析 / Batch analysis | [批量日志分析](LOG-ANALYSIS.md) · [English](LOG-ANALYSIS.en.md) | Shell / bak |
 | 现场排障 / Troubleshooting | [现场排障](TROUBLESHOOTING.md) · [English](TROUBLESHOOTING.en.md) | 证据、判读与复核 / Evidence and verification |
@@ -18,7 +19,7 @@
 | 报告模板 / Optional template | [空白模板](templates/new-model-onboarding.md) · [English](templates/new-model-onboarding.en.md) | 仅在任务需要报告时复制，不自动产生实机报告 |
 | 迁移记录 / Refactoring | [七阶段结果](history/REFACTOR-PLAN.md) · [整改前基线](history/REFACTOR-BASELINE.md) · [旧脚本对照](OEM-CROSSWALK.md) | 追溯迁移范围与遗留差异 |
 | Gigabyte | [接口与范围](GIGABYTE.md) · [English](GIGABYTE.en.md) | B300 / GB300 分派、厂商资料及待实机确认项 |
-| Dell HGX / XE9780 | [快速用户手册与验证记录](DELL-XE9780.md) | 操作范围、实机结果及未验证项 |
+| Dell HGX / XE9780 | [操作手册](../userguide/DELL-XE9780.md) · [验证记录](DELL-XE9780.md) | 操作范围、实机结果及未验证项 |
 | SMC HGX / B200 | [SYS-822GS-NBRT](hardware/smc/hgx/sys-822gs-nbrt/README.md) · [English](hardware/smc/hgx/sys-822gs-nbrt/README.en.md) | 机型差异、实测控制、恢复与快照范围 |
 | 适配流程 / Adaptation workflow | [整改计划](BMC-ADAPTATION-PLAN.md) · [English](BMC-ADAPTATION-PLAN.en.md) | 阶段、退出条件、落实范围；不代替支持证据 |
 | 原始资料 / Evidence | [资料布局](hardware/README.md) · [总索引](hardware/MANIFEST.json) | 按厂商/机型集中 BIOS 与 Redfish；保留原始内容、范围及校验和 |

@@ -424,6 +424,8 @@ Run `nodenetboot NODE list` first. For example, `nodenetboot NODE prefer --slot 
 
 Stage BIOS changes with `nodebios NODE base` or `opt` after previewing them. Review `nodebios NODE pending` and `nodebios NODE apply --dry-run`. For BIOS alone use `nodebios NODE apply`. If Settings differs from Current, verify the entire list before supplying `--boot-order` with the exact comma-separated Settings identifiers. A stale Settings list can undo the working order. Check `nodebios NODE jobs`. Scheduling requires RACADM and never reboots. Verify BIOS, UEFI BootCurrent and BootOrder after a separately planned reboot.
 
+See the [Dell user guide in Chinese](../userguide/DELL-XE9780.md). Preview each XE9780 with `./nodebios dell01,dell02 apply --dry-run` before `./nodebios dell01,dell02 apply --jobs 64`. Concurrency defaults to inventory jobs or 18. Duplicate BMC addresses are skipped with errors. A failed node leaves other jobs intact and causes a nonzero batch exit. Check jobs per host before retrying. No reboot is requested.
+
 
 `list` shows the available model, slot, port, PCI address, and UEFI path.
 Combine `--type`, `--vendor`, `--slot`, `--port`, `--pci`, `--link`, `--mac`, and

@@ -1,6 +1,6 @@
 # nodetools
 
-[English](README.en.md) · [文档索引](docs/README.md)
+[English](README.en.md) · [文档索引](docs/README.md) · [用户手册](userguide/README.md)
 
 nodetools 用于批量管理多厂商通用服务器、HGX 服务器和 NVL 系统。按节点名、范围或分组查询网卡 MAC、功耗、温度和硬件清单，也可管理电源、启动顺序和 BIOS。
 

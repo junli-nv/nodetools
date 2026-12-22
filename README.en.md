@@ -1,6 +1,6 @@
 # nodetools
 
-[中文](README.md) · [Documentation index](docs/README.md)
+[中文](README.md) · [Documentation index](docs/README.md) · [User guides (Chinese)](userguide/README.md)
 
 Use nodetools to manage fleets of general-purpose servers, HGX servers and NVL systems across vendors. Select nodes by name, range or group to query MAC addresses, power draw, temperatures and hardware inventory or manage power, boot order and BIOS settings.
 
