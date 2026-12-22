@@ -1153,7 +1153,8 @@ GB NVL / 70.02.02.01 已实测：3 GET，31 固件组件加 BIOS/BMC 共 33 行�
   （`ping -M do -f -c 1 -W <t> -w <t>`），需要与旧脚本相同的权限（root），因此会
   像旧脚本一样产生瞬时突发流量。无 BMC 地址的主机按 `No BMC IP found` 归类
   （`--long` 时逐台显示）。
-- 尚未做：`nodesensors`（MetricReports 遥测）、结果落库/告警、其余命令的结构化输出、`nodecable`/`nodeflapping`（SSH）、`nodemon.ipmi`。
+- 待开发功能包括结果落库与告警、其余命令的结构化输出。
+- 以下四项不纳入开发计划，不再作为待办跟踪：`nodesensors`（Redfish MetricReports 遥测）、`nodecable`（SSH 线缆检查）、`nodeflapping`（SSH 链路抖动检查）、`nodemon.ipmi`（IPMI 监控）。
 - 信息对象的 `clear`（清日志）与 `reseat` 等动作因旧脚本本身依赖外部工具
   （`onecli`、`racadm`）或返回体为空，输出细节未逐一比对；改动前回读旧脚本。
 

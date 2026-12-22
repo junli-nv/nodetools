@@ -1314,9 +1314,10 @@ Writes and bulk certification remain separate acceptance work.
   script did (root), and thus the same momentary burst as the legacy script.
   Hosts without a BMC address are grouped as `No BMC IP found` (per-host under
   `--long`).
-- Not yet done: `nodesensors` (MetricReports telemetry), result
-  persistence/alerting, structured output for remaining commands,
-  `nodecable`/`nodeflapping` (SSH), `nodemon.ipmi`.
+- Planned work includes result storage, alerting, and structured output for the remaining commands.
+- Four features are outside the development scope and are excluded from the backlog:
+  `nodesensors` (Redfish MetricReports telemetry), `nodecable` (SSH cable checks),
+  `nodeflapping` (SSH link flap checks), and `nodemon.ipmi` (IPMI monitoring).
 - Info subjects' `clear` (log clearing) and `reseat` etc. depend on external
   tools (`onecli`, `racadm`) or return empty bodies in the legacy scripts, so
   their output details are not compared one by one; re-read the legacy script
