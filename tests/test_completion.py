@@ -26,6 +26,7 @@ def test_completion_matches_live_cli(words, expected):
 def test_nodes_groups_and_no_credentials_or_device_requests(tmp_path, monkeypatch):
     import requests
     monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("NODETOOLS_INVENTORY", str(tmp_path / "inventory.ini"))
     (tmp_path / "inventory.ini").write_text(
         DEFAULTS + "[compute]\nHGX001 host=192.0.2.1\nHGX002 host=192.0.2.2\n"
         "[compute:vars]\nbmc_password=NeverShowThisSecret\n")

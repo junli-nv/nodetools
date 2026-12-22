@@ -177,12 +177,7 @@ def scheduled(device, matches):
         jid = row["Id"]
         if row["Name"] == jobs.CONFIG and re.fullmatch(r"JID_\d+", jid):
             detail = jobs.read(device, jobs.JOBS + "/" + jid)
-            dell = (detail.get("Oem") or {}).get("Dell") or {}
-            state = dell.get("OemJobState") or detail.get("JobState")
-            if (detail.get("Id") == jid and detail.get("Name") == jobs.CONFIG
-                    and detail.get("JobState") in ("Starting", "Scheduled", "New", "Pending")
-                    and state == "Scheduled" and detail.get("JobStatus") == "OK"
-                    and not dell.get("ActualRunningStartTime")):
+            if jobs.scheduled_ok(detail, jid):
                 return jid
     ids = ", ".join(r["Id"] for r in active)
     raise CapUnsupported(f"active or conflicting iDRAC jobs: {ids}. Check ./nodebios {device.name} jobs")
@@ -209,9 +204,9 @@ class Preference(netboot.Plan):
         if self._finished or not self.needs_job:
             return
         options = device.options
-        if (options.netboot_dry_run or options.netboot_count != 1
+        if (options.netboot_dry_run or not options.netboot_count
                 or (getattr(options, "netboot_plans", None) or {}).get(device.name) is not self):
-            raise CapUnsupported("not an approved single-node prefer execution")
+            raise CapUnsupported("not an approved prefer execution")
         self._finished = True
         if self.target == SETTINGS:
             expected = (self.current, self.current, self.after)
@@ -229,6 +224,7 @@ class Preference(netboot.Plan):
         self._result = [line for line in self.notes if line.startswith("WARNING:")] + next_steps(device, options.netboot_filters, status)
 
     def read_order(self, device):
+        jobs.verify_plan(device, self)
         if self._submitted:
             row = jobs.read(device, self.target)
             actual = (row.get("Attributes") if self.target == SETTINGS else
@@ -236,8 +232,8 @@ class Preference(netboot.Plan):
             if actual == self.after:
                 self.finish(device)
             return actual
-        if device.options.netboot_dry_run or device.options.netboot_count != 1:
-            raise CapUnsupported("requires single-node write")
+        if device.options.netboot_dry_run or not device.options.netboot_count:
+            raise CapUnsupported("requires approved write")
         device.redfish.use_identity_encoding()
         fresh = netboot.collect(device, "prefer", device.options)
         if fresh != self:
@@ -258,8 +254,8 @@ class Preference(netboot.Plan):
 
 
 def plan(device, filters, adapters, preview):
-    if not preview and device.options.netboot_count != 1:
-        raise CapUnsupported("XE9780 writes require one node")
+    if not preview and not device.options.netboot_count:
+        raise CapUnsupported("XE9780 writes require explicit targets")
     order, staged, attrs, pending, entries, ports = state(device)
     selected = select(ports, filters, adapters)
     changes = binding(attrs, entries, ports, selected)
@@ -297,7 +293,7 @@ def plan(device, filters, adapters, preview):
         lines.append("Manual reboot required after scheduling")
     else:
         lines.append("No changes required")
-    return lines + ["Preview only"] if preview else result
+    return lines + ["Preview only"] if preview else jobs.bind_plan(device, result)
 
 def status(device):
     jobs.check_host(device)

@@ -420,7 +420,7 @@ See [sources and gaps](hardware/aivres/hgx/kr9288-x3/bios-profiles/README.md).
 
 ### Dell XE9780
 
-Run `nodenetboot NODE list` first. For example, `nodenetboot NODE prefer --slot 6 --dry-run` previews all matching IPv4 ports in physical order. Use the actual slot. Omit `--dry-run` to stage one node. A port filter narrows the selection. Unselected entries retain their order.
+Run `nodenetboot NODE list` first. For example, `nodenetboot NODE prefer --slot 6 --dry-run` previews all matching IPv4 ports in physical order. Use the actual slot. Preview with `./nodenetboot dell01,dell02 prefer --slot 6 --dry-run`. Without `--dry-run`, a failed preflight blocks the batch. Execution errors do not roll back other nodes. Intel BIOS presets check registry support and reject unrelated pending settings. A port filter narrows the selection. Unselected entries retain their order.
 
 Stage BIOS changes with `nodebios NODE base` or `opt` after previewing them. Review `nodebios NODE pending` and `nodebios NODE apply --dry-run`. For BIOS alone use `nodebios NODE apply`. If Settings differs from Current, verify the entire list before supplying `--boot-order` with the exact comma-separated Settings identifiers. A stale Settings list can undo the working order. Check `nodebios NODE jobs`. Scheduling requires RACADM and never reboots. Verify BIOS, UEFI BootCurrent and BootOrder after a separately planned reboot.
 
@@ -743,3 +743,20 @@ image=nfs://192.0.2.5/iso/probe.iso
 ./nodevm dgx-02 status
 ./nodevm dgx-02 stop "$image"
 ```
+
+## Run commands from any directory
+
+Add the first line to `~/.profile`, adjusting the installation path. Log in again and run `nodelist`.
+
+```bash
+export PATH="/home/cmsupport/workspace/nodetools:$PATH"
+nodelist
+```
+
+Inventory reads prefer an explicit file, then `NODETOOLS_INVENTORY`, then `inventory.ini` in the nodetools root. A missing explicit file raises an error. To specify a fixed inventory, add this line to `~/.profile`.
+
+```bash
+export NODETOOLS_INVENTORY=/home/cmsupport/workspace/nodetools/inventory.ini
+```
+
+`inventory import` still defaults to writing in the working directory.

@@ -384,7 +384,7 @@ SPEC 来源和未验收范围见 [参考说明](hardware/aivres/hgx/kr9288-x3/bi
 
 ### Dell XE9780
 
-先用 `nodenetboot NODE list` 查看实际槽位。例如 `nodenetboot NODE prefer --slot 6 --dry-run` 按物理端口号预览整张卡的 IPv4 优先顺序。去掉 `--dry-run` 暂存单机变更。指定 `--port` 可缩小范围，其他启动项保留原相对顺序。
+先用 `nodenetboot NODE list` 查看实际槽位。例如 `nodenetboot NODE prefer --slot 6 --dry-run` 按物理端口号预览整张卡的 IPv4 优先顺序。批量预览 `./nodenetboot dell01,dell02 prefer --slot 6 --dry-run`。去掉 `--dry-run` 后先整批预检，再按节点并发处理。预检失败整批不写，执行失败不回滚其他节点。XE9780 的 Intel BIOS 预设按注册表校验，遇到无关 Pending 会停止。指定 `--port` 可缩小范围，其他启动项保留原相对顺序。
 
 预览后按需用 `nodebios NODE base` 或 `opt` 暂存 BIOS。用 `nodebios NODE pending` 和 `nodebios NODE apply --dry-run` 复核。仅 BIOS 变更执行 `nodebios NODE apply`。Settings 与 Current 不同时先核实完整顺序，再用 `--boot-order` 提供与 Settings 一致的逗号分隔标识符。旧 Settings 可能覆盖正确的当前顺序。用 `nodebios NODE jobs` 查任务。创建任务依赖 RACADM，不自动重启。另行重启后核对 BIOS、UEFI BootCurrent 和 BootOrder。
 
@@ -686,3 +686,20 @@ image=nfs://192.0.2.5/iso/probe.iso
 ./nodevm dgx-02 status
 ./nodevm dgx-02 stop "$image"
 ```
+
+## 在任意目录运行命令
+
+将下面第一行加入 `~/.profile`，重新登录后即可直接运行 `nodelist`。请按实际安装位置修改路径。
+
+```bash
+export PATH="/home/cmsupport/workspace/nodetools:$PATH"
+nodelist
+```
+
+读取清单时依次优先使用命令指定的文件、环境变量 `NODETOOLS_INVENTORY`、nodetools 根目录的 `inventory.ini`。指定的文件缺失时会报错。若希望固定指定清单，可在 `~/.profile` 中加入以下一行。
+
+```bash
+export NODETOOLS_INVENTORY=/home/cmsupport/workspace/nodetools/inventory.ini
+```
+
+`inventory import` 省略输出路径时仍写入当前目录。

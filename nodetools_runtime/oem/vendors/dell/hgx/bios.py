@@ -1,4 +1,4 @@
-"""XE9780 BIOS 1.9.16. Reference settings only, no lifecycle job or power action."""
+"""XE9780 Intel BIOS presets. Reference settings only, no lifecycle job or power action."""
 from nodetools_runtime.errors import CapUnsupported, TransportError
 from nodetools_runtime.oem.bios_checks import child_path, processor_vendor
 from nodetools_runtime.subjects.common import patch_and_confirm
@@ -15,10 +15,8 @@ def apply(device, dry_run=False, base=False):
         raise CapUnsupported("XE9780 BIOS requires the host system")
     system = resource(device, SYSTEM)
     if (system.get("Manufacturer") != "Dell Inc." or system.get("Model") != "PowerEdge XE9780"
-            or system.get("BiosVersion") != "1.9.16"
-            or processor_vendor(device, SYSTEM, system) != "intel"
-            or "6767P" not in system["ProcessorSummary"].get("Model", "")):
-        raise CapUnsupported("BIOS preset requires XE9780, Xeon 6767P and BIOS 1.9.16")
+            or processor_vendor(device, SYSTEM, system) != "intel"):
+        raise CapUnsupported("BIOS preset requires Dell PowerEdge XE9780 with Intel CPUs")
     active = resource(device, BIOS)
     settings = (active.get("@Redfish.Settings") or {}).get("SettingsObject") or {}
     path = child_path(settings.get("@odata.id"), BIOS)
@@ -32,12 +30,18 @@ def apply(device, dry_run=False, base=False):
     current, staged = active.get("Attributes"), pending.get("Attributes")
     if not isinstance(current, dict) or not isinstance(staged, dict):
         raise TransportError("missing BIOS settings")
+    preset = BASE_INTEL if base else OPT_INTEL
+    conflicts = sorted(k for k, v in staged.items() if k not in preset or preset[k] != v)
+    if conflicts:
+        raise CapUnsupported(f"conflicting pending BIOS settings: {', '.join(conflicts)}. "
+                             f"Check ./nodebios {device.name} pending")
+    staged = staged.copy()
     for key in ("NodeInterleave", "VirtualNuma"):
         if staged.get(key, current.get(key)) != "Disabled":
             raise CapUnsupported("verify NUMA topology before staging: " + key)
     entries = (registry.get("RegistryEntries") or {}).get("Attributes", [])
     changes, targets, lines = {}, {}, []
-    for key, target in (BASE_INTEL if base else OPT_INTEL).items():
+    for key, target in preset.items():
         rows = [row for row in entries if row.get("AttributeName") == key]
         field = rows[0] if len(rows) == 1 else {}
         allowed = [v.get("ValueName") for v in field.get("Value", [])]
@@ -45,14 +49,12 @@ def apply(device, dry_run=False, base=False):
         if (field.get("Type") != "Enumeration" or field.get("Hidden") is not False
                 or target not in allowed or current.get(key) not in allowed):
             reason = "missing or unverified enumeration"
-        elif key in staged and staged[key] != target:
-            raise CapUnsupported("conflicting pending BIOS setting " + key)
         elif staged.get(key, current[key]) != target:
-            if field.get("ReadOnly") is not False:
+            if field.get("ReadOnly") is not False or field.get("Immutable", False) is not False:
                 reason = "read-only or unknown writability"
             else:
                 changes[key] = target
-        if reason and key in BASE_INTEL:
+        if reason and (key in BASE_INTEL or key in staged):
             raise CapUnsupported(key + ": " + reason)
         if not reason:
             targets[key] = target
@@ -69,7 +71,7 @@ def apply(device, dry_run=False, base=False):
             values = resource(device, path).get("Attributes")
             if not isinstance(values, dict):
                 raise TransportError("invalid pending BIOS readback")
-            if any(k in values and values[k] not in (current[k], target) for k, target in targets.items()):
+            if any(k not in targets or v != targets[k] for k, v in values.items()):
                 raise TransportError("pending BIOS settings changed concurrently")
             active_values = resource(device, BIOS).get("Attributes") or {}
             return all(values.get(k, active_values.get(k)) == v for k, v in targets.items())

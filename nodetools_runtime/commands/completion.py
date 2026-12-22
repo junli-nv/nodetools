@@ -32,7 +32,7 @@ def _subcommands(parser):
 
 def candidates(words, index):
     """Return prefix-matched words. File paths use Bash's native fallback."""
-    from nodetools_runtime.config import DEFAULT_INVENTORY
+    from nodetools_runtime.config import inventory_path
     from nodetools_runtime.core.inventory import Inventory
 
     if not words or index < 1 or index > len(words):
@@ -84,7 +84,7 @@ def candidates(words, index):
                                     parser.description or ""):
                 values.update(names.split("/"))
         if action is not None and action.dest in ("nodes", "noderange", "selector"):
-            inventory = os.environ.get("NODETOOLS_INVENTORY") or DEFAULT_INVENTORY
+            inventory = inventory_path()
             for n, word in enumerate(before[:-1]):
                 if word in ("-i", "--inventory"):
                     inventory = before[n+1]

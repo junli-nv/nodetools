@@ -252,3 +252,20 @@ def test_sol_guards(sample, failure):
         management.bmc(d, "ipmi", "enable")
     if failure == "missing":
         d.redfish.patch.assert_not_called()
+
+
+@pytest.mark.parametrize("error,expected", [
+    ("ipmitool not found", "management host"),
+    ("IPMI request timed out", "timed out"),
+    ("insufficient privilege", "privilege insufficient"),
+    ("authentication failed", "authentication failed"),
+    ("Unable to establish IPMI v2 / RMCP+ session", "UDP 623"),
+])
+def test_ipmi_check_after_enable(sample, error, expected):
+    d, data = sample
+    data[A]["Attributes"][KEY] = "Enabled"
+    data[N]["IPMI"]["ProtocolEnabled"] = True
+    d.ipmi.power.side_effect = TransportError(error)
+    with pytest.raises(TransportError, match="enabled and read back.*" + expected):
+        management.bmc(d, "ipmi", "enable")
+    d.redfish.patch.assert_not_called()

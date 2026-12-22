@@ -82,6 +82,24 @@ def require_etag(rf, path):
         raise CapUnsupported("missing iDRAC account ETag; no change")
 
 
+def ipmi_failure(exc):
+    text = str(exc).casefold()
+    if "ipmitool not found" in text:
+        return "ipmitool not found on management host"
+    if "deadline exceeded" in text:
+        return "node deadline exceeded during IPMI verification"
+    if isinstance(exc, TransportTimeout) or "timed out" in text or "timeout" in text:
+        return "IPMI request timed out; check UDP 623 and return path"
+    if "insufficient privilege" in text or "unauthorized role" in text:
+        return "IPMI privilege insufficient; check account and channel limits"
+    if isinstance(exc, AuthError) or any(k in text for k in (
+            "authentication failed", "invalid user name", "unauthorized name", "password invalid")):
+        return "IPMI authentication failed; check IPMI account credentials"
+    if "rmcp+" in text:
+        return "Unable to establish IPMI v2 / RMCP+ session; check UDP 623, credentials and channel limits"
+    return "IPMI verification failed; check UDP 623 and account privileges separately"
+
+
 def password(device, ident, user, value):
     rf = device.redfish
     path = BASE + "/" + ident
@@ -142,6 +160,6 @@ def password(device, ident, user, value):
         ipmi = Ipmi(device.address, user, value, use_env=True)
         ipmi.set_deadline(rf._deadline)
         ipmi.run("power", "status")
-    except Exception:
-        raise TransportError(summary + "; IPMI status failed; check UDP 623 and account privileges separately") from None
+    except Exception as exc:
+        raise TransportError(summary + "; IPMI status failed: " + ipmi_failure(exc)) from None
     return [summary + "; IPMI status verified"]

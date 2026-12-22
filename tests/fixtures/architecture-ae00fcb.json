@@ -141,7 +141,8 @@
     "tests",
     "tests/fixtures",
     "tests/fixtures/certified",
-    "tests/fixtures/smc_gb300_20261216"
+    "tests/fixtures/smc_gb300_20261216",
+    "userguide"
   ],
   "modules": [
     "nodetools_runtime/__init__.py",

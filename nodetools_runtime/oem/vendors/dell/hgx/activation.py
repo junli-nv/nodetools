@@ -120,38 +120,96 @@ def job(device, action, options):
     return netboot.label(device, lines + [create_job(device), "No reboot requested; verify after reboot"])
 
 
+def scheduled_ok(row, jid):
+    dell = (row.get("Oem") or {}).get("Dell") or {}
+    return (row.get("Id") == jid and row.get("Name") == CONFIG
+            and row.get("JobState") in ("Starting", "Scheduled", "New", "Pending")
+            and (dell.get("OemJobState") or row.get("JobState")) == "Scheduled"
+            and row.get("JobStatus") == "OK" and not dell.get("ActualRunningStartTime"))
+
+
 def create_job(device):
     """Submit once after caller checks the pending settings and queue. Never reboot."""
     from .racadm import Racadm
-    client = Racadm(device.address, device.cred("bmc_username"), device.cred("bmc_password"), timeout=36)
+    deadline = getattr(device.redfish, "_deadline", None)
+    if not isinstance(deadline, (float, int)):
+        deadline = time.monotonic() + 126
+    budget = min(36, deadline - time.monotonic())
+    if budget <= 0:
+        raise TransportError("deadline exceeded before BIOS job submission")
+    client = Racadm(device.address, device.cred("bmc_username"), device.cred("bmc_password"), timeout=budget)
     try:
         out = client.run("jobqueue", "create", "BIOS.Setup.1-1", "-s", "TIME_NOW")
     except TransportError as exc:
         raise TransportError(f"{exc}. Check ./nodebios {device.name} jobs before retrying") from None
     ids = set(re.findall(r"\bJID_\d+\b", out))
     if len(ids) != 1:
-        raise TransportError("job ID uncertain; inspect nodebios NODE jobs before retrying")
+        raise TransportError(f"job ID uncertain; inspect ./nodebios {device.name} jobs before retrying")
     jid = ids.pop()
-    for delay in (0, 1, 2, 4):
+    end = min(deadline, time.monotonic() + 90)
+    hint = f"check ./nodetask {device.name} {jid} before retrying"
+    reason = "job details unavailable"
+    for delay in (0, 1, 2, 4) + (5,) * 16 + (2,):
+        if time.monotonic() + delay >= end:
+            break
         if delay:
             time.sleep(delay)
-        j = device.redfish.get(JOBS + "/" + jid) or {}
-        if j.get("Id") != jid or j.get("Name") != CONFIG or j.get("@odata.id") != JOBS + "/" + jid:
+        try:
+            row = device.redfish.get(JOBS + "/" + jid) or {}
+        except TransportError as exc:
+            raise TransportError(f"{jid} scheduling unconfirmed ({type(exc).__name__}); {hint}") from exc
+        if not row:
             continue
-        state = j.get("Oem", {}).get("Dell", {}).get("OemJobState") or j.get("JobState")
-        if j.get("JobState") in ENDED:
+        if (row.get("Id") != jid or row.get("Name") != CONFIG
+                or row.get("@odata.id") != JOBS + "/" + jid):
+            reason = "unexpected job identity"
             break
-        if state == "Scheduled" and j.get("JobStatus", "OK") == "OK":
-            return report(j)
-    raise TransportError(jid + " scheduling unconfirmed; check nodebios NODE jobs")
+        if scheduled_ok(row, jid):
+            return report(row)
+        dell = (row.get("Oem") or {}).get("Dell") or {}
+        state = dell.get("OemJobState") or row.get("JobState")
+        reason = f"state={state}, status={row.get('JobStatus', 'unknown')}"
+        if not row.get("JobState"):
+            reason = "missing JobState"
+        if (row.get("JobState") in ENDED or state in ENDED or state in ("Failed", "Running")
+                or row.get("JobStatus") in ("Critical", "Warning")):
+            break
+        if "JCP024" in str(row.get("MessageId")) or "JCP024" in str(dell.get("MessageId")):
+            reason = "JCP024 Lifecycle Controller busy"
+    raise TransportError(f"{jid} scheduling unconfirmed ({reason}); {hint}")
+
+
+def bind_plan(device, plan):
+    if getattr(device.options, "netboot_count", 0) > 1:
+        if not getattr(device, "address", None):
+            raise CapUnsupported("expected one node or named batch targets with BMC addresses")
+        plan.bmc_address = device.address.casefold()
+        plan.node_name = device.name
+    return plan
+
+
+def verify_plan(device, plan):
+    opts = device.options
+    if getattr(opts, "netboot_dry_run", False):
+        raise CapUnsupported("cannot execute a preview")
+    plans = getattr(opts, "netboot_plans", None) or {}
+    if getattr(opts, "netboot_count", 0) > 1:
+        address = device.address.casefold()
+        if (len(plans) != opts.netboot_count or plans.get(device.name) is not plan
+                or getattr(plan, "node_name", None) != device.name
+                or getattr(plan, "bmc_address", None) != address):
+            raise CapUnsupported("batch plan identity changed")
+        if sum(getattr(item, "bmc_address", None) == address for item in plans.values()) != 1:
+            raise CapUnsupported("duplicate BMC address in batch")
 
 
 class BootPlan(netboot.Plan):
     def read_order(self, device):
+        verify_plan(device, self)
         device.redfish.use_identity_encoding()
         idle(device)
-        current, pending, _ = staged(device)
-        if current != self.active:
+        current, pending, attrs = staged(device)
+        if attrs or current != self.active:
             raise TransportError("active boot order changed after preflight")
         rf = device.redfish
         if not rf._etags.get(rf.url(SETTINGS)):
@@ -189,13 +247,15 @@ def prefer(device, options, filters, family, names, order, pending, preview):
         lines = ["Preview only", "Current: " + " -> ".join(order), "Proposed: " + " -> ".join(after),
                  "Settings: " + " -> ".join(pending)]
         return lines + [f"{k} {names[netboot.reference(k)]}" for k in after]
-    if getattr(device.options, "netboot_count", None) != 1 or family != "ipv4":
-        raise CapUnsupported("XE9780 writes require one node and IPv4")
+    if not getattr(device.options, "netboot_count", None) or family != "ipv4":
+        raise CapUnsupported("XE9780 writes require explicit targets and IPv4")
+    if device.options.netboot_count > 1 and not getattr(device, "address", None):
+        raise CapUnsupported("expected one node or named batch targets with BMC addresses")
     idle(device)
-    if staged(device)[:2] != (order, pending):
+    if staged(device) != (order, pending, {}):
         raise TransportError("boot settings changed during preflight")
     plan = BootPlan(SETTINGS, SYSTEM, {"BootOrder": pending.copy()}, {"BootOrder": after},
                     {netboot.reference(r.key): r for r in options},
                     {netboot.reference(k) for k in keys}, names)
     plan.active = order.copy()
-    return plan
+    return bind_plan(device, plan)

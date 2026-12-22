@@ -528,7 +528,7 @@ def activation_device(policy_device, monkeypatch):
     monkeypatch.setattr(racadm, "Racadm", Mock(return_value=rac))
     monkeypatch.setattr(a.time, "sleep", lambda _: None)
     jid = a.JOBS + "/JID_123"
-    data[jid] = {"@odata.id": jid, "Name": a.CONFIG, "Id": "JID_123", "JobState": "Starting",
+    data[jid] = {"@odata.id": jid, "Name": a.CONFIG, "Id": "JID_123", "JobState": "Starting", "JobStatus": "OK",
                  "Oem": {"Dell": {"OemJobState": "Scheduled"}}}
     return d, data, rac
 
@@ -876,4 +876,51 @@ def test_apply_scheduled(activation_device):
     with pytest.raises(CapUnsupported, match="conflicting"):
         a.job(d, "apply", d.options)
     rac.run.assert_not_called()
+    d.redfish.post.assert_not_called()
+
+
+def test_xe_portable_preset_and_pending(policy_device):
+    from nodetools_runtime.oem.vendors.dell.hgx import bios as b
+    from nodetools_runtime.errors import CapUnsupported
+    d = policy_device
+    sys = d.redfish.get(b.SYSTEM)
+    sys["BiosVersion"] = "1.10.5"
+    sys["ProcessorSummary"]["Model"] = "Intel Xeon 6789P"
+    assert "preview" in b.apply(d, dry_run=True)[-1]
+    pending = d.redfish.get(b.BIOS + "/Settings")["Attributes"]
+    pending["Other"] = "Enabled"
+    for base in (True, False):
+        with pytest.raises(CapUnsupported, match="Other"):
+            b.apply(d, base=base)
+    d.redfish.patch.assert_not_called()
+    pending.clear()
+    b.apply(d, base=True)
+    d.redfish.patch.assert_called_once()
+    sys["Manufacturer"] = "Other"
+    with pytest.raises(CapUnsupported):
+        b.apply(d, dry_run=True)
+
+
+@pytest.mark.parametrize("case", ["busy", "late", "missing", "expired", "failed"])
+def test_schedule_budget_and_status(activation_device, case):
+    from nodetools_runtime.oem.vendors.dell.hgx import activation as a
+    d, data, rac = activation_device
+    ok = data[a.JOBS + "/JID_123"]
+    busy = dict(ok, Oem={}, MessageId="IDRAC.2.19.JCP024")
+    d.redfish._deadline = 0 if case == "expired" else None
+    if case == "late":
+        d.redfish.get.side_effect = [busy] * 6 + [ok]
+        assert "Scheduled" in a.create_job(d)
+    else:
+        if case == "missing":
+            del ok["JobStatus"]
+            assert not a.scheduled_ok(ok, "JID_123")
+        elif case == "busy":
+            ok.update(busy)
+        elif case == "failed":
+            ok.update(JobState="Exception", Oem={})
+        match = dict(busy="JCP024", expired="deadline", failed="Exception").get(case, "unconfirmed")
+        with pytest.raises(TransportError, match=match):
+            a.create_job(d)
+    assert rac.run.call_count == (0 if case == "expired" else 1)
     d.redfish.post.assert_not_called()

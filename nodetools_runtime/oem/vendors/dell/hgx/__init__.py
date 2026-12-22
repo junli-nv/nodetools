@@ -53,6 +53,11 @@ class Dell(Oem):
         "Expiration",
     )
 
+    @staticmethod
+    def ipmi_verification_error(exc):
+        from .accounts import ipmi_failure
+        return "IPMI LAN enabled and read back; " + ipmi_failure(exc)
+
     def set_ipmi_lan(self, device, path, current, enabled):
         import time
         if (device.identity.get("manufacturer") != "Dell Inc."

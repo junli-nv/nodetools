@@ -223,3 +223,80 @@ class TestPreference(unittest.TestCase):
                 "Boot": after, "@Redfish.SettingsApplyTime": {"ApplyTime": "Deferred"}}, etag_source=target)
             create.assert_called_once_with(self.device)
             self.assertIn("JID_2 Scheduled", " ".join(lines))
+
+
+def test_batch_pxe_plans():
+    from unittest.mock import patch
+    import pytest
+    sample = TestPreference()
+    sample.setUp()
+    opts = SimpleNamespace(netboot_count=2, netboot_dry_run=False, netboot_filters={"slot": "6"})
+    nodes = [SimpleNamespace(options=opts, name=f"x{i}", address=f"192.0.2.{i}", redfish=Mock())
+             for i in (1, 2)]
+    def collect(d, *args):
+        return px.plan(d, opts.netboot_filters, {}, False)
+    with patch.object(px, "state", return_value=sample.state), \
+            patch.object(px.jobs, "queue", return_value=[]), \
+            patch.object(px.netboot, "collect", side_effect=collect), \
+            patch.object(px.common, "patch", return_value=(200, {})) as write, \
+            patch.object(px.jobs, "read", return_value={"Attributes": sample.delta}), \
+            patch.object(px, "for_job", return_value=(*sample.state[:2], sample.delta)), \
+            patch.object(px.jobs, "create_job", side_effect=["JID_1", "JID_2"]) as create:
+        opts.netboot_plans = plans = {d.name: collect(d) for d in nodes}
+        with pytest.raises(px.CapUnsupported, match="identity"):
+            px.netboot.apply(nodes[0], plans["x2"])
+        plans["x2"].bmc_address = nodes[0].address
+        with pytest.raises(px.CapUnsupported, match="duplicate"):
+            px.netboot.apply(nodes[0], plans["x1"])
+        write.assert_not_called()
+        plans["x2"].bmc_address = nodes[1].address
+        for i, d in enumerate(nodes, 1):
+            assert f"JID_{i}" in " ".join(px.netboot.apply(d, plans[d.name]))
+        assert [c.args[0].name for c in write.call_args_list] == ["x1", "x2"]
+        assert create.call_count == 2
+
+
+def test_xe_batch_cli(tmp_path, monkeypatch, capsys):
+    from threading import Barrier
+    from inventory_fixtures import DEFAULTS
+    from nodetools_runtime import cli
+    from nodetools_runtime.core import runtime
+
+    inv = tmp_path / "hosts.ini"
+    inv.write_text(DEFAULTS + "[compute]\nx1 host=192.0.2.1\nx2 host=192.0.2.2\n")
+    sample = TestPreference()
+    sample.setUp()
+    barrier = Barrier(2)
+    submitted = []
+
+    def build(host, options, **kwargs):
+        barrier.wait(timeout=5)
+        return SimpleNamespace(name=host.name, address=host.address, options=options, vars=host.vars,
+                               redfish=Mock(read_error=None), close=Mock())
+
+    def collect(device, action, options):
+        return px.plan(device, options.netboot_filters, {}, options.netboot_dry_run)
+
+    def create(device):
+        submitted.append(device.name)
+        return "JID_" + device.name[-1] + " Scheduled"
+
+    monkeypatch.setattr(runtime, "build_device", build)
+    monkeypatch.setattr(runtime.oem, "for_device", lambda *a, **k: SimpleNamespace())
+    monkeypatch.setattr(px, "state", lambda device: sample.state)
+    monkeypatch.setattr(px.jobs, "queue", lambda device: [])
+    monkeypatch.setattr(px.jobs, "read", lambda *a: {"Attributes": sample.delta})
+    monkeypatch.setattr(px, "for_job", lambda d: (*sample.state[:2], sample.delta))
+    monkeypatch.setattr(px.jobs, "create_job", create)
+    monkeypatch.setattr(runtime.subjects, "handler_for", lambda subject: collect)
+    monkeypatch.setattr(px.netboot, "collect", collect)
+    monkeypatch.setattr(px.common, "patch", Mock(return_value=(200, {})))
+    args = ["nodenetboot", "-i", str(inv), "x1,x2", "prefer", "--slot", "6", "--jobs", "2"]
+    assert cli.main(args + ["--dry-run"]) == 0
+    px.common.patch.assert_not_called()
+    assert not submitted
+    assert cli.main(args) == 0
+    assert sorted(submitted) == ["x1", "x2"]
+    assert px.common.patch.call_count == 2
+    output = capsys.readouterr().out
+    assert "JID_1" in output and "JID_2" in output

@@ -62,6 +62,17 @@ INLET_TOLERANCE = 5.0
 
 # Default inventory file (relative to CWD) and its template.
 DEFAULT_INVENTORY = "inventory.ini"
+
+
+def inventory_path(explicit=None):
+    """Resolve inventory reads without changing the working directory."""
+    selected = explicit or os.environ.get("NODETOOLS_INVENTORY")
+    if selected:
+        return selected
+    base = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+    return os.path.join(base, DEFAULT_INVENTORY)
+
+
 EXAMPLE_INVENTORY = "inventory.example.ini"
 
 # Reserved inventory section holding CLI defaults.

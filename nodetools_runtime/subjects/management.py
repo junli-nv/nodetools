@@ -101,7 +101,13 @@ def ipmi_lan(device, value):
     if ipmi_state(device, mode="ipmi-write") != (path, enabled):
         raise TransportError("IPMI over LAN state not confirmed, check nodebmc ipmi")
     if enabled:
-        device.ipmi.power("status")
+        try:
+            device.ipmi.power("status")
+        except TransportError as exc:
+            explain = getattr(adapter, "ipmi_verification_error", None)
+            if not explain:
+                raise
+            raise type(exc)(explain(exc)) from None
     status = "IPMI over LAN {} ({})".format(
         "Enabled" if enabled else "Disabled", "unchanged" if current == enabled else "updated")
     return [status, detail] if detail else [status]

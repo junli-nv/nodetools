@@ -42,6 +42,7 @@ class Raw(io.BytesIO):
 @pytest.fixture
 def site(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("NODETOOLS_INVENTORY", str(tmp_path / "inventory.ini"))
     (tmp_path / "inventory.ini").write_text(
         DEFAULTS + "\n[compute:vars]\noem=smc\ngpu=b200\n"
         "timeout=4\nnode_timeout=40\n[compute]\n"
@@ -330,6 +331,7 @@ def test_final_cleared_snapshot_replays_through_cli(tmp_path, monkeypatch, capsy
     monkeypatch.setattr(runtime.scan,"load",forbidden)
     monkeypatch.setattr(requests.Session,"send",forbidden)
     monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("NODETOOLS_INVENTORY", str(tmp_path / "inventory.ini"))
     (tmp_path/"inventory.ini").write_text(DEFAULTS.replace("oem=dell","oem=smc")+
                                         "\n[compute:vars]\ngpu=b200\n[compute]\nHGX001 host=192.0.2.1\n")
     assert cli.main(["nodevm","HGX001"])==0

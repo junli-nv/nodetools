@@ -98,7 +98,7 @@ bash nodetools_runtime/oem/vendors/dell/hgx/ins-racadm.sh --install
 
 ## 要不要改 BIOS 性能设置
 
-仅做 PXE 装机可跳过本节。当前 XE9780 的 base 和 opt 预设要求 **Xeon 6767P 和 BIOS 1.9.16**。其他版本若提示不支持，先保留现有设置，不要为了套用示例降级。
+仅做 PXE 装机可跳过本节。工具会检查 XE9780 身份、Intel 处理器、NUMA 设置和 BIOS 公布的选项，不再限定某个 CPU 型号或 BIOS 版本。新版本先在一台机器上预览。出现 conflicting pending BIOS settings 时，先查下面的 pending，找原操作人确认，切勿直接覆盖。不同版本的实际写入和重启效果仍需单独验收。
 
 ~~~bash
 ./nodebios dell01 status
@@ -191,6 +191,18 @@ timeout 15 tcpdump -nn -q -i any "udp and host 192.0.2.10 and port 623"
 
 
 参考 [Dell iDRAC10 用户指南](https://www.dell.com/support/manuals/en-us/idrac10-lifecycle-controller-v3-xx-series/idrac10_1.30.xx_ug/Revision-history?guid=guid-9c3f29cc-789c-43e1-9423-c6d874934fa3&lang=en-us) 和 [1.30.65.51 发布说明](https://www.dell.com/support/manuals/en-us/idrac10-lifecycle-controller-v3-xx-series/idrac10_pub_rn_maj_1.30.65.51/iDRAC10-1306551-Release-Notes?guid=guid-d517bb2f-5a63-43b6-9912-c52ac57b0d47&lang=en-us)。
+
+### 开关已经打开，为什么仍报错？
+
+看到 IPMI LAN enabled and read back 表示开关已回读。看到 Redfish login verified 表示使用新密码登录成功。随后 IPMI 检查仍可能失败，先不要重复修改密码。
+
+| 提示 | 下一步 |
+|---|---|
+| ipmitool not found | 在运行 nodetools 的管理机检查 ipmitool |
+| timed out 或 deadline exceeded | 查看单节点时限和 UDP 623 的往返情况 |
+| privilege insufficient | 查账号 IPMI 权限和通道权限上限 |
+| authentication failed | 核对账号名与 IPMI 凭据 |
+| RMCP+ session | 会话建立失败，单凭这条信息无法确定网络或密码哪一项出错 |
 
 ## 批量配置 iDRAC 和 IPMI
 
@@ -527,9 +539,35 @@ Accepted 仅代表已受理。启动后检查本次作业 Completed 100% OK，�
 
 本例确认了启动项生成和首选设备。实际从网络加载镜像及系统启动结果未验证。
 
-旧固件 BIOS 1.9.16 沿用手动 apply 流程。下文为历史记录。
+如果输出显示 no job created，先核对 pending 和启动顺序，再按本手册的 apply 步骤处理。若已经返回已排期的任务编号，不再提交。
 
 若 Port 1 的 MAC 为 null，日志可能显示 missing MAC, skipped。此时首项可能是 Port 2，即使作业成功也没有满足 Port 1 优先的要求。待 Port 1 恢复后重新预览，再决定是否提交。
+
+### 两台机器都要从同一插槽启动
+
+先核对两台机器的插槽和 MAC。示例中两台的目标网卡都在 Slot 6。如果插槽不同，分开操作。
+
+~~~bash
+./nodemacs dell01,dell02
+./nodenetboot dell01,dell02 prefer --slot 6 --dry-run
+~~~
+
+逐台确认预览符合预期，没有缺失目标口、陌生配置或进行中的任务，再提交。两台机器各自保存配置，命令不会重启主机。
+
+~~~bash
+./nodenetboot dell01,dell02 prefer --slot 6 --jobs 2
+./nodebios dell01,dell02 jobs
+~~~
+
+- 看到 preflight failed 表示整批预检没通过，本次没有写入。先解决报错的机器或缩小范围。
+- 进入写入阶段后，某台失败不会撤销其他机器的任务。先查出错机器的 pending 和 jobs，不要整批重试。
+- 创建作业后工具会短时等待排期，等待受单节点时限约束。若显示 JCP024 或 scheduling unconfirmed，保留原任务编号，用自己的编号替换下面的示例，先查询，不要再次提交。
+
+~~~bash
+./nodetask dell02 JID_123456
+~~~
+
+只有确认作业排期和待生效内容正确的机器才安排维护重启。完成后再查每台的实际启动顺序。此批量流程已做离线测试，尚未实机批量验收。
 
 ## 临时进入 BIOS 和持续网络启动
 

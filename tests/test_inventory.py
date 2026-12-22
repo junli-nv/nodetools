@@ -121,3 +121,23 @@ def test_group_ranges_are_membership_only():
             assert detail in str(exc)
         else:
             raise AssertionError(f"accepted invalid line: {line}")
+
+
+def test_inventory_path_priority(tmp_path, monkeypatch):
+    from nodetools_runtime import config
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("NODETOOLS_INVENTORY", raising=False)
+    base = tmp_path / "tools"
+    (base / "nodetools_runtime").mkdir(parents=True)
+    monkeypatch.setattr(config, "__file__", str(base / "nodetools_runtime/config.py"))
+    (base / "inventory.ini").touch()
+    assert config.inventory_path() == str(base / "inventory.ini")
+    local = tmp_path / "inventory.ini"
+    local.touch()
+    assert config.inventory_path() == str(base / "inventory.ini")
+    (base / "inventory.ini").unlink()
+    assert config.inventory_path() == str(base / "inventory.ini")
+    monkeypatch.setenv("NODETOOLS_INVENTORY", "site.ini")
+    assert config.inventory_path() == "site.ini"
+    assert config.inventory_path("manual.ini") == "manual.ini"

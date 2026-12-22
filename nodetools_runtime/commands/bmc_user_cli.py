@@ -153,7 +153,8 @@ def execute(args, parser):
         args.jobs = args.jobs if args.jobs is not None else 4
         if args.jobs < 1 or not all(math.isfinite(v) and v > 0 for v in (args.timeout, args.node_timeout)):
             raise ValueError("jobs and timeouts must be positive and finite")
-        inv = Inventory.from_file(args.inventory or "inventory.ini")
+        from nodetools_runtime.config import inventory_path
+        inv = Inventory.from_file(inventory_path(args.inventory))
         hosts = inv.select(selectors=[args.nodes])
         if not hosts or any(h.name not in inv.hosts or h.role not in ("compute", "nvswitch") or not h.address for h in hosts):
             raise ValueError("select configured compute/NVSwitch hosts with BMC addresses")

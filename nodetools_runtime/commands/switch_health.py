@@ -14,7 +14,7 @@ import sys
 import time
 
 from nodetools_runtime.commands.help_language import LocalizedArgumentParser
-from nodetools_runtime.config import DEFAULT_INVENTORY
+from nodetools_runtime.config import DEFAULT_INVENTORY, inventory_path
 from nodetools_runtime.errors import NodetoolsError
 from nodetools_runtime.core.report import emit_timeout
 from nodetools_runtime.core.diagnostics import debug
@@ -69,7 +69,9 @@ def main(command, argv):
     if monitor:
         parser.add_argument("--count", type=int, default=1, help="number of samples (default 1)")
         parser.add_argument("--interval", type=float, default=5, help="seconds between samples (default 5)")
-    args = parser.parse_args(argv)
+    # Preserve an explicit relative -i inventory.ini even outside the tool directory.
+    args = parser.parse_args(argv, namespace=argparse.Namespace(inventory=None))
+    args.inventory = inventory_path(args.inventory)
     if monitor and (args.count < 1 or not math.isfinite(args.interval) or args.interval <= 0):
         parser.error("--count and --interval must be positive")
     if args.jobs < 1 or not math.isfinite(args.timeout) or args.timeout <= 0:

@@ -136,15 +136,15 @@ _COMMAND_HELP_EPILOG = {
     "netboot": """Examples
   nodenetboot 'HGX[600-602]' list
   nodenetboot HGX600 status
-  nodenetboot xe9780-01 prefer --slot 6 --dry-run
+  nodenetboot xe9780-01,xe9780-02 prefer --slot 6 --dry-run
   nodenetboot 'HGX[600-602]' prefer --type cx7 --dry-run
   nodenetboot 'HGX[600-602]' prefer --type bf3 --slot 3 --port 1 --dry-run
   nodenetboot HGX601 prefer --uefi-path 'Acpi(0x168E09,0x133)/Pci(0x2,0x0)' --port 2 --dry-run
 
 Run list first to see available types and positions. An unknown value is shown
 as -. Use a UEFI path from the list when the slot or PCI address is unavailable.
-XE9780 BIOS 1.10.5: IPv4 prefer stages PXE and HTTP for all four Ethernet ports,
-then prioritizes selected ports after activation. Existing IB bindings may be replaced. Review nodebios NODE apply --dry-run.
+XE9780 IPv4 prefer checks all targets before writing. Existing IB bindings may be replaced.
+Check each job before reboot. Execution failures do not roll back other nodes.
 Other supported models keep matched entries in relative order. Reboot separately.""",
     "vm": """Examples
   nodevm HGX390 status

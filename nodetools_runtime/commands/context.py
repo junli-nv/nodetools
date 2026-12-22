@@ -5,20 +5,12 @@ import math
 import os
 import signal
 import sys
-from nodetools_runtime.config import DEFAULT_INVENTORY, DEFAULT_JOBS, DEFAULT_NODE_TIMEOUT, DEFAULT_REDFISH_TIMEOUT, DEFAULT_SUMMARY, DEFAULT_TIMEOUT
+from nodetools_runtime.config import inventory_path as _inventory_path, DEFAULT_JOBS, DEFAULT_NODE_TIMEOUT, DEFAULT_REDFISH_TIMEOUT, DEFAULT_SUMMARY, DEFAULT_TIMEOUT
 from nodetools_runtime.core.diagnostics import debug
 from nodetools_runtime.errors import NodetoolsError
 
 
 _READ_WORDS = ("", "status", "check", "read")
-
-def _inventory_path(explicit):
-    return (
-        explicit
-        or os.environ.get("NODETOOLS_INVENTORY")
-        or DEFAULT_INVENTORY
-    )
-
 
 class Options:
     def __init__(self, args):
