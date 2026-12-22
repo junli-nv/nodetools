@@ -100,7 +100,7 @@ _COMMAND_HELP = {
     "bios": """Read or change BIOS settings.
   status   Read active settings (default).
   jobs     List BIOS configuration jobs (XE9780).
-  apply    Schedule pending BIOS settings without reboot (XE9780).
+  apply    Schedule pending BIOS settings per node without reboot (XE9780).
   bf3-status  Read BlueField NIC/DPU mode configuration (Dell/Lenovo, read-only).
   pending  Read staged settings, where supported.
   base     Write the nodetools OEM preset with SNC and CPU virtualization
@@ -639,7 +639,7 @@ def build_parser():
             examples = [f"{name} {hosts}", "nodemacs 'HGX[390-394]'"]
         elif subject == "bios":
             examples = ["nodebios dell01 bf3 --dry-run", "nodebios dell01 bf3", "nodebios lenovo01 bf3-status", "nodebios lenovo01 bf3 --dry-run", "nodebios lenovo01 bf3", f"{name} {hosts} status", "nodebios HGX390 pending", "nodebios node01 bf3-status", "nodebios HGX504 base", "nodebios xe9780-01 base --dry-run",
-                        "nodebios xe9780-01 apply --dry-run", "nodebios xe9780-01 apply", "nodebios xe9780-01 jobs",
+                        "nodebios xe9780-01,xe9780-02 apply --dry-run", "nodebios xe9780-01 apply --dry-run", "nodebios xe9780-01 apply", "nodebios xe9780-01 jobs",
                         "nodebios HGX002 opt --dry-run", "nodebios HGX002 opt",
                         "nodebios HGX390 opt --dry-run", "nodebios HGX390 opt",
                         "nodebios 'HGX[002-003]' opt --dry-run"]

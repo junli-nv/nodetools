@@ -244,7 +244,7 @@ def _cmd_info(args):
         if args.boot_order is not None and action != "apply":
             raise NodetoolsError("--boot-order requires nodebios NODE apply")
         if action == "apply" and not args.noderange:
-            raise NodetoolsError("nodebios apply requires one explicit node")
+            raise NodetoolsError("nodebios apply requires explicit node names or ranges")
         if options.bios_dry_run and action not in ("opt", "base", "apply", "bf3"):
             raise NodetoolsError("--dry-run requires nodebios NODE opt or base or apply")
         if options.bios_dry_run and action == "base" and not explicit_targets:
@@ -287,11 +287,22 @@ def _cmd_info(args):
 
     if subject == "vm" and options.vm_capture is not None and len(hosts) != 1:
         raise NodetoolsError("--capture requires exactly one node")
-    if subject == "bios" and action == "apply" and len(hosts) != 1:
-        raise NodetoolsError("nodebios apply requires exactly one node")
     if subject == "netboot":
         options.netboot_count = len(hosts)
     exit_code = 0
+    if subject == "bios" and action == "apply" and len(hosts) > 1:
+        from collections import Counter
+        addresses = Counter(h.address.casefold() for h in hosts if h.address)
+        unique = []
+        for host in hosts:
+            if host.address and addresses[host.address.casefold()] > 1:
+                print(f"{host.name}: ERROR duplicate BMC address in apply selection", flush=True)
+                exit_code = 1
+            else:
+                unique.append(host)
+        hosts = unique
+        if not hosts:
+            return exit_code
     if role == "compute" and subject in ("power", "boot"):
         if subject == "power" and action == "reseat":
             if args.backend:

@@ -632,10 +632,10 @@ def test_activation_noop_and_failures(activation_device):
 
 def test_apply_cli_guards(tmp_path, monkeypatch, capsys):
     inv = tmp_path / "hosts.ini"
-    inv.write_text(DEFAULTS + "[compute]\nx1 host=192.0.2.1\nx2 host=192.0.2.2\n")
+    inv.write_text(DEFAULTS + "[compute]\nx1 host=192.0.2.1\nx2 host=192.0.2.1\n")
     monkeypatch.setattr(runtime, "build_device", lambda *a, **kw: pytest.fail("unexpected device access"))
     assert cli.main(["nodebios", "-i", str(inv), "x[1-2]", "apply"]) == 1
-    assert "exactly one" in capsys.readouterr().err
+    assert capsys.readouterr().out.count("duplicate BMC address") == 2
     assert cli.main(["nodebios", "-i", str(inv), "x1", "jobs", "--boot-order", "Boot0000"]) == 1
     assert "--boot-order requires" in capsys.readouterr().err
 
@@ -836,3 +836,44 @@ def test_reseat_full_power_cycle(vac, case):
         assert "expected to power on" in run()[0]
     node.redfish.post.assert_called_once_with(target, {"ResetType": "FullPowerCycle"})
     assert not node.ipmi.mock_calls
+
+
+@pytest.mark.parametrize("flags", [[], ["--jobs", "2"], ["--dry-run"]])
+def test_batch_apply_isolated(tmp_path, monkeypatch, capsys, flags):
+    from threading import Barrier
+    inv = tmp_path / "hosts.ini"
+    inv.write_text(DEFAULTS + "[compute]\nx1 host=192.0.2.1\nx2 host=192.0.2.2\n")
+    barrier = Barrier(2)
+    calls = []
+
+    def one(self, host):
+        barrier.wait(timeout=5)
+        calls.append((host.name, self.options.action, self.options.bios_dry_run))
+        if host.name == "x1":
+            return self._result(host, error="job conflict")
+        return self._result(host, lines=["x2: processed"])
+
+    monkeypatch.setattr(runtime.InfoRunner, "_one", one)
+    assert cli.main(["nodebios", "-i", str(inv), "x1,x2", "apply"] + flags) == 1
+    assert sorted(calls) == [(n, "apply", "--dry-run" in flags) for n in ("x1", "x2")]
+    out = capsys.readouterr().out
+    assert "job conflict" in out and "x2: processed" in out
+
+
+def test_apply_scheduled(activation_device):
+    from nodetools_runtime.oem.vendors.dell.hgx import activation as a
+    from nodetools_runtime.errors import CapUnsupported
+    d, data, rac = activation_device
+    data[a.BIOS + "/Settings"]["Attributes"] = {"SubNumaCluster": "Disabled"}
+    row = data[a.JOBS + "/JID_123"]
+    row["JobStatus"] = "OK"
+    q = data[a.JOBS + "?$expand=*($levels=1)"]
+    q.update({"Members": [row], "Members@odata.count": 1})
+    for preview in (True, False):
+        d.options.bios_dry_run = preview
+        assert "JID_123 already Scheduled" in " ".join(a.job(d, "apply", d.options))
+    row["JobStatus"] = "Warning"
+    with pytest.raises(CapUnsupported, match="conflicting"):
+        a.job(d, "apply", d.options)
+    rac.run.assert_not_called()
+    d.redfish.post.assert_not_called()

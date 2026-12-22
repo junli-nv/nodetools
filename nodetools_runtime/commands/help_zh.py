@@ -49,7 +49,7 @@ MESSAGES = {
     "Read fan speeds or set an OEM fan mode.": "查询风扇转速或设置厂商风扇模式。",
     "Read inlet, node and GPU watts, and fan RPM range on supported trays.": "在适配机型上采集进风温度、整机和 GPU 功耗及风扇转速范围。",
     "jobs     List BIOS configuration jobs (XE9780).": "jobs     查询 BIOS 配置任务（XE9780）",
-    "apply    Schedule pending BIOS settings without reboot (XE9780).": "apply    提交待生效配置任务，不重启（XE9780）",
+    "apply    Schedule pending BIOS settings per node without reboot (XE9780).": "apply    逐节点提交待生效配置任务，不重启（XE9780）",
     "confirm exact pending BootOrder for apply (comma-separated)": "确认提交的完整待生效启动顺序，逗号分隔",
     "preview opt, base or apply without writing": "只读预览 opt、base 或 apply",
     "bf3-status  Read BlueField NIC/DPU mode configuration (Dell, read-only).": "bf3-status  查看 Dell BlueField 网卡的 NIC/DPU 配置（只读）",

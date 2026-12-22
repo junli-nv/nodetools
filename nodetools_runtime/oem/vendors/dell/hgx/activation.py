@@ -98,18 +98,25 @@ def job(device, action, options):
     order = ",".join(pending)
     lines = ["Current: " + ",".join(current), "Settings: " + order]
     lines.extend(f"{k}={v}" for k, v in sorted(attrs.items()))
+    from .pxe_binding import scheduled
+    changed = bool(attrs) or pending != current
     if options.bios_dry_run:
         if pending != current:
             lines.append("Review pending order before apply --boot-order " + order)
-        idle(device)
+        jid = scheduled(device, changed)
+        if jid:
+            lines.append(f"{jid} already Scheduled")
         return netboot.label(device, lines + ["Preview only; no job created"])
     if options.boot_order != (order if pending != current else None):
-        raise CapUnsupported("boot order differs; review nodebios NODE apply --dry-run")
-    idle(device)
-    if not attrs and current == pending:
+        raise CapUnsupported(f"boot order differs; review ./nodebios {device.name} apply --dry-run")
+    if not changed:
+        idle(device)
         return netboot.label(device, ["No pending changes; no job created"])
     if snapshot(device) != before:
         raise TransportError("pending settings changed concurrently")
+    jid = scheduled(device, True)
+    if jid:
+        return netboot.label(device, lines + [f"{jid} already Scheduled; no new job created"])
     return netboot.label(device, lines + [create_job(device), "No reboot requested; verify after reboot"])
 
 
