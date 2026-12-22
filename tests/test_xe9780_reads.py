@@ -971,3 +971,18 @@ def test_dell_busy_overrides_scheduled_until_clear(activation_device):
     assert "Scheduled" in a.create_job(d)
     assert d.redfish.get.call_count == 2
     assert rac.run.call_count == 1
+
+
+def test_dell_prefer_preserves_unrelated_pending_order(activation_device):
+    from nodetools_runtime.oem.vendors.dell.hgx import activation as a
+    from nodetools_runtime.errors import CapUnsupported
+    d, data, rac = activation_device
+    row = Mock(key="Boot0001", fields={"port": "NIC.Slot.6-1", "slot": "6"}, mac="001122334455")
+    order = ["Boot0001", "Boot0002"]
+    for preview in (True, False):
+        with pytest.raises(CapUnsupported) as exc:
+            a.prefer(d, [row], {"slot": "6"}, "ipv4", {}, order, order[::-1], preview)
+        assert "pending=Boot0002,Boot0001 target=Boot0001,Boot0002" in str(exc.value)
+        assert f"./nodebootorder {d.name}" in str(exc.value)
+    rac.run.assert_not_called()
+    d.redfish.patch.assert_not_called()

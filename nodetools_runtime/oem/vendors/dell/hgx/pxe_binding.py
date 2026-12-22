@@ -6,7 +6,7 @@ import shlex
 from nodetools_runtime.errors import CapUnsupported, TransportError
 from nodetools_runtime.subjects import common, netboot
 from . import activation as jobs
-from .bios import BIOS
+from .bios import BIOS, order_error, pending_error
 
 SETTINGS = BIOS + "/Settings"
 
@@ -16,8 +16,11 @@ def state(device, *, with_ports=True):
     order, staged = jobs.orders(device, host)
     active = jobs.read(device, BIOS)
     pending = jobs.read(device, SETTINGS)
-    if (pending.get("@Redfish.SettingsApplyTime") or {}).get("ApplyTime") != "Deferred":
-        raise CapUnsupported("expected deferred BIOS settings")
+    timing = (pending.get("@Redfish.SettingsApplyTime") or {}).get("ApplyTime")
+    if timing != "Deferred":
+        node = shlex.quote(device.name)
+        raise CapUnsupported(f"expected deferred BIOS settings, ApplyTime={timing or '<missing>'}. "
+                             f"Check ./nodebios {node} pending and ./nodebios {node} jobs")
     registry = device.redfish.get(BIOS + "/BiosRegistry") or {}
     link = (active.get("@Redfish.Settings") or {}).get("SettingsObject") or {}
     if (link.get("@odata.id") != SETTINGS or not registry.get("Id")
@@ -122,27 +125,28 @@ def for_job(device):
     order, staged, attrs, pending, entries, ports = state(device)
     if not isinstance(pending, dict):
         raise TransportError("missing pending attributes")
+    if pending and order != staged:
+        raise order_error(device, order, staged, order)
     if pending and partial(ports):
         usable = sorted((k for k, v in ports.items() if v[0]), key=position)
-        if order == staged:
-            for count in range(1, len(usable) + 1):
-                for subset in combinations(usable, count):
-                    try:
-                        expected = binding(attrs, entries, ports, list(subset))
-                    except CapUnsupported:
-                        continue
-                    if expected == pending:
-                        return order, staged, pending
-        raise CapUnsupported("unexpected pending changes; inspect nodebios NODE pending")
+        for count in range(1, len(usable) + 1):
+            for subset in combinations(usable, count):
+                try:
+                    expected = binding(attrs, entries, ports, list(subset))
+                except CapUnsupported:
+                    continue
+                if expected == pending:
+                    return order, staged, pending
+        raise pending_error(device, attrs, pending)
     if pending:
         merged = {**attrs, **pending}
         selected = [merged.get(f"{kind}Dev{i}Interface") for kind in ("Pxe", "Http")
                     if any(f"{kind}Dev{j}Interface" in pending for j in range(1, 5))
                     for i in range(1, 5)]
         selected = selected[:4] or sorted(ports, key=position)
-        if (order != staged or set(selected) != set(ports)
+        if (set(selected) != set(ports)
                 or binding(attrs, entries, ports, selected) != pending):
-            raise CapUnsupported("unexpected pending changes; inspect nodebios NODE pending")
+            raise pending_error(device, attrs, pending)
     return order, staged, pending
 
 
@@ -268,10 +272,10 @@ def plan(device, filters, adapters, preview):
              "Current: " + " -> ".join(order)]
     lines.extend(f"WARNING: {key} missing MAC, skipped" for key in sorted(ports) if not ports[key][0])
     if pending != {} and (not changes or pending != changes):
-        raise CapUnsupported("conflicting BIOS settings; inspect nodebios NODE pending")
+        raise pending_error(device, attrs, pending, changes, exact=True)
     if changes:
         if order != staged:
-            raise CapUnsupported("conflicting pending BootOrder")
+            raise order_error(device, order, staged, order)
         if not pending:
             lines.extend(f"{k}: {attrs[k]} -> {v}" for k, v in changes.items())
         lines.append("PXE/HTTP bindings first. Verify BootOrder after reboot.")
@@ -281,7 +285,7 @@ def plan(device, filters, adapters, preview):
         items = netboot.boot_items(device, jobs.SYSTEM, jobs.check_host(device), required=True)
         after = prioritize(items, order, attrs, ports, selected)
         if staged not in (order, after):
-            raise CapUnsupported("conflicting pending BootOrder")
+            raise order_error(device, order, staged, after)
         lines.append("Proposed: " + " -> ".join(after))
         result = Preference(jobs.SETTINGS, jobs.SYSTEM, {"BootOrder": staged}, {"BootOrder": after},
                             ports, set(selected), notes=lines)
@@ -340,10 +344,22 @@ def enable_changes(attrs, entries):
     return changes
 
 
+def switch_error(device, attrs, pending, changes):
+    targets = changes.copy()
+    if isinstance(pending, dict):
+        for key in pending:
+            if key in SWITCHES and pending[key] != "Enabled":
+                targets[key] = "Enabled"
+    return pending_error(device, attrs, pending, targets, exact=True)
+
+
 def enabled_snapshot(device):
     order, staged, attrs, pending, entries, _ = state(device, with_ports=False)
-    if order != staged or pending != enable_changes(attrs, entries):
-        raise CapUnsupported("unexpected pending changes. Inspect nodebios NODE pending")
+    if order != staged:
+        raise order_error(device, order, staged, order)
+    changes = enable_changes(attrs, entries)
+    if pending != changes:
+        raise switch_error(device, attrs, pending, changes)
     return order, staged, pending
 
 
@@ -353,10 +369,10 @@ def initialize(device):
     original = state(device, with_ports=False)
     order, staged, attrs, pending, entries, _ = original
     if order != staged:
-        raise CapUnsupported("conflicting pending BootOrder")
+        raise order_error(device, order, staged, order)
     changes = enable_changes(attrs, entries)
     if pending != {} and pending != changes:
-        raise CapUnsupported("conflicting pending BIOS settings")
+        raise switch_error(device, attrs, pending, changes)
     if not changes:
         return ["PXE/HTTP already initialized. No changes required."]
     existing = scheduled(device, pending == changes)

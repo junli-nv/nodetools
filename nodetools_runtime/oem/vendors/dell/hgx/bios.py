@@ -1,4 +1,7 @@
 """XE9780 Intel BIOS presets. Reference settings only, no lifecycle job or power action."""
+import re
+import shlex
+
 from nodetools_runtime.errors import CapUnsupported, TransportError
 from nodetools_runtime.oem.bios_checks import child_path, processor_vendor
 from nodetools_runtime.subjects.common import patch_and_confirm
@@ -8,6 +11,34 @@ BASE_INTEL = {"SubNumaCluster": "Disabled", "ProcVirtualization": "Disabled"}
 OPT_INTEL = {**BASE_INTEL, "SysProfile": "PerfOptimized"}
 ALIASES = {}
 BIOS = SYSTEM + "/Bios"
+
+
+def pending_error(device, current, pending, targets=None, *, exact=False):
+    node = shlex.quote(device.name)
+    if not isinstance(pending, dict):
+        return TransportError(f"missing pending attributes. Check ./nodebios {node} pending")
+    keys = set(pending)
+    if exact and targets is not None:
+        keys.update(targets)
+    details = []
+    for key in sorted(keys):
+        if targets is not None and key in targets and key in pending and pending[key] == targets[key]:
+            continue
+        active = current.get(key, "<unknown>")
+        staged = pending.get(key, "<none>")
+        target = "<unverified>" if targets is None else targets.get(key, "<unchanged>")
+        if re.search("password|passwd|secret|token|key|credential|passphrase", key, re.I):
+            active = staged = target = "<hidden>"
+        details.append(f"{key} current={active} pending={staged} target={target}")
+    return CapUnsupported("conflicting pending BIOS settings: " + "; ".join(details)
+                          + f". Check ./nodebios {node} pending")
+
+
+def order_error(device, current, pending, target):
+    node = shlex.quote(device.name)
+    return CapUnsupported(f"conflicting pending BootOrder current={','.join(current)} "
+                          f"pending={','.join(pending)} target={','.join(target)}. "
+                          f"Check ./nodebootorder {node} and ./nodebios {node} jobs")
 
 
 def apply(device, dry_run=False, base=False):
@@ -31,10 +62,8 @@ def apply(device, dry_run=False, base=False):
     if not isinstance(current, dict) or not isinstance(staged, dict):
         raise TransportError("missing BIOS settings")
     preset = BASE_INTEL if base else OPT_INTEL
-    conflicts = sorted(k for k, v in staged.items() if k not in preset or preset[k] != v)
-    if conflicts:
-        raise CapUnsupported(f"conflicting pending BIOS settings: {', '.join(conflicts)}. "
-                             f"Check ./nodebios {device.name} pending")
+    if any(k not in preset or preset[k] != v for k, v in staged.items()):
+        raise pending_error(device, current, staged, preset)
     staged = staged.copy()
     for key in ("NodeInterleave", "VirtualNuma"):
         if staged.get(key, current.get(key)) != "Disabled":
@@ -76,7 +105,7 @@ def apply(device, dry_run=False, base=False):
             active_values = resource(device, BIOS).get("Attributes") or {}
             return all(values.get(k, active_values.get(k)) == v for k, v in targets.items())
 
-        patch_and_confirm(device, path, changes, confirmed, inspect_command="nodebios NODE pending")
+        patch_and_confirm(device, path, changes, confirmed, inspect_command=f"./nodebios {shlex.quote(device.name)} pending")
         lines.append("staged and read back, activation not verified")
     else:
         lines.append("no changes required")

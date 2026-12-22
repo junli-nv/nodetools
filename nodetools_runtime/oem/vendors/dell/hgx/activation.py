@@ -1,10 +1,11 @@
 """XE9780 deferred boot settings and BIOS configuration jobs. No power actions."""
 import re
+import shlex
 import time
 
 from nodetools_runtime.errors import CapUnsupported, TransportError
 from nodetools_runtime.subjects import netboot
-from .bios import BIOS, SYSTEM, OPT_INTEL
+from .bios import BIOS, SYSTEM, OPT_INTEL, order_error, pending_error
 from .power_policy import MANAGER
 
 SETTINGS = SYSTEM + "/Settings"
@@ -96,7 +97,7 @@ def staged(device):
     if active.get("BootMode") != "Uefi" or not isinstance(values, dict):
         raise CapUnsupported("expected UEFI and readable pending BIOS attributes")
     if any(k not in OPT_INTEL or v != OPT_INTEL[k] for k, v in values.items()):
-        raise CapUnsupported("unexpected BIOS changes; inspect nodebios NODE pending")
+        raise pending_error(device, active, values, OPT_INTEL)
     return current, pending, values
 
 
@@ -247,7 +248,7 @@ class BootPlan(netboot.Plan):
 
     def describe(self, device, order=None, message=None):
         if order is not None:
-            message = "Settings verified; no job created. Review nodebios NODE apply --dry-run"
+            message = f"Settings verified; no job created. Review ./nodebios {shlex.quote(device.name)} apply --dry-run"
         return super().describe(device, order, message)
 
 
@@ -267,8 +268,8 @@ def prefer(device, options, filters, family, names, order, pending, preview):
             or len({r.mac for r in rows}) != len(rows) or not set(keys).issubset(order)):
         raise CapUnsupported("cannot uniquely map PXE options to BootOrder")
     after = keys + [k for k in order if k not in keys]
-    if order != pending and after not in (pending, order):
-        raise CapUnsupported("conflicting pending boot order; inspect nodebios NODE apply --dry-run")
+    if pending not in (order, after):
+        raise order_error(device, order, pending, after)
     if preview:
         lines = ["Preview only", "Current: " + " -> ".join(order), "Proposed: " + " -> ".join(after),
                  "Settings: " + " -> ".join(pending)]

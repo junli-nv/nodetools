@@ -28,6 +28,44 @@ class TestPreference(unittest.TestCase):
         self.device = SimpleNamespace(name="test", redfish=Mock(),
                                       options=SimpleNamespace(netboot_dry_run=False, netboot_count=1, netboot_filters={'slot': '6'}))
 
+    def test_pending_diagnostics_block_writes(self):
+        delta = px.enable_changes(self.attrs, self.entries)
+        pending = dict(delta, HttpDev2EnDis="Disabled", AdminPassword="private-test-value")
+        state = (*self.state[:3], pending, *self.state[4:])
+        with patch.object(px, "state", return_value=state), patch.object(px.jobs, "create_job") as create:
+            for call in (lambda: px.initialize(self.device),
+                         lambda: px.plan(self.device, {"slot": "6"}, {}, False)):
+                for _ in range(2):
+                    with self.assertRaises(px.CapUnsupported) as error:
+                        call()
+                    text = str(error.exception)
+                    self.assertIn("HttpDev2EnDis current=Disabled pending=Disabled target=Enabled", text)
+                    self.assertIn("./nodebios test pending", text)
+                    self.assertNotIn("private-test-value", text)
+                    self.assertNotIn("HttpDev3EnDis", text)
+            create.assert_not_called()
+            self.device.redfish.patch.assert_not_called()
+
+    def test_enabled_switch_with_pending_disable(self):
+        state = (*self.state[:2], self.active, {"HttpDev2EnDis": "Disabled"}, self.entries, self.ports)
+        with patch.object(px, "state", return_value=state), patch.object(px.jobs, "create_job") as create:
+            with self.assertRaises(px.CapUnsupported) as error:
+                px.initialize(self.device)
+            self.assertIn("HttpDev2EnDis current=Enabled pending=Disabled target=Enabled", str(error.exception))
+            create.assert_not_called()
+            self.device.redfish.patch.assert_not_called()
+
+    def test_non_deferred_diagnostics(self):
+        with patch.object(px.jobs, "check_host"), patch.object(px.jobs, "orders", return_value=([], [])):
+            for timing in ("OnReset", None):
+                settings = {"@Redfish.SettingsApplyTime": {"ApplyTime": timing}} if timing else {}
+                with patch.object(px.jobs, "read", side_effect=[{}, settings]):
+                    with self.assertRaises(px.CapUnsupported) as error:
+                        px.initialize(self.device)
+                self.assertIn("ApplyTime=" + (timing or "<missing>"), str(error.exception))
+                self.assertIn("./nodebios test jobs", str(error.exception))
+            self.device.redfish.patch.assert_not_called()
+
     def test_init_and_repeat(self):
         delta = px.enable_changes(self.attrs, self.entries)
         self.assertEqual(set(delta), set(px.SWITCHES) - {"PxeDev1EnDis"})

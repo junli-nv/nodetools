@@ -365,6 +365,22 @@ timeout 15 tcpdump -nn -q -i any "udp and host 192.0.2.10 and port 623"
 | conflicting pending BIOS settings 或 BootOrder | 核对 pending 和现有启动顺序，由变更负责人处理冲突，不直接 apply |
 | expected deferred BIOS settings | BIOS Settings 的 ApplyTime 缺失或不是 Deferred，核实当前设置资源，暂缓写入和重启 |
 
+例如，执行 netboot-init 时看到下面的提示，表示有人已经暂存了关闭第二个 HTTP 启动项的设置，本次请求希望开启它。
+
+```text
+dell01: conflicting pending BIOS settings: HttpDev2EnDis current=Enabled pending=Disabled target=Enabled
+```
+
+先查看原来的设置和任务，确认是谁做的变更。不要直接提交或重启。
+
+```bash
+./nodebios dell01 pending
+./nodebios dell01 jobs
+./nodebootorder dell01
+```
+
+`current` 是当前值，`pending` 是等待生效的值，`target` 是这次命令希望设置的值。`<unchanged>` 表示本次命令不打算修改该项，`<unverified>` 表示无法确认目标，`<none>` 表示没有该项的暂存值。已有配置完全匹配时，工具会检查能否复用已排期的任务。
+
 只对已排期、业务已排空且获准断电的节点执行。不要把失败节点混入重启批次。netboot-init 已安排作业，无需额外 apply。
 
 ~~~bash
