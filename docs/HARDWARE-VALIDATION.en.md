@@ -235,6 +235,7 @@ Of 1,960 devices, 1,645 reported identity and firmware. Nine racks with 315 devi
 - Power shelves. All 376 returned complete PSU, fan and temperature fields. Two slot 5 supplies reported Critical / Disabled at 0 W output. Generic firmware discovery received HTTP 400 from Systems. psinventory returned four components.
 
 ## Dell PowerEdge XE9780
+2026-12-22 read-only check on one XE9780. One expanded NetworkAdapters GET discovers IB ports. Both Slot 1 Ethernet rows remained. Both Slot 6 BlueField-3 IB addresses matched AssociatedNetworkAddresses. Embedded IB was excluded. Other generations and mixed cards were tested offline only.
 
 2026-12-22 read-only check on one XE9780. Both expanded and individual EthernetInterfaces lacked Slot 6 MACs. The NIC function returned 404. nodemacs recovered both addresses from the matching InfiniBand.Slot.6 NetworkPorts AssociatedNetworkAddresses. Port 2 matched BOOTIF. Both Slot 1 records retained their values, four rows total. Slot 6 UEFI paths and speeds remained null. Live protocol mode was not verified. Boot settings were untouched.
 

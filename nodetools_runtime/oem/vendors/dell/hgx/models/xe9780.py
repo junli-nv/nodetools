@@ -132,6 +132,51 @@ def _port_mac(device, slot, port):
     return None
 
 
+ADAPTERS = BASE + "NetworkAdapters?$expand=."
+
+
+def _bluefield_ib_rows(device, rows):
+    from nodetools_runtime.subjects import firmware
+    from nodetools_runtime.transport.collections import collection_members
+
+    seen = set()
+    for row in rows:
+        match = re.fullmatch(r"(?:NIC|InfiniBand)\.Slot\.(\d+)-(\d+)(?:-\d+)?", str(row.get("Id")))
+        if match:
+            seen.add(match.groups())
+    first = device.redfish.get(ADAPTERS)
+    if not first or "Members" not in first:
+        return
+    root = ADAPTERS.partition("?")[0]
+    for card in collection_members(ADAPTERS, device.redfish.get, first=first):
+        path = card.get("@odata.id", "")
+        match = re.fullmatch(re.escape(root) + r"/InfiniBand\.Slot\.(\d+)", str(path))
+        if not match:
+            continue
+        if not card.get("Model"):
+            card = device.redfish.get(path) or {}
+        ident = path.rsplit("/", 1)[1]
+        if (card.get("Id") != ident or card.get("@odata.id") != path
+                or not re.search(r"\bBlueField(?:[- ]?\d+)?\b", str(card.get("Model")), re.I)):
+            continue
+        ports = path + "/NetworkPorts"
+        if (card.get("NetworkPorts") or {}).get("@odata.id") != ports:
+            continue
+        for uri, port in firmware.collection(device, ports):
+            key = str(port.get("Id"))
+            number = re.fullmatch(re.escape(ident) + r"-(\d+)", key)
+            if (not number or (match[1], number[1]) in seen or uri != ports + "/" + key
+                    or port.get("@odata.id") != uri or port.get("ActiveLinkTechnology") != "InfiniBand"):
+                continue
+            values = port.get("AssociatedNetworkAddresses")
+            if not isinstance(values, list):
+                continue
+            for value in values:
+                if isinstance(value, str) and re.fullmatch(r"(?:[0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}", value):
+                    yield dict(Id=key, MACAddress=value, LinkStatus=port.get("LinkStatus"),
+                               SpeedMbps=port.get("CurrentLinkSpeedMbps"))
+
+
 class XE9780(Dell):
     def _mac_rows(self, device, path, rows):
         if path != SYSTEM or device.vars.get("chassis_id", "System.Embedded.1") != "System.Embedded.1":
@@ -144,9 +189,11 @@ class XE9780(Dell):
                 address = _port_mac(device, *match.groups())
             addresses.append(address)
         counts = Counter(str(value).lower() for value in addresses if value)
-        return [dict(row, MACAddress=value) if not row.get("MACAddress") and value
+        result = [dict(row, MACAddress=value) if not row.get("MACAddress") and value
                 and counts[str(value).lower()] == 1 else row
-                for row, value in zip(rows, addresses)]
+                  for row, value in zip(rows, addresses)]
+        result.extend(_bluefield_ib_rows(device, rows))
+        return result
 
     @staticmethod
     def diagnostic_read(device, action):

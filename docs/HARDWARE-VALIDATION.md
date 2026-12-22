@@ -292,6 +292,7 @@ GPU 功耗为可选项：缺失只显示 NA，不报 GPU_W unavailable，不判�
 - 电源架 376 台 PSU、风扇和温度字段完整。两台 5 号 PSU 持续 Critical / Disabled，输出 0 W。通用固件接口访问 Systems 返回 400，psinventory 读取四组件成功。
 
 ## Dell PowerEdge XE9780
+2026-12-22 单台 XE9780 只读验证。nodemacs 增加一次 NetworkAdapters 展开查询以发现 IB 端口。保留两个 Slot 1 Ethernet 口，追加 Slot 6 BlueField-3 两个 IB 口，地址与 AssociatedNetworkAddresses 一致。未列出板载 IB。其他代际和混装仅离线测试。
 
 2026-12-22 单台 XE9780 只读复查。EthernetInterfaces 展开及单口详情均缺少 Slot 6 两口的 MAC，NIC 设备功能返回 404。nodemacs 从 InfiniBand.Slot.6 对应 NetworkPorts 的 AssociatedNetworkAddresses 补齐两个地址，端口 2 与本次启动的 BOOTIF 一致。Slot 1 两行保持原值，共四行。Slot 6 的 UEFI 路径、速率仍为空，未验证实时协议模式或修改启动设置。
 

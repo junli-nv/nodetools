@@ -414,6 +414,7 @@ Accepted 仅代表已受理。启动后检查本次作业 Completed 100% OK，�
 
 ### 小批量切换与验收
 
+在 XE9780 上，`./nodemacs dell01` 还会显示插槽式 BlueField 系列 IB 端口的六字节关联地址。已有 NIC 记录的物理口不会重复列出。板载 IB 和普通 ConnectX 的纯 IB 端口不会额外列出。看到 InfiniBand 地址不代表已切到以太网或可用于 PXE。
 先用小范围试点。缺少 MAC 可能与清单刷新有关，单凭这一点无法判定 IB 模式。不要把尚未完成的 BIOS 初始化与端口切换合并重启。
 
 ~~~bash

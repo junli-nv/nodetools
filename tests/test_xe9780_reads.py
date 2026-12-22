@@ -368,7 +368,7 @@ def test_network_card_moved(monkeypatch, linked_slot):
     result = runner._one(host)
     assert not result["error"] and len(result["lines"]) == 4
     assert sum("NIC.Slot.9-" in row for row in result["lines"]) == 2
-    assert len(t.requests) == 1
+    assert t.requests == [(dell.MACS, 200), (dell.ADAPTERS, 200)]
     items = t.records[dell.SYSTEM + "/BootOptions?$expand=."]["body"]["Members"]
     for item in items:
         item.pop("RelatedItem", None)
@@ -677,7 +677,8 @@ def test_dell_hgx_basic_inventory(record, size, monkeypatch):
         assert not result["error"], result
         assert len(result["lines"]) == record["expected_rows"]
     for transport in transports.values():
-        assert transport.requests == [(path, 200) for path in record["direct_requests"]]
+        expected = [dell.MACS] if record["capability"] == "macs" else record["direct_requests"]
+        assert transport.requests == [(path, 200) for path in expected]
 
 
 def test_basic_dell_bios_scoped_fallback(monkeypatch):
@@ -1035,7 +1036,45 @@ def test_xe9780_slot_mac_fallback(monkeypatch, case):
             if case == "function":
                 break
     result = runner._one(host)
-    assert not result["error"] and t.requests == expected
+    assert not result["error"] and t.requests == expected + [(dell.ADAPTERS, 200)]
     actual = list(csv.reader(line.split(": ", 1)[1] for line in result["lines"]))
     assert [r[:2] for r in actual] == [[key, value] for key, value in addresses.items()]
     assert sum(r[2:] == ["null", "LinkUp", "null"] for r in actual if r[0].startswith("NIC.Slot.6-")) == 2
+
+
+def test_mixed_ib_inventory(monkeypatch):
+    runner, host, t = replay(next(r for r in CASES if r["capability"] == "macs"), monkeypatch)
+    root = dell.BASE + "NetworkAdapters"
+    page = root + "?page=2"
+    expected = [(dell.MACS, 200), (dell.ADAPTERS, 200), (page, 200)]
+    cards, extra = [], []
+    for suffix, model, ports in [
+        ("Embedded.1", "BlueField-3", []), ("Slot.4", "NVIDIA ConnectX-8", []),
+        ("Slot.6", "BlueField-3 DPU", [1, 2, 3]), ("Slot.9", "NVIDIA BlueField-4", [2, 1]),
+        ("Slot.12", "BlueField-2", [1]),
+    ]:
+        ident = "InfiniBand." + suffix
+        path = root + "/" + ident
+        coll = path + "/NetworkPorts"
+        cards.append({"@odata.id": path, "Id": ident, "Model": model, "NetworkPorts": {"@odata.id": coll}})
+        if not ports:
+            continue
+        expected.append((coll, 200))
+        members = []
+        for n in ports:
+            key = f"{ident}-{n}"
+            uri = coll + "/" + key
+            members.append({"@odata.id": uri})
+            mac = f"02:00:00:00:{len(cards):02d}:{n:02d}"
+            body = {"@odata.id": uri, "Id": key, "ActiveLinkTechnology": "InfiniBand",
+                    "AssociatedNetworkAddresses": ["01:02:03:04:05:06:07:08", mac], "LinkStatus": "Down"}
+            t.records[uri] = {"status": 200, "body": body}
+            expected.append((uri, 200))
+            if suffix != "Slot.6" or n == 3:
+                extra.append(f"snapshot: {key},{mac},null,Down,null")
+        t.records[coll] = {"status": 200, "body": {"Members": members}}
+    t.records[dell.ADAPTERS] = {"status": 200, "body": {"Members": cards[:2], "Members@odata.nextLink": page}}
+    t.records[page] = {"status": 200, "body": {"Members": cards[2:]}}
+    result = runner._one(host)
+    assert not result["error"] and t.requests == expected
+    assert result["lines"][4:] == extra

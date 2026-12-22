@@ -2963,11 +2963,12 @@
       "command": "nodemacs",
       "capability": "macs",
       "direct_requests": [
-        "/redfish/v1/Systems/System.Embedded.1/EthernetInterfaces?$expand=*($levels=1)"
+        "/redfish/v1/Systems/System.Embedded.1/EthernetInterfaces?$expand=*($levels=1)",
+        "/redfish/v1/Chassis/System.Embedded.1/NetworkAdapters?$expand=."
       ],
-      "request_count": 1,
+      "request_count": 2,
       "expected_rows": 4,
-      "interpretation": "host Ethernet interfaces, excluding InfiniBand",
+      "interpretation": "host Ethernet interfaces plus distinct slotted BlueField IB ports with MAC-format addresses",
       "fixture": "xe9780-1.30.60.52.redfish.json.gz",
       "test": "tests/test_xe9780_reads.py",
       "fallback": "Honor explicit selections. Validate sensor groups and use scoped collection fallback. Monitor retains NA for missing fields.",

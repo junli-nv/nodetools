@@ -115,7 +115,8 @@
           "capability": "macs",
           "readings": 4,
           "exact_get_paths": [
-            "/redfish/v1/Systems/System.Embedded.1/EthernetInterfaces?$expand=*($levels=1)"
+            "/redfish/v1/Systems/System.Embedded.1/EthernetInterfaces?$expand=*($levels=1)",
+            "/redfish/v1/Chassis/System.Embedded.1/NetworkAdapters?$expand=."
           ],
           "system_model": "PowerEdge XE9780"
         },
