@@ -806,6 +806,8 @@ BMC 的 `ThermalMetrics` 单次响应就慢（并发轰同一 BMC 还会成倍�
 
 ## 7. 测试与验证
 
+DGX B300 的 `nodemacs` 默认仅查询主机和 BMC 的 EthernetInterfaces。保留虚拟和断链接口。IB、PCIe 和 BF3 端口关联用于离线验收，不加入默认查询或输出。
+
 ### DGX B300 进风温度兼容性检查
 
 仅对 `_PLATFORM_MODULES` 的 `hgx/dgx/compute/b300` 条目，`tests/test_vendor_layout.py` 在历史能力 `fan, psu` 之后要求追加 `inlet`，顺序固定。`docs/certified-reads.json` 必须有唯一匹配的 `dgx_b300_inlet` 已验证记录（DGXB300，BMC 01.01.44）。`nodeinlet` 使用 `TEMP_AMBIENT` 的 `ReadingCelsius`。保留历史基线和其他机型的原检查规则。

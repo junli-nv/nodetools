@@ -556,7 +556,7 @@ can override either value, and a local file can supply its own `[DEFAULT]`.
 
 `nodemacs NODE` displays NIC/port MAC records in the OEM format, including BMC interfaces in the original default scope. Preserve device order without sorting, deduplication or Up/Down filtering. SMC retains ID, name, description, MAC, link and speed. Aivres/KAYTUS retains BDF, VendorId, MAC, link, speed, model, slot and network type, with management-specific fields. Each OEM owns its query and format.
 
-DGX B300 keeps the host ID, MAC and UEFI path and the manager ID and permanent MAC in their original order. Tab-separated fields follow each record. Remaining ports follow in device order. Source identifies Host, Virtual, BMC or Port. Port retains the device slot identifier. BDF uses the PCIe resource and function number. NA on InfiniBand ports represents an absent MAC and supplies no GUID. Parsers must accept extra fields and rows instead of assuming eight lines.
+DGX B300 nodemacs reads only host and BMC EthernetInterfaces. Host rows contain ID, MAC and UEFI path. BMC rows contain ID and permanent MAC. Virtual and disconnected interfaces remain visible. The command skips InfiniBand and PCIe queries.
 
 Wistron GB300 nodemacs reads Redfish BootOptions and Manager EthernetInterfaces in device order. It reports NA for an unreported MAC and never queries the host OS.
 

@@ -371,10 +371,6 @@ class DgxB300(DgxBlackwell):
         return lines
 
     def macs(self, device, action):
-        from . import dgx_b300_macs
-        if all(device.vars.get(k) in (None, value) for k, value in
-               (("system_id", "DGX"), ("manager_id", "BMC"), ("chassis_id", "DGX"))):
-            return [self._label(device, line) for line in dgx_b300_macs.inventory(device)]
         system = device.vars.get("system_id") or "DGX"
         lines = self._interfaces(device, "/redfish/v1/Systems/" + system,
                                  ("Id", "MACAddress", "UefiDevicePath"))

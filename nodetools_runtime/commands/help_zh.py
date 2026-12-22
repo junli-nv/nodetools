@@ -143,7 +143,7 @@ MESSAGES = {
     "generate inventory from hosts.list": "从 hosts.list 生成库存",
     "group and compare host-prefixed output": "对比以主机名开头的输出",
     "inventory management": "节点清单管理",
-    "Read complete network interface records, including management interfaces provided by the OEM. DGX B300 appends port and PCI details and includes InfiniBand ports with NA for absent MACs.": "读取网卡 MAC 地址及接口信息，包括厂商提供的管理接口。DGX B300 追加端口和 PCI 定位信息，保留 InfiniBand 端口，未提供的 MAC 显示 NA。",
+    "Read complete network interface records, including management interfaces provided by the OEM. DGX B300 reads host and BMC EthernetInterfaces only.": "读取网卡 MAC 地址及接口信息，包括厂商提供的管理接口。DGX B300 仅查询主机和 BMC 的 EthernetInterfaces。",
     "Unavailable monitor readings are NA without extra missing-value messages.": "缺失的监控读数显示为 NA。",
     "list hosts": "列出节点",
     "ping BMC addresses": "检查 BMC 地址是否可达",

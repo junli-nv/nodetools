@@ -901,6 +901,8 @@ uniformly.
 
 ## 7. Testing and verification
 
+DGX B300 `nodemacs` queries only host and BMC EthernetInterfaces by default. Preserve virtual and disconnected interfaces. Keep IB, PCIe and BF3 port associations in offline validation only.
+
 ### DGX B300 inlet compatibility check
 
 Only for the `hgx/dgx/compute/b300` entry in `_PLATFORM_MODULES`, `tests/test_vendor_layout.py` requires `inlet` after the historical `fan, psu` capabilities in that exact order. `docs/certified-reads.json` must contain one matching verified `dgx_b300_inlet` record (DGXB300, BMC 01.01.44). `nodeinlet` reads `ReadingCelsius` from `TEMP_AMBIENT`. Preserve the historical baseline and the existing checks for all other models.

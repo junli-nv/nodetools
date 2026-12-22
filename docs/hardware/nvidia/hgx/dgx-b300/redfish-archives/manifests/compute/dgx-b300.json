@@ -81,7 +81,7 @@
           "nodeinventory/gpu-identity": 8,
           "nodebootorder": 6,
           "nodenetboot": 1,
-          "nodemacs": 20,
+          "nodemacs": 8,
           "nodebios": 101,
           "nodebios/pending": 101,
           "nodevm": 1,
@@ -113,6 +113,7 @@
         }
       },
       "mac_scope": {
+        "default_query": "Host and BMC EthernetInterfaces only. InfiniBand and PCIe are offline evidence.",
         "host": 5,
         "virtual": 1,
         "manager": 2,

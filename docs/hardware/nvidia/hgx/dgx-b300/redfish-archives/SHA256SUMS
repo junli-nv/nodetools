@@ -1,3 +1,3 @@
 121c0cd4770497a7d0fccf31c4b16fc2567b66923f1e1d0a42233e159e803b63  MANIFEST.json
-a9510975534c20ea160f6443ee54fe37e333f04fd19bb76b963bfb69ed788da7  manifests/compute/dgx-b300.json
+d26acb4c8d83d185ba00e73b0c7264d24332e7a3b16ad937e4bfa3908b0ccbef  manifests/compute/dgx-b300.json
 8763c010156244f81c9a99b84c22a2991e2a7250f8302b86cda2ce25f98c0185  nvidia-hgx-b300-dgx-b300-bmc-01.01.44-20261222-fw-gpu-macs.redfish.json.gz
