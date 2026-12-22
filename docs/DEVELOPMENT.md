@@ -806,6 +806,8 @@ BMC 的 `ThermalMetrics` 单次响应就慢（并发轰同一 BMC 还会成倍�
 
 ## 7. 测试与验证
 
+现场运行 `ibswhc` 时，24 台 Q3400（16 台 Leaf、8 台 Spine）均返回健康检查结果，Health 均为 OK，21 台返回了 TmpNG 历史记录。
+
 DGX B300 的 `nodemacs` 默认仅查询主机和 BMC 的 EthernetInterfaces。保留虚拟和断链接口。IB、PCIe 和 BF3 端口关联用于离线验收，不加入默认查询或输出。
 
 ### DGX B300 进风温度兼容性检查
@@ -1168,7 +1170,7 @@ GB NVL / 70.02.02.01 已实测：3 GET，31 固件组件加 BIOS/BMC 共 33 行�
 - 信息对象的 `clear`（清日志）与 `reseat` 等动作因旧脚本本身依赖外部工具
   （`onecli`、`racadm`）或返回体为空，输出细节未逐一比对；改动前回读旧脚本。
 
-- `ibswhc`、`spxswhc`、`ibswmon` 和 `spxswmon` 已迁入，待有可访问的 IB/SPX 交换机时验证日志读取权限和温度告警。
+- `ibswmon`、`spxswhc` 和 `spxswmon` 仍待实机验证。
 
 ## 接入固件升级适配器
 

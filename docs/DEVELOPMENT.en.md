@@ -901,6 +901,8 @@ uniformly.
 
 ## 7. Testing and verification
 
+In a field run of `ibswhc`, all 24 Q3400 switches (16 leaf and 8 spine) reported OK health. Of these, 21 returned historical TmpNG entries.
+
 DGX B300 `nodemacs` queries only host and BMC EthernetInterfaces by default. Preserve virtual and disconnected interfaces. Keep IB, PCIe and BF3 port associations in offline validation only.
 
 ### DGX B300 inlet compatibility check
@@ -1332,7 +1334,7 @@ Writes and bulk certification remain separate acceptance work.
   tools (`onecli`, `racadm`) or return empty bodies in the legacy scripts, so
   their output details are not compared one by one; re-read the legacy script
   before changing them.
-- `ibswhc`, `spxswhc`, `ibswmon`, and `spxswmon` have been migrated. Verify log access and temperature alarms on reachable IB/SPX switches.
+- `ibswmon`, `spxswhc`, and `spxswmon` still require hardware verification.
 
 ## Adding a firmware update adapter
 
