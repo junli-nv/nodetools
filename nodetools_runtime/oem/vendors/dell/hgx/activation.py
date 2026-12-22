@@ -41,8 +41,35 @@ def queue(device):
     return rows
 
 
+def dell_job(row):
+    return (row.get("Oem") or {}).get("Dell") or {}
+
+
+def lc_busy(row):
+    return any("JCP024" in str(source.get(key))
+               for source in (row, dell_job(row)) for key in ("MessageId", "Message"))
+
+
+def ended(row):
+    oem = dell_job(row).get("OemJobState")
+    return (row.get("JobState") in ENDED and not lc_busy(row)
+            and (not oem or oem in ENDED or oem in ("RebootCompleted", "CompletedWithErrors", "Failed")))
+
+
+def job_state(row):
+    state = row.get("JobState", "Unknown")
+    oem = dell_job(row).get("OemJobState")
+    if lc_busy(row):
+        return f"Lifecycle Controller busy (JCP024, JobState={state})"
+    if not oem or oem == state:
+        return state
+    if scheduled_ok(row, row.get("Id")):
+        return "Scheduled"
+    return f"{state} (Dell={oem})"
+
+
 def idle(device):
-    active = [j["Id"] for j in queue(device) if j["JobState"] not in ENDED]
+    active = [j["Id"] for j in queue(device) if not ended(j)]
     if active:
         raise CapUnsupported("active iDRAC jobs: " + ", ".join(active))
 
@@ -74,7 +101,7 @@ def staged(device):
 
 
 def report(j):
-    state = j.get("Oem", {}).get("Dell", {}).get("OemJobState") or j["JobState"]
+    state = job_state(j)
     return f'{j["Id"]} {state} {j.get("PercentComplete", "-")}% {j.get("JobStatus", "-")}'
 
 
@@ -121,8 +148,8 @@ def job(device, action, options):
 
 
 def scheduled_ok(row, jid):
-    dell = (row.get("Oem") or {}).get("Dell") or {}
-    return (row.get("Id") == jid and row.get("Name") == CONFIG
+    dell = dell_job(row)
+    return (not lc_busy(row) and row.get("Id") == jid and row.get("Name") == CONFIG
             and row.get("JobState") in ("Starting", "Scheduled", "New", "Pending")
             and (dell.get("OemJobState") or row.get("JobState")) == "Scheduled"
             and row.get("JobStatus") == "OK" and not dell.get("ActualRunningStartTime"))
@@ -166,16 +193,15 @@ def create_job(device):
             break
         if scheduled_ok(row, jid):
             return report(row)
-        dell = (row.get("Oem") or {}).get("Dell") or {}
+        dell = dell_job(row)
         state = dell.get("OemJobState") or row.get("JobState")
-        reason = f"state={state}, status={row.get('JobStatus', 'unknown')}"
+        reason = f"state={job_state(row)}, status={row.get('JobStatus', 'unknown')}"
         if not row.get("JobState"):
             reason = "missing JobState"
-        if (row.get("JobState") in ENDED or state in ENDED or state in ("Failed", "Running")
+        stop = ENDED | {"Failed", "Running", "CompletedWithErrors", "RebootCompleted"}
+        if (row.get("JobState") in stop or state in stop
                 or row.get("JobStatus") in ("Critical", "Warning")):
             break
-        if "JCP024" in str(row.get("MessageId")) or "JCP024" in str(dell.get("MessageId")):
-            reason = "JCP024 Lifecycle Controller busy"
     raise TransportError(f"{jid} scheduling unconfirmed ({reason}); {hint}")
 
 

@@ -924,3 +924,50 @@ def test_schedule_budget_and_status(activation_device, case):
             a.create_job(d)
     assert rac.run.call_count == (0 if case == "expired" else 1)
     d.redfish.post.assert_not_called()
+
+
+@pytest.mark.parametrize("state,oem,message,expected", [
+    ("Starting", "Scheduled", "IDRAC.2.19.JCP024", "JCP024"),
+    ("Completed", "Running", "", "Completed (Dell=Running)"),
+    ("Running", "Scheduled", "", "Running (Dell=Scheduled)"),
+    ("Failed", "Scheduled", "", "Failed (Dell=Scheduled)"),
+])
+def test_dell_conflicting_queue_blocks_repeat_apply(activation_device, state, oem, message, expected):
+    from nodetools_runtime.oem.vendors.dell.hgx import activation as a
+    from nodetools_runtime.errors import CapUnsupported
+
+    d, data, rac = activation_device
+    data[a.BIOS + "/Settings"]["Attributes"] = {"SubNumaCluster": "Disabled"}
+    # Detail still says Scheduled. The queue alone must prevent premature reuse.
+    row = dict(data[a.JOBS + "/JID_123"], JobState=state, MessageId=message,
+               Oem={"Dell": {"OemJobState": oem}})
+    data[a.JOBS + "?$expand=*($levels=1)"].update({"Members": [row], "Members@odata.count": 1})
+    assert expected in " ".join(a.job(d, "jobs", d.options))
+    with pytest.raises(CapUnsupported):
+        a.idle(d)
+    for _ in range(2):
+        with pytest.raises(CapUnsupported, match="conflicting"):
+            a.job(d, "apply", d.options)
+    rac.run.assert_not_called()
+    d.redfish.post.assert_not_called()
+    d.redfish.patch.assert_not_called()
+
+
+def test_dell_busy_overrides_scheduled_until_clear(activation_device):
+    from nodetools_runtime.oem.vendors.dell.hgx import activation as a
+    from nodetools_runtime.oem.vendors.dell.hgx import pxe_binding
+    from nodetools_runtime.errors import CapUnsupported
+
+    d, data, rac = activation_device
+    ok = data[a.JOBS + "/JID_123"]
+    busy = dict(ok, Oem={"Dell": {"OemJobState": "Scheduled", "MessageId": "IDRAC.2.19.JCP024"}})
+    data[a.JOBS + "?$expand=*($levels=1)"].update({"Members": [ok], "Members@odata.count": 1})
+    data[a.JOBS + "/JID_123"] = busy
+    with pytest.raises(CapUnsupported, match="JCP024.*nodetask.*JID_123"):
+        pxe_binding.scheduled(d, True)
+    rac.run.assert_not_called()
+    d.redfish.get.reset_mock()
+    d.redfish.get.side_effect = [busy, ok]
+    assert "Scheduled" in a.create_job(d)
+    assert d.redfish.get.call_count == 2
+    assert rac.run.call_count == 1

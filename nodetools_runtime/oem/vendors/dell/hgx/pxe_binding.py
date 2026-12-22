@@ -169,17 +169,21 @@ def prioritize(items, order, attrs, ports, selected):
 
 
 def scheduled(device, matches):
-    active = [r for r in jobs.queue(device) if r["JobState"] not in jobs.ENDED]
+    active = [r for r in jobs.queue(device) if not jobs.ended(r)]
     if not active:
         return None
     if matches and len(active) == 1:
         row = active[0]
         jid = row["Id"]
-        if row["Name"] == jobs.CONFIG and re.fullmatch(r"JID_\d+", jid):
+        if jobs.scheduled_ok(row, jid) and re.fullmatch(r"JID_\d+", jid):
             detail = jobs.read(device, jobs.JOBS + "/" + jid)
             if jobs.scheduled_ok(detail, jid):
                 return jid
-    ids = ", ".join(r["Id"] for r in active)
+            raise CapUnsupported(
+                f"active or conflicting iDRAC jobs: {jid} ({jobs.job_state(detail)}, status={detail.get('JobStatus', 'unknown')}). "
+                f"Check ./nodetask {shlex.quote(device.name)} {jid}"
+            )
+    ids = ", ".join(f"{r['Id']} ({jobs.job_state(r)})" for r in active)
     raise CapUnsupported(f"active or conflicting iDRAC jobs: {ids}. Check ./nodebios {device.name} jobs")
 
 
