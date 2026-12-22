@@ -293,6 +293,8 @@ GPU 功耗为可选项：缺失只显示 NA，不报 GPU_W unavailable，不判�
 
 ## Dell PowerEdge XE9780
 
+2026-12-22 单台 XE9780 只读复查。EthernetInterfaces 展开及单口详情均缺少 Slot 6 两口的 MAC，NIC 设备功能返回 404。nodemacs 从 InfiniBand.Slot.6 对应 NetworkPorts 的 AssociatedNetworkAddresses 补齐两个地址，端口 2 与本次启动的 BOOTIF 一致。Slot 1 两行保持原值，共四行。Slot 6 的 UEFI 路径、速率仍为空，未验证实时协议模式或修改启动设置。
+
 2026-12-15 复测 XE9780，9 台全部通过。nodefan 共 180 路转速（3.699 秒），nodepsu 共 108 个电源（3.901 秒）。CAP-CONSOLE IPMI SOL 已通过。临时启动 serial-getty@ttyS0 后收到匹配主机名的登录提示，未登录。Ctrl-] 退出码 0，SOL 占用位图 0000 → 0100 → 0000，已确认释放。服务已恢复 inactive/disabled，设备恢复 root:dialout 0660。
 
 iDRAC 1.30.60.52，BIOS 1.9.16。标准快照包含 251 个资源记录，22 项只读回放与实机行数一致，包含 85 条固件记录和 127 个主机传感器。以太网样本有 4 个 MAC，8 个 InfiniBand 端口单独计数。HGX 样本读到 8 张卡的 24 个遥测值。

@@ -1,4 +1,7 @@
 """PowerEdge XE9780 Redfish reads. HGX resources are optional."""
+import re
+from collections import Counter
+
 from .. import BIOS, PROFILE, Dell
 from .. import activation, bios as preset, diagnostics, power_policy
 
@@ -88,7 +91,63 @@ def summary(fetch, value, index):
 MACS = SYSTEM + "/EthernetInterfaces?$expand=*($levels=1)"
 
 
+def _port_mac(device, slot, port):
+    """Read exact physical resources only. Never use this for boot selection."""
+    from nodetools_runtime.errors import TransportError
+
+    for collection in ("NetworkDeviceFunctions", "NetworkPorts"):
+        candidates = {}
+        for kind in ("NIC", "InfiniBand"):
+            adapter = f"{kind}.Slot.{slot}"
+            ident = f"{adapter}-{port}"
+            if collection == "NetworkDeviceFunctions" and kind == "NIC":
+                ident += "-1"
+            uri = f"{BASE}NetworkAdapters/{adapter}/{collection}/{ident}"
+            try:
+                status, row = device.redfish.get_raw(uri, follow_redirects=False)
+            except TransportError:
+                return None
+            if status == 404:
+                continue
+            if (status != 200 or not isinstance(row, dict) or row.get("Id") != ident
+                    or row.get("@odata.id") != uri):
+                return None
+            if collection == "NetworkDeviceFunctions":
+                eth = row.get("Ethernet") or {}
+                if not isinstance(eth, dict):
+                    return None
+                values = [eth.get("MACAddress") or eth.get("PermanentMACAddress")]
+            else:
+                values = row.get("AssociatedNetworkAddresses") or []
+                if not isinstance(values, list):
+                    return None
+            for value in values:
+                if not isinstance(value, str) or not re.fullmatch(r"(?:[0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}", value):
+                    continue
+                if int(value[:2], 16) & 1 or value == "00:00:00:00:00:00":
+                    continue
+                candidates.setdefault(value.lower(), value)
+        if candidates:
+            return next(iter(candidates.values())) if len(candidates) == 1 else None
+    return None
+
+
 class XE9780(Dell):
+    def _mac_rows(self, device, path, rows):
+        if path != SYSTEM or device.vars.get("chassis_id", "System.Embedded.1") != "System.Embedded.1":
+            return rows
+        addresses = []
+        for row in rows:
+            address = row.get("MACAddress")
+            match = re.fullmatch(r"NIC\.Slot\.([1-9]\d*)-([12])-1", str(row.get("Id")))
+            if match and address in (None, ""):
+                address = _port_mac(device, *match.groups())
+            addresses.append(address)
+        counts = Counter(str(value).lower() for value in addresses if value)
+        return [dict(row, MACAddress=value) if not row.get("MACAddress") and value
+                and counts[str(value).lower()] == 1 else row
+                for row, value in zip(rows, addresses)]
+
     @staticmethod
     def diagnostic_read(device, action):
         if action != "trace":

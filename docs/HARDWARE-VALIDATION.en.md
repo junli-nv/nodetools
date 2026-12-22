@@ -236,6 +236,8 @@ Of 1,960 devices, 1,645 reported identity and firmware. Nine racks with 315 devi
 
 ## Dell PowerEdge XE9780
 
+2026-12-22 read-only check on one XE9780. Both expanded and individual EthernetInterfaces lacked Slot 6 MACs. The NIC function returned 404. nodemacs recovered both addresses from the matching InfiniBand.Slot.6 NetworkPorts AssociatedNetworkAddresses. Port 2 matched BOOTIF. Both Slot 1 records retained their values, four rows total. Slot 6 UEFI paths and speeds remained null. Live protocol mode was not verified. Boot settings were untouched.
+
 2026-12-15 · XE9780 · 9/9 · nodefan 180 RPM readings (3.699 s), nodepsu 108 PSU readings (3.901 s). CAP-CONSOLE IPMI SOL passed. Temporary serial-getty@ttyS0 produced the expected host login prompt. No login was attempted. Ctrl-] exited with code 0. SOL activation bitmap 0000 → 0100 → 0000 confirms release. Restored inactive/disabled and root:dialout 0660.
 
 iDRAC 1.30.60.52, BIOS 1.9.16. The standard capture contains 251 resource records, including a collection of 127 host sensors. All 22 read replays matched live row counts, including 85 firmware entries. The sample has four Ethernet MACs and eight separate InfiniBand ports. HGX returned 24 readings across eight GPUs.

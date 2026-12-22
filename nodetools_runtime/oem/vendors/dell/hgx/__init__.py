@@ -193,6 +193,9 @@ class Dell(Oem):
                 lines.append(("#" if fields[key] else "") + f"{key}={attrs[key]}")
         return [self._label(device, line) for line in lines]
 
+    def _mac_rows(self, device, path, rows):
+        return rows
+
     def macs(self, device, action):
         from nodetools_runtime.subjects import firmware
         from nodetools_runtime.oem.base import _jq_r
@@ -210,7 +213,7 @@ class Dell(Oem):
         import csv
         import io
         lines = []
-        for row in rows:
+        for row in self._mac_rows(device, path, rows):
             output = io.StringIO()
             csv.writer(output, lineterminator="").writerow(
                 _jq_r(row.get(key)) for key in

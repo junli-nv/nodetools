@@ -986,3 +986,56 @@ def test_dell_prefer_preserves_unrelated_pending_order(activation_device):
         assert f"./nodebootorder {d.name}" in str(exc.value)
     rac.run.assert_not_called()
     d.redfish.patch.assert_not_called()
+
+
+@pytest.mark.parametrize("case", ["dual", "function", "ambiguous", "wrong_port", "duplicate", "missing"])
+def test_xe9780_slot_mac_fallback(monkeypatch, case):
+    import csv
+    record = next(r for r in CASES if r["capability"] == "macs")
+    runner, host, t = replay(record, monkeypatch)
+    rows = t.records[dell.MACS]["body"]["Members"]
+    expected = [(dell.MACS, 200)]
+    addresses = {}
+    for row in rows:
+        key = row["Id"]
+        if not key.startswith("NIC.Slot.6-"):
+            addresses[key] = row["MACAddress"]
+            continue
+        row.pop("MACAddress", None)
+        row.update(UefiDevicePath=None, SpeedMbps=None, LinkStatus="LinkUp")
+        port = key.split("-")[1]
+        mac = "02:11:22:33:44:0" + port
+        addresses[key] = mac if case in ("dual", "function") else "null"
+        for collection in ("NetworkDeviceFunctions", "NetworkPorts"):
+            for kind in ("NIC", "InfiniBand"):
+                adapter = kind + ".Slot.6"
+                ident = adapter + "-" + port
+                if collection == "NetworkDeviceFunctions" and kind == "NIC":
+                    ident += "-1"
+                uri = dell.BASE + f"NetworkAdapters/{adapter}/{collection}/{ident}"
+                body = {"Id": ident, "@odata.id": uri}
+                status = 200
+                if collection == "NetworkDeviceFunctions" and kind == "NIC":
+                    if case == "function":
+                        body["Ethernet"] = {"PermanentMACAddress": mac}
+                    else:
+                        status = 404
+                if collection == "NetworkPorts" and kind == "InfiniBand":
+                    body["AssociatedNetworkAddresses"] = [mac]
+                    if case == "ambiguous":
+                        body["AssociatedNetworkAddresses"].append("02:11:22:33:44:99")
+                    if case == "wrong_port":
+                        body["Id"] = adapter + "-9"
+                    if case == "duplicate":
+                        body["AssociatedNetworkAddresses"] = ["02:11:22:33:44:88"]
+                    if case == "missing":
+                        status = 404
+                t.records[uri] = {"status": status, "body": body}
+                expected.append((uri, status))
+            if case == "function":
+                break
+    result = runner._one(host)
+    assert not result["error"] and t.requests == expected
+    actual = list(csv.reader(line.split(": ", 1)[1] for line in result["lines"]))
+    assert [r[:2] for r in actual] == [[key, value] for key, value in addresses.items()]
+    assert sum(r[2:] == ["null", "LinkUp", "null"] for r in actual if r[0].startswith("NIC.Slot.6-")) == 2
