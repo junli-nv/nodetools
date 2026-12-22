@@ -102,7 +102,8 @@ def collect_summary(device):
         readings.extend(rows[:1])
     gpu_path = getattr(device.odm, "monitor_gpu_path", None)
     if gpu_path and device.vars.get("chassis_id") in (None, device.odm.monitor_chassis):
-        sensor = read(lambda d: d.redfish.get(gpu_path)) or {}
+        reader = getattr(device.odm, "monitor_gpu_sensor", None)
+        sensor = read(reader or (lambda d: d.redfish.get(gpu_path))) or {}
         if (isinstance(sensor, dict) and sensor.get("Id") == gpu_path.rsplit("/", 1)[1]
                 and sensor.get("@odata.id", gpu_path) == gpu_path):
             readings.append(dict(kind="gpu_power", value=value(sensor, "W", "Power"),

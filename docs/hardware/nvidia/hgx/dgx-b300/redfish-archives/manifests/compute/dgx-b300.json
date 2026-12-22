@@ -12,11 +12,18 @@
       "model": "DGXB300",
       "bmc_version": "01.01.44",
       "bios_version": "01.00.08",
-      "file": "nvidia-hgx-b300-dgx-b300-bmc-01.01.44-20261221-psu-health.redfish.json.gz",
+      "file": "nvidia-hgx-b300-dgx-b300-bmc-01.01.44-20261222-fw-gpu.redfish.json.gz",
       "verified_replays": [
         {
           "capability": "fan",
           "readings": 64,
+          "exact_get_paths": [
+            "/redfish/v1/Chassis/DGX/Thermal"
+          ]
+        },
+        {
+          "capability": "inlet",
+          "readings": 1,
           "exact_get_paths": [
             "/redfish/v1/Chassis/DGX/Thermal"
           ]
@@ -56,7 +63,7 @@
       "monitor_csv": [
         "34",
         "7181",
-        "NA",
+        "1850",
         "15008",
         "32512"
       ],
@@ -67,9 +74,9 @@
           "nodepsu": 12,
           "nodepsu/details": 12,
           "nodetemp": 122,
-          "nodeinlet": 4,
-          "nodeinlet/check": 4,
-          "nodemon": 17,
+          "nodeinlet": 1,
+          "nodeinlet/check": 1,
+          "nodemon": 14,
           "nodeinventory/gpu": 8,
           "nodeinventory/gpu-identity": 8,
           "nodebootorder": 6,
@@ -81,19 +88,24 @@
           "nodebmc/info": 4,
           "nodebmc/time": 1,
           "nodefru": 1,
-          "nodefw/show": 3
+          "nodefw/show": 73,
+          "nodeinventory": 70
         },
         "gaps": {
           "nodepower": "ipmi",
-          "nodeinventory": "missing",
           "nodeinventory/details": "missing"
         }
       },
-      "scope": "Targeted GETs. BIOS values restricted to a non-sensitive subset. MAC addresses pseudonymized. Firmware inventory and chassis collection incomplete. No IPMI replay.",
+      "scope": "Targeted GETs. BIOS values restricted to a non-sensitive subset. MAC addresses pseudonymized. Chassis collection incomplete. 2026-12-22, second powered-on DGXB300, BIOS 01.00.08, BMC 01.01.44: firmware inventory and total GPU sensor only. Not simultaneous with original measurements. No IPMI replay.",
       "previous_capture": {
-        "file": "nvidia-hgx-b300-dgx-b300-bmc-01.01.44-20261221.redfish.json.gz",
-        "sha256": "d9a7948a0b766e5edc6f3051c506cc892bd4592f536e72ac22f1483f56fb8488",
-        "commit": "75e6b5b2bd68c6a3236b3697abaaf9f8811d0635"
+        "file": "nvidia-hgx-b300-dgx-b300-bmc-01.01.44-20261221-psu-health.redfish.json.gz",
+        "sha256": "7cef91f32adab0efd801d27d63a7c4ce698370c26028ceb72a310ce74ec90f2b",
+        "commit": "8e50120b9f1bbaaaa442510f7886c71e16b07acb",
+        "previous_capture": {
+          "file": "nvidia-hgx-b300-dgx-b300-bmc-01.01.44-20261221.redfish.json.gz",
+          "sha256": "d9a7948a0b766e5edc6f3051c506cc892bd4592f536e72ac22f1483f56fb8488",
+          "commit": "75e6b5b2bd68c6a3236b3697abaaf9f8811d0635"
+        }
       }
     }
   ]

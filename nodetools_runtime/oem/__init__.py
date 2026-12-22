@@ -180,6 +180,19 @@ def configured_product(variables):
     return matches[0] if len(matches) == 1 else ""
 
 
+def firmware_summary(device):
+    """Select a model-specific summary only for matching compute inventory."""
+    if device.role == "compute" and model.platform_for(device) == "hgx":
+        vendor = model.odm_for(device)
+        for (brand, _), adapter in _HGX_READ_MODELS.items():
+            reader = getattr(adapter, "firmware_summary", None)
+            if reader and brand == vendor:
+                result = reader(device)
+                if result is not None:
+                    return result
+    return None
+
+
 def hgx_read_adapter(device):
     if device.role != "compute" or model.platform_for(device) != "hgx":
         return None
@@ -213,6 +226,14 @@ def for_device(device, capability=None, *, configured_read=False):
         return verified
     platform = model.platform_for(device)
     odm = model.odm_for(device)
+    # Inlet normally skips profile discovery. Probe only opted-in HGX models.
+    if (configured_read and capability == "inlet" and platform == "hgx" and device.role == "compute"
+            and not model.hardware_identity(device).get("model")
+            and not any(device.vars.get(k) for k in ("gpu", "generation", "system_model"))):
+        for (vendor, _), candidate in _HGX_READ_MODELS.items():
+            if vendor == odm and getattr(candidate, "matches_inlet_system", None):
+                if candidate.matches_inlet_system(device):
+                    return candidate
     configured = device.vars.get("platform")
     if configured in ("gb200", "gb300") or (configured == "nvl" and not device.vars.get("generation")):
         if configured == "nvl":

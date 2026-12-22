@@ -1186,6 +1186,18 @@
     },
     "model": "DGXB300",
     "bmc_firmware": "01.01.44",
+    "capability": "inlet"
+  },
+  {
+    "configuration": {
+      "platform": "hgx",
+      "oem": "nvidia",
+      "role": "compute",
+      "gpu": "b300",
+      "generation": "b300"
+    },
+    "model": "DGXB300",
+    "bmc_firmware": "01.01.44",
     "capability": "psu"
   }
 ]

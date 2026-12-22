@@ -901,6 +901,12 @@ uniformly.
 
 ## 7. Testing and verification
 
+### DGX B300 inlet compatibility check
+
+Only for the `hgx/dgx/compute/b300` entry in `_PLATFORM_MODULES`, `tests/test_vendor_layout.py` requires `inlet` after the historical `fan, psu` capabilities in that exact order. `docs/certified-reads.json` must contain one matching verified `dgx_b300_inlet` record (DGXB300, BMC 01.01.44). `nodeinlet` reads `ReadingCelsius` from `TEMP_AMBIENT`. Preserve the historical baseline and the existing checks for all other models.
+
+Before making changes, assess the impact on other models, shared commands and existing users. If other users would be affected, notify the maintainer in advance with the scope, behavior changes and verification plan. If regression testing reveals an impact on another model, promptly report the model, command, reproduction results and recommended action.
+
 ### Unit tests
 
 Reuse the project's virtual environment if one is available. Otherwise, create a temporary venv from the repository root, for example on the BCM head node:
@@ -1291,14 +1297,14 @@ Writes and bulk certification remain separate acceptance work.
   logic in the right layer, not piled into `cli.py`.
 - Before committing, run `python -m pytest -q` in the project environment. Attach
   hardware smoke-test results for interface changes.
+- Unless the user instructs otherwise, automatically commit each independent change after verification, push it to the current branch's upstream and verify the remote commit ID.
+- Review the staged diff and include only the change and its related tests, documentation and evidence. If tests fail or the change affects other models or users, notify the maintainer first with the scope and recommended action. If the push fails, retain the local commit and report the cause.
 - Commit messages in English, imperative, explaining "why".
 - Author is always `junli-nv <junliz@nvidia.com>` (already in `pyproject.toml`'s
   `authors` and used as the git identity); do not sign with anyone else's
   name/email.
 - Real `inventory.ini` / `hosts.list` stay out of version control (already in
   `.gitignore`); never commit passwords.
-- Unless the user instructs otherwise, automatically commit each independent change after verification, push it to the current branch's upstream and verify the remote commit ID.
-- Review the staged diff and include only the change and its related tests, documentation and evidence. If tests fail or the change affects other models or users, notify the maintainer first with the scope and recommended action. If the push fails, retain the local commit and report the cause.
 
 ## 9. Known limitations and TODO
 

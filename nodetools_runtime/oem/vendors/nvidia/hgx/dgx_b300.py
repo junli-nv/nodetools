@@ -132,10 +132,91 @@ class DgxB300(DgxBlackwell):
 
     fan_read_ipmi = False
     temp_read_chassis = "DGX"
+    inventory_fixed_caps = (*DgxBlackwell.inventory_fixed_caps, "inlet")
+    inlet_thermal_name = "TEMP_AMBIENT"
+
     network_inventory_chassis = ("DGX",)
     read_manager_id = "BMC"
     monitor_chassis = "DGX"
     monitor_power_control = "Chassis Power Control"
+    monitor_gpu_path = "/redfish/v1/Chassis/HGX_Chassis_0/Sensors/HGX_Chassis_0_TotalGPU_Power_0"
+
+    def monitor_gpu_sensor(self, device):
+        # The HGX controller can time out while only standby power is present.
+        system = common.resource(device, _SYSTEM)
+        if system.get("PowerState") != "On":
+            return {}
+        return common.resource(device, self.monitor_gpu_path)
+
+    @staticmethod
+    def _firmware_rows(device):
+        from nodetools_runtime.config import DEFAULT_REDFISH_TIMEOUT
+        from nodetools_runtime.errors import TransportTimeout
+
+        path = "/redfish/v1/UpdateService/FirmwareInventory"
+        rf = device.redfish
+        opts = getattr(device, "options", None)
+        extra = {}
+        if (getattr(rf, "timeout", None) == DEFAULT_REDFISH_TIMEOUT
+                and not getattr(opts, "timeout_explicit", False)
+                and not any(device.vars.get(k) for k in ("timeout", "redfish_timeout"))):
+            extra["timeout"] = 20
+        data = rf.get(path, **extra)
+        if not isinstance(data, dict) or "error" in data:
+            if getattr(rf, "timeout_reason", None):
+                raise TransportTimeout(f"{rf.timeout_reason} {path}")
+            raise TransportError("no firmware data at " + path)
+        members = common.member_ids(data)
+        rows = ((data.get("Oem") or {}).get("Ami") or {}).get("FirmwareInventory")
+        if (not members or not all(isinstance(x, str) for x in members)
+                or len(set(members)) != len(members)
+                or len(members) != len(data["Members"])
+                or len(members) != data.get("Members@odata.count")
+                or data.get("Members@odata.nextLink")
+                or not isinstance(rows, list) or len(rows) != len(members)):
+            raise TransportError("incomplete DGX firmware collection")
+        by_uri = {}
+        for row in rows:
+            uri = row.get("DataSourceUri") if isinstance(row, dict) else None
+            if (not isinstance(uri, str) or uri not in members or uri in by_uri
+                    or not isinstance(row.get("Name"), str) or not row["Name"]
+                    or uri != path + "/" + row["Name"]
+                    or not row.get("Version")):
+                raise TransportError("invalid DGX firmware member")
+            by_uri[uri] = row
+        return rows, [by_uri[uri] for uri in members]
+
+    def firmware_inventory(self, device):
+        rows, _ = self._firmware_rows(device)
+        return [self._label(device, "{Name},{Version}".format(**r)) for r in rows]
+
+    def firmware_summary(self, device):
+        if (any(device.vars.get(k) for k in ("system_id", "manager_id", "chassis_id"))
+                or device.vars.get("gpu") not in (None, "b300")
+                or device.vars.get("system_model") not in (None, "DGXB300")):
+            return None
+        system = common.resource(device, _SYSTEM)
+        if (system.get("Model") != "DGXB300" or system.get("Manufacturer") != "NVIDIA"
+                or system.get("@odata.id", _SYSTEM) != _SYSTEM):
+            return None
+        manager = common.resource(device, "/redfish/v1/Managers/BMC", required=True)
+        if not system.get("BiosVersion") or not manager.get("FirmwareVersion"):
+            raise TransportError("missing DGX BIOS or BMC version")
+        _, rows = self._firmware_rows(device)
+        lines = ["{Model} BIOS  {BiosVersion}".format(**system),
+                 "{} BMC   {}".format(manager.get("Model") or manager["Id"], manager["FirmwareVersion"])]
+        if system.get("PowerState") == "Off":
+            version = next((r["Version"] for r in rows if r["Name"] == "HGX_FW_BMC_0"), None)
+            if not version:
+                raise TransportError("missing HGX firmware inventory version")
+            lines.append("HGX_FW_BMC_0 BMC   " + version)
+        else:
+            hgx = common.resource(device, "/redfish/v1/Managers/HGX_BMC_0", required=True)
+            if not hgx.get("FirmwareVersion"):
+                raise TransportError("missing HGX manager firmware version")
+            lines.append("{} BMC   {}".format(hgx.get("Model") or hgx["Id"], hgx["FirmwareVersion"]))
+        return lines + ["{Name}  {Version}".format(**r) for r in rows]
+
     fan_scoped_fallback = True
     direct_read_sets = {
         "fan": ({
@@ -144,6 +225,21 @@ class DgxB300(DgxBlackwell):
             "readings": {str(i): {"unit": "RPM"} for i in range(64)},
         },),
     }
+
+    @staticmethod
+    def matches_inlet_system(device):
+        if (device.vars.get("system_id") not in (None, "DGX")
+                or device.vars.get("chassis_id") not in (None, "DGX")):
+            return False
+        system = device.redfish.get(_SYSTEM)
+        if (not isinstance(system, dict) or not system.get("Model")
+                or system.get("@odata.id", _SYSTEM) != _SYSTEM):
+            raise TransportError("Cannot identify DGX inlet sensor from " + _SYSTEM)
+        if system["Model"] != "DGXB300":
+            return False
+        if system.get("Manufacturer") != "NVIDIA":
+            raise TransportError("Unexpected DGXB300 manufacturer")
+        return True
 
     @staticmethod
     def confirmed_absent_fans(device, entries):

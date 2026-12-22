@@ -148,7 +148,7 @@ def test_certified_read_uses_exact_runtime_request_contract(record, monkeypatch)
     assert transport.requests == record["direct_requests"]
     assert len(transport.requests) == record["request_count"]
     counts = {
-        "dgx_b300_fan": 1, "dgx_b300_psu": 25,
+        "dgx_b300_fan": 1, "dgx_b300_psu": 25, "dgx_b300_inlet": 1,
         "smc_gb300_psu": 2, "liteon_pf1333_psu": 1, "liteon_pf1333_psu_details": 8,
         "smc_gb300_fan": 1, "smc_gb300_temp": 9,
         "smc_gb300_inlet": 1, "smc_gb300_monitor": 2, "nvidia_n5500_temp": 3, "nvidia_n5500_hsc": 1,
@@ -743,3 +743,58 @@ def test_dgx_b300_metrics_fallback(case, monkeypatch):
     result = runner._one(host)
     assert not result["error"] and len(result["readings"]) == 12
     assert wire.requests == expected
+
+
+@pytest.mark.parametrize("case", ["example", "identity", "explicit", "unknown", "selected", "zero", "missing", "duplicate",
+                                  "absent", "invalid", "null", "unavailable"])
+def test_dgx_b300_ambient_only(case, monkeypatch):
+    from nodetools_runtime.core.inventory import Inventory
+    record = next(r for r in RECORDS if r["id"] == "dgx_b300_inlet")
+    runner, host, wire = prepare(record, monkeypatch)
+    path = "/redfish/v1/Chassis/DGX/Thermal"
+    requests = []
+    if case == "example":
+        host = Inventory.from_file(str(ROOT / "inventory.example.ini")).get("dgx-b300-01")
+    if case in ("identity", "explicit", "unknown"):
+        host.vars.pop("gpu")
+        host.vars.pop("generation", None)
+        requests.append("/redfish/v1/Systems/DGX")
+    if case == "explicit":
+        host.vars["chassis_id"] = "DGX"
+    if case == "unknown":
+        del wire.data[requests[0]]
+        assert runner._one(host)["error"]
+        assert wire.requests == requests
+        return
+    if case == "selected":
+        host.vars["chassis_id"] = "other"
+        path = "/redfish/v1/Chassis/other/Thermal"
+    requests.append(path)
+    page = wire.data.get(path)
+    if page:
+        items = page["Temperatures"]
+        ambient = next(t for t in items if t["Name"] == "TEMP_AMBIENT")
+        items.insert(0, {"Name": "TEMP_GB1_INLET2", "ReadingCelsius": 59})
+        ambient["MemberId"] = "999"
+        if case == "zero":
+            ambient["ReadingCelsius"] = 0
+        elif case == "missing":
+            items.remove(ambient)
+        elif case == "duplicate":
+            items.append(ambient.copy())
+        elif case == "absent":
+            ambient["Status"]["State"] = "Absent"
+        elif case == "invalid":
+            ambient["ReadingCelsius"] = True
+        elif case == "null":
+            ambient["ReadingCelsius"] = None
+        elif case == "unavailable":
+            del wire.data[path]
+    result = runner._one(host)
+    assert wire.requests == requests
+    if case in ("example", "identity", "explicit", "zero"):
+        assert result["error"] is None
+        assert [(r["id"], r["value"]) for r in result["readings"]] == [
+            ("TEMP_AMBIENT", 0 if case == "zero" else 34)]
+    else:
+        assert result["error"] and not result.get("readings")

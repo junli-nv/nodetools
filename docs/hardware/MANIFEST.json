@@ -204,7 +204,7 @@
     "smc/hgx/sys-822gs-nbrt/vm-evidence/cleared-slots.redfish.json.gz": "a2da9cb0006bc2260fa55bc85c64e036fe3c54db3113334a21d756ab18f9d2dd",
     "smc/hgx/sys-822gs-nbrt/vm-evidence/recovery.json": "d99e5af349062d191bbf2aba429ac418cb443223eea7e6f0a234400de7a45b81",
     "smc/hgx/sys-822gs-nbrt/vm-evidence/incoming-syn.txt": "882d14a9d334930a0ecbf38211681bac40e7580e8392237ee436f87a95f8c321",
-    "nvidia/hgx/dgx-b300/redfish-archives/nvidia-hgx-b300-dgx-b300-bmc-01.01.44-20261221-psu-health.redfish.json.gz": "7cef91f32adab0efd801d27d63a7c4ce698370c26028ceb72a310ce74ec90f2b",
+    "nvidia/hgx/dgx-b300/redfish-archives/nvidia-hgx-b300-dgx-b300-bmc-01.01.44-20261222-fw-gpu.redfish.json.gz": "794e6035dc3c36340fd1db7917f91f21c60bfcc1d7251a7f42a3a44fccb6643f",
     "nvidia/hgx/dgx-b300/read-exceptions/fan-off.json.gz": "edd9f544f0ea3046681b201232902c918b46ead518ec52a582ea7fc86fc7759a"
   }
 }

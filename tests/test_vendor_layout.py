@@ -15,7 +15,19 @@ def test_every_existing_registration_and_capability_is_preserved(record):
     key=tuple(record["key"]) if isinstance(record["key"],list) else record["key"]
     adapter=getattr(oem,record["registry"])[key]
     assert type(adapter).__module__+"."+type(adapter).__name__==record["adapter"]
-    assert list(getattr(adapter,"inventory_fixed_caps",()))==record["fixed"]
+    expected = record["fixed"]
+    if record["registry"] == "_PLATFORM_MODULES" and key == ("hgx", "dgx", "compute", "b300"):
+        assert expected == ["fan", "psu"]
+        records = json.loads((ROOT / "docs/certified-reads.json").read_text())["records"]
+        matches = [r for r in records if r["id"] == "dgx_b300_inlet"]
+        assert len(matches) == 1
+        cert = matches[0]
+        assert cert["adapter"] == record["adapter"]
+        assert cert["model"] == "DGXB300" and cert["bmc_firmware"] == "01.01.44"
+        assert cert["command"] == "nodeinlet" and cert["capability"] == "inlet"
+        assert cert["status"] == "verified"
+        expected = [*expected, "inlet"]
+    assert list(getattr(adapter, "inventory_fixed_caps", ())) == expected
     if record["registry"]=="_MODULES" and key=="giga":
         # Operator corrected the legacy fan scope to GB300 NVL, with separate RD evidence for B300.
         assert list(adapter.fan_actions)==[]

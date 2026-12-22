@@ -439,6 +439,8 @@ Operator-provided pre- and post-reboot output on one XE9780 showed one embedded 
 
 ## NVIDIA DGX B300 · DGXB300 · BMC 01.01.44 · 2026-12-21
 
+Ambient temperature. nodeinlet selects the single valid TEMP_AMBIENT ReadingCelsius from DGX Thermal by name. Member IDs can change. Missing, duplicate or invalid readings never select motherboard or GPU board inlets. Text and JSON were checked on one host. The nvidia_dgx example specifies gpu=b300 for one Thermal GET. With no model in the field inventory, Systems/DGX is read first for two GETs total.
+
 BIOS 01.00.08, Xeon 6776P. Use `nodebios NODE base --dry-run` or `nodebios NODE opt --dry-run`. Each preview uses four GETs after adapter selection (Systems/DGX, Bios, Bios/SD and English registry). BASE disables VMX and virtual NUMA and enables NUMA as targets. OPT includes BASE and checks the observed turbo, logical processor, HWP, EPB, latency, C-state, PCT, I/O, uncore and prefetch settings. Targets follow fleet values and the [CPU guide](CPU-OPTIMIZATION.en.md). No SPEC settings were imported from other models. PCT performance remains untested.
 
 DGX B300 BIOS 01.00.08 has no configurable Redfish SNC option. SNC is not applicable. The OS on one host showed two sockets and two NUMA domains, one per socket, meeting the topology target. Only VMX differed. Both presets support preview only. Offline comparison used 40 active configurations with one identity and registry. Fleet staging, reboot and activation remain unverified. The [sanitized fixture](hardware/nvidia/hgx/dgx-b300/bios-preview.json) contains identity, settings link, selected values and registry entries. Tests simulate pending data.
@@ -454,3 +456,13 @@ DGXB300 powered-off retest passed. Accept 40 absent chassis rotors without readi
 DGXB300 PSU health follow-up on BMC 01.01.44. The original 13 GETs plus 24 slot sensor GETs returned 12 OK rows in 6.335 s with five additional identity GETs on the site configuration. IPMI reported presence for all 12 and the redundancy group reported OK. Native PSU health and physical fault behavior remain unverified.
 
 DGXB300 optimized PSU read on 01.01.44. Depth-two expansion includes all 12 Metrics. With 24 sensor GETs and 5 site discovery GETs the total fell from 42 to 30. Paired CLI timings were 4.89/5.73 s before and 4.55/5.03 s after. A separate optimized read took 8.25 s.
+
+### 2026-12-22 DGX B300 read-only retest
+
+BMC 01.01.44 and BIOS 01.00.08. With default options on a powered-on host, nodeinventory returned 70 components in 9.52 seconds. nodefw show returned 73 lines in 7.17 seconds including host BIOS, BMC and HGX manager. The powered-off host also returned 73 lines using the inventory entry HGX_FW_BMC_0 for the unavailable HGX manager. Only this model's firmware collection uses a 20-second default read budget within the node deadline. The reader checks DataSourceUri against members and rejects missing or duplicate entries and unfinished pages.
+
+nodemon reads HGX_Chassis_0_TotalGPU_Power_0 only when the host is on. Concurrent readings were 1850 W on the running host and NA on the powered-off host. The additional firmware and GPU readings came from a second powered-on host of the same model. The archived chassis and GPU readings are not simultaneous.
+
+The running host exposed 18 network functions on 13 adapters. Six MACs matched the host interfaces including the virtual interface. Twelve functions exposed neither current nor permanent MACs. Two manager interfaces were separate. EthernetInterfaces → NetworkDeviceFunction → PCIeFunction identified 15b3:a2dc (BlueField-3 in local pci.ids). EthernetInterface1/2 mapped to NIC4, 00_53_00 functions 0/1. EthernetInterface3/4 mapped to NIC9, 00_CC_00 functions 0/1. These mappings apply only to this host.
+
+Both base and opt previews showed VMX enabled. SNC is not applicable and does not count as configuration drift. No writes, reboots or performance tests were performed.

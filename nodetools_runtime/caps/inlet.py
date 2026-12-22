@@ -70,6 +70,24 @@ def _find(device):
     preferred = getattr(getattr(device, "odm", None), "monitor_preferred_chassis", None)
     if preferred:
         chassis = device.vars.get("chassis_id") or preferred
+        # A named sensor is authoritative even when the BMC renumbers members.
+        name = getattr(device.odm, "inlet_thermal_name", None)
+        if name:
+            path = f"/redfish/v1/Chassis/{chassis}/Thermal"
+            page = device.redfish.get(path)
+            items = page.get("Temperatures") if isinstance(page, dict) else None
+            if not isinstance(items, list):
+                return []
+            matches = [t for t in items if isinstance(t, dict) and t.get("Name") == name]
+            if len(matches) != 1:
+                return []
+            sensor = matches[0]
+            value = sensor.get("ReadingCelsius")
+            status = sensor.get("Status", {})
+            if (type(value) not in (int, float) or not math.isfinite(value)
+                    or not isinstance(status, dict) or status.get("State") not in (None, "Enabled")):
+                return []
+            return [common.reading(name, name, value, unit="C", source=sensor.get("@odata.id") or path)]
         member = getattr(device.odm, "inlet_thermal_id", None)
         readings = [r for r in temp._from_thermal(device, (chassis,))
                     if (str(r["id"]) == member if member is not None else _is_inlet(r))]

@@ -488,6 +488,8 @@ QuietBoot 和 PXE 暂存恢复通过，862 项当前/待生效属性及两组启
 
 ## NVIDIA DGX B300 · DGXB300 · BMC 01.01.44 · 2026-12-21
 
+环境温度。nodeinlet 仅取 DGX Thermal 中名称为 TEMP_AMBIENT 的唯一有效 ReadingCelsius。成员编号会变化。缺失、重复或无效时不采用主板或 GPU 板进风温度。单机文本及 JSON 已验证。示例组 nvidia_dgx 指定 gpu=b300，读取 Thermal 一次。现场清单省略型号时先读取 Systems/DGX 确认机型，共两次 GET。
+
 BIOS 01.00.08，Xeon 6776P。使用 `nodebios NODE base --dry-run` 或 `nodebios NODE opt --dry-run`。每次预览读取 Systems/DGX、Bios、Bios/SD、英文属性注册表，共 4 次 GET（不含适配器识别）。BASE 要求 VMX 关闭、NUMA 开启、虚拟 NUMA 关闭。OPT 继承 BASE，并对照现场的睿频、逻辑核、HWP、EPB、低延迟、C 状态、PCT、I/O、Uncore 和预取设置。依据为现场一致值及[CPU 调优指南](CPU-OPTIMIZATION.md)，未采用其他机型的 SPEC 参数。PCT 性能待测。
 
 DGX B300（BIOS 01.00.08）没有可配置的 Redfish SNC 选项，SNC 标为不适用。单机 OS 实测双路 CPU、两个 NUMA 域，每路一个，符合拓扑目标。两套预览仅 VMX 不符。当前适配器仅支持预览，两个预设均不支持暂存。40 台只回放当前值，共用单机身份和注册表，未批量验证暂存、重启和生效。[脱敏样本](hardware/nvidia/hgx/dgx-b300/bios-preview.json)只保留身份、设置链接、目标值和相关注册表项，测试模拟 pending。
@@ -503,3 +505,13 @@ DGXB300 关机复测通过。仅在 Thermal 的 40 个机箱转子均为 Absent 
 DGXB300 电源复测（BMC 01.01.44）。原 13 次 GET 后增加 24 次逐槽传感器读取，现场清单另有 5 次身份读取，实测 6.335 秒，12 条综合状态 OK。IPMI 确认全部在位，冗余组健康 OK。模块原生健康和实机故障状态未验证。
 
 DGXB300（01.01.44）电源读取优化。二级展开一次取得 12 组 Metrics，保留 24 次传感器和现场 5 次身份查询，总请求从 42 降至 30。交替测试原路径 4.89/5.73 秒，新路径 4.55/5.03 秒。另一次新路径耗时 8.25 秒。
+
+### 2026-12-22 DGX B300 只读复测
+
+BMC 01.01.44、BIOS 01.00.08。开机节点默认 nodeinventory 读取 70 项，耗时 9.52 秒。nodefw show 返回 73 行，包含主机 BIOS、BMC、HGX 管理器及 70 项组件，耗时 7.17 秒。关机节点同样返回 73 行，HGX 版本取自固件清单 HGX_FW_BMC_0，未实时访问断电的 HGX 管理器。仅该机型固件集合默认读取预算增至 20 秒，仍受节点总预算约束。按 DataSourceUri 核对成员，缺项、重复及未完成分页均报错。
+
+nodemon 仅在主机开机时读取 HGX_Chassis_0_TotalGPU_Power_0。两台并发实测开机 1850 W、关机 NA。固件与 GPU 功率为同型号另一台开机节点补采，不能与原样本的机箱功率做同时刻比较。
+
+开机节点 13 个适配器共 18 个网络功能，6 个 MAC 与主机接口逐项匹配（含虚拟接口），12 个未提供当前或永久 MAC。另有两个管理接口。沿 EthernetInterfaces → NetworkDeviceFunction → PCIeFunction 核实 15b3:a2dc（本机 pci.ids 标识 BlueField-3）。EthernetInterface1/2 对应 NIC4、00_53_00 功能 0/1，EthernetInterface3/4 对应 NIC9、00_CC_00 功能 0/1。映射仅适用于本次节点。
+
+base 和 opt 只读预览均显示 VMX 开启。SNC 不适用，未列为配置差异。未写入、重启或验证性能。

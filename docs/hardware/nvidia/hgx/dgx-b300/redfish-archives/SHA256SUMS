@@ -1,3 +1,3 @@
 121c0cd4770497a7d0fccf31c4b16fc2567b66923f1e1d0a42233e159e803b63  MANIFEST.json
-50a51d49cf801049475f448460ee11f9972cf3d90f5265e8a098297821bb5597  manifests/compute/dgx-b300.json
-7cef91f32adab0efd801d27d63a7c4ce698370c26028ceb72a310ce74ec90f2b  nvidia-hgx-b300-dgx-b300-bmc-01.01.44-20261221-psu-health.redfish.json.gz
+b6db895de624765570249be57dc6823d198aac1d278a4c69cf1fcbc63c007856  manifests/compute/dgx-b300.json
+794e6035dc3c36340fd1db7917f91f21c60bfcc1d7251a7f42a3a44fccb6643f  nvidia-hgx-b300-dgx-b300-bmc-01.01.44-20261222-fw-gpu.redfish.json.gz

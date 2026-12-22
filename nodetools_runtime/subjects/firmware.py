@@ -98,6 +98,11 @@ def inventory(device):
     from .. import oem
     adapter = getattr(device, "odm", None) or (oem.for_device(device, configured_read=True)
             if isinstance(device, model.Device) else None)
+    if isinstance(device, model.Device):
+        summary = oem.firmware_summary(device)
+        if summary is not None:
+            yield from summary
+            return
     fixed = getattr(adapter, "read_management_fixed", False)
     if fixed:
         systems = read_collection(device, "Systems")
