@@ -367,7 +367,13 @@ def test_compute_archive_mac_coverage(capsys):
                 for interface in interfaces:
                     line = "\t".join("null" if interface.get(k) is None else str(interface[k])
                                      for k in fields)
+                    prefix = lines[len(expected)].split(": ", 1)[1]
+                    assert prefix.startswith(line + "	")
                     expected.append(next(csv.reader([line])))
+            from test_dgx_b300_ports import check_ports
+            check_ports([line.split(": ", 1)[1] for line in lines], resources)
+            assert len(expected) == 8
+            continue
         elif archive.name.startswith("supermicro-hgx-b200-"):
             fields = ("Id", "Name", "Description", "MACAddress", "LinkStatus", "SpeedMbps")
             host = "/redfish/v1/Systems/1/EthernetInterfaces"

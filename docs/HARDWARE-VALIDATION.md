@@ -515,3 +515,7 @@ nodemon 仅在主机开机时读取 HGX_Chassis_0_TotalGPU_Power_0。两台并�
 开机节点 13 个适配器共 18 个网络功能，6 个 MAC 与主机接口逐项匹配（含虚拟接口），12 个未提供当前或永久 MAC。另有两个管理接口。沿 EthernetInterfaces → NetworkDeviceFunction → PCIeFunction 核实 15b3:a2dc（本机 pci.ids 标识 BlueField-3）。EthernetInterface1/2 对应 NIC4、00_53_00 功能 0/1，EthernetInterface3/4 对应 NIC9、00_CC_00 功能 0/1。映射仅适用于本次节点。
 
 base 和 opt 只读预览均显示 VMX 开启。SNC 不适用，未列为配置差异。未写入、重启或验证性能。
+
+2026-12-22 DGX B300（01.01.44）网络复测。默认 nodemacs 在开机节点返回 20 行。原 6 个主机接口（含虚拟接口）和 2 个管理接口保留原字段。另 12 个功能全部为 InfiniBand，其中 ConnectX-7 为 4 个，ConnectX-8 为 8 个。18 个功能经物理端口和 PCIe 链接定位，包含两张 BF3 的四个口。启动顺序 0007、0006、0004、0009、000A、000B 对应接口 3、1、0、2、4、虚拟 5。网络功能响应未提供 IB GUID，未查询 OS。其他固件和整批节点未验证。
+
+默认 CLI 与同次 Redfish 响应逐端口对照通过。开机节点 10.87 秒，关机节点 8.44 秒，均返回 20 行。旧版无功能链接的接口布局保留原输出。

@@ -96,7 +96,7 @@ _COMMAND_HELP = {
                Use --dry-run to see the complete proposed boot order.
   pxe          Legacy OEM action without a port selector.
 """,
-    "macs": "Read complete network interface records, including management interfaces provided by the OEM.",
+    "macs": "Read complete network interface records, including management interfaces provided by the OEM. DGX B300 appends port and PCI details and includes InfiniBand ports with NA for absent MACs.",
     "bios": """Read or change BIOS settings.
   status   Read active settings (default).
   jobs     List BIOS configuration jobs (XE9780).

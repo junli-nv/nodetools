@@ -509,6 +509,8 @@ NVL 的 NVIDIA、Wistron 和 Lenovo GB300 也由各自厂商实现维护。
 
 `nodemacs NODE` 按厂商格式显示网卡和端口 MAC，并保留原默认范围中的 BMC 接口。按设备返回顺序显示，不排序、不去重、不按 Up/Down 筛选。SMC 保留接口编号、名称、描述、MAC、链路和速率；Aivres/KAYTUS 保留 BDF、VendorId、MAC、链路、速率、型号、槽位和网络类型，管理接口使用对应字段。各厂商自行维护查询与格式。
 
+DGX B300 默认输出保留主机接口的 ID、MAC、UEFI 路径及管理接口的 ID、永久 MAC，按原顺序追加制表符分隔的定位字段。未关联到主机接口的端口随后按设备顺序列出。按 Source=Host、Virtual、BMC 或 Port 区分来源。Port 包含设备槽位标识，BDF 由 PCIe 资源与功能号组成。InfiniBand 的 MAC 为 NA，不能当作以太网地址或 GUID。解析脚本须接受新增列和行，不要固定读取 8 行。
+
 Wistron GB300 的 nodemacs 按设备顺序读取 Redfish BootOptions 和 Manager EthernetInterfaces。未上报的 MAC 显示 NA，不访问主机操作系统。
 
 ```bash

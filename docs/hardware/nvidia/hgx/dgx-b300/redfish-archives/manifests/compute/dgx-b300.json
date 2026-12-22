@@ -12,7 +12,7 @@
       "model": "DGXB300",
       "bmc_version": "01.01.44",
       "bios_version": "01.00.08",
-      "file": "nvidia-hgx-b300-dgx-b300-bmc-01.01.44-20261222-fw-gpu.redfish.json.gz",
+      "file": "nvidia-hgx-b300-dgx-b300-bmc-01.01.44-20261222-fw-gpu-macs.redfish.json.gz",
       "verified_replays": [
         {
           "capability": "fan",
@@ -81,7 +81,7 @@
           "nodeinventory/gpu-identity": 8,
           "nodebootorder": 6,
           "nodenetboot": 1,
-          "nodemacs": 8,
+          "nodemacs": 20,
           "nodebios": 101,
           "nodebios/pending": 101,
           "nodevm": 1,
@@ -96,16 +96,29 @@
           "nodeinventory/details": "missing"
         }
       },
-      "scope": "Targeted GETs. BIOS values restricted to a non-sensitive subset. MAC addresses pseudonymized. Chassis collection incomplete. 2026-12-22, second powered-on DGXB300, BIOS 01.00.08, BMC 01.01.44: firmware inventory and total GPU sensor only. Not simultaneous with original measurements. No IPMI replay.",
+      "scope": "Targeted GETs. BIOS values restricted to a non-sensitive subset. MAC addresses pseudonymized. Chassis collection incomplete. 2026-12-22, second powered-on DGXB300, BIOS 01.00.08, BMC 01.01.44: firmware inventory and total GPU sensor only. Not simultaneous with original measurements. No IPMI replay. 2026-12-22: added PCIe links and 18 PCIe function identities from a powered-on DGXB300 after checking port and function IDs. No InfiniBand GUIDs in network function responses.",
       "previous_capture": {
-        "file": "nvidia-hgx-b300-dgx-b300-bmc-01.01.44-20261221-psu-health.redfish.json.gz",
-        "sha256": "7cef91f32adab0efd801d27d63a7c4ce698370c26028ceb72a310ce74ec90f2b",
-        "commit": "8e50120b9f1bbaaaa442510f7886c71e16b07acb",
+        "file": "nvidia-hgx-b300-dgx-b300-bmc-01.01.44-20261222-fw-gpu.redfish.json.gz",
+        "sha256": "794e6035dc3c36340fd1db7917f91f21c60bfcc1d7251a7f42a3a44fccb6643f",
+        "commit": "58839a2aba25a375ed1a8d2bb19824d4ab910603",
         "previous_capture": {
-          "file": "nvidia-hgx-b300-dgx-b300-bmc-01.01.44-20261221.redfish.json.gz",
-          "sha256": "d9a7948a0b766e5edc6f3051c506cc892bd4592f536e72ac22f1483f56fb8488",
-          "commit": "75e6b5b2bd68c6a3236b3697abaaf9f8811d0635"
+          "file": "nvidia-hgx-b300-dgx-b300-bmc-01.01.44-20261221-psu-health.redfish.json.gz",
+          "sha256": "7cef91f32adab0efd801d27d63a7c4ce698370c26028ceb72a310ce74ec90f2b",
+          "commit": "8e50120b9f1bbaaaa442510f7886c71e16b07acb",
+          "previous_capture": {
+            "file": "nvidia-hgx-b300-dgx-b300-bmc-01.01.44-20261221.redfish.json.gz",
+            "sha256": "d9a7948a0b766e5edc6f3051c506cc892bd4592f536e72ac22f1483f56fb8488",
+            "commit": "75e6b5b2bd68c6a3236b3697abaaf9f8811d0635"
+          }
         }
+      },
+      "mac_scope": {
+        "host": 5,
+        "virtual": 1,
+        "manager": 2,
+        "InfiniBand": 12,
+        "boot_options": 6,
+        "unverified": "OS GUIDs and other firmware"
       }
     }
   ]
