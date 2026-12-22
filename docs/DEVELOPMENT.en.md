@@ -903,6 +903,8 @@ uniformly.
 
 In a field run of `ibswhc`, all 24 Q3400 switches (16 leaf and 8 spine) reported OK health. Of these, 21 returned historical TmpNG entries.
 
+On 2026-12-22, a single `ibswmon` sample from the same 24 Q3400 switches returned both temperatures, F2B airflow, 28 fan readings and 8 PSU readings per switch.
+
 DGX B300 `nodemacs` queries only host and BMC EthernetInterfaces by default. Preserve virtual and disconnected interfaces. Keep IB, PCIe and BF3 port associations in offline validation only.
 
 ### DGX B300 inlet compatibility check
@@ -1334,7 +1336,8 @@ Writes and bulk certification remain separate acceptance work.
   tools (`onecli`, `racadm`) or return empty bodies in the legacy scripts, so
   their output details are not compared one by one; re-read the legacy script
   before changing them.
-- `ibswmon`, `spxswhc`, and `spxswmon` still require hardware verification.
+- `spxswhc` and `spxswmon` still require hardware verification.
+- Check the meaning and units of column 4 against the original Q3400 `nv show platform environment psu` header. The numeric `PSU-Status` values alone do not establish PSU health.
 
 ## Adding a firmware update adapter
 
