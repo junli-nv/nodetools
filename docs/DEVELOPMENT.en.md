@@ -1297,6 +1297,8 @@ Writes and bulk certification remain separate acceptance work.
   name/email.
 - Real `inventory.ini` / `hosts.list` stay out of version control (already in
   `.gitignore`); never commit passwords.
+- Unless the user instructs otherwise, automatically commit each independent change after verification, push it to the current branch's upstream and verify the remote commit ID.
+- Review the staged diff and include only the change and its related tests, documentation and evidence. If tests fail or the change affects other models or users, notify the maintainer first with the scope and recommended action. If the push fails, retain the local commit and report the cause.
 
 ## 9. Known limitations and TODO
 
