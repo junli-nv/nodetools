@@ -147,3 +147,19 @@ def test_quick_start_examples_select_documented_hosts():
             assert [h.name for h in hosts] == expected, line
             checked.append((args.command, len(hosts)))
     assert ("nodemacs", 1) in checked and ("nodemacs", 2) in checked
+
+
+def test_example_fabric_switch_ssh_targets():
+    import subprocess
+    path = ROOT / "inventory.example.ini"
+    inv = Inventory.from_file(path)
+    for prefix, name, ip, user in (
+        ("ib", "ib-leaf01", "198.51.100.61", "CHANGE_ME_IB_USER"),
+        ("spx", "spx-leaf01", "198.51.100.62", "CHANGE_ME_SPX_USER"),
+    ):
+        assert inv.get(name).role == "switch"
+        assert name not in inv.members("compute")
+        for suffix in ("swhc", "swmon"):
+            cmd = [str(ROOT / (prefix + suffix)), name, "-i", str(path), "--dry-run"]
+            result = subprocess.run(cmd, cwd=ROOT, text=True, capture_output=True, check=True)
+            assert result.stdout.strip() == f"{name}: {user}@{ip}"
