@@ -1406,3 +1406,7 @@ cli.py 负责分派，commands/ 负责参数与命令执行，core/ 管理清单
 [批量日志分析](LOG-ANALYSIS.md)
 
 面向首次使用者，按现象、检查命令、结果判读、恢复复核组织操作指南。源码出处和迁移决策写入 OEM-CROSSWALK.md。用 tests/test_field_recipes.py 核对文档示例的实际输出。
+
+### DGX B300 nodevm
+
+DGX B300 虚拟介质写入仅适用于 BMC 01.01.44 和 NFS ISO。历史注册基线保持不变，tests/test_vendor_layout.py 仅对该机型检查新增写入声明。AMI 的 DelayInActionCompletion 仅表示已受理，等待初始化后回读服务与完整槽位。挂载和弹出分别检查任务及实际槽位。保留失败记录，不自动重发写请求。见 tests/test_dgx_b300_vm.py。

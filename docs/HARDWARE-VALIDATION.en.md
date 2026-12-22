@@ -472,3 +472,9 @@ Both base and opt previews showed VMX enabled. SNC is not applicable and does no
 Per-port comparison of the default CLI with the same Redfish responses passed on a running host (10.87 seconds) and a powered-off host (8.44 seconds), with 20 rows each. Legacy interface layouts lacking function links keep their original output.
 
 The default DGX B300 Ethernet query supersedes the 20-row version above. Both hosts returned six host interfaces including one virtual interface and two manager interfaces. Fields and order matched the raw responses. The powered-off host took 1.06 seconds and the running host took 1.70 seconds. The site inventory required five identity requests and two EthernetInterfaces requests, with no IB or PCIe queries.
+
+### DGX B300 virtual media · 2026-12-22
+
+One running host, BMC 01.01.44. Initially disabled with zero slots. Enabling exposed four empty slots CD1 through CD4. Task 6 failed with InsertMediaError 408, root cause unresolved. Task 7 succeeded but the //host:0/path representation failed the original URL comparison. Task 8 completed when the shared polling budget ran out, causing a false failure. Both images were ejected by test URL and the service was disabled again.
+
+With the fixes and default timeouts, mount enabled the service and attached a nonbootable ISO via NFS Stream in 23.75 seconds. Task 9 reached Completed on poll ten. CD1 reported Inserted and WriteProtected true, ConnectedVia URI and the expected full URL. CD2 through CD4 stayed empty. After eject all four reported inserted=False with no image. Stop restored Disabled and zero slots. The temporary export was removed. The host remained on and boot order was unchanged. Guest OS media detection, ISO boot, HTTPS, CIFS, other firmware and fleet operation were not tested.

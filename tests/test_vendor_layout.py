@@ -36,7 +36,13 @@ def test_every_existing_registration_and_capability_is_preserved(record):
             assert list(scoped.fan_actions)==record["fan_actions"]
     else:
         assert list(adapter.fan_actions)==record["fan_actions"]
-    assert adapter.vm_write_supported==record["vm_write"]
+    if record["registry"] == "_PLATFORM_MODULES" and key == ("hgx", "dgx", "compute", "b300"):
+        assert record["vm_write"] is False
+        assert adapter.vm_write_supported is True
+        assert adapter.vm_protocols == ("nfs",)
+        assert adapter.vm_extra_actions == ("enable", "stop")
+    else:
+        assert adapter.vm_write_supported == record["vm_write"]
     assert type(pickle.loads(pickle.dumps(adapter))) is type(adapter)
 
 @pytest.mark.parametrize("vendor", [v for v,d in oem.VENDORS.items() if d["nvl"]])

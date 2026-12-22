@@ -115,6 +115,7 @@ MESSAGES = {
     "mount/insert URL  Attach an ISO. Supported URL schemes depend on the OEM.": "mount/insert URL  挂载 ISO，支持的 URL 协议由厂商决定。",
     "Use an NFS or Samba server IP or hostname reachable from": "使用 BMC 能访问的 NFS 或 Samba 服务器，",
     "the BMC. The BMC connects to the server to read the ISO.": "由 BMC 连接服务器并读取 ISO。",
+    "DGX B300 01.01.44 uses NFS ISO URLs. Eject by exact URL. Stop disables Remote Media only when all slots are empty.": "DGX B300 01.01.44 使用 NFS ISO 地址。按完整 URL 弹出，全部槽位为空时才可用 stop 禁用远程介质。",
     "eject/umount      Detach the image.": "eject/umount      弹出镜像。",
     "stop URL          OEM-specific stop. On Lenovo GB300, eject first, then": "stop URL          执行厂商定义的停止操作。Lenovo GB300 先 eject，",
     "use stop to disable Remote Media.": "再用 stop 禁用 Remote Media。",

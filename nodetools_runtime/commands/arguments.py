@@ -124,6 +124,7 @@ _COMMAND_HELP = {
                     Use an NFS or Samba server IP or hostname reachable from
                     the BMC. The BMC connects to the server to read the ISO.
   eject/umount      Detach the image.
+  DGX B300 01.01.44 uses NFS ISO URLs. Eject by exact URL. Stop disables Remote Media only when all slots are empty.
   stop URL          OEM-specific stop. On Lenovo GB300, eject first, then
                     use stop to disable Remote Media.
   enable/media/lic  OEM-specific enablement, media information or license view.
@@ -147,6 +148,10 @@ then prioritizes selected ports after activation. Existing IB bindings may be re
 Other supported models keep matched entries in relative order. Reboot separately.""",
     "vm": """Examples
   nodevm HGX390 status
+  nodevm dgx-02 mount nfs://192.0.2.5/iso/probe.iso
+  nodevm dgx-02 status
+  nodevm dgx-02 eject nfs://192.0.2.5/iso/probe.iso
+  nodevm dgx-02 stop nfs://192.0.2.5/iso/probe.iso
   nodevm 'HGX[510-512]' status
   nodevm HGX512 diagnose http://192.0.2.10/isos/probe.iso
   nodevm HGX512 diagnose http://192.0.2.10/isos/probe.iso --capture 10

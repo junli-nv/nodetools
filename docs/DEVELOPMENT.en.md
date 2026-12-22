@@ -1576,3 +1576,7 @@ For new models and output changes, review filters in legacy scripts and comments
 [Batch log analysis](LOG-ANALYSIS.en.md)
 
 Write operator guides for a first-time user. Start with symptoms, commands, interpretation and recovery checks. Keep source history and migration decisions in OEM-CROSSWALK.md. Test the documented output using tests/test_field_recipes.py.
+
+### DGX B300 nodevm
+
+DGX B300 virtual media writes are restricted to BMC 01.01.44 and NFS ISO images. The historical registry baseline is unchanged. Only this model has a new write assertion in tests/test_vendor_layout.py. AMI DelayInActionCompletion indicates acceptance only. Wait for initialization and read back service state and the complete slot set. Check tasks and slot state separately for mount and eject. Preserve failures and never automatically resend writes. See tests/test_dgx_b300_vm.py.

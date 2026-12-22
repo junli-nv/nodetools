@@ -384,18 +384,24 @@ class DgxB300(DgxBlackwell):
     def _vm_manager_id(self, device):
         return device.vars.get("manager_id") or self.read_manager_id
 
+    @staticmethod
+    def operation_budget(subject, options):
+        if subject == "vm" and options.action in ("mount", "insert", "eject", "umount"):
+            return 60
+
+    vm_write_supported = True
+    vm_protocols = ("nfs",)
+    vm_extra_actions = ("enable", "stop")
+
+    def vm_prepare(self, device, options):
+        from . import dgx_b300_vm
+        return dgx_b300_vm.prepare(device, options)
+
     def vm(self, device, action, options=None):
-        if (action or "status").strip().lower() == "status":
-            manager = self._vm_manager_id(device)
-            path = "/redfish/v1/Managers/" + manager
-            parent = common.resource(device, path, required=True)
-            media = ((parent.get("Oem") or {}).get("Ami") or {}).get("VirtualMedia") or {}
-            if media.get("RMediaStatus") == "Disabled":
-                page = common.resource(device, path + "/VirtualMedia", required=True)
-                if (page.get("Members") == [] and page.get("Members@odata.count") == 0
-                        and not page.get("Members@odata.nextLink")):
-                    return ["BMC_ID={}, RMediaStatus=Disabled, slots=0".format(manager)]
-        return super().vm(device, action, options)
+        from . import dgx_b300_vm
+        if (action or "status") == "status" and self._vm_manager_id(device) != "BMC":
+            return super().vm(device, "status", options)
+        return dgx_b300_vm.run(device, action or "status", options)
 
 
 def host_manager_candidate(controllers):

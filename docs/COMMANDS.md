@@ -669,3 +669,17 @@ Aivres/KAYTUS 的 nodevm status 在 OEM 服务不可用而标准槽位仍可读�
 ### nodeinventory NODE --gpu-identity
 
 按固件返回顺序显示 GPU ID、序列号、UUID 和部件号，缺失值显示为 -。原 --gpu 输出保持不变。
+
+### DGX B300 nodevm
+
+DGX B300（BMC 01.01.44）支持只读 NFS ISO。示例 IP 须替换为 BMC 能访问的服务器。先记录服务状态。mount 或 insert 自动启用远程介质并选空 CD。eject 或 umount 按完整 URL 匹配唯一挂载。仅在原先禁用且全部槽位已空时执行 stop，恢复禁用。stop 作用于整个远程介质服务。挂载或弹出默认节点预算 60 秒，显式超时优先。失败时先查 status 和 BMC 任务，再决定是否清理或重试。
+
+```bash
+image=nfs://192.0.2.5/iso/probe.iso
+./nodevm dgx-02 status
+./nodevm dgx-02 mount "$image"
+./nodevm dgx-02 status
+./nodevm dgx-02 eject "$image"
+./nodevm dgx-02 status
+./nodevm dgx-02 stop "$image"
+```

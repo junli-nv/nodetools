@@ -521,3 +521,9 @@ base 和 opt 只读预览均显示 VMX 开启。SNC 不适用，未列为配置�
 默认 CLI 与同次 Redfish 响应逐端口对照通过。开机节点 10.87 秒，关机节点 8.44 秒，均返回 20 行。旧版无功能链接的接口布局保留原输出。
 
 当前 DGX B300 默认以太网查询取代上述 20 行版本。两台实机各返回 6 条主机接口（含虚拟接口）和 2 条管理接口，原始字段和顺序逐项匹配。关机节点 1.06 秒，开机节点 1.70 秒。现场清单下有 5 次身份查询、2 次 EthernetInterfaces 查询，无 IB 或 PCIe 请求。
+
+### DGX B300 虚拟介质 · 2026-12-22
+
+开机单机，BMC 01.01.44。初始 Disabled、零槽位。启用后 CD1 至 CD4 均空。第一次挂载任务 6 以 InsertMediaError 408 失败，未确认唯一原因。任务 7 挂载成功，固件回写的 //host:0/path 导致原 URL 比较失败。任务 8 完成时共用轮询预算耗尽，命令误报失败。两次均按测试 URL 弹出并恢复禁用。
+
+修正后使用默认超时，mount 从禁用状态自动启用并以 NFS Stream 挂载不可启动的测试 ISO，耗时 23.75 秒。任务 9 第十次读取为 Completed。CD1 的 Inserted 和 WriteProtected 均为 true，ConnectedVia 为 URI，完整 URL 匹配。CD2 至 CD4 为空。eject 后四槽均为 inserted=False、无镜像。stop 后 Disabled、零槽位。临时 NFS 导出已撤销，节点保持开机，未修改启动顺序。未验证 OS 内介质识别、从 ISO 引导、HTTPS、CIFS、其他固件或批量操作。

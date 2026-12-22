@@ -727,3 +727,17 @@ See [media networking](VIRTUAL-MEDIA-NETWORK.en.md) for usage, limits and the ve
 ### nodeinventory NODE --gpu-identity
 
 Show GPU ID, serial, UUID and part number in firmware order. Missing values appear as -. The --gpu view is unchanged.
+
+### DGX B300 nodevm
+
+DGX B300 BMC 01.01.44 supports read-only NFS ISO images. Replace the example IP with a server reachable from the BMC. Record the initial state. Mount or insert automatically enables Remote Media and selects an empty CD. Eject or umount requires one exact URL match. Stop disables the entire service. Run it only if the service was initially disabled and all slots are empty. Mount and eject default to a 60-second node budget. Explicit timeouts take precedence. On failure inspect status and BMC tasks before cleanup or retry.
+
+```bash
+image=nfs://192.0.2.5/iso/probe.iso
+./nodevm dgx-02 status
+./nodevm dgx-02 mount "$image"
+./nodevm dgx-02 status
+./nodevm dgx-02 eject "$image"
+./nodevm dgx-02 status
+./nodevm dgx-02 stop "$image"
+```
