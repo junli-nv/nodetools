@@ -75,9 +75,9 @@ Sensor text, details and CSV show whole watts, °C, RPM and percentages, with on
 
 ### IB and SPX switch health
 
-Add switches under `[switch]` in `inventory.ini`. `host` is the SSH management
-address, `ssh_host` can override it, and `ssh_user` sets the login name.
-Authentication follows the OpenSSH configuration.
+Use `[ibswitch]` for `ibswhc` and `ibswmon`, and `[spxswitch]` for `spxswhc` and `spxswmon`.
+Split the old `[switch]` group by type and rename `ssh_user` to `os_username` in each group's `:vars`.
+`ssh_host` overrides the management address in `host`. Authentication uses `os_password`, then `SSHPASS`, then SSH keys. Changing the login with `--user` skips the inventory password.
 
 ```sh
 ./ibswhc 'ib-leaf[01-04]'

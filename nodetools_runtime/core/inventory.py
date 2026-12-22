@@ -126,7 +126,7 @@ class Host:
         for group in self.groups:
             if group in ROLE_GROUPS:
                 return ROLE_GROUPS[group]
-        return "switch" if "switch" in self.groups else "unknown"
+        return "switch" if {"switch", "ibswitch", "spxswitch"}.intersection(self.groups) else "unknown"
 
     def get(self, key, default=None):
         return self.vars.get(key, default)

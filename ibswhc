@@ -1,4 +1,11 @@
 #!/bin/bash
+# IB switch discovery / IB 交换机信息来源
+# UFM -> Managed Elements -> Devices -> CSV -> AllData -> Devices-YYYYMMDD.csv
+# Legacy hosts.list format: Switch IB-SW-HOSTNAME XXX.XXX.XXX.XXX
+# Check delimiters and column numbers first. Verify the management IP.
+# 先核对分隔符和列号，确认是管理 IP。以下旧命令会追加到 hosts.list。
+# grep -i switch Devices-20260323.csv|cut -f2,4 -d' '|tr -d '"'|sort|dos2unix | tee -a hosts.list
+# inventory.ini [ibswitch]: IB-SW-HOSTNAME host=XXX.XXX.XXX.XXX
 # IB switch health check. Edit the Bash section below to change the checks.
 topdir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd) || exit 1
 export PYTHONPATH="$topdir${PYTHONPATH:+:$PYTHONPATH}"

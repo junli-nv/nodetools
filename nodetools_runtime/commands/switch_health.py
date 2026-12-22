@@ -22,10 +22,11 @@ from nodetools_runtime.core.hostlist import expand
 from nodetools_runtime.core.inventory import Inventory
 
 
-def query(target, ssh, script, timeout):
+def query(target, ssh, script, timeout, password):
+    env = dict(os.environ, SSHPASS=password) if password else None
     try:
         proc = subprocess.run([*ssh, "--", target, "bash", "-s"], input=script,
-                              text=True, capture_output=True, timeout=timeout)
+                              text=True, capture_output=True, timeout=timeout, env=env)
     except subprocess.TimeoutExpired:
         return False, f"timed out after {timeout:g}s"
     except OSError as exc:
@@ -60,7 +61,7 @@ def main(command, argv):
     parser.add_argument("-x", "--debug", action="store_true", help="show SSH diagnostics on stderr")
     parser.add_argument("hosts", help="switch name or host range")
     parser.add_argument("-i", "--inventory", default=os.getenv("NODETOOLS_INVENTORY") or DEFAULT_INVENTORY)
-    parser.add_argument("--user", help="override the inventory SSH user")
+    parser.add_argument("--user", help="override os_username")
     parser.add_argument("--jobs", default=9, type=int, help="parallel switches (default 9)")
     parser.add_argument("--timeout", default=30, type=float, help="seconds per switch (default 30)")
     parser.add_argument("--checks", type=Path, help="use a local Bash check file")
@@ -81,7 +82,9 @@ def main(command, argv):
         parser.error(str(exc))
     if not names:
         parser.error("specify at least one switch")
+    group = "ibswitch" if command.startswith("ib") else "spxswitch"
     targets = {}
+    passwords = {}
     missing = []
     for name in names:
         host = inv.get(name)
@@ -89,7 +92,13 @@ def main(command, argv):
         if not address:
             missing.append(name)
             continue
-        user = args.user or host.get("ssh_user")
+        if host.role != "switch" or set(host.groups) & {"ibswitch", "spxswitch"} != {group}:
+            parser.error(f"{name}: expected only [{group}] for {command}")
+        if host.get("ssh_user"):
+            parser.error(f"{name}: replace ssh_user with os_username")
+        user = args.user or host.get("os_username")
+        password = host.get("os_password") if user == host.get("os_username") else None
+        passwords[name] = password or os.getenv("SSHPASS")
         targets[name] = f"{user}@{address}" if user else address
     debug(args.debug, command, f"inventory={args.inventory} selected={len(names)} jobs={args.jobs} timeout={args.timeout:g}s dry_run={args.dry_run}")
     if args.dry_run:
@@ -99,11 +108,8 @@ def main(command, argv):
             print(f"{name}: {target}")
         return int(bool(missing))
 
-    password = bool(os.getenv("SSHPASS"))
-    if password and not shutil.which("sshpass"):
-        parser.error("SSHPASS is set but sshpass was not found")
-    ssh = ["sshpass", "-e"] if password else []
-    ssh += ["ssh", "-T", "-o", f"BatchMode={'no' if password else 'yes'}"]
+    if any(passwords.values()) and not shutil.which("sshpass"):
+        parser.error("os_password or SSHPASS requires sshpass")
     writer = csv.writer(sys.stdout, lineterminator="\n") if monitor else None
     if writer:
         writer.writerow(("Timestamp", "Switch", *monitor, "FAN-Direction", "FAN", "PSU-Status"))
@@ -116,12 +122,15 @@ def main(command, argv):
             for name in missing:
                 _report(name, False, "no SSH address in inventory", writer, timestamp)
                 failed = True
+            jobs = {}
             for name, target in targets.items():
+                password = passwords[name]
+                ssh = ["sshpass", "-e"] if password else []
+                ssh += ["ssh", "-T", "-o", f"BatchMode={'no' if password else 'yes'}"]
                 debug(args.debug, command + ":" + name,
                       shlex.join([*ssh, "--", target, "bash", "-s"]) +
                       f" (script via stdin; sample={round_number + 1})")
-            jobs = {pool.submit(query, target, ssh, script, args.timeout): name
-                    for name, target in targets.items()}
+                jobs[pool.submit(query, target, ssh, script, args.timeout, password)] = name
             for job in as_completed(jobs):
                 success, message = job.result()
                 debug(args.debug, command + ":" + jobs[job], f"SSH success={success}")

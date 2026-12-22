@@ -74,8 +74,9 @@ PowerShelf pwr01 192.0.2.51
 
 ### IB 和 SPX 交换机健康检查
 
-在 `inventory.ini` 的 `[switch]` 中添加交换机。`host` 是 SSH 管理地址，
-`ssh_host` 可覆盖它，`ssh_user` 可设置登录用户名。登录方式沿用 OpenSSH 配置。
+`ibswhc` 和 `ibswmon` 只接受 `[ibswitch]`，`spxswhc` 和 `spxswmon` 只接受 `[spxswitch]`。
+将旧 `[switch]` 按类型拆分，在各组的 `:vars` 中将 `ssh_user` 改为 `os_username`。
+`host` 是管理地址，可用 `ssh_host` 覆盖。密码登录优先使用 `os_password`，其次使用 `SSHPASS`，两者都未设置时使用 SSH 密钥。切换到其他 `--user` 时跳过清单密码。
 
 ```sh
 ./ibswhc 'ib-leaf[01-04]'

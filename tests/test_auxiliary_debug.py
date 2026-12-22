@@ -15,7 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 @pytest.mark.parametrize("debug", [False, True])
 def test_switch_debug_reaches_execution_without_corrupting_output(program, debug, tmp_path, monkeypatch, capsys):
     inventory = tmp_path / "inventory.ini"
-    inventory.write_text("[ibswitch]\nleaf01 host=192.0.2.1 ssh_user=operator\n")
+    group = "ibswitch" if program.startswith("ib") else "spxswitch"
+    inventory.write_text(f"[{group}]\nleaf01 host=192.0.2.1\n[{group}:vars]\nos_username=operator\nos_password=group-secret\n")
     checks = tmp_path / "checks.sh"
     checks.write_text("echo fixture\n")
     monkeypatch.setenv("SSHPASS", "fixture-ssh-secret")
@@ -36,6 +37,8 @@ def test_switch_debug_reaches_execution_without_corrupting_output(program, debug
     assert command[:2] == ["sshpass", "-e"]
     assert kwargs["input"] == checks.read_text()
     output = capsys.readouterr()
+    assert kwargs["env"]["SSHPASS"] == "group-secret"
+    assert "group-secret" not in output.err + output.out + str(command)
     assert "fixture-ssh-secret" not in output.err
     if debug:
         assert "operator@192.0.2.1" in output.err and "SSH success=True" in output.err
@@ -62,3 +65,13 @@ def test_password_template_debug_is_private_and_never_overwrites(tmp_path):
     assert result.returncode != 0
     assert target.read_text() == "private-existing-content"
     assert "private-existing-content" not in result.stderr
+
+
+@pytest.mark.parametrize("program", ["ibswhc", "ibswmon", "spxswhc", "spxswmon"])
+def test_switch_rejects_wrong_family(program, capsys):
+    wrong = "spx-leaf01" if program.startswith("ib") else "ib-leaf01"
+    with pytest.raises(SystemExit) as error:
+        switch_health.main(program, [wrong, "-i", str(ROOT / "inventory.example.ini"),
+                                     "--checks", __file__, "--dry-run"])
+    assert error.value.code == 2
+    assert "expected only" in capsys.readouterr().err
