@@ -20,7 +20,7 @@ _SETTINGS = _BIOS + "/SD"
 _REGISTRY = "BiosAttributeRegistry108.1.0.8"
 _SCHEMA = "BiosAttributeRegistry108.en-US.1.0.8"
 _REG_PATH = "/redfish/v1/Registries/" + _SCHEMA + ".json"
-_BLOCK = "SNC control unavailable in BIOS 01.00.08; cannot verify SNC disabled, staging blocked"
+_BLOCK = "DGX B300 presets are preview-only (SNC N/A, no Redfish SNC option in BIOS 01.00.08)"
 
 BASE_INTEL = {
     "ProcessorVmxEnable": "Disable",

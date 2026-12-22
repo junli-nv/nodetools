@@ -38,7 +38,8 @@ def test_preview(preview, action, count):
     assert len(rows) == count + 1
     assert "DIFF ProcessorVmxEnable active=Enable pending=<none> target=Disable" in rows[0]
     assert all(" OK " in row for row in rows[1:-1])
-    assert "BLOCKED SNC" in rows[-1]
+    assert "SNC N/A" in rows[-1]
+    assert "BLOCKED DGX B300 presets are preview-only" in rows[-1]
     data[dgx._BIOS]["Attributes"]["ProcessorVmxEnable"] = "Disable"
     assert all(" OK " in row for row in run(action)[:-1])
     calls.clear()

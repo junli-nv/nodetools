@@ -490,7 +490,7 @@ QuietBoot 和 PXE 暂存恢复通过，862 项当前/待生效属性及两组启
 
 BIOS 01.00.08，Xeon 6776P。使用 `nodebios NODE base --dry-run` 或 `nodebios NODE opt --dry-run`。每次预览读取 Systems/DGX、Bios、Bios/SD、英文属性注册表，共 4 次 GET（不含适配器识别）。BASE 要求 VMX 关闭、NUMA 开启、虚拟 NUMA 关闭。OPT 继承 BASE，并对照现场的睿频、逻辑核、HWP、EPB、低延迟、C 状态、PCT、I/O、Uncore 和预取设置。依据为现场一致值及[CPU 调优指南](CPU-OPTIMIZATION.md)，未采用其他机型的 SPEC 参数。PCT 性能待测。
 
-单机两套预览仅 VMX 不符，操作系统每路一个 NUMA 域。注册表未暴露 SNC，预览的 BLOCKED 表示禁止暂存。两个预设均拒绝写入。40 台只回放当前值，共用单机身份和注册表，未批量验证暂存、重启和生效。[脱敏样本](hardware/nvidia/hgx/dgx-b300/bios-preview.json)只保留身份、设置链接、目标值和相关注册表项，测试模拟 pending。
+DGX B300（BIOS 01.00.08）没有可配置的 Redfish SNC 选项，SNC 标为不适用。单机 OS 实测双路 CPU、两个 NUMA 域，每路一个，符合拓扑目标。两套预览仅 VMX 不符。当前适配器仅支持预览，两个预设均不支持暂存。40 台只回放当前值，共用单机身份和注册表，未批量验证暂存、重启和生效。[脱敏样本](hardware/nvidia/hgx/dgx-b300/bios-preview.json)只保留身份、设置链接、目标值和相关注册表项，测试模拟 pending。
 
 单台计算节点，BIOS 01.00.08，双路 Xeon 6776P，2048 GiB，8 个 B300 SXM6 AC。配置 oem=nvidia platform=hgx gpu=b300 时，Thermal 一次 GET 返回 64 条 RPM（机箱 40，电源 24）。PSU 展开集合及 12 个 Metrics 共 13 次 GET，原始 13 次请求仅提供输出瓦数，输入与模块健康未知。未配置 gpu 时各增加 5 次身份读取。温度 121 条有效，TEMP_MB_1G_LAN 为 Absent。监控使用机箱平均瓦数，GPU 功率缺失。主机 6 个接口（含 1 个虚拟接口）和管理器 2 个接口与 CLI 一致，12 个网络功能缺少 MAC，BF3 映射待核实。虚拟介质禁用，零槽位。未验证控制、串口及物理批量。回放缺口见清单。
 
