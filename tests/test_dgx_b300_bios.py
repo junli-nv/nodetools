@@ -30,14 +30,20 @@ def preview(monkeypatch):
     return run, data, calls
 
 
-@pytest.mark.parametrize("action,count", [("base", 3), ("opt", 20)])
+@pytest.mark.parametrize("action,count", [("base", 4), ("opt", 20)])
 def test_preview(preview, action, count):
     run, data, calls = preview
     rows = run(action)
     assert calls == [dgx._SYSTEM, dgx._BIOS, dgx._SETTINGS, dgx._REG_PATH]
     assert len(rows) == count + 1
     assert "DIFF ProcessorVmxEnable active=Enable pending=<none> target=Disable" in rows[0]
-    assert all(" OK " in row for row in rows[1:-1])
+    pct = next(row for row in rows if " PctEnable " in row)
+    if action == "base":
+        assert "DIFF PctEnable active=Enable pending=<none> target=Disable" in pct
+        data[dgx._BIOS]["Attributes"]["PctEnable"] = "Disable"
+    else:
+        assert "OK PctEnable active=Enable pending=<none> target=Enable" in pct
+    assert all(" OK " in row for row in rows[1:-1] if row != pct)
     assert "SNC N/A" in rows[-1]
     assert "BLOCKED DGX B300 presets are preview-only" in rows[-1]
     data[dgx._BIOS]["Attributes"]["ProcessorVmxEnable"] = "Disable"
@@ -55,6 +61,9 @@ def test_optional_and_pending(preview):
     rows = run("opt")
     assert any("DIFF TurboMode" in row for row in rows)
     assert any("SKIP PctEnable" in row for row in rows)
+    with pytest.raises(CapUnsupported, match="PctEnable"):
+        run("base")
+    data[dgx._BIOS]["Attributes"]["PctEnable"] = "Enable"
     assert not any("TurboMode" in row for row in run("base"))
 
 

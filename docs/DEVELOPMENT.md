@@ -807,7 +807,9 @@ BMC 的 `ThermalMetrics` 单次响应就慢（并发轰同一 BMC 还会成倍�
 ## 7. 测试与验证
 
 DGX B300 的 `nodebios pending` 读取 `/Bios/SD`，已在 dgx-02 验证读取路径。
-手动 `--set` 复用机型、版本和 Registry 校验，提交后回读。PCT 开关写入只做了模拟测试，尚未实机写入或重启验收。
+手动 `--set` 复用机型、版本和 Registry 校验，提交后回读。
+
+2026-12-23，40 台 DGX B300 通过 `--set` 暂存 `PctEnable=Disable` 和 `ProcessorVmxEnable=Disable`，重启后启动 ID 全部变化。160 个有 CPU 的功耗域中，`intel-speed-select perf-profile info` 均显示 SST-TF 和 SST-CP 关闭，`core-power info` 均显示 CLOS 关闭。所有节点均无 `vmx` 标志。Redfish 当前值与待生效值在 21 台上均为 Disable，在 19 台上均为 Enable。未验证再次重启后的持久性。
 
 现场运行 `ibswhc` 时，24 台 Q3400（16 台 Leaf、8 台 Spine）均返回健康检查结果，Health 均为 OK，21 台返回了 TmpNG 历史记录。
 

@@ -22,13 +22,14 @@ _SCHEMA = "BiosAttributeRegistry108.en-US.1.0.8"
 _REG_PATH = "/redfish/v1/Registries/" + _SCHEMA + ".json"
 _BLOCK = "DGX B300 presets are preview-only (SNC N/A, no Redfish SNC option in BIOS 01.00.08)"
 
-BASE_INTEL = {
+_COMMON_INTEL = {
     "ProcessorVmxEnable": "Disable",
     "NumaEn": "Enable",
     "VirtualNumaEnable": "Disable",
 }
+BASE_INTEL = {**_COMMON_INTEL, "PctEnable": "Disable"}
 OPT_INTEL = {
-    **BASE_INTEL,
+    **_COMMON_INTEL,
     "TurboMode": "Enable",
     "ProcessorLpEnable": "ALL LPs",
     "ProcessorHWPMEnable": "Native Mode",
@@ -108,7 +109,7 @@ def _preview(device, profile):
     for key, target in profile.items():
         reason = _unavailable(key, target, current, pending, entries)
         if reason:
-            if key in BASE_INTEL:
+            if key in _COMMON_INTEL or profile is BASE_INTEL:
                 raise CapUnsupported(key + ": " + reason)
             rows.append(device.name + ": SKIP " + key + ": " + reason)
             continue
