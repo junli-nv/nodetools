@@ -188,6 +188,13 @@ def policy_device():
         attrs[key] = "Disabled" if key == "ErrPrompt" else "Enabled"
         fields.append(dict(AttributeName=key, Type="Enumeration", Hidden=False, ReadOnly=False,
                            Value=[dict(ValueName=v) for v in ("Enabled", "Disabled")]))
+    # Reproduce the Custom profile dependency from the live XE9780 registry.
+    registry = data[dell.BIOS + "/BiosRegistry"]["RegistryEntries"]
+    for key in ("ProcC1E", "ProcCStates"):
+        registry.setdefault("Dependencies", []).append({"Dependency": {
+            "MapFrom": [{"MapFromAttribute": "SysProfile", "MapFromProperty": "CurrentValue",
+                         "MapFromCondition": "NEQ", "MapFromValue": "Custom"}],
+            "MapToAttribute": key, "MapToProperty": "ReadOnly", "MapToValue": True}})
     attrs["NumberOfPxeDevices"] = 4
     fields.append(dict(AttributeName="NumberOfPxeDevices", Type="Integer", Hidden=False,
                        ReadOnly=False, LowerBound=1, UpperBound=4))
@@ -251,11 +258,12 @@ def test_dell_preset(policy_device):
     path = bios.BIOS + "/Settings"
     d.redfish.patch.assert_called_once_with(path, {"Attributes": {
         "LogicalProc": "Enabled", "SubNumaCluster": "Disabled",
+        "WorkloadProfile": "NotConfigured", "SysProfile": "Custom", "ProcPwrPerf": "OsDbpm",
+        "ProcC1E": "Enabled", "ProcCStates": "Enabled",
     }})
     bios.apply(d)
     d.redfish.patch.assert_called_with(path, {"Attributes": {
-        "WorkloadProfile": "NotConfigured", "LatencyOptimizedMode": "Enabled",
-        "SysProfile": "Custom", "ProcPwrPerf": "OsDbpm",
+        "LatencyOptimizedMode": "Enabled",
     }})
     assert d.redfish.patch.call_count == 2
 
@@ -276,6 +284,7 @@ def test_dell_optional_latency(policy_device, problem):
     d.redfish.patch.assert_called_once_with(b.BIOS + "/Settings", {"Attributes": {
         "WorkloadProfile": "NotConfigured", "LogicalProc": "Enabled", "SubNumaCluster": "Disabled",
         "SysProfile": "Custom", "ProcPwrPerf": "OsDbpm",
+        "ProcC1E": "Enabled", "ProcCStates": "Enabled",
     }})
 
 
@@ -285,9 +294,9 @@ def test_dell_standalone_preset(policy_device, base):
     d = policy_device
     current = d.redfish.get(b.BIOS)["Attributes"]
     current.update(b.BASE_INTEL, ProcVirtualization="Enabled", SysProfile="PerfOptimized")
-    expected = {"ProcVirtualization": "Disabled"}
+    expected = {"ProcVirtualization": "Disabled", "SysProfile": "Custom"}
     if not base:
-        expected.update(SysProfile="Custom", ProcPwrPerf="OsDbpm", WorkloadProfile="NotConfigured", LatencyOptimizedMode="Enabled")
+        expected.update(LatencyOptimizedMode="Enabled")
     b.apply(d, base=base)
     assert "Already staged" in b.apply(d, base=base)[-1]
     d.redfish.patch.assert_called_once_with(b.BIOS + "/Settings", {"Attributes": expected})
@@ -566,7 +575,8 @@ def test_bios_preview_cli(policy_device, tmp_path, monkeypatch, capsys):
         assert cli.main(["nodebios", "-i", str(inv), "x", action, "--dry-run"]) == 0
         out = capsys.readouterr().out
         assert "preview only" in out and "SubNumaCluster" in out
-        assert ("SysProfile" in out) == (action == "opt")
+        assert "SysProfile" in out and "ProcCStates" in out
+        assert ("LatencyOptimizedMode" in out) == (action == "opt")
     adapter = SimpleNamespace(bios=Mock())
     assert cli.main(["nodebios", "-i", str(inv), "x", "base", "--dry-run"]) == 1
     assert "--dry-run requires nodebios NODE opt" in capsys.readouterr().out
@@ -1233,7 +1243,8 @@ def test_os_dbpm_transition(activation_device):
                    EnergyPerformanceBias="MaxPower", LatencyOptimizedMode="Enabled")
 
     def write(path, body):
-        assert body == {"Attributes": {"SysProfile": "Custom", "ProcPwrPerf": "OsDbpm"}}
+        assert body == {"Attributes": {"SysProfile": "Custom", "ProcPwrPerf": "OsDbpm",
+                                       "ProcC1E": "Enabled", "ProcCStates": "Enabled"}}
         pending.update(body["Attributes"], ControlledTurbo="Disabled")
         pending.pop("EnergyPerformanceBias")
         active.pop("EnergyPerformanceBias")
@@ -1278,3 +1289,23 @@ def test_dell_network_defaults(policy_device, base, enum):
     b.apply(d, base=base)
     d.redfish.patch.assert_called_once_with(b.BIOS + "/Settings", {"Attributes": expected})
     assert b.matches_preset(attrs, expected, b.OPT_INTEL)
+
+
+def test_dell_base_requires_profile_unlock(policy_device):
+    from nodetools_runtime.errors import CapUnsupported
+    from nodetools_runtime.oem.vendors.dell.hgx import bios as b
+    d = policy_device
+    d.redfish.get(b.BIOS + "/BiosRegistry")["RegistryEntries"]["Dependencies"] = []
+    with pytest.raises(CapUnsupported, match="ProcC1E"):
+        b.apply(d, base=True)
+    d.redfish.patch.assert_not_called()
+
+
+def test_dell_base_preserves_opt_settings(policy_device):
+    from nodetools_runtime.oem.vendors.dell.hgx import bios as b
+    assert set(b.OPT_INTEL) - set(b.BASE_INTEL) == {"LatencyOptimizedMode", "EnergyPerformanceBias"}
+    d = policy_device
+    a = d.redfish.get(b.BIOS)["Attributes"]
+    a.update(b.BASE_INTEL, EnergyPerformanceBias="LowPower", LatencyOptimizedMode="Disabled")
+    assert "no changes required" in b.apply(d, base=True)[-1]
+    d.redfish.patch.assert_not_called()

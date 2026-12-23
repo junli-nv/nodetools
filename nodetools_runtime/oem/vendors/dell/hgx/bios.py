@@ -19,13 +19,17 @@ BASE_INTEL = {
     "VirtualNuma": "Disabled",
     "ProcVirtualization": "Disabled",
     "ProcCores": "All",
-}
-OPT_INTEL = {
-    **BASE_INTEL,
     "WorkloadProfile": "NotConfigured",
     "SysProfile": "Custom",
     "ProcPwrPerf": "OsDbpm",
     "ProcTurboMode": "Enabled",
+    "ProcC1E": "Enabled",
+    "ProcCStates": "Enabled",
+    "MonitorMwait": "Enabled",
+    "MemFrequency": "MaxPerf",
+}
+OPT_INTEL = {
+    **BASE_INTEL,
     "LatencyOptimizedMode": "Enabled",
     "EnergyPerformanceBias": "MaxPower",
 }
@@ -81,6 +85,17 @@ def order_error(device, current, pending, target):
     return CapUnsupported(f"conflicting pending BootOrder current={','.join(current)} "
                           f"pending={','.join(pending)} target={','.join(target)}. "
                           f"Check ./nodebootorder {node} and ./nodebios {node} jobs")
+
+
+def custom_unlocks(registry, key):
+    # Only accept a single, explicit profile lock on this attribute.
+    locks = [d.get("Dependency", {}) for d in registry["RegistryEntries"].get("Dependencies", [])
+             if d.get("Dependency", {}).get("MapToAttribute") == key
+             and d["Dependency"].get("MapToProperty") == "ReadOnly"]
+    return (len(locks) == 1 and locks[0].get("MapToValue") is True
+            and locks[0].get("MapFrom") == [{
+                "MapFromAttribute": "SysProfile", "MapFromProperty": "CurrentValue",
+                "MapFromCondition": "NEQ", "MapFromValue": "Custom"}])
 
 
 def apply(device, dry_run=False, base=False):
@@ -140,7 +155,10 @@ def apply(device, dry_run=False, base=False):
             reason = "missing or unverified enumeration"
         if not reason and staged.get(key, current[key]) != target:
             # Dell accepts the OS power mode together with the Custom profile.
-            coupled = (key == "ProcPwrPerf" and field.get("ReadOnly") is True
+            coupled = (field.get("ReadOnly") is True
+                       and (key == "ProcPwrPerf" or
+                            (key in ("ProcC1E", "ProcCStates", "MonitorMwait", "MemFrequency", "ProcTurboMode")
+                             and custom_unlocks(registry, key)))
                        and changes.get("SysProfile") == "Custom"
                        and current.get("SysProfile") == "PerfOptimized")
             if (field.get("ReadOnly") is not False and not coupled) or field.get("Immutable", False) is not False:
@@ -155,8 +173,7 @@ def apply(device, dry_run=False, base=False):
         targets[key] = target
         status = "change" if key in changes else "pending" if key in staged else "matched"
         lines.append(f"{key} current={current.get(key)} pending={staged.get(key)} target={target} {status}")
-    if not base:
-        lines.append("Verify CPU frequency driver after activation")
+    lines.append("Verify CPU frequency driver after activation")
     if dry_run:
         lines.append("preview only")
     elif changes:
@@ -168,7 +185,7 @@ def apply(device, dry_run=False, base=False):
                 raise TransportError("invalid pending BIOS readback")
             active_values = resource(device, BIOS).get("Attributes") or {}
             accepted = targets.copy()
-            if changes.get("SysProfile") == "Custom":
+            if not base and changes.get("SysProfile") == "Custom":
                 accepted["EnergyPerformanceBias"] = "MaxPower"
             if not matches_preset(active_values, values, accepted):
                 raise TransportError("pending BIOS settings changed concurrently")

@@ -109,8 +109,8 @@ bash nodetools_runtime/oem/vendors/dell/hgx/ins-racadm.sh --install
 
 | 预设 | 将要修改什么 |
 |---|---|
-| base | 开启超线程，使用全部核心，关闭 SNC、跨节点内存交织、虚拟 NUMA 和 CPU 虚拟化，关闭 F1/F2 错误暂停，启用 4 个 PXE 和 4 个 HTTP 启动项 |
-| opt | 包含 base，另将 WorkloadProfile 设为 NotConfigured，SysProfile 设为 Custom，ProcPwrPerf 设为 OsDbpm，开启 ProcTurboMode，支持时开启 LatencyOptimizedMode，目标能效策略为 Performance（EnergyPerformanceBias=MaxPower） |
+| base | 开启超线程，使用全部核心，关闭 SNC、跨节点内存交织、虚拟 NUMA 和 CPU 虚拟化，关闭 F1/F2 错误暂停，启用 4 个 PXE 和 4 个 HTTP 启动项，设置下表中的电源管理和内存参数 |
+| opt | 包含 base 的全部设置，支持时额外开启 LatencyOptimizedMode，目标能效策略为 Performance（EnergyPerformanceBias=MaxPower） |
 
 可以直接运行 `./nodebios dell01 opt --dry-run`，无需先执行 base。两个预设都会关闭 CPU 虚拟化。如果只想开启超线程，先核对其他变更。取消工作负载模板不会自动还原它以前改过的所有参数。工具不主动调整 LLC 预取、核心枚举顺序或物理地址限制。
 
@@ -121,6 +121,13 @@ bash nodetools_runtime/oem/vendors/dell/hgx/ins-racadm.sh --install
 | PxeDev1EnDis 至 PxeDev4EnDis、HttpDev1EnDis 至 HttpDev4EnDis | Enabled |
 | LogicalProc | Enabled |
 | ProcCores | All |
+| WorkloadProfile | NotConfigured |
+| SysProfile | Custom |
+| ProcPwrPerf | OsDbpm |
+| ProcTurboMode、ProcC1E、ProcCStates、MonitorMwait | Enabled |
+| MemFrequency | MaxPerf |
+
+base 保留当前低延迟模式和能效偏好。从 opt 改用 base 不会自动撤销这两项。两个预设都可能改变 CPU 空闲行为，建议先在一台空闲机器上验证。OS DBPM 不保证 Linux 加载 intel_pstate。内存频率由硬件决定，不固定为 5200 MT/s。
 | SubNumaCluster、NodeInterleave、VirtualNuma、ProcVirtualization | Disabled |
 
 这两个预设要求 UEFI。关闭 F1/F2 错误暂停后，仍要查看 iDRAC 硬件告警。此设置不会修复 PCIe 降速，也不能绕过所有启动故障。
