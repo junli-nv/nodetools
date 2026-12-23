@@ -6,7 +6,7 @@ import shlex
 from nodetools_runtime.errors import CapUnsupported, TransportError
 from nodetools_runtime.subjects import common, netboot
 from . import activation as jobs
-from .bios import BIOS, order_error, pending_error
+from .bios import BIOS, SWITCHES, order_error, pending_error
 
 SETTINGS = BIOS + "/Settings"
 
@@ -321,9 +321,6 @@ def status(device):
     if pending:
         lines.append(f"Review all pending settings: ./nodebios {shlex.quote(device.name)} pending")
     return lines
-
-
-SWITCHES = tuple(f"{kind}Dev{i}EnDis" for kind in ("Pxe", "Http") for i in range(1, 5))
 
 
 def enable_changes(attrs, entries):

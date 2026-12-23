@@ -7,7 +7,12 @@ from nodetools_runtime.oem.bios_checks import child_path, processor_vendor
 from nodetools_runtime.subjects.common import patch_and_confirm
 from .power_policy import SYSTEM, resource
 
+SWITCHES = tuple(f"{kind}Dev{i}EnDis" for kind in ("Pxe", "Http") for i in range(1, 5))
+COUNT = "NumberOfPxeDevices"
 BASE_INTEL = {
+    "ErrPrompt": "Disabled",
+    COUNT: 4,
+    **dict.fromkeys(SWITCHES, "Enabled"),
     "LogicalProc": "Enabled",
     "SubNumaCluster": "Disabled",
     "NodeInterleave": "Disabled",
@@ -29,6 +34,8 @@ BIOS = SYSTEM + "/Bios"
 
 
 def matches_preset(current, pending, targets):
+    if COUNT in targets and isinstance(current.get(COUNT), str):
+        targets = {**targets, COUNT: str(targets[COUNT])}
     effective = {**current, **pending}
     os_mode = (effective.get("SysProfile") == "Custom"
                and effective.get("ProcPwrPerf") == "OsDbpm")
@@ -97,6 +104,10 @@ def apply(device, dry_run=False, base=False):
     if not isinstance(current, dict) or not isinstance(staged, dict):
         raise TransportError("missing BIOS settings")
     preset = BASE_INTEL if base else OPT_INTEL
+    if current.get("BootMode") != "Uefi":
+        raise CapUnsupported("PXE/HTTP presets require UEFI boot mode")
+    if isinstance(current.get(COUNT), str):
+        preset = {**preset, COUNT: "4"}
     if not matches_preset(current, staged, preset):
         raise pending_error(device, current, staged, preset)
     staged = staged.copy()
@@ -117,10 +128,17 @@ def apply(device, dry_run=False, base=False):
                              "profile-controlled or hidden; verify after activation")
                 continue
         reason = ""
-        if (field.get("Type") != "Enumeration" or field.get("Hidden") is not False
+        if key == COUNT and field.get("Type") == "Integer":
+            low, high = field.get("LowerBound"), field.get("UpperBound")
+            step = field.get("ScalarIncrement", 1)
+            if (field.get("Hidden") is not False or type(current.get(key)) is not int
+                    or any(type(x) is not int for x in (low, high, step))
+                    or not low <= 4 <= high or step <= 0 or (4 - low) % step):
+                reason = "unverified PXE device count"
+        elif (field.get("Type") != "Enumeration" or field.get("Hidden") is not False
                 or target not in allowed or current.get(key) not in allowed):
             reason = "missing or unverified enumeration"
-        elif staged.get(key, current[key]) != target:
+        if not reason and staged.get(key, current[key]) != target:
             # Dell accepts the OS power mode together with the Custom profile.
             coupled = (key == "ProcPwrPerf" and field.get("ReadOnly") is True
                        and changes.get("SysProfile") == "Custom"

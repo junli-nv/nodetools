@@ -109,16 +109,23 @@ bash nodetools_runtime/oem/vendors/dell/hgx/ins-racadm.sh --install
 
 | 预设 | 将要修改什么 |
 |---|---|
-| base | 开启超线程，使用全部核心，关闭 SNC、跨节点内存交织、虚拟 NUMA 和 CPU 虚拟化 |
+| base | 开启超线程，使用全部核心，关闭 SNC、跨节点内存交织、虚拟 NUMA 和 CPU 虚拟化，关闭 F1/F2 错误暂停，启用 4 个 PXE 和 4 个 HTTP 启动项 |
 | opt | 包含 base，另将 WorkloadProfile 设为 NotConfigured，SysProfile 设为 Custom，ProcPwrPerf 设为 OsDbpm，开启 ProcTurboMode，支持时开启 LatencyOptimizedMode，目标能效策略为 Performance（EnergyPerformanceBias=MaxPower） |
 
 可以直接运行 `./nodebios dell01 opt --dry-run`，无需先执行 base。两个预设都会关闭 CPU 虚拟化。如果只想开启超线程，先核对其他变更。取消工作负载模板不会自动还原它以前改过的所有参数。工具不主动调整 LLC 预取、核心枚举顺序或物理地址限制。
 
 | 参数 | base 和 opt 的目标值 |
 |---|---|
+| ErrPrompt | Disabled |
+| NumberOfPxeDevices | 4 |
+| PxeDev1EnDis 至 PxeDev4EnDis、HttpDev1EnDis 至 HttpDev4EnDis | Enabled |
 | LogicalProc | Enabled |
 | ProcCores | All |
 | SubNumaCluster、NodeInterleave、VirtualNuma、ProcVirtualization | Disabled |
+
+这两个预设要求 UEFI。关闭 F1/F2 错误暂停后，仍要查看 iDRAC 硬件告警。此设置不会修复 PCIe 降速，也不能绕过所有启动故障。
+
+重启生效后，用 `./nodebios dell01 netboot-stat` 检查 8 个开关。预设保留网卡绑定和启动顺序，多个启动项可能仍指向同一网口。若要从 Slot 6 启动，先运行 `./nodenetboot dell01 prefer --slot 6 --dry-run` 预览。
 
 `change` 表示需要修改，`matched` 表示已符合目标，`pending` 表示已经暂存。固件不支持低延迟模式或该项无法修改时，`opt` 会显示 `skipped` 和原因，继续检查其他项目。必需项不满足时停止写入。切换到 Custom 时，工具会尝试同时暂存 OS DBPM。能耗偏好只有在当前模板允许且字段可写时才直接设置。低延迟模式可能隐藏 EnergyPerformanceBias，隐藏时无法确认 MaxPower。ControlledTurbo 是另一个选项，切换到 OS DBPM 时固件可能将其显示为 Disabled，这不代表睿频已关闭。
 

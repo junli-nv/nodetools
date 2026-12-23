@@ -181,6 +181,16 @@ def policy_device():
         key = field["AttributeName"]
         if key in choices and not field.get("Value"):
             field["Value"] = [{"ValueName": v} for v in choices[key]]
+    # Supplement the incomplete archived BIOS registry for preset tests.
+    attrs = data[dell.BIOS]["Attributes"]
+    fields = data[dell.BIOS + "/BiosRegistry"]["RegistryEntries"]["Attributes"]
+    for key in ["ErrPrompt"] + [f"{k}Dev{i}EnDis" for k in ("Pxe", "Http") for i in range(1, 5)]:
+        attrs[key] = "Disabled" if key == "ErrPrompt" else "Enabled"
+        fields.append(dict(AttributeName=key, Type="Enumeration", Hidden=False, ReadOnly=False,
+                           Value=[dict(ValueName=v) for v in ("Enabled", "Disabled")]))
+    attrs["NumberOfPxeDevices"] = 4
+    fields.append(dict(AttributeName="NumberOfPxeDevices", Type="Integer", Hidden=False,
+                       ReadOnly=False, LowerBound=1, UpperBound=4))
     d.redfish.get.side_effect = data.get
 
     def write(path, body):
@@ -1241,3 +1251,30 @@ def test_os_dbpm_transition(activation_device):
             a.job(d, "apply", d.options)
     assert d.redfish.patch.call_count == 1
     rac.run.assert_not_called()
+
+
+@pytest.mark.parametrize("base", [True, False])
+@pytest.mark.parametrize("enum", [True, False])
+def test_dell_network_defaults(policy_device, base, enum):
+    from nodetools_runtime.oem.vendors.dell.hgx import bios as b
+    d = policy_device
+    attrs = d.redfish.get(b.BIOS)["Attributes"]
+    attrs.update(b.OPT_INTEL, ErrPrompt="Enabled", NumberOfPxeDevices=1)
+    expected = {"ErrPrompt": "Disabled", "NumberOfPxeDevices": 4}
+    if enum:
+        fields = d.redfish.get(b.BIOS + "/BiosRegistry")["RegistryEntries"]["Attributes"]
+        field = next(f for f in fields if f["AttributeName"] == b.COUNT)
+        field.update(Type="Enumeration", Value=[dict(ValueName=v) for v in ("1", "4")])
+        attrs[b.COUNT] = "1"
+        expected[b.COUNT] = "4"
+    for kind in ("Pxe", "Http"):
+        for i in range(1, 5):
+            key = f"{kind}Dev{i}EnDis"
+            attrs[key] = "Disabled"
+            expected[key] = "Enabled"
+    b.apply(d, base=base, dry_run=True)
+    d.redfish.patch.assert_not_called()
+    b.apply(d, base=base)
+    b.apply(d, base=base)
+    d.redfish.patch.assert_called_once_with(b.BIOS + "/Settings", {"Attributes": expected})
+    assert b.matches_preset(attrs, expected, b.OPT_INTEL)
