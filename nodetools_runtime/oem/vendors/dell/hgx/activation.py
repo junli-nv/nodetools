@@ -5,7 +5,7 @@ import time
 
 from nodetools_runtime.errors import CapUnsupported, TransportError
 from nodetools_runtime.subjects import netboot
-from .bios import BIOS, SYSTEM, OPT_INTEL, order_error, pending_error
+from .bios import BIOS, SYSTEM, OPT_INTEL, matches_preset, order_error, pending_error
 from .power_policy import MANAGER
 
 SETTINGS = SYSTEM + "/Settings"
@@ -96,7 +96,7 @@ def staged(device):
     values = read(device, BIOS + "/Settings").get("Attributes")
     if active.get("BootMode") != "Uefi" or not isinstance(values, dict):
         raise CapUnsupported("expected UEFI and readable pending BIOS attributes")
-    if any(k not in OPT_INTEL or v != OPT_INTEL[k] for k, v in values.items()):
+    if not matches_preset(active, values, OPT_INTEL):
         raise pending_error(device, active, values, OPT_INTEL)
     return current, pending, values
 

@@ -7,10 +7,34 @@ from nodetools_runtime.oem.bios_checks import child_path, processor_vendor
 from nodetools_runtime.subjects.common import patch_and_confirm
 from .power_policy import SYSTEM, resource
 
-BASE_INTEL = {"SubNumaCluster": "Disabled", "ProcVirtualization": "Disabled"}
-OPT_INTEL = {**BASE_INTEL, "SysProfile": "PerfOptimized"}
+BASE_INTEL = {
+    "LogicalProc": "Enabled",
+    "SubNumaCluster": "Disabled",
+    "NodeInterleave": "Disabled",
+    "VirtualNuma": "Disabled",
+    "ProcVirtualization": "Disabled",
+    "ProcCores": "All",
+}
+OPT_INTEL = {
+    **BASE_INTEL,
+    "WorkloadProfile": "NotConfigured",
+    "SysProfile": "PerfOptimized",
+    "LatencyOptimizedMode": "Enabled",
+    "EnergyPerformanceBias": "MaxPower",
+}
 ALIASES = {}
 BIOS = SYSTEM + "/Bios"
+
+
+def matches_preset(current, pending, targets):
+    if not all(k in targets and targets[k] == v for k, v in pending.items()):
+        return False
+    if "EnergyPerformanceBias" not in pending:
+        return True
+    # A profile change can echo the bias. Do not adopt an unrelated bias-only job.
+    return (pending.get("SysProfile") == "PerfOptimized"
+            or (pending.get("LatencyOptimizedMode") == "Enabled"
+                and current.get("EnergyPerformanceBias") == "MaxPower"))
 
 
 def pending_error(device, current, pending, targets=None, *, exact=False):
@@ -30,6 +54,8 @@ def pending_error(device, current, pending, targets=None, *, exact=False):
         if re.search("password|passwd|secret|token|key|credential|passphrase", key, re.I):
             active = staged = target = "<hidden>"
         details.append(f"{key} current={active} pending={staged} target={target}")
+    if not details and "EnergyPerformanceBias" in pending:
+        details.append("EnergyPerformanceBias without a verified profile or latency change")
     return CapUnsupported("conflicting pending BIOS settings: " + "; ".join(details)
                           + f". Check ./nodebios {node} pending")
 
@@ -62,18 +88,25 @@ def apply(device, dry_run=False, base=False):
     if not isinstance(current, dict) or not isinstance(staged, dict):
         raise TransportError("missing BIOS settings")
     preset = BASE_INTEL if base else OPT_INTEL
-    if any(k not in preset or preset[k] != v for k, v in staged.items()):
+    if not matches_preset(current, staged, preset):
         raise pending_error(device, current, staged, preset)
     staged = staged.copy()
-    for key in ("NodeInterleave", "VirtualNuma"):
-        if staged.get(key, current.get(key)) != "Disabled":
-            raise CapUnsupported("verify NUMA topology before staging: " + key)
     entries = (registry.get("RegistryEntries") or {}).get("Attributes", [])
     changes, targets, lines = {}, {}, []
     for key, target in preset.items():
         rows = [row for row in entries if row.get("AttributeName") == key]
         field = rows[0] if len(rows) == 1 else {}
-        allowed = [v.get("ValueName") for v in field.get("Value", [])]
+        allowed = [v.get("ValueName") for v in (field.get("Value") or [])]
+        if key == "EnergyPerformanceBias":
+            if staged.get(key, current.get(key)) == target:
+                targets[key] = target
+                state = "pending" if key in staged else "matched"
+                lines.append(f"{key} current={current.get(key)} pending={staged.get(key)} target={target} {state}")
+                continue
+            if current.get("SysProfile") != "Custom" or field.get("Hidden") is not False:
+                lines.append(f"{key} current={current.get(key)} target={target} "
+                             "profile-controlled or hidden; verify after activation")
+                continue
         reason = ""
         if (field.get("Type") != "Enumeration" or field.get("Hidden") is not False
                 or target not in allowed or current.get(key) not in allowed):
@@ -83,12 +116,14 @@ def apply(device, dry_run=False, base=False):
                 reason = "read-only or unknown writability"
             else:
                 changes[key] = target
-        if reason and (key in BASE_INTEL or key in staged):
-            raise CapUnsupported(key + ": " + reason)
-        if not reason:
-            targets[key] = target
-        lines.append(f"{key} current={current.get(key)} pending={staged.get(key)} target={target} "
-                     + ("skipped " + reason if reason else "change" if key in changes else "matched"))
+        if reason and key in ("LatencyOptimizedMode", "EnergyPerformanceBias") and key not in staged:
+            lines.append(f"{key} current={current.get(key)} target={target} skipped: {reason}")
+            continue
+        if reason:
+            raise CapUnsupported(f"{key}: {reason}, current={current.get(key)} target={target}")
+        targets[key] = target
+        status = "change" if key in changes else "pending" if key in staged else "matched"
+        lines.append(f"{key} current={current.get(key)} pending={staged.get(key)} target={target} {status}")
     if not base:
         lines.append("ProcCStates and ProcTurboMode retained under profile control")
     if dry_run:
@@ -100,13 +135,21 @@ def apply(device, dry_run=False, base=False):
             values = resource(device, path).get("Attributes")
             if not isinstance(values, dict):
                 raise TransportError("invalid pending BIOS readback")
-            if any(k not in targets or v != targets[k] for k, v in values.items()):
-                raise TransportError("pending BIOS settings changed concurrently")
             active_values = resource(device, BIOS).get("Attributes") or {}
+            accepted = targets.copy()
+            if changes.get("SysProfile") == "PerfOptimized":
+                accepted["EnergyPerformanceBias"] = "MaxPower"
+            if not matches_preset(active_values, values, accepted):
+                raise TransportError("pending BIOS settings changed concurrently")
             return all(values.get(k, active_values.get(k)) == v for k, v in targets.items())
 
         patch_and_confirm(device, path, changes, confirmed, inspect_command=f"./nodebios {shlex.quote(device.name)} pending")
         lines.append("staged and read back, activation not verified")
+    elif staged:
+        lines.append(f"Already staged. Check ./nodebios {shlex.quote(device.name)} pending")
     else:
-        lines.append("no changes required")
+        if len(targets) == len(preset):
+            lines.append("no changes required")
+        else:
+            lines.append("No writable changes; review skipped or profile-controlled settings")
     return [f"{device.name}: {line}" for line in lines]

@@ -97,7 +97,8 @@ BIOS SerialComm=Off、SerialPortAddress=Com1、FailSafeBaud=115200。核对 Linu
 nodebios 默认显示 SysProfileSettings（保留原 23 项）、ProcSettings（含 SubNumaCluster）、MemSettings 和 BootSettings 的可见直属属性。`#` 表示只读，空的 SetBootOrder 槽位省略。使用原有 BIOS 和 BiosRegistry 两次查询。
 当前 552 个属性，Settings 无暂存值。RACADM 队列中 4 个 BIOS 配置作业和 1 个 BIOS 更新作业均已完成。
 
-- `nodebios NODE base --dry-run` 和 `nodebios NODE opt --dry-run` 各 7 GET。两者仅建议将 SubNumaCluster 从 Enabled 调为 Disabled。ProcVirtualization 已关闭，SysProfile 已为 PerfOptimized。
+- 2026-12-23，XE9780 BIOS 1.10.5 实机只读预览。base 计划开启 LogicalProc、关闭 SubNumaCluster。opt 另将 WorkloadProfile 从 HpcProfile 调为 NotConfigured，并开启 LatencyOptimizedMode。SysProfile 已为 PerfOptimized。Registry 说明低延迟模式在 RAPL 预算内提高核心及 Uncore 频率，生效需要重启，并隐藏 EnergyPerformanceBias。实机已暂存四项，回读另见 EnergyPerformanceBias=MaxPower，与当前值一致。原校验误报冲突。未提交任务，未验证重启后生效和性能收益。
+- `nodebios NODE base --dry-run` 和 `nodebios NODE opt --dry-run` 各 7 GET。旧版预设在当时的样本中仅建议将 SubNumaCluster 从 Enabled 调为 Disabled。ProcVirtualization 已关闭，SysProfile 已为 PerfOptimized。
 - ProcPwrPerf 为 MaxPerf，在当前配置下只读。SysDbpm 和 OsDbpm 是另外两个选项。Turbo 开启，C1E 和 C States 关闭。未测试 OS 运行频率或负载性能。
 - `nodebootorder NODE` 与 RACADM UefiBootSeq、当前和待生效 BootOrder 一致。BOSS Ubuntu 首位，随后为 BF3 两个 IPv4 PXE 端口。未启用启动覆盖。
 - `nodenetboot NODE list` 查询端口，使用返回的实际值执行 `nodenetboot NODE prefer --slot SLOT --port PORT --dry-run`。两个端口分别预览各 12 GET。匹配项移到首位，未选项相对顺序不变。此阶段尚未开放写入。

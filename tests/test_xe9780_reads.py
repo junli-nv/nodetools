@@ -171,6 +171,16 @@ def policy_device():
         data = {k: v["body"] for k, v in json.load(f)["resources"].items()}
     d = SimpleNamespace(vars={}, name="node", redfish=Mock())
     data[dell.power_policy.REGISTRY] = json.loads((Path(__file__).parent / "fixtures/xe9780-psu-registry.json").read_text())
+    # The archived registry omits these Value lists. Supplement the mock only
+    # with the XE9780 enumerations read from a live HPC-profile registry.
+    choices = {
+        "LogicalProc": ["Enabled", "Disabled"],
+        "ProcCores": ["All", "25", "50", "75"],
+    }
+    for field in data[dell.BIOS + "/BiosRegistry"]["RegistryEntries"]["Attributes"]:
+        key = field["AttributeName"]
+        if key in choices and not field.get("Value"):
+            field["Value"] = [{"ValueName": v} for v in choices[key]]
     d.redfish.get.side_effect = data.get
 
     def write(path, body):
@@ -211,14 +221,82 @@ def test_bios_groups(policy_device):
     assert not any("SetBootOrder" in row and row.endswith("=") for row in rows)
 
 
+def test_missing_logical_proc_values_refuse_write(policy_device):
+    from nodetools_runtime.oem.vendors.dell.hgx import bios as b
+    from nodetools_runtime.errors import CapUnsupported
+    d = policy_device
+    fields = d.redfish.get(b.BIOS + "/BiosRegistry")["RegistryEntries"]["Attributes"]
+    next(row for row in fields if row["AttributeName"] == "LogicalProc")["Value"] = []
+    with pytest.raises(CapUnsupported, match="LogicalProc"):
+        b.apply(d)
+    d.redfish.patch.assert_not_called()
+
+
 def test_dell_preset(policy_device):
     from nodetools_runtime.oem.vendors.dell.hgx import bios
     d = policy_device
     assert "preview" in bios.apply(d, dry_run=True)[-1]
     d.redfish.patch.assert_not_called()
     bios.apply(d, base=True)
+    path = bios.BIOS + "/Settings"
+    d.redfish.patch.assert_called_once_with(path, {"Attributes": {
+        "LogicalProc": "Enabled", "SubNumaCluster": "Disabled",
+    }})
     bios.apply(d)
-    d.redfish.patch.assert_called_once_with(bios.BIOS + "/Settings", {"Attributes": {"SubNumaCluster": "Disabled"}})
+    d.redfish.patch.assert_called_with(path, {"Attributes": {
+        "WorkloadProfile": "NotConfigured", "LatencyOptimizedMode": "Enabled",
+    }})
+    assert d.redfish.patch.call_count == 2
+
+
+@pytest.mark.parametrize("problem", ["missing", "locked", "hidden", "enum"])
+def test_dell_optional_latency(policy_device, problem):
+    from nodetools_runtime.oem.vendors.dell.hgx import bios as b
+    d = policy_device
+    fields = d.redfish.get(b.BIOS + "/BiosRegistry")["RegistryEntries"]["Attributes"]
+    row = next(r for r in fields if r["AttributeName"] == "LatencyOptimizedMode")
+    if problem == "missing":
+        fields.remove(row)
+    elif problem == "enum":
+        row["Value"] = []
+    else:
+        row["ReadOnly" if problem == "locked" else "Hidden"] = True
+    assert any("LatencyOptimizedMode" in line and "skipped" in line for line in b.apply(d))
+    d.redfish.patch.assert_called_once_with(b.BIOS + "/Settings", {"Attributes": {
+        "WorkloadProfile": "NotConfigured", "LogicalProc": "Enabled", "SubNumaCluster": "Disabled",
+    }})
+
+
+@pytest.mark.parametrize("base", [True, False])
+def test_dell_standalone_preset(policy_device, base):
+    from nodetools_runtime.oem.vendors.dell.hgx import bios as b
+    d = policy_device
+    current = d.redfish.get(b.BIOS)["Attributes"]
+    current.update(b.BASE_INTEL, ProcVirtualization="Enabled", SysProfile="Custom")
+    expected = {"ProcVirtualization": "Disabled"}
+    if not base:
+        expected.update(SysProfile="PerfOptimized", WorkloadProfile="NotConfigured", LatencyOptimizedMode="Enabled")
+    b.apply(d, base=base)
+    assert "Already staged" in b.apply(d, base=base)[-1]
+    d.redfish.patch.assert_called_once_with(b.BIOS + "/Settings", {"Attributes": expected})
+    current.update(expected)
+    d.redfish.get(b.BIOS + "/Settings")["Attributes"].clear()
+    assert "no changes required" in b.apply(d, base=base)[-1]
+    assert d.redfish.patch.call_count == 1
+    d.redfish.post.assert_not_called()
+
+
+@pytest.mark.parametrize("key", ["LogicalProc", "SysProfile"])
+def test_dell_locked_target_blocks_entire_preset(policy_device, key):
+    from nodetools_runtime.oem.vendors.dell.hgx import bios as b
+    from nodetools_runtime.errors import CapUnsupported
+    d = policy_device
+    d.redfish.get(b.BIOS)["Attributes"]["SysProfile"] = "Custom"
+    fields = d.redfish.get(b.BIOS + "/BiosRegistry")["RegistryEntries"]["Attributes"]
+    next(row for row in fields if row["AttributeName"] == key)["ReadOnly"] = True
+    with pytest.raises(CapUnsupported, match=key):
+        b.apply(d)
+    d.redfish.patch.assert_not_called()
 
 
 def test_bf3_status_does_not_stage(policy_device, monkeypatch):
@@ -1078,3 +1156,58 @@ def test_mixed_ib_inventory(monkeypatch):
     result = runner._one(host)
     assert not result["error"] and t.requests == expected
     assert result["lines"][4:] == extra
+
+
+def test_latency_bias_echo(activation_device):
+    from nodetools_runtime.oem.vendors.dell.hgx import activation as a, bios as b
+    from nodetools_runtime.errors import CapUnsupported
+    d, data, rac = activation_device
+    active = data[b.BIOS]["Attributes"]
+    active.update(EnergyPerformanceBias="MaxPower", LatencyOptimizedMode="Disabled")
+    staged = data[b.BIOS + "/Settings"]["Attributes"]
+
+    def write(path, body):
+        assert "EnergyPerformanceBias" not in body["Attributes"]
+        staged.update(body["Attributes"], EnergyPerformanceBias="MaxPower")
+        return 200, {}
+
+    d.redfish.patch.side_effect = write
+    b.apply(d)
+    assert "Already staged" in b.apply(d)[-1]
+    d.options.bios_dry_run = True
+    assert "EnergyPerformanceBias=MaxPower" in " ".join(a.job(d, "apply", d.options))
+    data[b.BIOS + "/Settings"]["Attributes"] = {"EnergyPerformanceBias": "MaxPower"}
+    with pytest.raises(CapUnsupported, match="EnergyPerformanceBias"):
+        a.job(d, "apply", d.options)
+    for extra in ({"EnergyPerformanceBias": "Balanced"}, {"Other": "MaxPower"},
+                  {"LatencyOptimizedMode": None}):
+        data[b.BIOS + "/Settings"]["Attributes"] = {**staged, **extra}
+        with pytest.raises(CapUnsupported):
+            b.apply(d)
+        with pytest.raises(CapUnsupported):
+            a.job(d, "apply", d.options)
+    assert d.redfish.patch.call_count == 1
+    rac.run.assert_not_called()
+
+
+@pytest.mark.parametrize("mode", ["Custom", "PerfPerWattOptimizedDapc", "PerfOptimized"])
+def test_dell_performance_bias(policy_device, mode):
+    from nodetools_runtime.oem.vendors.dell.hgx import bios as b
+    d = policy_device
+    active = d.redfish.get(b.BIOS)["Attributes"]
+    active.update(b.OPT_INTEL, SysProfile=mode, EnergyPerformanceBias="LowPower")
+    fields = d.redfish.get(b.BIOS + "/BiosRegistry")["RegistryEntries"]["Attributes"]
+    bias = next(r for r in fields if r["AttributeName"] == "EnergyPerformanceBias")
+    bias["ReadOnly"] = mode != "Custom"
+    lines = " ".join(b.apply(d))
+    assert "target=MaxPower" in lines
+    if mode == "Custom":
+        d.redfish.patch.assert_called_once_with(b.BIOS + "/Settings", {"Attributes": {
+            "SysProfile": "PerfOptimized", "EnergyPerformanceBias": "MaxPower"}})
+    else:
+        assert "verify after activation" in lines
+        if mode == "PerfOptimized":
+            d.redfish.patch.assert_not_called()
+        else:
+            d.redfish.patch.assert_called_once_with(b.BIOS + "/Settings", {"Attributes": {
+                "SysProfile": "PerfOptimized"}})

@@ -109,8 +109,18 @@ bash nodetools_runtime/oem/vendors/dell/hgx/ins-racadm.sh --install
 
 | 预设 | 将要修改什么 |
 |---|---|
-| base | 关闭子 NUMA 集群（SNC）和 CPU 虚拟化 |
-| opt | 包含 base，再把系统配置设为 PerfOptimized |
+| base | 开启超线程，使用全部核心，关闭 SNC、跨节点内存交织、虚拟 NUMA 和 CPU 虚拟化 |
+| opt | 包含 base，另将 WorkloadProfile 设为 NotConfigured，SysProfile 设为 PerfOptimized，支持时开启 LatencyOptimizedMode，目标能效策略为 Performance（EnergyPerformanceBias=MaxPower） |
+
+可以直接运行 `./nodebios dell01 opt --dry-run`，无需先执行 base。两个预设都会关闭 CPU 虚拟化。如果只想开启超线程，先核对其他变更。取消工作负载模板不会自动还原它以前改过的所有参数。工具不主动调整 LLC 预取、核心枚举顺序或物理地址限制。
+
+| 参数 | base 和 opt 的目标值 |
+|---|---|
+| LogicalProc | Enabled |
+| ProcCores | All |
+| SubNumaCluster、NodeInterleave、VirtualNuma、ProcVirtualization | Disabled |
+
+`change` 表示需要修改，`matched` 表示已符合目标，`pending` 表示已经暂存。固件不支持低延迟模式或该项无法修改时，`opt` 会显示 `skipped` 和原因，继续检查其他项目。必需项不满足时停止写入。EnergyPerformanceBias 只有在当前 SysProfile 为 Custom 且固件允许时才能直接写入。其他模式由系统模板控制。低延迟模式可能隐藏此项。看到 verify after activation 时，重启后复查该项，不能视为已达到性能目标。
 
 运行虚拟机或依赖 CPU 虚拟化时先确认业务要求。两条预览都不会写入。若部署方案明确要求 base，且没有其他待生效配置，才执行下面的命令。
 
@@ -119,7 +129,7 @@ bash nodetools_runtime/oem/vendors/dell/hgx/ins-racadm.sh --install
 ./nodebios dell01 pending
 ~~~
 
-要求 opt 时把第一条中的 base 换成 opt，二选一。然后按[提交和重启](#已有-bios-暂存配置时如何提交)操作。启动后检查 SubNumaCluster 和 ProcVirtualization 是否为 Disabled。选 opt 的机器还要核对 SysProfile。配置已生效不代表性能提升，按实际负载验证。
+要求 opt 时把第一条中的 base 换成 opt，二选一。然后按[提交和重启](#已有-bios-暂存配置时如何提交)操作。启动后重新运行所选预设的 `--dry-run`，检查必需项是否均为 `matched`，并复核 `skipped` 项，尤其是 `LogicalProc` 是否为 `Enabled`。配置已生效不代表性能提升，按实际负载验证。
 
 ## 新机 IPMI 初始化与验收
 
