@@ -245,6 +245,7 @@ def test_dell_preset(policy_device):
     bios.apply(d)
     d.redfish.patch.assert_called_with(path, {"Attributes": {
         "WorkloadProfile": "NotConfigured", "LatencyOptimizedMode": "Enabled",
+        "SysProfile": "Custom", "ProcPwrPerf": "OsDbpm",
     }})
     assert d.redfish.patch.call_count == 2
 
@@ -264,6 +265,7 @@ def test_dell_optional_latency(policy_device, problem):
     assert any("LatencyOptimizedMode" in line and "skipped" in line for line in b.apply(d))
     d.redfish.patch.assert_called_once_with(b.BIOS + "/Settings", {"Attributes": {
         "WorkloadProfile": "NotConfigured", "LogicalProc": "Enabled", "SubNumaCluster": "Disabled",
+        "SysProfile": "Custom", "ProcPwrPerf": "OsDbpm",
     }})
 
 
@@ -272,10 +274,10 @@ def test_dell_standalone_preset(policy_device, base):
     from nodetools_runtime.oem.vendors.dell.hgx import bios as b
     d = policy_device
     current = d.redfish.get(b.BIOS)["Attributes"]
-    current.update(b.BASE_INTEL, ProcVirtualization="Enabled", SysProfile="Custom")
+    current.update(b.BASE_INTEL, ProcVirtualization="Enabled", SysProfile="PerfOptimized")
     expected = {"ProcVirtualization": "Disabled"}
     if not base:
-        expected.update(SysProfile="PerfOptimized", WorkloadProfile="NotConfigured", LatencyOptimizedMode="Enabled")
+        expected.update(SysProfile="Custom", ProcPwrPerf="OsDbpm", WorkloadProfile="NotConfigured", LatencyOptimizedMode="Enabled")
     b.apply(d, base=base)
     assert "Already staged" in b.apply(d, base=base)[-1]
     d.redfish.patch.assert_called_once_with(b.BIOS + "/Settings", {"Attributes": expected})
@@ -291,7 +293,7 @@ def test_dell_locked_target_blocks_entire_preset(policy_device, key):
     from nodetools_runtime.oem.vendors.dell.hgx import bios as b
     from nodetools_runtime.errors import CapUnsupported
     d = policy_device
-    d.redfish.get(b.BIOS)["Attributes"]["SysProfile"] = "Custom"
+    d.redfish.get(b.BIOS)["Attributes"]["SysProfile"] = "PerfOptimized"
     fields = d.redfish.get(b.BIOS + "/BiosRegistry")["RegistryEntries"]["Attributes"]
     next(row for row in fields if row["AttributeName"] == key)["ReadOnly"] = True
     with pytest.raises(CapUnsupported, match=key):
@@ -1203,11 +1205,39 @@ def test_dell_performance_bias(policy_device, mode):
     assert "target=MaxPower" in lines
     if mode == "Custom":
         d.redfish.patch.assert_called_once_with(b.BIOS + "/Settings", {"Attributes": {
-            "SysProfile": "PerfOptimized", "EnergyPerformanceBias": "MaxPower"}})
+            "EnergyPerformanceBias": "MaxPower"}})
     else:
         assert "verify after activation" in lines
-        if mode == "PerfOptimized":
-            d.redfish.patch.assert_not_called()
-        else:
-            d.redfish.patch.assert_called_once_with(b.BIOS + "/Settings", {"Attributes": {
-                "SysProfile": "PerfOptimized"}})
+        d.redfish.patch.assert_called_once_with(b.BIOS + "/Settings", {"Attributes": {
+            "SysProfile": "Custom"}})
+
+
+def test_os_dbpm_transition(activation_device):
+    from nodetools_runtime.oem.vendors.dell.hgx import activation as a, bios as b
+    from nodetools_runtime.errors import CapUnsupported
+    d, data, rac = activation_device
+    active = data[b.BIOS]["Attributes"]
+    active.update(EnergyPerformanceBias="MaxPower", ControlledTurbo="Disabled")
+    pending = data[b.BIOS + "/Settings"]["Attributes"]
+    pending.update(LogicalProc="Enabled", SubNumaCluster="Disabled", WorkloadProfile="NotConfigured",
+                   EnergyPerformanceBias="MaxPower", LatencyOptimizedMode="Enabled")
+
+    def write(path, body):
+        assert body == {"Attributes": {"SysProfile": "Custom", "ProcPwrPerf": "OsDbpm"}}
+        pending.update(body["Attributes"], ControlledTurbo="Disabled")
+        pending.pop("EnergyPerformanceBias")
+        active.pop("EnergyPerformanceBias")
+        return 200, {}
+
+    d.redfish.patch.side_effect = write
+    b.apply(d)
+    assert "Already staged" in b.apply(d)[-1]
+    d.options.bios_dry_run = True
+    assert "ProcPwrPerf=OsDbpm" in " ".join(a.job(d, "apply", d.options))
+    for key, value in (("ProcPwrPerf", "MaxPerf"), ("ControlledTurbo", "Enabled"),
+                       ("SysProfile", "PerfOptimized"), ("Foreign", "Disabled")):
+        data[b.BIOS + "/Settings"]["Attributes"] = {**pending, key: value}
+        with pytest.raises(CapUnsupported):
+            a.job(d, "apply", d.options)
+    assert d.redfish.patch.call_count == 1
+    rac.run.assert_not_called()

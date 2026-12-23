@@ -18,7 +18,9 @@ BASE_INTEL = {
 OPT_INTEL = {
     **BASE_INTEL,
     "WorkloadProfile": "NotConfigured",
-    "SysProfile": "PerfOptimized",
+    "SysProfile": "Custom",
+    "ProcPwrPerf": "OsDbpm",
+    "ProcTurboMode": "Enabled",
     "LatencyOptimizedMode": "Enabled",
     "EnergyPerformanceBias": "MaxPower",
 }
@@ -27,14 +29,19 @@ BIOS = SYSTEM + "/Bios"
 
 
 def matches_preset(current, pending, targets):
+    effective = {**current, **pending}
+    os_mode = (effective.get("SysProfile") == "Custom"
+               and effective.get("ProcPwrPerf") == "OsDbpm")
+    if ("SysProfile" in pending or "ProcPwrPerf" in pending) and not os_mode:
+        return False
+    if (os_mode and targets.get("ProcPwrPerf") == "OsDbpm"
+            and ("ProcPwrPerf" in pending or "SysProfile" in pending)):
+        targets = {**targets, "ControlledTurbo": "Disabled"}
     if not all(k in targets and targets[k] == v for k, v in pending.items()):
         return False
-    if "EnergyPerformanceBias" not in pending:
-        return True
-    # A profile change can echo the bias. Do not adopt an unrelated bias-only job.
-    return (pending.get("SysProfile") == "PerfOptimized"
-            or (pending.get("LatencyOptimizedMode") == "Enabled"
-                and current.get("EnergyPerformanceBias") == "MaxPower"))
+    return ("EnergyPerformanceBias" not in pending or os_mode or
+            (pending.get("LatencyOptimizedMode") == "Enabled"
+             and current.get("EnergyPerformanceBias") == "MaxPower"))
 
 
 def pending_error(device, current, pending, targets=None, *, exact=False):
@@ -54,6 +61,8 @@ def pending_error(device, current, pending, targets=None, *, exact=False):
         if re.search("password|passwd|secret|token|key|credential|passphrase", key, re.I):
             active = staged = target = "<hidden>"
         details.append(f"{key} current={active} pending={staged} target={target}")
+    if not details and ("SysProfile" in pending or "ProcPwrPerf" in pending):
+        details.append("expected SysProfile=Custom and ProcPwrPerf=OsDbpm together")
     if not details and "EnergyPerformanceBias" in pending:
         details.append("EnergyPerformanceBias without a verified profile or latency change")
     return CapUnsupported("conflicting pending BIOS settings: " + "; ".join(details)
@@ -112,7 +121,11 @@ def apply(device, dry_run=False, base=False):
                 or target not in allowed or current.get(key) not in allowed):
             reason = "missing or unverified enumeration"
         elif staged.get(key, current[key]) != target:
-            if field.get("ReadOnly") is not False or field.get("Immutable", False) is not False:
+            # Dell accepts the OS power mode together with the Custom profile.
+            coupled = (key == "ProcPwrPerf" and field.get("ReadOnly") is True
+                       and changes.get("SysProfile") == "Custom"
+                       and current.get("SysProfile") == "PerfOptimized")
+            if (field.get("ReadOnly") is not False and not coupled) or field.get("Immutable", False) is not False:
                 reason = "read-only or unknown writability"
             else:
                 changes[key] = target
@@ -125,7 +138,7 @@ def apply(device, dry_run=False, base=False):
         status = "change" if key in changes else "pending" if key in staged else "matched"
         lines.append(f"{key} current={current.get(key)} pending={staged.get(key)} target={target} {status}")
     if not base:
-        lines.append("ProcCStates and ProcTurboMode retained under profile control")
+        lines.append("Verify CPU frequency driver after activation")
     if dry_run:
         lines.append("preview only")
     elif changes:
@@ -137,11 +150,14 @@ def apply(device, dry_run=False, base=False):
                 raise TransportError("invalid pending BIOS readback")
             active_values = resource(device, BIOS).get("Attributes") or {}
             accepted = targets.copy()
-            if changes.get("SysProfile") == "PerfOptimized":
+            if changes.get("SysProfile") == "Custom":
                 accepted["EnergyPerformanceBias"] = "MaxPower"
             if not matches_preset(active_values, values, accepted):
                 raise TransportError("pending BIOS settings changed concurrently")
-            return all(values.get(k, active_values.get(k)) == v for k, v in targets.items())
+            return all(values.get(k, active_values.get(k)) == v
+                       or (k == "EnergyPerformanceBias" and k not in values and k not in active_values
+                           and values.get("LatencyOptimizedMode") == "Enabled")
+                       for k, v in targets.items())
 
         patch_and_confirm(device, path, changes, confirmed, inspect_command=f"./nodebios {shlex.quote(device.name)} pending")
         lines.append("staged and read back, activation not verified")
