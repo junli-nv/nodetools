@@ -22,13 +22,14 @@ _SCHEMA = "BiosAttributeRegistry108.en-US.1.0.8"
 _REG_PATH = "/redfish/v1/Registries/" + _SCHEMA + ".json"
 _BLOCK = "DGX B300 presets are preview-only (SNC N/A, no Redfish SNC option in BIOS 01.00.08)"
 
-BASE_INTEL = {
+_COMMON_INTEL = {
     "ProcessorVmxEnable": "Disable",
     "NumaEn": "Enable",
     "VirtualNumaEnable": "Disable",
 }
+BASE_INTEL = {**_COMMON_INTEL, "PctEnable": "Disable"}
 OPT_INTEL = {
-    **BASE_INTEL,
+    **_COMMON_INTEL,
     "TurboMode": "Enable",
     "ProcessorLpEnable": "ALL LPs",
     "ProcessorHWPMEnable": "Native Mode",
@@ -76,7 +77,7 @@ def _unavailable(key, target, current, pending, entries):
     return None
 
 
-def _preview(device, profile):
+def _bios_state(device):
     system = common.resource(device, _SYSTEM, required=True)
     summary = system.get("ProcessorSummary")
     if (device.vars.get("system_id", "DGX") != "DGX"
@@ -99,11 +100,16 @@ def _preview(device, profile):
             or not isinstance(entries.get("Attributes"), list)
             or not isinstance(entries.get("Dependencies"), list)):
         raise CapUnsupported("Invalid DGX BIOS attributes or registry")
+    return current, pending, entries
+
+
+def _preview(device, profile):
+    current, pending, entries = _bios_state(device)
     rows = []
     for key, target in profile.items():
         reason = _unavailable(key, target, current, pending, entries)
         if reason:
-            if key in BASE_INTEL:
+            if key in _COMMON_INTEL or profile is BASE_INTEL:
                 raise CapUnsupported(key + ": " + reason)
             rows.append(device.name + ": SKIP " + key + ": " + reason)
             continue
@@ -120,7 +126,47 @@ class DgxB300(DgxBlackwell):
     def bios(self, device, action):
         if action == "base":
             raise CapUnsupported(_BLOCK)
+        if action == "pending":
+            active = common.resource(device, _BIOS, required=True)
+            link = (active.get("@Redfish.Settings") or {}).get("SettingsObject") or {}
+            if link.get("@odata.id") != _SETTINGS:
+                raise CapUnsupported("Unexpected DGX BIOS settings path")
+            rows = self._bios_rows_at(device, _SETTINGS, self._BIOS_EXCLUDES, sort=True)
+            return [self._label(device, row) for row in rows or ["No pending BIOS settings"]]
         return super().bios(device, action)
+
+    def stage_bios_updates(self, device, updates):
+        current, pending, entries = _bios_state(device)
+        requested = {}
+        for update in updates:
+            key, sep, value = update.partition("=")
+            if not sep or not key or not value or "password" in key.lower() or key in requested:
+                raise CapUnsupported("Expected unique non-password BIOS attributes as KEY=VALUE")
+            requested[key] = value
+
+        changes = {}
+        for key, value in requested.items():
+            reason = _unavailable(key, value, current, pending, entries)
+            if not reason:
+                reason = _unavailable(key, value, current, {**pending, **requested}, entries)
+            if reason:
+                raise CapUnsupported(key + ": " + reason)
+            staged = pending.get(key, current[key])
+            if staged == value:
+                continue
+            if staged != current[key]:
+                raise CapUnsupported(key + ": conflicting pending value; check nodebios pending")
+            changes[key] = value
+
+        if not changes:
+            return [self._label(device, "Requested values already active or staged; no write")]
+        result = common.patch(device, _SETTINGS, {"Attributes": changes})
+        common.require_write_success(_SETTINGS, result)
+        confirmed = common.resource(device, _SETTINGS, required=True).get("Attributes")
+        if not isinstance(confirmed, dict) or any(
+                confirmed.get(k) != v for k, v in requested.items() if k in changes or k in pending):
+            raise TransportError(f"BIOS write not confirmed. Check ./nodebios {device.name} pending")
+        return [self._label(device, "BIOS settings staged and verified. Reboot separately to apply.")]
 
     def bios_base_preview(self, device):
         return _preview(device, BASE_INTEL)

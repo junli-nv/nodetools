@@ -399,6 +399,17 @@ sudo intel-speed-select --cpu 18 core-power get-config -c 3
 
 先用 `lscpu -e=CPU,SOCKET,CORE,NODE` 核对插槽和物理核，再查 `cat /sys/devices/system/cpu/cpu0/topology/thread_siblings_list`，将 `cpu0` 换成待核对的 CPU。按上节逐核核对 CLOS 归属、频率限制和启用状态。一次 DGX B300 只读检查中，每路两个有核心的功耗域各自返回 CLOS 0 序号 `0, 1, 16, 17`。这些序号在各域内独立计数，不能直接传给 `taskset`。该次检查未逐一验证表中的 Linux 编号。仅凭 BIOS 选项、CLOS 分配或一次 `cpupower monitor` 的高频线程占比，均无法确认 PCT 已在运行时生效。
 
+#### DGX B300 · 6776P · 2026-12-23
+
+同一台机器重启前后对照，BIOS 01.00.08，微码 0x1000405，内核 7.0.0-1010-nvidia。两次均为 intel_pstate active，governor 和 EPP 均为 performance，睿频开启，硬件范围 0.8–4.6 GHz。用 `cpupower -c 0,1,64,65 frequency-info` 对照 sysfs 的全部 256 个策略。`cpupower monitor -i 2` 连采三轮，每轮按 256 个逻辑 CPU 汇总。
+
+| PCT / VMX | 策略 GHz | Mperf Freq 中位数 MHz | ≥ 4000 MHz 的逻辑 CPU 数 | 平均 C0 (%) |
+|---|---|---|---|---|
+| On / On | 4.6–4.6 | 2289 / 2290 / 2304 | 15 / 9 / 6 | 0.094 / 0.050 / 0.057 |
+| Off / Off | 0.8–4.6 | 4044 / 3874 / 3958.5 | 147 / 81 / 116 | 1.023 / 1.625 / 0.950 |
+
+策略上下限与采样频率是不同指标。VMX、启动时长和负载也发生变化。低负载采样无法单独量化 PCT 的影响，也不能据此推断训练吞吐。
+
 [intel]: https://cdrdv2-public.intel.com/846906/846906_PCT_Technology_Technical_Article_Rev_1_5_1.pdf
 [sst]: https://www.kernel.org/doc/html/next/admin-guide/pm/intel-speed-select.html
 [nv]: https://docs.nvidia.com/ai-enterprise/planning-resource/optimizing-vm-configuration-ai-inference-blackwell-ultra-hgx/configuring-virtual-machines/

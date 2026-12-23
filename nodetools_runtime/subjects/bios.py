@@ -52,6 +52,9 @@ def collect(device, action, options):
         if action == "base" and not getattr(device.odm, "bios_base_preset", False):
             return _standard_base(device)
         return device.odm.bios(device, action)
+    stage = getattr(device.odm, "stage_bios_updates", None)
+    if stage is not None:
+        return stage(device, updates)
     mode = getattr(device.odm, "bios_write_target", None)
     if mode is None:
         raise CapUnsupported("BIOS attribute staging is unavailable for this OEM")

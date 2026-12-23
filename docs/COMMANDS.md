@@ -350,6 +350,13 @@ Redfish 读响应设 `redfish_timeout`（秒），建连设 `redfish_connect_tim
 
 `nodefw show NODE` 是固件版本查询入口。`nodeinventory NODE` 保留原输出格式，继续支持 `--details`、`--gpu` 和 `--tasks`。DGX 的 `--sensors` 导出完整 MetricReports，按旧实现排除 `NvidiaNMMetrics_0`。
 
+DGX B300（Xeon 6776P、BIOS 01.00.08）支持手动暂存 Registry 允许的可写枚举值。
+`./nodebios dgx-02 --set PctEnable=Disable` 只提交 PCT 开关，随后自动回读。
+用 `./nodebios dgx-02 pending | grep PctEnable` 核对暂存值。待生效视图可能包含未变化的属性。
+单独安排重启后，用 `./nodebios dgx-02 status | grep PctEnable` 确认生效。恢复时设置 `PctEnable=Enable`。
+同一属性已有冲突的暂存值时命令会拒绝覆盖。`--set` 不支持 `--dry-run`，`base` 和 `opt` 仍仅支持预览。
+DGX B300 的 `base --dry-run` 目标为关闭 PCT、关闭 VMX、开启 NUMA、关闭虚拟 NUMA。`opt --dry-run` 的 PCT 目标为开启。两者按 Redfish 值比较，出现差异时先在 Linux 核实，避免重复写入。
+
 在 Supermicro 和 Aivres/KAYTUS 上，`nodebios NODE --set KEY=VALUE`
 提交待生效设置。KR9288 的嵌套设置使用 `组.属性=值`。先用 `nodebios NODE`
 确认属性名称和类型。提交后由操作者单独安排重启。

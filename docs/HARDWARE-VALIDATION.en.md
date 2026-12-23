@@ -440,6 +440,14 @@ Direct Redfish recovery on base 46d73d7 completed mounts/ejects in two slots aft
 
 Operator-provided pre- and post-reboot output on one XE9780 showed one embedded InfiniBand PXE entry replaced by four PXE and four HTTP IPv4 entries. Boot0002 now selects PXE on Slot 6 port 1 first. Port 2 PXE is sixth (Boot0005). This verifies enumeration and order only. Image loading and creation of a new job were not verified. [Dell XE9780](DELL-XE9780.md)
 
+## NVIDIA DGX B300 · 2026-12-23
+
+DGX B300 `base --dry-run` targets PCT off, VMX off, NUMA on and virtual NUMA off. `opt --dry-run` targets PCT on. Both compare Redfish values. Verify conflicting readings in Linux before retrying.
+
+On 2026-12-23, all 40 DGX B300 nodes staged `PctEnable=Disable` and `ProcessorVmxEnable=Disable` via `--set`. All boot IDs changed. Across 160 CPU-bearing power domains, `intel-speed-select perf-profile info` showed SST-TF and SST-CP disabled and `core-power info` showed CLOS disabled. No OS reported the `vmx` flag. Redfish active and pending both showed Disable on 21 nodes and Enable on 19. Persistence across another boot was not tested.
+
+One node passed SOL attach/detach and power status checks with 12 PSU readings and 64 nonzero fan readings. All 40 hosts enumerated eight GPUs each with Fabric Manager active.
+
 ## NVIDIA DGX B300 · DGXB300 · BMC 01.01.44 · 2026-12-21
 
 Ambient temperature. nodeinlet selects the single valid TEMP_AMBIENT ReadingCelsius from DGX Thermal by name. Member IDs can change. Missing, duplicate or invalid readings never select motherboard or GPU board inlets. Text and JSON were checked on one host. The nvidia_dgx example specifies gpu=b300 for one Thermal GET. With no model in the field inventory, Systems/DGX is read first for two GETs total.

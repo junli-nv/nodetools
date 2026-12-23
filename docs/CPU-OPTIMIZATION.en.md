@@ -401,6 +401,17 @@ The example assumes Linux numbers the first threads consecutively by socket (0�
 
 Check socket and core IDs with `lscpu -e=CPU,SOCKET,CORE,NODE`. Run `cat /sys/devices/system/cpu/cpu0/topology/thread_siblings_list` for each candidate, replacing `cpu0` as needed. Follow the preceding steps to check CLOS assignments, frequency limits and enablement. In one read-only DGX B300 check, each of the two populated power domains per socket reported CLOS 0 positions `0, 1, 16, 17`. Each domain numbers its cores independently. Do not pass these positions directly to `taskset`. That check did not verify every Linux CPU ID in the table. BIOS settings, CLOS assignments or the share of high-frequency threads in one `cpupower monitor` sample alone cannot establish runtime PCT activation.
 
+#### DGX B300 · 6776P · 2026-12-23
+
+Same host before and after a reboot, BIOS 01.00.08, microcode 0x1000405, kernel 7.0.0-1010-nvidia. Both runs used intel_pstate active, performance governor and EPP, turbo enabled and 0.8–4.6 GHz hardware limits. Compare `cpupower -c 0,1,64,65 frequency-info` with all 256 policies in sysfs. Each `cpupower monitor -i 2` row below summarizes three samples across 256 logical CPUs.
+
+| PCT / VMX | Policy GHz | Median Mperf Freq (MHz) | CPUs ≥ 4000 MHz | Mean C0 (%) |
+|---|---|---|---|---|
+| On / On | 4.6–4.6 | 2289 / 2290 / 2304 | 15 / 9 / 6 | 0.094 / 0.050 / 0.057 |
+| Off / Off | 0.8–4.6 | 4044 / 3874 / 3958.5 | 147 / 81 / 116 | 1.023 / 1.625 / 0.950 |
+
+Policy limits differ from measured frequencies. VMX, uptime and load also changed. These low-activity samples cannot isolate the PCT effect or predict training throughput.
+
 [intel]: https://cdrdv2-public.intel.com/846906/846906_PCT_Technology_Technical_Article_Rev_1_5_1.pdf
 [sst]: https://www.kernel.org/doc/html/next/admin-guide/pm/intel-speed-select.html
 [nv]: https://docs.nvidia.com/ai-enterprise/planning-resource/optimizing-vm-configuration-ai-inference-blackwell-ultra-hgx/configuring-virtual-machines/

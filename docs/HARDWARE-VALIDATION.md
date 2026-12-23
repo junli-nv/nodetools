@@ -489,6 +489,14 @@ QuietBoot 和 PXE 暂存恢复通过，862 项当前/待生效属性及两组启
 
 操作人员提供的重启前后回读显示，单台 XE9780 从一个板载 InfiniBand PXE 项变为四个 PXE 和四个 HTTP IPv4 项。Boot0002 已指向 Slot 6 端口 1 的 PXE，端口 2 的 PXE 为第六项 Boot0005。此记录仅验证启动项生成及顺序，未验证镜像加载或新建作业分支。 [Dell XE9780](DELL-XE9780.md)
 
+## NVIDIA DGX B300 · 2026-12-23
+
+DGX B300 的 `base --dry-run` 目标为关闭 PCT、关闭 VMX、开启 NUMA、关闭虚拟 NUMA。`opt --dry-run` 的 PCT 目标为开启。两者按 Redfish 值比较，出现差异时先在 Linux 核实，避免重复写入。
+
+2026-12-23，40 台 DGX B300 通过 `--set` 暂存 `PctEnable=Disable` 和 `ProcessorVmxEnable=Disable`，重启后启动 ID 全部变化。160 个有 CPU 的功耗域中，`intel-speed-select perf-profile info` 均显示 SST-TF 和 SST-CP 关闭，`core-power info` 均显示 CLOS 关闭。所有节点均无 `vmx` 标志。Redfish 当前值与待生效值在 21 台上均为 Disable，在 19 台上均为 Enable。未验证再次重启后的持久性。
+
+单台验证 SOL 连接和退出、电源状态、12 个 PSU 和 64 个非零风扇读数。40 台均识别 8 张 GPU，Fabric Manager 均为 active。
+
 ## NVIDIA DGX B300 · DGXB300 · BMC 01.01.44 · 2026-12-21
 
 环境温度。nodeinlet 仅取 DGX Thermal 中名称为 TEMP_AMBIENT 的唯一有效 ReadingCelsius。成员编号会变化。缺失、重复或无效时不采用主板或 GPU 板进风温度。单机文本及 JSON 已验证。示例组 nvidia_dgx 指定 gpu=b300，读取 Thermal 一次。现场清单省略型号时先读取 Systems/DGX 确认机型，共两次 GET。
