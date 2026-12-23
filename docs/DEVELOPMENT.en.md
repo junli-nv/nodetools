@@ -901,6 +901,9 @@ uniformly.
 
 ## 7. Testing and verification
 
+DGX B300 `nodebios pending` reads `/Bios/SD`, verified on dgx-02.
+Manual `--set` checks the model, version and registry and reads back the result. PCT writes were simulated. Hardware write and reboot verification remain outstanding.
+
 In a field run of `ibswhc`, all 24 Q3400 switches (16 leaf and 8 spine) reported OK health. Of these, 21 returned historical TmpNG entries.
 
 On 2026-12-22, a single `ibswmon` sample from the same 24 Q3400 switches returned both temperatures, F2B airflow, 28 fan readings and 8 PSU readings per switch.

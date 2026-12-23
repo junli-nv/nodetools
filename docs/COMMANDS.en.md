@@ -383,6 +383,12 @@ Inventory commands list firmware by default. Select a view for hardware identifi
 
 Use `nodefw show NODE` for firmware versions. `nodeinventory NODE` retains its existing output format and its `--details`, `--gpu`, and `--tasks` views. DGX `--sensors` exports complete MetricReports, excluding `NvidiaNMMetrics_0` as in the legacy implementation.
 
+DGX B300 (Xeon 6776P, BIOS 01.00.08) accepts writable registry enumerations.
+`./nodebios dgx-02 --set PctEnable=Disable` stages only the PCT switch and reads it back.
+Check `./nodebios dgx-02 pending | grep PctEnable`. This view can include unchanged attributes.
+Reboot separately and check `./nodebios dgx-02 status | grep PctEnable`. Set `PctEnable=Enable` to restore it.
+Conflicting staged values are protected. `--set` has no dry run. `base` and `opt` remain preview-only.
+
 On Supermicro and Aivres/KAYTUS, `nodebios NODE --set KEY=VALUE` stages
 a pending BIOS setting. Use `Group.Attribute=value` for nested KR9288 settings.
 Check attribute names and types with `nodebios NODE`. Schedule the reboot separately.

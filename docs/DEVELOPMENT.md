@@ -806,6 +806,9 @@ BMC 的 `ThermalMetrics` 单次响应就慢（并发轰同一 BMC 还会成倍�
 
 ## 7. 测试与验证
 
+DGX B300 的 `nodebios pending` 读取 `/Bios/SD`，已在 dgx-02 验证读取路径。
+手动 `--set` 复用机型、版本和 Registry 校验，提交后回读。PCT 开关写入只做了模拟测试，尚未实机写入或重启验收。
+
 现场运行 `ibswhc` 时，24 台 Q3400（16 台 Leaf、8 台 Spine）均返回健康检查结果，Health 均为 OK，21 台返回了 TmpNG 历史记录。
 
 2026-12-22，`ibswmon` 在同一批 24 台 Q3400 上完成单次采样。每台均返回两侧温度、F2B 风向、28 个风扇读数和 8 个电源读数。
