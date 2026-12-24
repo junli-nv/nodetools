@@ -56,6 +56,12 @@ def collect(device, action, options):
         return [f"{device.name}: {result} (verified via Redfish)"]
     if action not in TARGETS:
         raise CapUnsupported(f"unsupported boot device {action!r}")
+    if action == "cdrom" and (backend is None or getattr(options, "boot_default_backend", False)):
+        optical = getattr(device.odm, "virtual_cd_once", None)
+        if optical:
+            if device.address in getattr(options, "shared_bmc_addresses", ()):
+                raise CapUnsupported("cannot select virtual media on a shared BMC")
+            return optical(device)
     if backend is None:
         return device.odm.boot(device, action)
     if backend == "ipmi":

@@ -408,6 +408,8 @@ def test_uefi_ipmi_cli(vendor, action, selector, explicit, tmp_path, monkeypatch
         calls.append(argv)
         return f"Boot parameter data: a0{selector}000000\n" if argv[1] == "bootparam" else "Accepted"
 
+    if vendor == "dell" and action == "cdrom" and not explicit:
+        return check_dell_cdrom(path, monkeypatch, capsys)
     monkeypatch.setattr(Ipmi, "_run", run)
     monkeypatch.setattr(Redfish, "get", lambda *a, **kw: pytest.fail("unexpected Redfish"))
     args = ["nodeboot", "node1", action, "-i", str(path)]
@@ -447,3 +449,60 @@ def test_legacy_and_shared_template_do_not_force_efi():
     device.identity["boot_mode"] = "Legacy"
     boot.collect(device, "disk", SimpleNamespace(backend="ipmi"))
     assert calls == [("ipmi", ("chassis", "bootdev", "disk"))] * 2
+
+
+def check_dell_cdrom(path, monkeypatch, capsys, case="success"):
+    from nodetools_runtime import cli
+    from nodetools_runtime.transport.ipmi import Ipmi
+    from nodetools_runtime.transport.redfish import Redfish
+
+    system = "/redfish/v1/Systems/System.Embedded.1"
+    manager = "/redfish/v1/Managers/iDRAC.Embedded.1/Oem/Dell/DellAttributes/iDRAC.Embedded.1"
+    state = {"BootOrder": ["Boot0004"], "BootSourceOverrideEnabled": "Disabled"}
+    attrs = {"ServerBoot.1.FirstBootDevice": "Normal", "ServerBoot.1.BootOnce": "Enabled"}
+    wanted = {"ServerBoot.1.FirstBootDevice": "VCD-DVD", "ServerBoot.1.BootOnce": "Enabled"}
+    if case == "busy":
+        state["BootSourceOverrideEnabled"] = "Continuous"
+    calls = []
+
+    def get(self, uri, **kwargs):
+        row = {"@odata.id": uri}
+        if uri == system:
+            row.update(Model="PowerEdge XE9780", Manufacturer="Dell Inc.", Boot=state.copy())
+        elif uri == manager:
+            row["Attributes"] = attrs.copy()
+        else:
+            assert uri == system + "/VirtualMedia/1"
+            row.update(Inserted=case != "empty", ImageName="test.iso", ConnectedVia="URI",
+                       MediaTypes=["CD", "DVD", "USBStick"])
+        return row
+
+    def patch(self, uri, body, **kwargs):
+        calls.append((uri, body))
+        if case == "rejected":
+            return 400, {}
+        if case != "unconfirmed":
+            attrs.update(body["Attributes"])
+        state.update(BootSourceOverrideEnabled="Once", BootSourceOverrideTarget=None)
+        if case == "order":
+            state["BootOrder"] = ["Boot0008"]
+        return 200, {}
+
+    monkeypatch.setattr(Ipmi, "_run", lambda *args: pytest.fail("unexpected IPMI"))
+    monkeypatch.setattr(Redfish, "get", get)
+    monkeypatch.setattr(Redfish, "patch", patch)
+    args = ["nodeboot", "node1", "cdrom", "-i", str(path)]
+    if case == "success":
+        assert cli.main(args) == 0
+        assert "VCD-DVD" in capsys.readouterr().out
+        assert cli.main(args) == 0
+    else:
+        assert cli.main(args) == 1
+    assert calls == ([] if case in ("empty", "busy") else [(manager, {"Attributes": wanted})])
+
+
+@pytest.mark.parametrize("case", ["busy", "empty", "rejected", "order", "unconfirmed"])
+def test_dell_cdrom_guards(case, tmp_path, monkeypatch, capsys):
+    path = tmp_path / "inventory.ini"
+    path.write_text(DEFAULTS + "[compute]\nnode1 host=192.0.2.1 platform=hgx oem=dell gpu=b300\n")
+    check_dell_cdrom(path, monkeypatch, capsys, case)

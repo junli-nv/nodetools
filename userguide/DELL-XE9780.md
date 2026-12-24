@@ -694,7 +694,7 @@ Accepted 仅代表已受理。启动后检查本次作业 Completed 100% OK，�
 仅在镜像挂载成功且设备支持虚拟光驱启动时设置一次性引导。
 
 ~~~bash
-./nodeboot dell01 cdrom --backend redfish
+./nodeboot dell01 cdrom
 ~~~
 
 确认已受理后，在维护窗口开机或重启，使用 iDRAC 虚拟控制台确认进入安装界面。核对目标磁盘后再继续。当安装程序明确不再需要介质时，先确认仍是自己的镜像，再卸载并核对槽位。
@@ -813,7 +813,7 @@ dshbak -c < netboot-check.log
 ./nodeboot dell01 cdrom
 ```
 
-看到 `One-time UEFI cdrom verified via IPMI` 表示 iDRAC 回读的启动标志正确。若报错，先检查启动设置，不要重复提交。命令不会调整永久启动顺序。
+看到 `One-time virtual CD verified via iDRAC (VCD-DVD)` 表示已核对一次性虚拟光驱设置，永久启动顺序不变。命令不会重启。若提示已有启动覆盖，请先核对原设置。重启后用 iDRAC 控制台确认进入 ISO 启动界面。
 
 确认节点已排空且允许停机后，单独重启。
 

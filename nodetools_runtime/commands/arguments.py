@@ -86,7 +86,7 @@ _COMMAND_HELP = {
   pxe      Boot from the network. ACTION is required.
   disk     Boot from local storage.
   bios     Enter firmware setup (verified one-time UEFI on Supermicro B300).
-  cdrom    Boot from an optical or virtual-media device, where supported.
+  cdrom    Boot from optical media. Dell XE9780 defaults to iDRAC VCD-DVD.
   clear    Cancel the Redfish boot override without changing BootOrder.""",
     "bootorder": "Read the current boot device order.",
     "netboot": """Find PXE ports and set persistent network boot priority.
@@ -327,7 +327,8 @@ def _add_info_opts(parser, subject, role):
                             help="keep PXE, disk or CD boot until clear (requires --backend redfish)")
     if role == "compute" and subject in ("power", "boot"):
         parser.add_argument("--backend", choices=("ipmi", "redfish"),
-                            help="management backend (default ipmi)")
+                            help=("force a management backend" if subject == "boot"
+                                  else "management backend (default ipmi)"))
     if subject == "vm":
         parser.add_argument("--capture", dest="vm_capture", type=float, metavar="SECONDS",
                             help="diagnose: passively observe TCP headers for up to 60 seconds; no mount")

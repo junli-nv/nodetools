@@ -236,6 +236,7 @@ verbatim and each ODM overrides its own endpoints (falling back to the base
 class when an endpoint is absent):
 
 * **boot** — `nodeboot` defaults to IPMI for the next boot and requires an explicit action. Use `--backend redfish` for a Redfish `Once` override. Writes to a configured `system_id` or a shared BMC require Redfish. The command reports failures for the selected backend. On Supermicro B300, `bios` sets and verifies a one-time UEFI override.
+  After mounting an ISO on Dell XE9780, run nodeboot NODE cdrom. It selects iDRAC VCD-DVD once and verifies BootOrder. Explicit backends retain their standard behavior.
   For Dell XE9780 and Supermicro B300, IPMI pxe, disk, cdrom and bios use options=efiboot and verify the one-time EFI flag and device selector with bootparam get 5. Verification confirms BMC flags only. Legacy and unknown modes retain the previous command.
   With --backend redfish, add --persistent to pxe, disk or cdrom for a continuous override. Run nodeboot NODE clear --backend redfish to cancel a continuous or unused one-time override. BIOS setup is one-time only. BootOrder is preserved and no reboot is requested.
 * **bootorder** — `nodebootorder`: reads `BootOptions` and

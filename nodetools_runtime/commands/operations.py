@@ -309,6 +309,8 @@ def _cmd_info(args):
                 raise NodetoolsError("reseat uses the vendor adapter; omit --backend")
         else:
             options.backend = args.backend or "ipmi"
+            if subject == "boot":
+                options.boot_default_backend = args.backend is None
             options.diagnose_ipmi = subject == "power" and not args.backend and len(hosts) == 1
         if getattr(options, "backend", None) == "ipmi" and not is_info_read(subject, options):
             addresses = {}

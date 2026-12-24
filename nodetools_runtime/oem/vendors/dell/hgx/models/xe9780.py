@@ -178,6 +178,41 @@ def _bluefield_ib_rows(device, rows):
 
 
 class XE9780(Dell):
+    @staticmethod
+    def virtual_cd_once(device):
+        """Select the mapped iDRAC optical drive without changing UEFI BootOrder."""
+        from nodetools_runtime.errors import CapUnsupported, TransportError
+        from nodetools_runtime.subjects import common
+
+        host = activation.check_host(device)
+        boot = host.get("Boot") or {}
+        order = boot.get("BootOrder")
+        if not isinstance(order, list):
+            raise CapUnsupported("cannot verify current BootOrder")
+        media = activation.read(device, SYSTEM + "/VirtualMedia/1")
+        if (media.get("Inserted") is not True or media.get("ConnectedVia") != "URI"
+                or not {"CD", "DVD"}.intersection(media.get("MediaTypes") or [])
+                or not str(media.get("ImageName")).lower().endswith(".iso")):
+            raise CapUnsupported("mount an ISO first and check nodevm " + device.name)
+        path = power_policy.MANAGER + "/Oem/Dell/DellAttributes/iDRAC.Embedded.1"
+        target = "ServerBoot.1.FirstBootDevice"
+        once = "ServerBoot.1.BootOnce"
+        attrs = activation.read(device, path).get("Attributes") or {}
+        mode = boot.get("BootSourceOverrideEnabled")
+        if (attrs.get(target), attrs.get(once), mode) != ("VCD-DVD", "Enabled", "Once"):
+            if (mode != "Disabled" or attrs.get(target) != "Normal"
+                    or attrs.get(once) not in ("Enabled", "Disabled")):
+                raise CapUnsupported("check existing iDRAC boot override before selecting virtual CD")
+            body = {"Attributes": {target: "VCD-DVD", once: "Enabled"}}
+            common.require_write_success(path, common.patch(device, path, body, etag_source=path))
+            attrs = activation.read(device, path).get("Attributes") or {}
+            boot = activation.read(device, SYSTEM).get("Boot") or {}
+        # iDRAC can return a null standard target for an OEM virtual CD override.
+        if (attrs.get(target) != "VCD-DVD" or attrs.get(once) != "Enabled"
+                or boot.get("BootSourceOverrideEnabled") != "Once" or boot.get("BootOrder") != order):
+            raise TransportError("iDRAC virtual CD override unconfirmed. Check settings before reboot")
+        return [f"{device.name}: One-time virtual CD verified via iDRAC (VCD-DVD). Reboot separately."]
+
     def ipmi_boot_mode(self, device):
         return "UEFI"
 
