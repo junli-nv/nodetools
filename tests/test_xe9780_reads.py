@@ -175,6 +175,7 @@ def policy_device():
     # with the XE9780 enumerations read from a live HPC-profile registry.
     choices = {
         "LogicalProc": ["Enabled", "Disabled"],
+        "CpuPaLimit": ["Enabled", "Disabled"],
         "ProcCores": ["All", "25", "50", "75"],
     }
     for field in data[dell.BIOS + "/BiosRegistry"]["RegistryEntries"]["Attributes"]:
@@ -183,6 +184,7 @@ def policy_device():
             field["Value"] = [{"ValueName": v} for v in choices[key]]
     # Supplement the incomplete archived BIOS registry for preset tests.
     attrs = data[dell.BIOS]["Attributes"]
+    attrs["CpuPaLimit"] = "Disabled"
     fields = data[dell.BIOS + "/BiosRegistry"]["RegistryEntries"]["Attributes"]
     for key in ["ErrPrompt"] + [f"{k}Dev{i}EnDis" for k in ("Pxe", "Http") for i in range(1, 5)]:
         attrs[key] = "Disabled" if key == "ErrPrompt" else "Enabled"
@@ -1412,3 +1414,27 @@ def test_dell_txt_echo_only_with_virtualization_transition():
     assert not b.matches_preset(current, dict(pending, IntelTxt="On"), b.OPT_INTEL)
     assert not b.matches_preset(current, {"IntelTxt": "Off"}, b.OPT_INTEL)
     assert not b.matches_preset(current, dict(pending, TpmCommand="Clear"), b.OPT_INTEL)
+
+
+@pytest.mark.parametrize("base", [True, False])
+def test_dell_physical_address_limit(policy_device, base):
+    from nodetools_runtime.oem.vendors.dell.hgx import bios as b
+    d = policy_device
+    attrs = d.redfish.get(b.BIOS)["Attributes"]
+    attrs.update(b.OPT_INTEL, CpuPaLimit="Enabled")
+    d.redfish.get(b.BIOS + "/Settings")["Attributes"].clear()
+    preview = " ".join(b.apply(d, base=base, dry_run=True))
+    assert "CpuPaLimit current=Enabled pending=None target=Disabled change" in preview
+    d.redfish.patch.assert_not_called()
+    b.apply(d, base=base)
+    d.redfish.patch.assert_called_once_with(b.BIOS + "/Settings", {"Attributes": {"CpuPaLimit": "Disabled"}})
+
+
+def test_dell_pa_limit_rejects_integrity_change():
+    from nodetools_runtime.oem.vendors.dell.hgx import bios as b
+    a = dict(CpuPaLimit="Enabled", GlbMemIntegrity="Disabled")
+    p = dict(CpuPaLimit="Disabled", GlbMemIntegrity="Disabled")
+    assert b.matches_preset(a, p, b.OPT_INTEL)
+    assert not b.matches_preset(dict(a, GlbMemIntegrity="Enabled"), p, b.OPT_INTEL)
+    assert not b.matches_preset(a, dict(GlbMemIntegrity="Disabled"), b.OPT_INTEL)
+    assert not b.matches_preset(a, dict(p, GlbMemIntegrity="Enabled"), b.OPT_INTEL)

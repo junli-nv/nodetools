@@ -14,6 +14,7 @@ BASE_INTEL = {
     COUNT: 4,
     **dict.fromkeys(SWITCHES, "Enabled"),
     "LogicalProc": "Enabled",
+    "CpuPaLimit": "Disabled",
     "SubNumaCluster": "Disabled",
     "NodeInterleave": "Disabled",
     "VirtualNuma": "Disabled",
@@ -49,6 +50,11 @@ def matches_preset(current, pending, targets):
     if (os_mode and targets.get("ProcPwrPerf") == "OsDbpm"
             and ("ProcPwrPerf" in pending or "SysProfile" in pending)):
         targets = {**targets, "ControlledTurbo": "Disabled"}
+    # iDRAC echoes unchanged Global Memory Integrity on a PA limit transition.
+    if (current.get("CpuPaLimit") == "Enabled"
+            and pending.get("CpuPaLimit") == targets.get("CpuPaLimit") == "Disabled"
+            and current.get("GlbMemIntegrity") == pending.get("GlbMemIntegrity") == "Disabled"):
+        targets = {**targets, "GlbMemIntegrity": "Disabled"}
     # XE9780 echoes the existing TXT Off value when virtualization is disabled.
     if (current.get("IntelTxt") == pending.get("IntelTxt") == "Off"
             and current.get("ProcVirtualization") == "Enabled"
