@@ -43,6 +43,10 @@ def parser(prog):
     if prog == "nodetask":
         cli.add_argument("task_id", metavar="TASK_ID", nargs="?", help="show task details")
         cli.add_argument("--task", help="show task details by ID")
+        cli.add_argument("action", nargs="?", choices=("cancel",),
+                         help="cancel a pending job by positional ID on supported devices")
+        cli.add_argument("--dry-run", action="store_true", help="preview job cancellation without writing")
+        examples += ("nodetask dell01 JID_123456 cancel --dry-run", "nodetask dell01 JID_123456 cancel")
     if prog == "nodebmc":
         cli.add_argument("action", nargs="?", choices=("info", "time", "reset", "ipmi", "account"), default="info",
                          help="info shows firmware and clock; time reads the clock; reset restarts the BMC; ipmi reads IPMI over LAN; account manages OEM out-of-band users")
@@ -78,6 +82,9 @@ def main(argv, prog):
     args = cli.parse_intermixed_args(argv) if prog == "nodebmc" else cli.parse_args(argv)
     if prog == "nodetask" and args.task_id is not None and args.task is not None:
         cli.error("specify TASK_ID or --task, not both")
+    cancel = prog == "nodetask" and args.action == "cancel"
+    if prog == "nodetask" and args.dry_run and not cancel:
+        cli.error("--dry-run requires TASK_ID cancel")
     if prog == "nodebmc" and args.set is not None:
         if args.action == "time":
             try:
@@ -110,6 +117,9 @@ def main(argv, prog):
 
     def run(device, args):
         if prog == "nodetask":
+            if cancel:
+                from nodetools_runtime import oem
+                return oem.for_device(device).cancel_task(device, args.task_id, args.dry_run)
             return firmware_cli.run(device, argparse.Namespace(action="status", task=args.task_id or args.task))
         if prog == "nodefru":
             return list(management.fru(device))
@@ -127,4 +137,6 @@ def main(argv, prog):
         write = (args.account_operation in ("add", "delete", "password")
                  or args.account_operation == "role" and args.account_value is not None)
     single = write and args.action not in ("account", "ipmi")
+    if cancel:
+        write = not args.dry_run
     return firmware_cli.run_selected(args, prog, run, single=single, write=write)

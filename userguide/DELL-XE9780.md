@@ -112,6 +112,8 @@ bash nodetools_runtime/oem/vendors/dell/hgx/ins-racadm.sh --install
 | base | 开启超线程，使用全部核心，关闭 SNC、跨节点内存交织、虚拟 NUMA 和 CPU 虚拟化，关闭 F1/F2 错误暂停，启用 4 个 PXE 和 4 个 HTTP 启动项，设置下表中的电源管理和内存参数 |
 | opt | 包含 base 的全部设置，支持时额外开启 LatencyOptimizedMode，目标能效策略为 Performance（EnergyPerformanceBias=MaxPower） |
 
+`base` 和 `opt` 都把 `CpuPaLimit` 设为 `Disabled`，解除旧版 Hyper-V 的 46 位物理地址限制。需要兼容旧版 Hyper-V 时，请先检查预览。Xeon 6767P 节点重启后用 `lscpu` 查看 `Address sizes`，预期为 `52 bits physical`。
+
 `base` 和 `opt` 保留当前 Intel SST 档位，不修改 Dynamic SST 或 SST-BF。升级工具不会撤销已排期的作业。若 `pending` 中有 `ProcIssSetting`，请先用 `nodebios 节点名 jobs` 核对已有作业，避免重启时应用旧档位。
 
 可以直接运行 `./nodebios dell01 opt --dry-run`，无需先执行 base。两个预设都会关闭 CPU 虚拟化。如果只想开启超线程，先核对其他变更。取消工作负载模板不会自动还原它以前改过的所有参数。工具不主动调整 LLC 预取、核心枚举顺序或物理地址限制。
@@ -756,3 +758,22 @@ dshbak -c < netboot-check.log
 | iDRAC 不响应 | 先确认管理网络和其他节点是否正常，再按[电源操作](#关机重启还是重置管理卡)区分主机和管理卡 |
 
 [返回用户手册目录](README.md) · [查看 XE9780 历史验收范围](../docs/DELL-XE9780.md)
+
+### 撤销尚未执行的 iDRAC 作业
+
+假设节点叫 dell01。先查任务列表，找到你想撤销的作业编号。
+
+    ./nodetask dell01
+
+把下面的 JID_123456 换成列表中的实际编号，先核对任务名称和状态，再预览。
+
+    ./nodetask dell01 JID_123456
+    ./nodetask dell01 JID_123456 cancel --dry-run
+
+撤销 BIOS 作业可能清除该作业的待生效设置。确认不再需要它后再执行。
+
+    ./nodetask dell01 JID_123456 cancel
+    ./nodetask dell01
+    ./nodebios dell01 pending
+
+只处理指定的待执行作业。正在运行的作业不能强制删除。若结果未确认，先重新查询，避免重复提交。不同节点的作业编号通常不同，请逐台核对。

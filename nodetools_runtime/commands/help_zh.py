@@ -275,6 +275,8 @@ MESSAGES = {
     "Read Redfish task states and progress.": "查询 Redfish 任务状态和进度。",
     "Read BMC information, set the BMC clock, or restart the BMC.": "查询 BMC 信息、设置时钟或重启 BMC。",
     "Read the system serial number.": "查看系统序列号。",
+    "cancel a pending job by positional ID on supported devices": "按位置参数中的任务编号撤销待执行作业，仅适用于支持此操作的设备",
+    "preview job cancellation without writing": "预览撤销任务，不写入",
     "show task details": "查看任务详情",
     "show task details by ID": "按 ID 查看任务详情",
     "info shows firmware and clock; time reads the clock; reset restarts the BMC; ipmi reads IPMI over LAN": "info 查固件和时钟；time 读时钟；reset 重启 BMC，ipmi 查询 IPMI over LAN",

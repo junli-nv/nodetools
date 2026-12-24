@@ -178,6 +178,9 @@ def _bluefield_ib_rows(device, rows):
 
 
 class XE9780(Dell):
+    def cancel_task(self, device, task_id, dry_run):
+        return activation.cancel_task(device, task_id, dry_run)
+
     def _mac_rows(self, device, path, rows):
         if path != SYSTEM or device.vars.get("chassis_id", "System.Embedded.1") != "System.Embedded.1":
             return rows

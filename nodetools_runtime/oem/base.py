@@ -96,6 +96,9 @@ class Oem:
     def sensor_report(self, device):
         raise CapUnsupported("full telemetry unavailable for " + self.name)
 
+    def cancel_task(self, device, task_id, dry_run):
+        raise CapUnsupported("task cancellation unavailable for " + self.name)
+
     def bmc_account(self, device, operation, name=None, value=None):
         raise CapUnsupported("BMC account operations unavailable for " + self.name)
 

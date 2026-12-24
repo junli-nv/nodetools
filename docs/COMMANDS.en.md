@@ -460,6 +460,8 @@ while the generic IPMI path now sets one-time PXE.
 
 `nodetask` reads Redfish task state and progress. `nodebmc` shows BMC information by default. `time` reads the clock and `time --set` writes it on supported Redfish Managers. `reset` restarts the management controller. Clock changes and BMC resets require one node. IPMI changes accept node ranges. `nodefru` reads the system serial, with the primary IPMI FRU product serial as fallback.
 
+On Dell XE9780, preview a pending job cancellation with nodetask dell01 JID_123456 cancel --dry-run. Remove --dry-run to cancel. Cancelling a BIOS job may discard pending settings.
+
 `nodetask` lists every task currently retained by the BMC, including successful, failed, and running tasks. Use `nodetask NODE ID` or `--task ID` to read its timestamps and BMC messages. Old IDs may disappear when the BMC clears its records.
 
 These queries and `nodefw show`, `status`, and `check` accept node ranges. They use the inventory worker count by default. `--jobs` overrides it, and results print as each node finishes.

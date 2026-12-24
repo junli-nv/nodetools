@@ -293,3 +293,39 @@ def prefer(device, options, filters, family, names, order, pending, preview):
                     {netboot.reference(k) for k in keys}, names)
     plan.active = order.copy()
     return bind_plan(device, plan)
+
+
+def cancel_task(device, task_id, dry_run):
+    """Cancel one pending JobService job. Never clear the queue or retry DELETE."""
+    if not re.fullmatch(r"JID_[0-9]+", task_id or ""):
+        raise CapUnsupported("expected a Dell job ID such as JID_123456")
+    check_host(device)
+    path = JOBS + "/" + task_id
+    row = read(device, path)
+    state = row.get("JobState")
+    phase = dell_job(row).get("OemJobState")
+    if row.get("Id") != task_id or not row.get("Name"):
+        raise CapUnsupported("job identity mismatch")
+    if (state not in ("New", "Pending", "Scheduled", "Starting")
+            or phase not in (None, "New", "Pending", "Scheduled")
+            or (state == "Starting" and phase != "Scheduled")
+            or row.get("PercentComplete") != 0 or row.get("JobStatus") not in ("OK", None)):
+        raise CapUnsupported(f"{task_id} {job_state(row)} is not a pending job at 0%; no DELETE sent")
+    label = f"{task_id} {row['Name']}"
+    if dry_run:
+        return [f"{label} {job_state(row)}: would cancel; no DELETE sent"]
+    status, body = device.redfish.delete(path)
+    if status not in (200, 202, 204):
+        info = body.get("error") if isinstance(body, dict) else None
+        messages = info.get("@Message.ExtendedInfo") if isinstance(info, dict) else None
+        if isinstance(messages, list) and any(isinstance(m, dict) and
+                str(m.get("MessageId")).endswith(".JCP015") for m in messages):
+            raise CapUnsupported(f"{task_id} JCP015: iDRAC cannot delete a running job")
+        raise TransportError(f"{task_id} cancellation failed (HTTP {status})")
+    try:
+        remaining = [j for j in queue(device) if j["Id"] == task_id]
+    except (TransportError, CapUnsupported):
+        raise TransportError(f"{task_id} cancellation accepted, queue verification failed") from None
+    if not remaining or remaining[0]["JobState"] in ("Cancelled", "Canceled"):
+        return [f"{label} cancellation verified in job queue"]
+    raise TransportError(f"{task_id} cancellation accepted but unconfirmed; check nodetask {device.name} {task_id}")

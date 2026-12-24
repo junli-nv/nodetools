@@ -422,6 +422,8 @@ GBXX 使用持久 `BootOrder`，优先使用 BMC 公布的设置资源。整批�
 
 `nodetask` 查询 Redfish 任务状态和进度。`nodebmc` 默认查询 BMC 信息，`time` 查询时钟，`time --set` 在支持的 Redfish Manager 上写入时钟，`reset` 重启管理控制器。设置时钟和重启 BMC 每次仅接收一个节点。IPMI 开关支持批量操作。`nodefru` 只查询 System 序列号，必要时读取 IPMI 主 FRU 的产品序列号。
 
+Dell XE9780 支持按作业编号撤销待执行的作业。先用 nodetask dell01 JID_123456 cancel --dry-run 预览，确认后去掉 --dry-run。撤销 BIOS 作业可能清除待生效设置。
+
 `nodetask` 默认列出 BMC 当前保留的全部任务，包括成功、失败和运行中的任务。用 `nodetask NODE ID` 或 `--task ID` 查看该任务的起止时间和 BMC 消息。BMC 清理任务记录后，旧 ID 可能返回找不到。
 
 以上查询及 `nodefw` 的 `show`、`status`、`check` 支持节点范围。默认使用库存并行数，可用 `--jobs` 覆盖，节点完成后立即输出。
