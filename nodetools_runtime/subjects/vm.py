@@ -36,6 +36,35 @@ def image_source(options, *schemes):
     return image, parsed
 
 
+def mounted_slot(device, path, image, mismatch):
+    """Resolve one target before issuing any detach request."""
+    coll = common.resource(device, path, required=True)
+    members = coll.get("Members")
+    ids = list(common.member_ids(coll))
+    if (not isinstance(members, list) or coll.get("Members@odata.nextLink")
+            or len(ids) != len(members) or coll.get("Members@odata.count", len(ids)) != len(ids)
+            or len(set(ids)) != len(ids)):
+        raise CapUnsupported("Incomplete virtual media inventory")
+    matches = []
+    for oid in ids:
+        parent, _, name = oid.rpartition("/")
+        if parent != path or not name or not name.replace("-", "").replace("_", "").isalnum():
+            raise CapUnsupported("Invalid virtual media slot")
+        row = common.resource(device, oid, required=True)
+        mounted = row.get("Image")
+        if mounted in (None, "", "null"):
+            if row.get("Inserted") is not False or row.get("ImageName"):
+                raise CapUnsupported("Cannot identify mounted image")
+            continue
+        if not image or mounted == image:
+            matches.append((oid, mounted))
+    if len(matches) > 1:
+        raise CapUnsupported("Multiple media match. Specify a unique image URL")
+    if image and not matches:
+        raise CapUnsupported(mismatch)
+    return matches[0] if matches else None
+
+
 def post(device, path, body):
     if getattr(getattr(device, "options", None), "debug", False) and body.get("Image"):
         source = urlsplit(body["Image"])

@@ -166,21 +166,13 @@ class Netweb(AmiVirtualMedia, Oem):
             )
             return self._label_lines(device, _body_lines(body, pretty=True))
         if action in ("eject", "stop"):
-            image = vm.image_source(options, "smb", "cifs")[0] if action == "stop" else None
-            lines = []
-            coll = common.resource(device, _MANAGER + "/VirtualMedia")
-            matched = False
-            for oid in common.member_ids(coll):
-                iface = common.resource(device, oid)
-                mounted = iface.get("Image")
-                if mounted in (None, "", "null") or (image is not None and mounted != image):
-                    continue
-                matched = True
-                _, body = vm.post(device, oid + "/Actions/VirtualMedia.EjectMedia", {})
-                lines += _body_lines(body, pretty=True)
-            if image is not None and not matched:
-                raise NodetoolsError("no mounted Netweb image matches the supplied URL")
-            return self._label_lines(device, lines)
+            image = vm.image_source(options, "smb", "cifs")[0] if getattr(options, "image", None) else None
+            slot = vm.mounted_slot(device, _MANAGER + "/VirtualMedia", image,
+                                   "no mounted Netweb image matches the supplied URL")
+            if not slot:
+                return [self._label(device, "No mounted image")]
+            _, body = vm.post(device, slot[0] + "/Actions/VirtualMedia.EjectMedia", {})
+            return self._label_lines(device, _body_lines(body, pretty=True))
         mgr = common.resource(device, _MANAGER, required=True)
         status = ((mgr.get("Oem") or {}).get("Ami") or {}).get("VirtualMedia", {}).get(
             "RMediaStatus"

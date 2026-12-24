@@ -489,3 +489,14 @@ def test_published_readiness_evidence_checksum():
     assert evidence["model"]==manifest["model"]
     assert evidence["cleanup"]["ready"] and evidence["cleanup"]["media_empty"]
     assert evidence["cleanup"]["network"]["Oem"]["Hpe"]["ConfigurationSettings"]=="Current"
+
+
+def test_optical_eject_without_url(control):
+    rf, run = control
+    assert run("nodevm", "mount", IMAGE) == 0
+    assert run("nodevm", "eject") == 0
+    assert rf.writes[-1] == ("POST", MEDIA + "/Actions/VirtualMedia.EjectMedia", {})
+    count = len(rf.writes)
+    assert run("nodevm", "eject") == 0
+    assert run("nodevm", "stop") == 1
+    assert len(rf.writes) == count

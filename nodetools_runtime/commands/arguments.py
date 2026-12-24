@@ -124,8 +124,8 @@ _COMMAND_HELP = {
                     Use an NFS or Samba server IP or hostname reachable from
                     the BMC. The BMC connects to the server to read the ISO.
   eject/umount      Detach the image.
-  DGX B300 01.01.44 uses NFS ISO URLs. Eject by exact URL. Stop disables Remote Media only when all slots are empty.
-  stop URL          OEM-specific stop. On Lenovo GB300, eject first, then
+  DGX B300 01.01.44 uses NFS ISO URLs. Specify a URL if multiple CDs are mounted. Stop disables Remote Media only when all slots are empty.
+  stop [URL]        OEM-specific stop. On Lenovo GB300, eject first, then
                     use stop to disable Remote Media.
   enable/media/lic  OEM-specific enablement, media information or license view.
 """,
@@ -150,15 +150,15 @@ Other supported models keep matched entries in relative order. Reboot separately
   nodevm HGX390 status
   nodevm dgx-02 mount nfs://192.0.2.5/iso/probe.iso
   nodevm dgx-02 status
-  nodevm dgx-02 eject nfs://192.0.2.5/iso/probe.iso
-  nodevm dgx-02 stop nfs://192.0.2.5/iso/probe.iso
+  nodevm dgx-02 eject
+  nodevm dgx-02 stop
   nodevm 'HGX[510-512]' status
   nodevm HGX512 diagnose http://192.0.2.10/isos/probe.iso
   nodevm HGX512 diagnose http://192.0.2.10/isos/probe.iso --capture 10
   nodevm HGX512 diagnose http://192.0.2.10/isos/probe.iso --client-ip 198.51.100.7 --ingress mgmt0
   nodevm dl380 status
   nodevm dl380 mount http://files.example.com/probe.iso
-  nodevm dl380 eject http://files.example.com/probe.iso
+  nodevm dl380 eject
 
 Diagnose never mounts media or changes routes. Run it on the media server for
 server-side checks. --capture requires tcpdump privileges and one selected node;
@@ -172,8 +172,8 @@ Mount/insert checks service readiness first and may enable RemoteMedia.
 An enabled service is left enabled; an unconfirmed enable stops the mount.
 Status and eject do not enable services.
 
-HPE DL380 Gen11 supports verified HTTP/HTTPS optical media. Eject requires
-its exact mounted URL; occupied media is never replaced automatically.
+HPE DL380 Gen11 supports verified HTTP/HTTPS optical media. Use eject without a URL
+for a single mounted CD. A supplied URL must match the mounted image.
 If iLO reports pending network settings or ResetRequired after enabling media,
 mount stops. Reset iLO separately during an approved window, then retry.
 Separate share credentials and CIFS are not verified on this model.

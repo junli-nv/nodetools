@@ -118,7 +118,8 @@ def media(device, action, options):
         raise CapUnsupported("HPE HTTP(S) media does not accept separate share credentials")
     if requested or action == "insert":
         requested, _ = vm.image_source(options, "http", "https")
-    uri, current = slots(device)[1]
+    media_slots = slots(device)
+    uri, current = media_slots[1]
     mounted = current.get("Image")
     if action == "insert":
         if current["Inserted"]:
@@ -130,7 +131,9 @@ def media(device, action, options):
     else:
         if not current["Inserted"]:
             return status(device)
-        if not requested or mounted != requested:
+        if not requested and media_slots[0][1]["Inserted"]:
+            raise CapUnsupported("Multiple media inserted. Specify the optical image URL")
+        if requested and mounted != requested:
             raise CapUnsupported("HPE eject requires the exact currently mounted image URL")
         body, verb = {}, "EjectMedia"
     expected = uri + "/Actions/VirtualMedia." + verb

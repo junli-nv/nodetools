@@ -253,12 +253,13 @@ class when an endpoint is absent):
   own (Dell goes through `racadm remoteimage`). `image` accepts `smb://`
   (Compal/Netweb/GBXX), `http://` (SMC/Dell) or `nfs://` (Aivres);
   `--vm-user`/`--vm-password` override the SMB credentials.
+  For a single HPE DL380 Gen11 optical image, run `nodevm dl380 eject`. HPE has no stop action.
   `mount URL` runs the OEM's complete workflow. `insert URL` is an alias.
   AMI, Compal, Netweb and Dell enable remote media before inserting it.
   Aivres mounts the NFS directory and inserts the supplied ISO. Its `eject`
   also requires the ISO URL. SMC inserts directly. Use `status` to inspect media.
-  Compal supports an explicit `stop URL` through its stop-media endpoint if
-  normal eject fails. Netweb `stop URL` uses standard eject and matches the
+  Compal supports an explicit `stop [URL]` through its stop-media endpoint if
+  normal eject fails. Netweb `stop [URL]` uses standard eject and matches the
   full mounted URL reported by the BMC.
 
 On Wistron GB300, `nodebios pending` follows the BIOS `SettingsObject`.
@@ -744,16 +745,16 @@ Show GPU ID, serial, UUID and part number in firmware order. Missing values appe
 
 ### DGX B300 nodevm
 
-DGX B300 BMC 01.01.44 supports read-only NFS ISO images. Replace the example IP with a server reachable from the BMC. Record the initial state. Mount or insert automatically enables Remote Media and selects an empty CD. Eject or umount requires one exact URL match. Stop disables the entire service. Run it only if the service was initially disabled and all slots are empty. Mount and eject default to a 60-second node budget. Explicit timeouts take precedence. On failure inspect status and BMC tasks before cleanup or retry.
+DGX B300 BMC 01.01.44 supports read-only NFS ISO images. Replace the example IP with a server reachable from the BMC. Record the initial state. Mount or insert automatically enables Remote Media and selects an empty CD. With multiple images, specify the exact URL for eject or umount. Stop disables the entire service. Run it only if the service was initially disabled and all slots are empty. Mount and eject default to a 60-second node budget. Explicit timeouts take precedence. On failure inspect status and BMC tasks before cleanup or retry.
 
 ```bash
 image=nfs://192.0.2.5/iso/probe.iso
 ./nodevm dgx-02 status
 ./nodevm dgx-02 mount "$image"
 ./nodevm dgx-02 status
-./nodevm dgx-02 eject "$image"
+./nodevm dgx-02 eject
 ./nodevm dgx-02 status
-./nodevm dgx-02 stop "$image"
+./nodevm dgx-02 stop
 ```
 
 ## Run commands from any directory

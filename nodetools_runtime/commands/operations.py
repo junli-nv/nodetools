@@ -275,7 +275,7 @@ def _cmd_info(args):
             validate(options)
         elif any(value is not None for value in diagnosis_options):
             raise NodetoolsError("network diagnosis options require nodevm NODE diagnose URL")
-    if subject == "vm" and action in ("mount", "insert", "stop"):
+    if subject == "vm" and (action in ("mount", "insert") or (action == "stop" and options.image)):
         image_source(options)
     inv = Inventory.from_file(_inventory_path(args.inventory))
     _apply_defaults(options, inv, args)

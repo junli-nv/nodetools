@@ -119,18 +119,22 @@ def run(device, action, options):
     if action == "status":
         _, state, rows = _snapshot(device)
         return _lines(state, rows)
-    if action == "stop":
+    if action == "stop" and getattr(options, "image", None):
         _image(options)
     if action in ("enable", "stop"):
         return _toggle(device, action == "enable")
     if action not in ("insert", "eject"):
         raise CapUnsupported("Unsupported DGX virtual media action")
-    image = _image(options)
+    image = _image(options) if action == "insert" or getattr(options, "image", None) else None
     parent, state, rows = _snapshot(device, write=True)
+    if action == "eject" and state == "Disabled" and not rows:
+        return _lines(state, rows)
     if state != "Enabled" or len(rows) != parent["Oem"]["Ami"]["VirtualMedia"].get("CDInstances"):
         raise TransportError("Remote Media not ready")
     insert = action == "insert"
-    matches = [r for r in rows if _url(r) == image]
+    if not insert and all(_empty(r) for r in rows):
+        return _lines(state, rows)
+    matches = [r for r in rows if (_url(r) == image if image else not _empty(r))]
     if insert:
         if matches:
             raise CapUnsupported("Image already present; inspect nodevm status")

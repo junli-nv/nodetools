@@ -128,3 +128,13 @@ def test_unknown_ami_error_blocks_insert(device):
 def test_only_nfs_zero_port_alias(device):
     assert media._url({"Image": "//192.0.2.5:0/iso/probe.iso", "TransferProtocolType": "CIFS"}) != URL
     assert media._url({"Image": "//192.0.2.5:1/iso/probe.iso", "TransferProtocolType": "NFS"}) != URL
+
+
+def test_url_free_media_actions(device):
+    call(device, "mount")
+    with pytest.raises(CapUnsupported):
+        call(device, "stop", None)
+    assert "inserted=False" in call(device, "eject", None)[0]
+    call(device, "eject", None)
+    assert "Disabled" in call(device, "stop", None)[0]
+    assert len(device.redfish.posts) == 4

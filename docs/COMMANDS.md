@@ -235,11 +235,12 @@ NVSwitch 的 `nvswpsu` 和 `nvswtemp` 通过 SSH 从 NVOS 读取。在 inventory
   Aivres/SMC/Dell 各自实现（Dell 走 `racadm remoteimage`）。`image` 支持 `smb://`
   （Compal/Netweb/GBXX）、`http://`（SMC/Dell）、`nfs://`（Aivres），`--vm-user`/
   `--vm-password` 覆盖 SMB 凭据。
+  HPE DL380 Gen11 仅挂载一张光盘时，直接运行 `nodevm dl380 eject`。该机型不支持 stop。
   `mount URL` 是统一挂载入口，`insert URL` 与它等价。AMI、Compal、Netweb 和 Dell
   先启用远程媒体再插入。Aivres 传 NFS ISO URL，先挂载其目录再插入该 ISO；
   `eject` 也须指定该 URL。SMC 直接插入。`status` 查询当前状态。
-  Compal 正常弹出失败后可显式执行 `stop URL`，调用专用停止接口。Netweb 的
-  `stop URL` 使用标准弹出接口，按 BMC 报告的完整 URL 匹配目标。
+  Compal 正常弹出失败后可显式执行 `stop [URL]`，调用专用停止接口。Netweb 的
+  `stop [URL]` 使用标准弹出接口，按 BMC 报告的完整 URL 匹配目标。
 
 Wistron GB300 的 `nodebios pending` 读取 BIOS 公布的 `SettingsObject`。`nodenetboot status` 默认查询主系统 `system`，可用库存 `system_id` 覆盖。`nodevm status` 从主系统查询虚拟介质槽位，已实机验证 CIFS 挂载和弹出。用 `nodevm HOST mount smb://SMB_HOST/share/probe.iso` 挂载，用 `nodevm HOST eject URL` 按完整 CIFS URL 弹出。
 
@@ -687,16 +688,16 @@ Aivres/KAYTUS 的 nodevm status 在 OEM 服务不可用而标准槽位仍可读�
 
 ### DGX B300 nodevm
 
-DGX B300（BMC 01.01.44）支持只读 NFS ISO。示例 IP 须替换为 BMC 能访问的服务器。先记录服务状态。mount 或 insert 自动启用远程介质并选空 CD。eject 或 umount 按完整 URL 匹配唯一挂载。仅在原先禁用且全部槽位已空时执行 stop，恢复禁用。stop 作用于整个远程介质服务。挂载或弹出默认节点预算 60 秒，显式超时优先。失败时先查 status 和 BMC 任务，再决定是否清理或重试。
+DGX B300（BMC 01.01.44）支持只读 NFS ISO。示例 IP 须替换为 BMC 能访问的服务器。先记录服务状态。mount 或 insert 自动启用远程介质并选空 CD。仅挂载一张镜像时直接 eject，多张时指定完整 URL。仅在原先禁用且全部槽位已空时执行 stop，恢复禁用。stop 作用于整个远程介质服务。挂载或弹出默认节点预算 60 秒，显式超时优先。失败时先查 status 和 BMC 任务，再决定是否清理或重试。
 
 ```bash
 image=nfs://192.0.2.5/iso/probe.iso
 ./nodevm dgx-02 status
 ./nodevm dgx-02 mount "$image"
 ./nodevm dgx-02 status
-./nodevm dgx-02 eject "$image"
+./nodevm dgx-02 eject
 ./nodevm dgx-02 status
-./nodevm dgx-02 stop "$image"
+./nodevm dgx-02 stop
 ```
 
 ## 在任意目录运行命令

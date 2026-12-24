@@ -921,12 +921,41 @@ def test_vm_dell_mount_uses_racadm():
     assert odm.vm_prepare(None, None) == []
 
 
-@pytest.mark.parametrize("action", ["mount", "insert", "stop"])
+@pytest.mark.parametrize("action", ["mount", "insert"])
 def test_vm_rejects_missing_image_before_inventory(action, capsys):
     from nodetools_runtime import cli
 
     assert cli.main(["nodevm", "-i", "/nonexistent-inventory", "cp-01", action]) == 1
     assert "requires an explicit image URL" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("action", ["stop", "eject"])
+def test_vm_optional_url(action, capsys):
+    from nodetools_runtime import cli
+    from nodetools_runtime.errors import CapUnsupported
+    from nodetools_runtime.oem.vendors.netweb.hgx import Netweb
+
+    assert cli.main(["nodevm", "-i", "/nonexistent-inventory", "cp-01", action]) == 1
+    assert "requires an explicit image URL" not in capsys.readouterr().err
+    path = "/redfish/v1/Managers/BMC_0/VirtualMedia"
+    a, b = path + "/CD1", path + "/CD2"
+    data = {path: {"Members": [{"@odata.id": a}, {"@odata.id": b}]},
+            a: {"Inserted": False}, b: {"Inserted": False}}
+    rf = FakeRedfish(data=data)
+    device = _device(redfish=rf, odm=Netweb())
+    vm.collect(device, action, None)
+    data[a].update(Inserted=True, Image="smb://host/share/one.iso")
+    data[b].update(Inserted=True, Image="smb://host/share/two.iso")
+    with pytest.raises(CapUnsupported, match="Multiple"):
+        vm.collect(device, action, None)
+    data[b] = {"Inserted": False}
+    data[path]["Members@odata.count"] = 3
+    with pytest.raises(CapUnsupported, match="Incomplete"):
+        vm.collect(device, action, None)
+    assert not rf.posts
+    data[path]["Members@odata.count"] = 2
+    vm.collect(device, action, None)
+    assert list(rf.posts) == [a + "/Actions/VirtualMedia.EjectMedia"]
 
 
 def test_vm_netweb_mount_uses_only_explicit_smb_address():

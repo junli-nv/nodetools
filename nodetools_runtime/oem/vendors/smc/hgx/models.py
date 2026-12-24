@@ -185,28 +185,19 @@ class SmcRedfish(Oem):
                 self._wait_for_media(device, body, slot)
                 return [self._label(device, "Media inserted")]
             return self._label_lines(device, _body_lines(body, pretty=True))
-        if action == "stop":
-            image, _ = vm.image_source(options, *self.vm_protocols)
-            items = common.resource(device, _VM, required=True)
-            for oid in common.member_ids(items):
-                iface = common.resource(device, oid, required=True)
-                if iface.get("Image") == image:
-                    return [self._label(device, self._detach(device, oid))]
-            raise CapUnsupported("no Supermicro media slot matches the requested image")
-        if action == "eject":
-            lines = []
-            coll = common.resource(device, _VM)
-            for oid in common.member_ids(coll):
-                iface = common.resource(device, oid)
-                if iface.get("Image") in (None, "null"):
-                    continue
-                target = oid + "/Actions/VirtualMedia.EjectMedia"
-                result = common.post(device, target)
-                if result[0] in (404, 405):
-                    lines.append(self._detach(device, oid))
-                else:
-                    lines += _body_lines(common.require_write_success(target, result), pretty=True)
-            return self._label_lines(device, lines)
+        if action in ("stop", "eject"):
+            image = vm.image_source(options, *self.vm_protocols)[0] if getattr(options, "image", None) else None
+            slot = vm.mounted_slot(device, _VM, image, "no Supermicro media slot matches the requested image")
+            if not slot:
+                return [self._label(device, "No mounted image")]
+            oid = slot[0]
+            if action == "stop":
+                return [self._label(device, self._detach(device, oid))]
+            target = oid + "/Actions/VirtualMedia.EjectMedia"
+            result = common.post(device, target)
+            if result[0] in (404, 405):
+                return [self._label(device, self._detach(device, oid))]
+            return self._label_lines(device, _body_lines(common.require_write_success(target, result), pretty=True))
         lines = []
         coll = common.resource(device, _VM)
         for oid in common.member_ids(coll):

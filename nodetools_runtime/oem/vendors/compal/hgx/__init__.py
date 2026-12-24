@@ -171,20 +171,19 @@ class Compal(AmiVirtualMedia, Oem):
                 self._vm_cifs_payload(options),
             )
             return self._label_lines(device, _body_lines(body, pretty=True))
-        if action == "eject":
-            lines = []
-            coll = common.resource(device, _MANAGER + "/VirtualMedia")
-            for oid in common.member_ids(coll):
-                if "CD1" not in oid:
-                    continue
-                iface = common.resource(device, oid)
-                if iface.get("Image") in (None, "null"):
-                    continue
-                _, body = vm.post(device, oid + "/Actions/VirtualMedia.EjectMedia", {})
-                lines += _body_lines(body, pretty=True)
-            return self._label_lines(device, lines)
-        if action == "stop":
-            return self._vm_stop(device, options)
+        if action in ("eject", "stop"):
+            image = vm.image_source(options, "smb", "cifs")[0] if getattr(options, "image", None) else None
+            if action == "stop" and image:
+                return self._vm_stop(device, options)
+            slot = vm.mounted_slot(device, _MANAGER + "/VirtualMedia", image, "No matching Compal image")
+            if not slot:
+                return [self._label(device, "No mounted image")]
+            if not slot[0].endswith("/CD1"):
+                raise NodetoolsError("Expected Compal CD1")
+            if action == "stop":
+                return self._vm_stop(device, options, slot[1])
+            _, body = vm.post(device, slot[0] + "/Actions/VirtualMedia.EjectMedia", {})
+            return self._label_lines(device, _body_lines(body, pretty=True))
         mgr = common.resource(device, _MANAGER, required=True)
         status = ((mgr.get("Oem") or {}).get("Ami") or {}).get("VirtualMedia", {}).get(
             "RMediaStatus"
@@ -201,11 +200,12 @@ class Compal(AmiVirtualMedia, Oem):
         )
         return [self._label(device, row)]
 
-    def _vm_stop(self, device, options):
+    def _vm_stop(self, device, options, mounted=None):
         import requests
         from urllib.parse import unquote
 
-        _, source = vm.image_source(options, "smb", "cifs")
+        from types import SimpleNamespace
+        _, source = vm.image_source(SimpleNamespace(image=mounted) if mounted else options, "smb", "cifs")
         name = unquote(source.path.rsplit("/", 1)[-1])
         if not name or "/" in name or "\\" in name:
             raise NodetoolsError("Compal stop requires an image file URL")
