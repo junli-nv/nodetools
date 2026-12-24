@@ -112,6 +112,8 @@ bash nodetools_runtime/oem/vendors/dell/hgx/ins-racadm.sh --install
 | base | 开启超线程，使用全部核心，关闭 SNC、跨节点内存交织、虚拟 NUMA 和 CPU 虚拟化，关闭 F1/F2 错误暂停，启用 4 个 PXE 和 4 个 HTTP 启动项，设置下表中的电源管理和内存参数 |
 | opt | 包含 base 的全部设置，支持时额外开启 LatencyOptimizedMode，目标能效策略为 Performance（EnergyPerformanceBias=MaxPower） |
 
+`base` 和 `opt` 保留当前 Intel SST 档位，不修改 Dynamic SST 或 SST-BF。升级工具不会撤销已排期的作业。若 `pending` 中有 `ProcIssSetting`，请先用 `nodebios 节点名 jobs` 核对已有作业，避免重启时应用旧档位。
+
 可以直接运行 `./nodebios dell01 opt --dry-run`，无需先执行 base。两个预设都会关闭 CPU 虚拟化。如果只想开启超线程，先核对其他变更。取消工作负载模板不会自动还原它以前改过的所有参数。工具不主动调整 LLC 预取、核心枚举顺序或物理地址限制。
 
 | 参数 | base 和 opt 的目标值 |
@@ -125,7 +127,10 @@ bash nodetools_runtime/oem/vendors/dell/hgx/ins-racadm.sh --install
 | SysProfile | Custom |
 | ProcPwrPerf | OsDbpm |
 | ProcTurboMode、ProcC1E、ProcCStates、MonitorMwait | Enabled |
+| MemOpMode（Memory Operating Mode） | OptimizerMode |
 | MemFrequency | MaxPerf |
+
+如果预览中出现 MemOpMode 的 change 或 pending，请先确认机器是否需要内存镜像或备用内存。切换到 Optimizer Mode 可能取消原有冗余保护。需要保留冗余时，请停止操作。已经是 Optimizer Mode 的机器不会重复写入该项。
 
 base 保留当前低延迟模式和能效偏好。从 opt 改用 base 不会自动撤销这两项。两个预设都可能改变 CPU 空闲行为，建议先在一台空闲机器上验证。OS DBPM 不保证 Linux 加载 intel_pstate。内存频率由硬件决定，不固定为 5200 MT/s。
 | SubNumaCluster、NodeInterleave、VirtualNuma、ProcVirtualization | Disabled |

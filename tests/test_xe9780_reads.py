@@ -302,7 +302,9 @@ def test_dell_standalone_preset(policy_device, base):
     d.redfish.patch.assert_called_once_with(b.BIOS + "/Settings", {"Attributes": expected})
     current.update(expected)
     d.redfish.get(b.BIOS + "/Settings")["Attributes"].clear()
-    assert "no changes required" in b.apply(d, base=base)[-1]
+    result = b.apply(d, base=base)
+    assert "no changes required" in result[-1]
+    assert "SST skipped" not in " ".join(result)
     assert d.redfish.patch.call_count == 1
     d.redfish.post.assert_not_called()
 
@@ -1309,3 +1311,104 @@ def test_dell_base_preserves_opt_settings(policy_device):
     a.update(b.BASE_INTEL, EnergyPerformanceBias="LowPower", LatencyOptimizedMode="Disabled")
     assert "no changes required" in b.apply(d, base=True)[-1]
     d.redfish.patch.assert_not_called()
+
+
+def test_apply_mixed_http_and_cpu_preset(activation_device):
+    from nodetools_runtime.errors import CapUnsupported
+    from nodetools_runtime.oem.vendors.dell.hgx import activation as a
+    d, data, rac = activation_device
+    pending = data[a.BIOS + "/Settings"]["Attributes"]
+    pending.clear()
+    pending.update(HttpDev1EnDis="Enabled", ProcCStates="Enabled", ProcC1E="Enabled")
+    d.options.bios_dry_run = True
+    preview = " ".join(a.job(d, "apply", d.options))
+    assert "HttpDev1EnDis=Enabled" in preview and "ProcC1E=Enabled" in preview
+    for key in ("Foreign", "ProcCStates", "HttpDev1EnDis"):
+        data[a.BIOS + "/Settings"]["Attributes"] = {**pending, key: "Disabled"}
+        with pytest.raises(CapUnsupported):
+            a.job(d, "apply", d.options)
+    rac.run.assert_not_called()
+
+
+@pytest.mark.parametrize("point", ["IssOp1", "IssOp2"])
+def test_dell_opt_preserves_sst(activation_device, point):
+    from nodetools_runtime.errors import CapUnsupported
+    from nodetools_runtime.oem.vendors.dell.hgx import activation as a, bios as b
+    d, data, rac = activation_device
+    active = data[b.BIOS]["Attributes"]
+    active.update(b.OPT_INTEL, DynamicIss="Disabled", ProcIssSetting=point)
+    pending = data[b.BIOS + "/Settings"]["Attributes"]
+    pending.clear()
+    for base in (True, False):
+        assert "ProcIssSetting" not in " ".join(b.apply(d, base=base))
+    d.redfish.patch.assert_not_called()
+    pending["ProcIssSetting"] = "IssOp2" if point == "IssOp1" else "IssOp1"
+    with pytest.raises(CapUnsupported):
+        b.apply(d)
+    with pytest.raises(CapUnsupported):
+        a.staged(d)
+    d.redfish.patch.assert_not_called()
+
+
+@pytest.mark.parametrize("base", [True, False])
+def test_dell_memory_mode_preset(activation_device, base):
+    from nodetools_runtime.oem.vendors.dell.hgx import activation as a, bios as b
+    d, data, rac = activation_device
+    active = data[b.BIOS]["Attributes"]
+    active.update(b.OPT_INTEL, MemOpMode="MirrorMode")
+    fields = data[b.BIOS + "/BiosRegistry"]["RegistryEntries"]["Attributes"]
+    row = next(f for f in fields if f["AttributeName"] == "MemOpMode")
+    row["Value"] = [dict(ValueName=v) for v in ("MirrorMode", "OptimizerMode")]
+    pending = data[b.BIOS + "/Settings"]["Attributes"]
+    pending.clear()
+    preview = " ".join(b.apply(d, dry_run=True, base=base))
+    assert "redundancy" in preview and "target=OptimizerMode change" in preview
+    d.redfish.patch.assert_not_called()
+
+    def write(path, body):
+        pending.update(body["Attributes"])
+        return 200, {}
+
+    d.redfish.patch.side_effect = write
+    b.apply(d, base=base)
+    assert "target=OptimizerMode pending" in " ".join(b.apply(d, base=base))
+    d.options.bios_dry_run = True
+    assert "MemOpMode=OptimizerMode" in " ".join(a.job(d, "apply", d.options))
+    active.update(pending)
+    pending.clear()
+    row.pop("Value")
+    row["ReadOnly"] = True
+    assert "target=OptimizerMode matched" in " ".join(b.apply(d, base=base))
+    d.redfish.patch.assert_called_once_with(b.BIOS + "/Settings", {"Attributes": {"MemOpMode": "OptimizerMode"}})
+    rac.run.assert_not_called()
+
+
+@pytest.mark.parametrize("problem", ["locked", "unknown", "conflict"])
+def test_dell_memory_mode_refuses_unsafe_write(policy_device, problem):
+    from nodetools_runtime.errors import CapUnsupported
+    from nodetools_runtime.oem.vendors.dell.hgx import bios as b
+    d = policy_device
+    d.redfish.get(b.BIOS)["Attributes"]["MemOpMode"] = "MirrorMode"
+    fields = d.redfish.get(b.BIOS + "/BiosRegistry")["RegistryEntries"]["Attributes"]
+    row = next(f for f in fields if f["AttributeName"] == "MemOpMode")
+    row["Value"] = [dict(ValueName=v) for v in ("MirrorMode", "OptimizerMode")]
+    if problem == "locked":
+        row["ReadOnly"] = True
+    elif problem == "unknown":
+        row["Value"] = []
+    else:
+        d.redfish.get(b.BIOS + "/Settings")["Attributes"]["MemOpMode"] = "MirrorMode"
+    with pytest.raises(CapUnsupported, match="MemOpMode"):
+        b.apply(d, base=True)
+    d.redfish.patch.assert_not_called()
+
+
+def test_dell_txt_echo_only_with_virtualization_transition():
+    from nodetools_runtime.oem.vendors.dell.hgx import bios as b
+    current = dict(IntelTxt="Off", ProcVirtualization="Enabled")
+    pending = dict(IntelTxt="Off", ProcVirtualization="Disabled")
+    assert b.matches_preset(current, pending, b.OPT_INTEL)
+    assert not b.matches_preset(dict(current, IntelTxt="On"), pending, b.OPT_INTEL)
+    assert not b.matches_preset(current, dict(pending, IntelTxt="On"), b.OPT_INTEL)
+    assert not b.matches_preset(current, {"IntelTxt": "Off"}, b.OPT_INTEL)
+    assert not b.matches_preset(current, dict(pending, TpmCommand="Clear"), b.OPT_INTEL)

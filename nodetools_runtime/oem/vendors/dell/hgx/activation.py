@@ -92,12 +92,15 @@ def orders(device, host):
 def staged(device):
     host = check_host(device)
     current, pending = orders(device, host)
-    active = read(device, BIOS).get("Attributes") or {}
-    values = read(device, BIOS + "/Settings").get("Attributes")
+    bios = read(device, BIOS)
+    settings = read(device, BIOS + "/Settings")
+    active = bios.get("Attributes") or {}
+    values = settings.get("Attributes")
     if active.get("BootMode") != "Uefi" or not isinstance(values, dict):
         raise CapUnsupported("expected UEFI and readable pending BIOS attributes")
-    if not matches_preset(active, values, OPT_INTEL):
-        raise pending_error(device, active, values, OPT_INTEL)
+    targets = OPT_INTEL
+    if not matches_preset(active, values, targets):
+        raise pending_error(device, active, values, targets)
     return current, pending, values
 
 
@@ -117,8 +120,12 @@ def job(device, action, options):
     snapshot = staged
     if isinstance(values, dict) and any(k.startswith(("PxeDev", "HttpDev")) for k in values):
         from . import pxe_binding
-        snapshot = (pxe_binding.enabled_snapshot if set(values).issubset(pxe_binding.SWITCHES)
-                    else pxe_binding.for_job)
+        if set(values).issubset(pxe_binding.SWITCHES):
+            snapshot = pxe_binding.enabled_snapshot
+        elif any(k.startswith(("PxeDev", "HttpDev")) and k not in pxe_binding.SWITCHES
+                 for k in values):
+            snapshot = pxe_binding.for_job
+        # Mixed preset switches and CPU attributes use the strict preset validator.
     before = snapshot(device)
     if before[2] != values:
         raise TransportError("pending settings changed during validation")

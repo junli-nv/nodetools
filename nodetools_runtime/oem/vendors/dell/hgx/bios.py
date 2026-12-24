@@ -26,6 +26,7 @@ BASE_INTEL = {
     "ProcC1E": "Enabled",
     "ProcCStates": "Enabled",
     "MonitorMwait": "Enabled",
+    "MemOpMode": "OptimizerMode",
     "MemFrequency": "MaxPerf",
 }
 OPT_INTEL = {
@@ -48,6 +49,11 @@ def matches_preset(current, pending, targets):
     if (os_mode and targets.get("ProcPwrPerf") == "OsDbpm"
             and ("ProcPwrPerf" in pending or "SysProfile" in pending)):
         targets = {**targets, "ControlledTurbo": "Disabled"}
+    # XE9780 echoes the existing TXT Off value when virtualization is disabled.
+    if (current.get("IntelTxt") == pending.get("IntelTxt") == "Off"
+            and current.get("ProcVirtualization") == "Enabled"
+            and pending.get("ProcVirtualization") == targets.get("ProcVirtualization") == "Disabled"):
+        targets = {**targets, "IntelTxt": "Off"}
     if not all(k in targets and targets[k] == v for k, v in pending.items()):
         return False
     return ("EnergyPerformanceBias" not in pending or os_mode or
@@ -118,6 +124,7 @@ def apply(device, dry_run=False, base=False):
     current, staged = active.get("Attributes"), pending.get("Attributes")
     if not isinstance(current, dict) or not isinstance(staged, dict):
         raise TransportError("missing BIOS settings")
+    entries = (registry.get("RegistryEntries") or {}).get("Attributes", [])
     preset = BASE_INTEL if base else OPT_INTEL
     if current.get("BootMode") != "Uefi":
         raise CapUnsupported("PXE/HTTP presets require UEFI boot mode")
@@ -126,12 +133,20 @@ def apply(device, dry_run=False, base=False):
     if not matches_preset(current, staged, preset):
         raise pending_error(device, current, staged, preset)
     staged = staged.copy()
-    entries = (registry.get("RegistryEntries") or {}).get("Attributes", [])
     changes, targets, lines = {}, {}, []
     for key, target in preset.items():
         rows = [row for row in entries if row.get("AttributeName") == key]
         field = rows[0] if len(rows) == 1 else {}
         allowed = [v.get("ValueName") for v in (field.get("Value") or [])]
+        if key == "MemOpMode":
+            # Some registries omit the enum list when only one mode is available.
+            if current.get(key) == target and key not in staged:
+                targets[key] = target
+                lines.append(f"{key} current={target} pending=None target={target} matched")
+                continue
+            if current.get(key) != target:
+                lines.append("WARNING: switching MemOpMode to OptimizerMode may remove memory "
+                             "redundancy. Check mirroring or sparing requirements before applying.")
         if key == "EnergyPerformanceBias":
             if staged.get(key, current.get(key)) == target:
                 targets[key] = target
@@ -202,5 +217,5 @@ def apply(device, dry_run=False, base=False):
         if len(targets) == len(preset):
             lines.append("no changes required")
         else:
-            lines.append("No writable changes; review skipped or profile-controlled settings")
+            lines.append("No writable changes; review skipped, unverified or profile-controlled settings")
     return [f"{device.name}: {line}" for line in lines]
