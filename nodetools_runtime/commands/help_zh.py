@@ -277,6 +277,8 @@ MESSAGES = {
     "Read the system serial number.": "查看系统序列号。",
     "cancel a pending job by positional ID on supported devices": "按位置参数中的任务编号撤销待执行作业，仅适用于支持此操作的设备",
     "preview job cancellation without writing": "预览撤销任务，不写入",
+    "clear the entire job queue on one supported node": "清空单台受支持节点的整个作业队列",
+    "confirm --clear-all including running jobs": "确认清空整个队列，包括运行中的作业",
     "show task details": "查看任务详情",
     "show task details by ID": "按 ID 查看任务详情",
     "info shows firmware and clock; time reads the clock; reset restarts the BMC; ipmi reads IPMI over LAN": "info 查固件和时钟；time 读时钟；reset 重启 BMC，ipmi 查询 IPMI over LAN",

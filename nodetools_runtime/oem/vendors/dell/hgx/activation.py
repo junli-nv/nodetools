@@ -295,6 +295,21 @@ def prefer(device, options, filters, family, names, order, pending, preview):
     return bind_plan(device, plan)
 
 
+def clear_task_queue(adapter, device, dry_run):
+    """Force-clear the whole queue once. Never retry an uncertain write."""
+    check_host(device)
+    rows = queue(device)
+    if not rows:
+        return ["Empty iDRAC queue. No changes made."]
+    if dry_run:
+        return [f"Would clear ALL {len(rows)} jobs, including history and running jobs. No changes made."] + [
+            f"{row['Id']} {row['Name']} {job_state(row)}" for row in rows]
+    output = adapter._racadm(device, "jobqueue", "delete", "-i", "JID_CLEARALL_FORCE")
+    if not re.search(r"(?m)^\s*RAC1032:\s*JID_CLEARALL_FORCE\b", output):
+        raise TransportError("Queue clear unconfirmed. Check iDRAC before retrying.")
+    return [f"Queue clear accepted. Wait 120 seconds, then verify: nodetask {device.name} --clear-all --dry-run"]
+
+
 def cancel_task(device, task_id, dry_run):
     """Cancel one pending JobService job. Never clear the queue or retry DELETE."""
     if not re.fullmatch(r"JID_[0-9]+", task_id or ""):

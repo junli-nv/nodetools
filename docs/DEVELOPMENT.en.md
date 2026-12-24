@@ -526,10 +526,12 @@ Use the original nodetools scripts as the baseline. Track compatibility per oper
 | MAC and network | `nodemacs` host MACs, BMC/PXE for some legacy adapters | Extend BMC/PXE discovery, network settings, and cable diagnostics by interface |
 | Temperature, fan, PSU | `*temp`, `*fan`, `*psu`, including health | Fan control is OEM-specific. PSU and temperature are read-only |
 | Virtual media | `nodevm` status | Existing OEM mount/eject. Qualify media protocols, enable, and insert per model |
-| Logs and tasks | `*eventlog`, `nodetask`, `*inventory --tasks` | Clear on supported adapters. Task cancellation and diagnostic bundles remain open |
+| Logs and tasks | `*eventlog`, `nodetask`, `*inventory --tasks` | Clear on supported adapters. Dell XE9780 supports pending job cancellation and forced queue clearing. Diagnostic bundles remain open |
 | Power and console | `*power` state, `nodeconsole` SOL | Qualify main power, AUX power, and BMC restart separately, including rack devices |
 | Additional legacy tools | Health monitoring, NVLink/UPHY, chassis and platform sensors | Compare thresholds, telemetry schedules, and alarms per tool |
 | Management plane | `nodebmc` identity, firmware, and clock | Qualify `reset` and `time --set` per model. Extend account and network settings per model |
+
+Task lookup only reads state. A single-ID cancellation cannot represent a queue-wide operation. The CLI routes cancel_task and clear_task_queue to OEM adapters. Unsupported adapters reject both. Only Dell XE9780 implements these actions. Keep RACADM and job state checks in Dell HGX.
 
 
 `scan` also probes chassis endpoints and writes a capability map. Its cache key uses vendor, manufacturer, model, available firmware versions and explicit inventory overrides. Normal commands only read the map. With no map or `--no-cache`, they still read device identity and discover sensors live.

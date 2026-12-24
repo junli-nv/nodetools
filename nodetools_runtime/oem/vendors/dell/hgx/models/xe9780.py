@@ -178,6 +178,9 @@ def _bluefield_ib_rows(device, rows):
 
 
 class XE9780(Dell):
+    def clear_task_queue(self, device, dry_run):
+        return activation.clear_task_queue(self, device, dry_run)
+
     def cancel_task(self, device, task_id, dry_run):
         return activation.cancel_task(device, task_id, dry_run)
 

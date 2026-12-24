@@ -424,6 +424,8 @@ GBXX 使用持久 `BootOrder`，优先使用 BMC 公布的设置资源。整批�
 
 Dell XE9780 支持按作业编号撤销待执行的作业。先用 nodetask dell01 JID_123456 cancel --dry-run 预览，确认后去掉 --dry-run。撤销 BIOS 作业可能清除待生效设置。
 
+仅 Dell XE9780。用 `nodetask dell01 --clear-all --dry-run` 查看整个队列。确认所有作业都可清除后，运行 `nodetask dell01 --clear-all --force`。需要 RACADM，仅接受单节点，可能中断运行中的作业并清除历史记录。等待 120 秒后重新预览，核实结果再提交新作业。
+
 `nodetask` 默认列出 BMC 当前保留的全部任务，包括成功、失败和运行中的任务。用 `nodetask NODE ID` 或 `--task ID` 查看该任务的起止时间和 BMC 消息。BMC 清理任务记录后，旧 ID 可能返回找不到。
 
 以上查询及 `nodefw` 的 `show`、`status`、`check` 支持节点范围。默认使用库存并行数，可用 `--jobs` 覆盖，节点完成后立即输出。

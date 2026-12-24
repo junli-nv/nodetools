@@ -41,6 +41,9 @@ def parser(prog):
                                           if prog == "nodebmc" else "parallel node queries"))
     add_timeout_options(cli)
     if prog == "nodetask":
+        cli.add_argument("--clear-all", action="store_true", help="clear the entire job queue on one supported node")
+        cli.add_argument("--force", action="store_true", help="confirm --clear-all including running jobs")
+        examples += ("nodetask dell01 --clear-all --dry-run", "nodetask dell01 --clear-all --force")
         cli.add_argument("task_id", metavar="TASK_ID", nargs="?", help="show task details")
         cli.add_argument("--task", help="show task details by ID")
         cli.add_argument("action", nargs="?", choices=("cancel",),
@@ -83,8 +86,19 @@ def main(argv, prog):
     if prog == "nodetask" and args.task_id is not None and args.task is not None:
         cli.error("specify TASK_ID or --task, not both")
     cancel = prog == "nodetask" and args.action == "cancel"
-    if prog == "nodetask" and args.dry_run and not cancel:
-        cli.error("--dry-run requires TASK_ID cancel")
+    clear = prog == "nodetask" and args.clear_all
+    if clear:
+        if "--clear-all" not in argv or (args.force and "--force" not in argv):
+            cli.error("spell out --clear-all and --force")
+        if args.task_id is not None or args.task is not None or args.action:
+            cli.error("--clear-all cannot select a task")
+        if args.force == args.dry_run:
+            cli.error("--clear-all requires exactly one of --dry-run or --force")
+    elif prog == "nodetask":
+        if args.force:
+            cli.error("--force requires --clear-all")
+        if args.dry_run and not cancel:
+            cli.error("--dry-run requires TASK_ID cancel or --clear-all")
     if prog == "nodebmc" and args.set is not None:
         if args.action == "time":
             try:
@@ -117,6 +131,9 @@ def main(argv, prog):
 
     def run(device, args):
         if prog == "nodetask":
+            if clear:
+                from nodetools_runtime import oem
+                return oem.for_device(device).clear_task_queue(device, args.dry_run)
             if cancel:
                 from nodetools_runtime import oem
                 return oem.for_device(device).cancel_task(device, args.task_id, args.dry_run)
@@ -137,6 +154,8 @@ def main(argv, prog):
         write = (args.account_operation in ("add", "delete", "password")
                  or args.account_operation == "role" and args.account_value is not None)
     single = write and args.action not in ("account", "ipmi")
-    if cancel:
+    if clear:
+        single = True
+    if clear or cancel:
         write = not args.dry_run
     return firmware_cli.run_selected(args, prog, run, single=single, write=write)

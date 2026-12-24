@@ -462,6 +462,8 @@ while the generic IPMI path now sets one-time PXE.
 
 On Dell XE9780, preview a pending job cancellation with nodetask dell01 JID_123456 cancel --dry-run. Remove --dry-run to cancel. Cancelling a BIOS job may discard pending settings.
 
+Dell XE9780 only. Preview the entire queue with `nodetask dell01 --clear-all --dry-run`. Only after reviewing every job, run `nodetask dell01 --clear-all --force` on one node. Requires RACADM. Running jobs and history can be lost. Wait 120 seconds and repeat the preview before submitting new jobs.
+
 `nodetask` lists every task currently retained by the BMC, including successful, failed, and running tasks. Use `nodetask NODE ID` or `--task ID` to read its timestamps and BMC messages. Old IDs may disappear when the BMC clears its records.
 
 These queries and `nodefw show`, `status`, and `check` accept node ranges. They use the inventory worker count by default. `--jobs` overrides it, and results print as each node finishes.

@@ -777,3 +777,29 @@ dshbak -c < netboot-check.log
     ./nodebios dell01 pending
 
 只处理指定的待执行作业。正在运行的作业不能强制删除。若结果未确认，先重新查询，避免重复提交。不同节点的作业编号通常不同，请逐台核对。
+
+### iDRAC 作业卡住，如何清空队列
+
+只有确认全部作业都可以放弃时才使用本操作。它可能中断正在执行的作业、丢弃待生效设置并清除历史记录。若只需撤销一条待执行作业，请用上面的 `cancel`。进度为 20% 本身不能证明作业卡住。
+
+先在管理机安装 RACADM，把示例中的 `dell01` 换成一台实际节点。核对作业和待生效设置。
+
+```bash
+./nodetask dell01 --clear-all --dry-run
+./nodebios dell01 pending
+```
+
+确认节点已排空，且队列里没有需要保留的 BIOS、网卡或固件升级任务后，执行一次。
+
+```bash
+./nodetask dell01 --clear-all --force
+```
+
+命令不会重启服务器。收到受理提示后等待 120 秒，再运行下面两条命令。遇到超时也先查询，避免重复清理。
+
+```bash
+./nodetask dell01 --clear-all --dry-run
+./nodebios dell01 pending
+```
+
+看到空队列、确认待生效设置符合预期后再提交新作业。

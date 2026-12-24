@@ -477,10 +477,12 @@ OEM、型号及接口选择实现。同一 OEM 的不同代际或机型如有接
 | MAC 和网络 | `nodemacs` 通过 BMC 查询计算托盘 MAC，部分机型从 PXE 启动项取得 | 按机型补齐计算托盘 MAC 覆盖 |
 | 温度、风扇、PSU | `*temp`、`*fan`、`*psu`，含健康状态 | 风扇调速走 OEM。PSU 和温度只读 |
 | 虚拟介质 | `nodevm` 查询 | 已有 OEM 支持挂载、推出等动作。新机型按介质协议、启用和插入流程补齐 |
-| 日志与任务 | `*eventlog`、`nodetask`、`*inventory --tasks` | 部分适配支持清日志。任务取消与诊断包待补 |
+| 日志与任务 | `*eventlog`、`nodetask`、`*inventory --tasks` | 部分适配支持清日志。Dell XE9780 支持撤销待执行作业和强制清空队列。诊断包待补 |
 | 电源与控制台 | `*power` 状态，`nodeconsole` SOL | 按机型区分主电源、AUX 与 BMC 重启。NVSwitch/PowerShelf 单独验证 |
 | 额外旧工具 | 健康监控、NVLink/UPHY、机箱与平台传感器盘点 | 阈值、遥测周期和告警规则需逐工具对照 |
 | 管理控制面 | `nodebmc` 查询 BMC 身份、固件和时钟 | `reset`、`time --set` 按机型支持。账户和网络配置继续按机型补齐 |
+
+任务查询只读，按编号撤销无法表达整队列清理。公共 CLI 通过 cancel_task 和 clear_task_queue 分发，未支持的适配器默认拒绝。当前仅 Dell XE9780 实现这两个动作。RACADM 和作业状态判断保留在 Dell HGX。
 
 
 `scan` 还会探测 chassis 端点并写入能力映射。缓存键使用厂商、制造商、型号、可用的固件版本以及显式库存覆盖值。普通命令只读映射；没有映射或指定 `--no-cache` 时仍读取设备身份，传感器使用实时发现。
