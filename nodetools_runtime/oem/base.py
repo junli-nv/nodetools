@@ -199,7 +199,9 @@ class Oem:
 
         if device.ipmi:
             try:
-                out = device.ipmi.run("chassis", "bootdev", action)
+                out = boot.ipmi_once(device, device.ipmi, action)
+            except boot.BootUnconfirmed:
+                raise
             except TransportError as exc:
                 ipmi_error = str(exc)
             else:

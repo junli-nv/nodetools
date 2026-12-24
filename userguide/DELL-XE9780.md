@@ -803,3 +803,22 @@ dshbak -c < netboot-check.log
 ```
 
 看到空队列、确认待生效设置符合预期后再提交新作业。
+
+### 从已挂载的 ISO 启动一次
+
+把 dell01 换成实际节点名。先确认虚拟光驱显示 inserted=True 且镜像名正确。
+
+```bash
+./nodevm dell01
+./nodeboot dell01 cdrom
+```
+
+看到 `One-time UEFI cdrom verified via IPMI` 表示 iDRAC 回读的启动标志正确。若报错，先检查启动设置，不要重复提交。命令不会调整永久启动顺序。
+
+确认节点已排空且允许停机后，单独重启。
+
+```bash
+./nodepower dell01 cycle --backend redfish
+```
+
+通过 iDRAC 虚拟控制台确认进入 ISO 启动菜单。光驱标志本身无法证明已经从指定镜像启动。

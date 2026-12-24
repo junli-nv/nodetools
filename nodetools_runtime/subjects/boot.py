@@ -9,6 +9,39 @@ TARGETS = {"pxe": "Pxe", "disk": "Hdd", "bios": "BiosSetup", "cdrom": "Cd"}
 SYSTEMS = common.SYSTEMS
 
 
+# IPMI boot flags, parameter 5, byte 2 bits 5:2.
+_SELECTORS = {"pxe": 0x04, "disk": 0x08, "cdrom": 0x14, "bios": 0x18}
+
+
+class BootUnconfirmed(TransportError):
+    """A boot write succeeded but verification failed. Do not issue a second write."""
+
+
+def ipmi_once(device, ipmi, action):
+    # Scan templates are shared across hosts. Use only this node's mode or OEM policy.
+    mode = (getattr(device, "identity", None) or {}).get("boot_mode")
+    if not mode:
+        resolver = getattr(device.odm, "ipmi_boot_mode", None)
+        mode = resolver(device) if resolver else None
+    if str(mode).casefold() != "uefi":
+        return ipmi.run("chassis", "bootdev", action)
+
+    ipmi.run("chassis", "bootdev", action, "options=efiboot")
+    try:
+        flags = ipmi.run("chassis", "bootparam", "get", "5")
+    except TransportError as exc:
+        raise BootUnconfirmed(f"IPMI {action} sent, boot flags readback failed: {exc}") from exc
+    matches = re.findall(r"^[ \t]*Boot parameter data:[ \t]*((?:[0-9a-f]{2}[ \t]*){5})\r?$",
+                         flags or "", re.I | re.M)
+    if len(matches) != 1:
+        raise BootUnconfirmed(f"IPMI {action} sent, missing or ambiguous boot flags")
+    data = bytes.fromhex(matches[0])
+    label = "BIOS setup" if action == "bios" else action
+    if data[0] & 0xe0 != 0xa0 or data[1] & 0x3c != _SELECTORS[action]:
+        raise BootUnconfirmed(f"IPMI did not confirm a one-time UEFI {label} override")
+    return f"One-time UEFI {label} verified via IPMI"
+
+
 def collect(device, action, options):
     backend = getattr(options, "backend", None)
     action = (action or "").strip().lower()
@@ -25,24 +58,13 @@ def collect(device, action, options):
         raise CapUnsupported(f"unsupported boot device {action!r}")
     if backend is None:
         return device.odm.boot(device, action)
-    setup_mode = getattr(device.odm, "bios_setup_boot_mode", None) if action == "bios" else None
-    mode = setup_mode(device) if setup_mode else None
     if backend == "ipmi":
         ipmi = common.require_ipmi(device, options, write=True)
-        if mode == "UEFI":
-            ipmi.run("chassis", "bootdev", action, "options=efiboot")
-            flags = ipmi.run("chassis", "bootparam", "get", "5")
-            match = re.search(r"^Boot parameter data:\s*([0-9a-f]{10})\s*$", flags, re.I | re.M)
-            if not match:
-                raise TransportError("IPMI did not return BIOS setup boot flags")
-            data = bytes.fromhex(match[1])
-            # Valid and EFI bits set, persistent bit clear, selector 6 (BIOS Setup).
-            if data[0] & 0xe0 != 0xa0 or data[1] & 0x3c != 0x18:
-                raise TransportError("IPMI did not confirm a one-time UEFI BIOS setup override")
-            return [f"{device.name}: One-time UEFI BIOS setup verified via IPMI"]
-        output = ipmi.run("chassis", "bootdev", action)
+        output = ipmi_once(device, ipmi, action)
         lines = output.strip().splitlines() or [f"One-time boot target accepted via IPMI: {action}"]
         return [f"{device.name}: {line}" for line in lines]
+    setup_mode = getattr(device.odm, "bios_setup_boot_mode", None) if action == "bios" else None
+    mode = setup_mode(device) if setup_mode else None
     system_id = device.vars.get("system_id") or getattr(device.odm, "read_system_id", None)
     target = redfish_once(device, action, system_id, mode=mode)
     return [f"{device.name}: One-time boot target accepted via Redfish: {target}"]

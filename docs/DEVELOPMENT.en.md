@@ -1592,3 +1592,9 @@ Write operator guides for a first-time user. Start with symptoms, commands, inte
 ### DGX B300 nodevm
 
 DGX B300 virtual media writes are restricted to BMC 01.01.44 and NFS ISO images. The historical registry baseline is unchanged. Only this model has a new write assertion in tests/test_vendor_layout.py. AMI DelayInActionCompletion indicates acceptance only. Wait for initialization and read back service state and the complete slot set. Check tasks and slot state separately for mount and eject. Preserve failures and never automatically resend writes. See tests/test_dgx_b300_vm.py.
+
+### nodeboot IPMI UEFI
+
+For Dell XE9780 and Supermicro B300, IPMI pxe, disk, cdrom and bios use options=efiboot and verify the one-time EFI flag and device selector with bootparam get 5. Verification confirms BMC flags only. Legacy and unknown modes retain the previous command.
+
+The BIOS setup hook only covered one action. Use ipmi_boot_mode for a model policy covering all four IPMI selectors. Both IPMI paths share ipmi_once. Do not probe Redfish or reuse a shared scan template to infer the current mode. Failed readback must not trigger a second write.

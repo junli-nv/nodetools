@@ -390,3 +390,60 @@ def test_xe9780_override_requires_link_and_readback():
     with pytest.raises(CapUnsupported, match="Continuous"):
         boot.collect(device, "pxe", opts)
     assert calls == [("get", host), ("get", dest)]
+
+
+@pytest.mark.parametrize("vendor", ["dell", "smc"])
+@pytest.mark.parametrize("action,selector", [("pxe", "04"), ("disk", "08"), ("cdrom", "14"), ("bios", "18")])
+@pytest.mark.parametrize("explicit", [True, False])
+def test_uefi_ipmi_cli(vendor, action, selector, explicit, tmp_path, monkeypatch, capsys):
+    from nodetools_runtime import cli
+    from nodetools_runtime.transport.ipmi import Ipmi
+    from nodetools_runtime.transport.redfish import Redfish
+
+    path = tmp_path / "inventory.ini"
+    path.write_text(DEFAULTS + f"[compute]\nnode1 host=192.0.2.1 platform=hgx oem={vendor} gpu=b300\n")
+    calls = []
+
+    def run(self, argv):
+        calls.append(argv)
+        return f"Boot parameter data: a0{selector}000000\n" if argv[1] == "bootparam" else "Accepted"
+
+    monkeypatch.setattr(Ipmi, "_run", run)
+    monkeypatch.setattr(Redfish, "get", lambda *a, **kw: pytest.fail("unexpected Redfish"))
+    args = ["nodeboot", "node1", action, "-i", str(path)]
+    assert cli.main(args + (["--backend", "ipmi"] if explicit else [])) == 0
+    assert calls == [["chassis", "bootdev", action, "options=efiboot"],
+                     ["chassis", "bootparam", "get", "5"]]
+    assert "verified via IPMI" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("flags", ["8014000000", "2014000000", "e014000000", "a004000000",
+                                    "", "a01400", "a014000000\nBoot parameter data: a014000000", None])
+def test_unconfirmed_uefi_never_falls_back(flags):
+    device, calls = make_device()
+    device.identity["boot_mode"] = "UEFI"
+
+    def run(*args):
+        calls.append(args)
+        if args[1] == "bootparam":
+            if flags is None:
+                raise TransportError("timeout")
+            return "Boot parameter data: " + flags
+        return "accepted"
+
+    device.ipmi.run = run
+    with pytest.raises(boot.BootUnconfirmed):
+        boot.collect(device, "cdrom", None)
+    assert calls == [("chassis", "bootdev", "cdrom", "options=efiboot"),
+                     ("chassis", "bootparam", "get", "5")]
+
+
+def test_legacy_and_shared_template_do_not_force_efi():
+    device, calls = make_device(ipmi_output="Accepted")
+    device.profile = {"boot_mode": "UEFI"}
+    boot.collect(device, "disk", None)
+    device.vars.update(platform="hgx", oem="dell", gpu="b300")
+    device.odm = oem.for_device(device)
+    device.identity["boot_mode"] = "Legacy"
+    boot.collect(device, "disk", SimpleNamespace(backend="ipmi"))
+    assert calls == [("ipmi", ("chassis", "bootdev", "disk"))] * 2

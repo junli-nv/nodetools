@@ -29,6 +29,8 @@ class SmcB300(SmcRedfish):
         if generation_for(device) == "b300":
             return "UEFI"
 
+    ipmi_boot_mode = bios_setup_boot_mode
+
     def _apply_b300_base(self, device):
         if common.system_path(device, device.vars.get("system_id") or self.bios_system) != _SYSTEM:
             raise CapUnsupported("Supermicro B300 BIOS preset requires Systems/1")

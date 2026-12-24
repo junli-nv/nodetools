@@ -221,6 +221,7 @@ NVSwitch 的 `nvswpsu` 和 `nvswtemp` 通过 SSH 从 NVOS 读取。在 inventory
 与旧脚本逐字对齐，各 ODM 覆盖各自的端点（端点缺失时回退基类）：
 
 * **boot** — `nodeboot` 默认用 IPMI 设置下次启动设备，必须显式指定启动动作，加 `--backend redfish` 则使用 Redfish `Once`。为节点指定 `system_id` 或多个节点共用 BMC 时，写操作需用 Redfish。两种后端各自报告失败。Supermicro B300 的 `bios` 会写入并核实单次 UEFI 启动覆盖。
+  Dell XE9780 和 Supermicro B300 的 IPMI 一次性启动对 pxe、disk、cdrom、bios 自动加 options=efiboot，并用 bootparam get 5 校验一次性标志、EFI 和目标设备。回读成功仅确认 BMC 标志。Legacy 和未知模式沿用原命令。
   显式指定 --backend redfish 后，pxe、disk 和 cdrom 可加 --persistent 持续覆盖，直到执行 nodeboot NODE clear --backend redfish。clear 也能取消尚未使用的一次性覆盖。bios 只允许一次。命令不改 BootOrder，不自动重启。
 * **bootorder** — `nodebootorder`：读 `BootOptions` 与 `Systems/<id>` 的
   `Boot/BootOrder`，逐项打印 `Id`/`DisplayName`/`UefiDevicePath`。

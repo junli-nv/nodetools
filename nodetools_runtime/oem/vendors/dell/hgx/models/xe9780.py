@@ -178,6 +178,9 @@ def _bluefield_ib_rows(device, rows):
 
 
 class XE9780(Dell):
+    def ipmi_boot_mode(self, device):
+        return "UEFI"
+
     def clear_task_queue(self, device, dry_run):
         return activation.clear_task_queue(self, device, dry_run)
 

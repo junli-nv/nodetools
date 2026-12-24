@@ -1422,3 +1422,9 @@ cli.py 负责分派，commands/ 负责参数与命令执行，core/ 管理清单
 ### DGX B300 nodevm
 
 DGX B300 虚拟介质写入仅适用于 BMC 01.01.44 和 NFS ISO。历史注册基线保持不变，tests/test_vendor_layout.py 仅对该机型检查新增写入声明。AMI 的 DelayInActionCompletion 仅表示已受理，等待初始化后回读服务与完整槽位。挂载和弹出分别检查任务及实际槽位。保留失败记录，不自动重发写请求。见 tests/test_dgx_b300_vm.py。
+
+### nodeboot IPMI UEFI
+
+Dell XE9780 和 Supermicro B300 的 IPMI 一次性启动对 pxe、disk、cdrom、bios 自动加 options=efiboot，并用 bootparam get 5 校验一次性标志、EFI 和目标设备。回读成功仅确认 BMC 标志。Legacy 和未知模式沿用原命令。
+
+原 BIOS 设置入口只覆盖单个动作。机型通过 ipmi_boot_mode 声明四种 IPMI 目标的模式，两个 IPMI 入口共用 ipmi_once。禁止为此额外探测 Redfish 或从共享扫描模板推断节点模式。回读失败不得触发第二次写入。
