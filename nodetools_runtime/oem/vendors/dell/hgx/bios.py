@@ -15,6 +15,7 @@ BASE_INTEL = {
     **dict.fromkeys(SWITCHES, "Enabled"),
     "LogicalProc": "Enabled",
     "CpuPaLimit": "Disabled",
+    "MadtCoreEnumeration": "Linear",
     "SubNumaCluster": "Disabled",
     "NodeInterleave": "Disabled",
     "VirtualNuma": "Disabled",

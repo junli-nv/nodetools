@@ -112,6 +112,8 @@ bash nodetools_runtime/oem/vendors/dell/hgx/ins-racadm.sh --install
 | base | 开启超线程，使用全部核心，关闭 SNC、跨节点内存交织、虚拟 NUMA 和 CPU 虚拟化，关闭 F1/F2 错误暂停，启用 4 个 PXE 和 4 个 HTTP 启动项，设置下表中的电源管理和内存参数 |
 | opt | 包含 base 的全部设置，支持时额外开启 LatencyOptimizedMode，目标能效策略为 Performance（EnergyPerformanceBias=MaxPower） |
 
+`base` 和 `opt` 都设置 `MadtCoreEnumeration=Linear`，让 BIOS 先枚举同一插槽的核心。用 `./nodebios dell01 status` 查看当前电源、处理器、内存和启动四组可见设置。用 `./nodebios dell01 base --dry-run` 核对全部预设变更。修改 CPU 编号顺序后，需要应用 BIOS 作业并重启才会生效。重启后用 `lscpu -e=CPU,CORE,SOCKET,NODE` 复核绑核规则。
+
 `base` 和 `opt` 都把 `CpuPaLimit` 设为 `Disabled`，解除旧版 Hyper-V 的 46 位物理地址限制。需要兼容旧版 Hyper-V 时，请先检查预览。Xeon 6767P 节点重启后用 `lscpu` 查看 `Address sizes`，预期为 `52 bits physical`。
 
 `base` 和 `opt` 保留当前 Intel SST 档位，不修改 Dynamic SST 或 SST-BF。升级工具不会撤销已排期的作业。若 `pending` 中有 `ProcIssSetting`，请先用 `nodebios 节点名 jobs` 核对已有作业，避免重启时应用旧档位。

@@ -175,6 +175,8 @@ class Dell(Oem):
             key = row.get("AttributeName")
             if fields is None or row.get("Hidden") is not False or key not in attrs:
                 continue
+            if row.get("WriteOnly") or row.get("Type") == "Password":
+                continue
             if key in fields or type(row.get("ReadOnly")) is not bool or attrs[key] is None:
                 return self._profile_settings(device)
             if key.startswith("SetBootOrder") and attrs[key] == "":
@@ -182,14 +184,18 @@ class Dell(Oem):
             fields[key] = row["ReadOnly"]
         if (data.get("@odata.id") != BIOS or not reg.get("Id")
                 or data.get("AttributeRegistry") != reg["Id"]
-                or set(groups["SysProfileSettings"]) != set(PROFILE)):
+                or not groups["SysProfileSettings"]):
             return self._profile_settings(device)
         lines = []
         for name, fields in groups.items():
             if not fields:
                 continue
             lines.append(f"[Key BIOS.Setup.1-1#{name}]")
-            for key in PROFILE if name == "SysProfileSettings" else sorted(fields):
+            # Firmware may hide profile-dependent fields or add new ones.
+            keys = sorted(fields)
+            if name == "SysProfileSettings":
+                keys = [key for key in PROFILE if key in fields] + sorted(fields.keys() - set(PROFILE))
+            for key in keys:
                 lines.append(("#" if fields[key] else "") + f"{key}={attrs[key]}")
         return [self._label(device, line) for line in lines]
 

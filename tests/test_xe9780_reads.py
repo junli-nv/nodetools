@@ -176,6 +176,7 @@ def policy_device():
     choices = {
         "LogicalProc": ["Enabled", "Disabled"],
         "CpuPaLimit": ["Enabled", "Disabled"],
+        "MadtCoreEnumeration": ["Linear", "RoundRobin"],
         "ProcCores": ["All", "25", "50", "75"],
     }
     for field in data[dell.BIOS + "/BiosRegistry"]["RegistryEntries"]["Attributes"]:
@@ -228,6 +229,35 @@ def test_policy_missing_member(policy_device):
     policy_device.redfish.get(p.POWER)["PowerSupplyRedundancy"][0]["RedundancyGroup"].pop()
     with pytest.raises(TransportError):
         p.read(policy_device)
+
+
+def test_dell_profile_variation_keeps_processor_settings(policy_device):
+    d = policy_device
+    fields = d.redfish.get(dell.BIOS + "/BiosRegistry")["RegistryEntries"]["Attributes"]
+    epb = next(row for row in fields if row["AttributeName"] == "EnergyPerformanceBias")
+    epb["Hidden"] = True
+    attrs = d.redfish.get(dell.BIOS)["Attributes"]
+    for key in ("ExtraProfile", "WriteOnlySetting"):
+        attrs[key] = "Value"
+        fields.append(dict(epb, Hidden=False, AttributeName=key, WriteOnly=key == "WriteOnlySetting"))
+    rows = dell.XE9780().bios(d, None)
+    assert any("ExtraProfile=Value" in row for row in rows)
+    assert any("MadtCoreEnumeration=Linear" in row for row in rows)
+    assert not any("EnergyPerformanceBias=" in row or "WriteOnlySetting=" in row for row in rows)
+
+
+@pytest.mark.parametrize("base", [True, False])
+def test_dell_linear_enumeration(policy_device, base):
+    from nodetools_runtime.oem.vendors.dell.hgx import bios as b
+    d = policy_device
+    attrs = d.redfish.get(b.BIOS)["Attributes"]
+    attrs.update(b.OPT_INTEL, MadtCoreEnumeration="RoundRobin")
+    d.redfish.get(b.BIOS + "/Settings")["Attributes"].clear()
+    preview = b.apply(d, base=base, dry_run=True)
+    assert "node: MadtCoreEnumeration current=RoundRobin pending=None target=Linear change" in preview
+    d.redfish.patch.assert_not_called()
+    b.apply(d, base=base)
+    d.redfish.patch.assert_called_once_with(b.BIOS + "/Settings", {"Attributes": {"MadtCoreEnumeration": "Linear"}})
 
 
 def test_bios_groups(policy_device):
