@@ -196,7 +196,7 @@ class Dell(Oem):
             if name == "SysProfileSettings":
                 keys = [key for key in PROFILE if key in fields] + sorted(fields.keys() - set(PROFILE))
             for key in keys:
-                lines.append(("#" if fields[key] else "") + f"{key}={attrs[key]}")
+                lines.append(f"{key}={attrs[key]}")
         return [self._label(device, line) for line in lines]
 
     def _mac_rows(self, device, path, rows):
@@ -233,7 +233,8 @@ class Dell(Oem):
     def _profile_settings(self, device):
         out = self._racadm(device, "get", "bios.SysProfileSettings")
         return [
-            self._label(device, line) for line in out.splitlines() if line.strip()
+            self._label(device, re.sub(r"^#(?=[A-Za-z][A-Za-z0-9_]*=)", "", line))
+            for line in out.splitlines() if line.strip()
         ]
 
     def netboot(self, device, action):

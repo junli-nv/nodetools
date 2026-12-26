@@ -41,7 +41,7 @@ def test_bios_mixed_population(tmp_path):
     path.write_text("".join(f"n{i:03}: Mode={'On' if i < 499 else 'Off'}\nn{i:03}: BootMode=Auto\n"
                             for i in range(1, 501)))
     out = check(tmp_path, recipe("nodebios"))
-    assert "n[499-500]" in out and "Mode=Off" in out and "BootMode" not in out
+    assert "n[499-500]" in out and "Mode On (498) Off" in " ".join(out.split()) and "BootMode" not in out
     path.write_text("n1: Mode=On\nn1: Turbo=On\nn2: Mode=Off\n")
     out = check(tmp_path, recipe("nodebios", index=1))
     assert "<missing> (1): n2" in out and "'Off' (1): n2" in out

@@ -772,7 +772,7 @@ def build_parser():
     mode.add_argument("-c", "--collect", dest="bak_mode", action="store_const", const="collect",
                       help="merge hosts with identical output")
     mode.add_argument("-C", "--collect-similar", dest="bak_mode", action="store_const", const="similar",
-                      help="mark changes in similar lines with [DIFF1], [DIFF2], then compare with the largest group")
+                      help="show differing KEY=VALUE fields with node groups or mark similar text with [DIFF1], [DIFF2]")
     bak.add_argument("--key-value", action="store_true",
                      help="force field comparison for HOST:KEY=VALUE or HOST:KEY VALUE")
 

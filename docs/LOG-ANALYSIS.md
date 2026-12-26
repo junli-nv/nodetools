@@ -21,25 +21,29 @@ awk -F: '/^[^:]+:/ && !/: *ERROR([ :]|$)/ && $0 !~ /: *$/ {print $1}' fan.txt |
 LC_ALL=C comm -23 expected.txt seen.txt | sed 's/^/NO_ROWS /'
 ```
 
+## 快速查看字段差异
+
+对 HOST:KEY=VALUE 输入，`-C` 将同一批节点的差异放在一起。Majority 显示超过半数节点的值和数量，This group 显示标题所列节点的值。没有过半值或字段缺报时，列出所有不同取值的节点组，基准显示 (none)。缺报节点和字段另列在最后。
+
+```bash
+./nodetools bak -C bios.txt
+```
+
+旧版 Dell BIOS 日志保留 `[Key BIOS.Setup.1-1#…]` 段头时，`-C` 会忽略属性名前的只读标记 `#`。其他日志保留该字符。混合文本或同一节点同名字段值冲突时使用文本比较。
+
 ## SMC
 
 ### nodebios
 
-按差异项回查原始日志，列出每个取值对应的节点。
+按节点组查看配置差异。
 
 ```bash
 ./nodebios "$NODELIST" | tee bios.txt
 
-./nodetools bak -C bios.txt |
-    grep -E '\[DIFF[0-9]+\]' | cut -d'=' -f1 | sort -u |
-while IFS= read -r key; do
-    echo "============= $key ============="
-    awk -v k="$key" '{s=$0; sub(/^[^:]+: */,"",s)}
-        index(s,k "=")==1' bios.txt | ./nodetools bak -c
-done
+./nodetools bak -C bios.txt
 ```
 
-再按键核对。节点行数不同时，上面的循环可能没有输出。检查 `<missing>` 和未参与比较的节点。
+可选，按字段列出所有取值对应的节点，包括多数节点。
 
 ```bash
 ./nodetools bak --key-value bios.txt
@@ -180,16 +184,10 @@ awk -F, '
 ./nodebios "$NODELIST" | tee bios-raw.txt
 
 grep '=' bios-raw.txt | LC_ALL=C sort > bios.txt
-./nodetools bak -C bios.txt |
-    grep -E '\[DIFF[0-9]+\]' | cut -d'=' -f1 | sort -u |
-while IFS= read -r key; do
-    echo "============= $key ============="
-    awk -v k="$key" '{s=$0; sub(/^[^:]+: */,"",s)}
-        index(s,k "=")==1' bios.txt | ./nodetools bak -c
-done
+./nodetools bak -C bios.txt
 ```
 
-再按键核对。节点行数不同时，上面的循环可能没有输出。检查 `<missing>` 和未参与比较的节点。
+可选，按字段列出所有取值对应的节点，包括多数节点。
 
 ```bash
 ./nodetools bak --key-value bios.txt
@@ -294,16 +292,10 @@ done | tee fw-diff.txt
 ```bash
 ./nodebios "$NODELIST" | tee bios.txt
 
-./nodetools bak -C bios.txt |
-    grep -E '\[DIFF[0-9]+\]' | cut -d'=' -f1 | sort -u |
-while IFS= read -r key; do
-    echo "============= $key ============="
-    awk -v k="$key" '{s=$0; sub(/^[^:]+: */,"",s)}
-        index(s,k "=")==1' bios.txt | ./nodetools bak -c
-done
+./nodetools bak -C bios.txt
 ```
 
-再按键核对。节点行数不同时，上面的循环可能没有输出。检查 `<missing>` 和未参与比较的节点。
+可选，按字段列出所有取值对应的节点，包括多数节点。
 
 ```bash
 ./nodetools bak --key-value bios.txt
@@ -345,16 +337,10 @@ awk -F, '
 ```bash
 ./nodebios "$NODELIST" | tee bios.txt
 
-./nodetools bak -C bios.txt |
-    grep -E '\[DIFF[0-9]+\]' | cut -d'=' -f1 | sort -u |
-while IFS= read -r key; do
-    echo "============= $key ============="
-    awk -v k="$key" '{s=$0; sub(/^[^:]+: */,"",s)}
-        index(s,k "=")==1' bios.txt | ./nodetools bak -c
-done
+./nodetools bak -C bios.txt
 ```
 
-再按键核对。节点行数不同时，上面的循环可能没有输出。检查 `<missing>` 和未参与比较的节点。
+可选，按字段列出所有取值对应的节点，包括多数节点。
 
 ```bash
 ./nodetools bak --key-value bios.txt
@@ -461,16 +447,10 @@ NODELIST 选择计算托盘，SWITCHES 选择交换托盘，SHELVES 选择电源
 ```bash
 ./nodebios "$NODELIST" | tee bios.txt
 
-./nodetools bak -C bios.txt |
-    grep -E '\[DIFF[0-9]+\]' | cut -d'=' -f1 | sort -u |
-while IFS= read -r key; do
-    echo "============= $key ============="
-    awk -v k="$key" '{s=$0; sub(/^[^:]+: */,"",s)}
-        index(s,k "=")==1' bios.txt | ./nodetools bak -c
-done
+./nodetools bak -C bios.txt
 ```
 
-再按键核对。节点行数不同时，上面的循环可能没有输出。检查 `<missing>` 和未参与比较的节点。
+可选，按字段列出所有取值对应的节点，包括多数节点。
 
 ```bash
 ./nodetools bak --key-value bios.txt

@@ -117,3 +117,75 @@ def test_log_analysis_shell_examples():
     assert blocks and blocks == examples(".en")
     for block in blocks:
         subprocess.run(["bash", "-n"], input=block, text=True, check=True)
+
+
+def test_similar_sectioned_fields_and_missing_nodes(monkeypatch, capsys):
+    data = ("n01: [Key BIOS.Setup.1-1#ProcSettings]\n"
+            "n01: Mode=RoundRobin\nn01: #Speed=2.40 GHz\n"
+            "n02: [Key=BIOS.Setup.1-1#ProcSettings]\nn02: Mode=Linear\n"
+            "n03: #Speed=2.40 GHz\nn03: Mode=RoundRobin\n")
+    monkeypatch.setattr("sys.stdin", io.StringIO(data))
+    assert cli.main(["bak", "-C"]) == 0
+    out = capsys.readouterr().out
+    assert "n02 (1 node)" in out
+    assert "Mode RoundRobin (2) Linear" in " ".join(out.split())
+    assert out.index("Mode") < out.index("Missing fields") < out.index("Speed")
+    assert "[Key" not in out and "[DIFF" not in out
+    monkeypatch.setattr("sys.stdin", io.StringIO(data))
+    assert cli.main(["bak", "--key-value"]) == 0
+    out = capsys.readouterr().out
+    assert "'Linear' (1): n02" in out
+    assert "<missing> (1): n02" in out
+    assert "[Key" not in out
+
+
+def test_similar_fields_suppress_constants_and_preserve_errors(monkeypatch, capsys):
+    data = "n1: Mode=On\nn2: Mode=On\n"
+    monkeypatch.setattr("sys.stdin", io.StringIO(data))
+    assert cli.main(["bak", "-C"]) == 0
+    assert capsys.readouterr().out.strip() == "2 nodes compared, 0 fields with different values, 0 fields with missing reports"
+    monkeypatch.setattr("sys.stdin", io.StringIO(data + "n3: ERROR failed\n"))
+    assert cli.main(["bak", "-C"]) == 0
+    assert "ERROR failed" in capsys.readouterr().out
+
+
+def test_grouped_fields_ties_and_multiple_values(monkeypatch, capsys):
+    data = ["n1: A=x", "n2: A=y", "n3: A=z", "n1: B=1", "n2: B=1", "n3: B=2",
+            "n1: C=on", "n2: C=on", "n3: C=off", "n2: D=", "n1: D=ok"]
+    results = []
+    for lines in (data, reversed(data)):
+        monkeypatch.setattr("sys.stdin", io.StringIO("\n".join(lines)))
+        assert cli.main(["bak", "-C"]) == 0
+        results.append(capsys.readouterr().out)
+    assert results[0] == results[1]
+    out = " ".join(results[0].split())
+    for v in "xyz":
+        assert f"A (none) {v}" in out
+    assert "B 1 (2) 2 C on (2) off" in out
+    assert "D (none) ''" in out
+    assert "++ Missing fields by node group NODELIST: n3 (1 node) # Attribute D" in out
+
+
+def test_bios_marker_is_scoped_to_identified_hosts(monkeypatch, capsys):
+    data = ("n1: #DMA=Disabled\nn1: #Mode=On\nn1: [Key BIOS.Setup.1-1#ProcSettings]\n"
+            "n2: DMA=Disabled\nn2: Mode=Off\nn2: [Key=BIOS.Setup.1-1#ProcSettings]\n")
+    monkeypatch.setattr("sys.stdin", io.StringIO(data))
+    assert cli.main(["bak", "-C"]) == 0
+    out = capsys.readouterr().out
+    assert "DMA" not in out and "Missing fields" not in out
+    assert "Mode" in out and "On" in out and "Off" in out and "#Mode" not in out
+    monkeypatch.setattr("sys.stdin", io.StringIO("n1: #DMA=Disabled\nn2: DMA=Disabled\n"))
+    assert cli.main(["bak", "-C"]) == 0
+    assert "#DMA" in capsys.readouterr().out
+
+
+def test_grouped_output_layout(monkeypatch, capsys):
+    data = "n1: Mode=Off\nn2: Mode=On\nn3: Mode=On\nn1: X=1\nn1: Y=2\nn2: Z=3\nn3: Z=3\n"
+    monkeypatch.setattr("sys.stdin", io.StringIO(data))
+    assert cli.main(["bak", "-C"]) == 0
+    assert capsys.readouterr().out.splitlines()[1:] == [
+        "", "NODELIST: n1 (1 node)", "# Attribute  Majority (nodes)  This group",
+        "  Mode       On (2)            Off", "",
+        "++ Missing fields by node group", "NODELIST: n1 (1 node)", "# Attribute", "  Z",
+        "", "NODELIST: n[2-3] (2 nodes)", "# Attribute", "  X", "  Y",
+    ]

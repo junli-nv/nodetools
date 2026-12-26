@@ -21,25 +21,29 @@ awk -F: '/^[^:]+:/ && !/: *ERROR([ :]|$)/ && $0 !~ /: *$/ {print $1}' fan.txt |
 LC_ALL=C comm -23 expected.txt seen.txt | sed 's/^/NO_ROWS /'
 ```
 
+## Compare fields quickly
+
+For HOST:KEY=VALUE input, `-C` groups differences by host set. Majority shows the value held by more than half the nodes and its count. This group shows the listed hosts’ value. With no majority or incomplete coverage, all differing values are shown separately with (none) as the reference. Missing fields are listed last.
+
+```bash
+./nodetools bak -C bios.txt
+```
+
+With BIOS.Setup section headers present, `-C` ignores the read-only prefix `#` in legacy Dell dumps. Other logs retain it. Mixed text or conflicting repeated keys use text comparison.
+
 ## SMC
 
 ### nodebios
 
-Look up each changed setting in the original log and group hosts by value.
+Review configuration differences by node group.
 
 ```bash
 ./nodebios "$NODELIST" | tee bios.txt
 
-./nodetools bak -C bios.txt |
-    grep -E '\[DIFF[0-9]+\]' | cut -d'=' -f1 | sort -u |
-while IFS= read -r key; do
-    echo "============= $key ============="
-    awk -v k="$key" '{s=$0; sub(/^[^:]+: */,"",s)}
-        index(s,k "=")==1' bios.txt | ./nodetools bak -c
-done
+./nodetools bak -C bios.txt
 ```
 
-Also compare by key. Different row counts can hide changes from the DIFF loop. Check `<missing>` and the hosts excluded from comparison.
+Optionally list all hosts for each value, including the majority.
 
 ```bash
 ./nodetools bak --key-value bios.txt
@@ -180,16 +184,10 @@ awk -F, '
 ./nodebios "$NODELIST" | tee bios-raw.txt
 
 grep '=' bios-raw.txt | LC_ALL=C sort > bios.txt
-./nodetools bak -C bios.txt |
-    grep -E '\[DIFF[0-9]+\]' | cut -d'=' -f1 | sort -u |
-while IFS= read -r key; do
-    echo "============= $key ============="
-    awk -v k="$key" '{s=$0; sub(/^[^:]+: */,"",s)}
-        index(s,k "=")==1' bios.txt | ./nodetools bak -c
-done
+./nodetools bak -C bios.txt
 ```
 
-Also compare by key. Different row counts can hide changes from the DIFF loop. Check `<missing>` and the hosts excluded from comparison.
+Optionally list all hosts for each value, including the majority.
 
 ```bash
 ./nodetools bak --key-value bios.txt
@@ -294,16 +292,10 @@ done | tee fw-diff.txt
 ```bash
 ./nodebios "$NODELIST" | tee bios.txt
 
-./nodetools bak -C bios.txt |
-    grep -E '\[DIFF[0-9]+\]' | cut -d'=' -f1 | sort -u |
-while IFS= read -r key; do
-    echo "============= $key ============="
-    awk -v k="$key" '{s=$0; sub(/^[^:]+: */,"",s)}
-        index(s,k "=")==1' bios.txt | ./nodetools bak -c
-done
+./nodetools bak -C bios.txt
 ```
 
-Also compare by key. Different row counts can hide changes from the DIFF loop. Check `<missing>` and the hosts excluded from comparison.
+Optionally list all hosts for each value, including the majority.
 
 ```bash
 ./nodetools bak --key-value bios.txt
@@ -345,16 +337,10 @@ awk -F, '
 ```bash
 ./nodebios "$NODELIST" | tee bios.txt
 
-./nodetools bak -C bios.txt |
-    grep -E '\[DIFF[0-9]+\]' | cut -d'=' -f1 | sort -u |
-while IFS= read -r key; do
-    echo "============= $key ============="
-    awk -v k="$key" '{s=$0; sub(/^[^:]+: */,"",s)}
-        index(s,k "=")==1' bios.txt | ./nodetools bak -c
-done
+./nodetools bak -C bios.txt
 ```
 
-Also compare by key. Different row counts can hide changes from the DIFF loop. Check `<missing>` and the hosts excluded from comparison.
+Optionally list all hosts for each value, including the majority.
 
 ```bash
 ./nodetools bak --key-value bios.txt
@@ -461,16 +447,10 @@ Use NODELIST for compute trays, SWITCHES for switch trays and SHELVES for power 
 ```bash
 ./nodebios "$NODELIST" | tee bios.txt
 
-./nodetools bak -C bios.txt |
-    grep -E '\[DIFF[0-9]+\]' | cut -d'=' -f1 | sort -u |
-while IFS= read -r key; do
-    echo "============= $key ============="
-    awk -v k="$key" '{s=$0; sub(/^[^:]+: */,"",s)}
-        index(s,k "=")==1' bios.txt | ./nodetools bak -c
-done
+./nodetools bak -C bios.txt
 ```
 
-Also compare by key. Different row counts can hide changes from the DIFF loop. Check `<missing>` and the hosts excluded from comparison.
+Optionally list all hosts for each value, including the majority.
 
 ```bash
 ./nodetools bak --key-value bios.txt

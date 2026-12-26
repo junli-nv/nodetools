@@ -16,11 +16,20 @@ _ERROR = re.compile(r"ERROR(?:\s|:|$)")
 _ALIGNED_FIELD = re.compile(r"(\S+)(?: {2,}|[ \t]*\t[ \t]*)(.+)")
 
 
-def compare_fields(lines, *, table=False, autodetect=False):
+def compare_fields(lines, *, table=False, autodetect=False, summary=False):
     """Print differing field values, grouped by the nodes that reported them."""
     settings = {}
     ignored = 0
     hosts_without_settings = set()
+    # Old BIOS dumps prefix read-only names with #. Detect per host before
+    # parsing because sorted input can place attributes before the header.
+    bios_hosts = set()
+    if summary:
+        lines = list(lines) if not isinstance(lines, list) else lines
+        for raw in lines:
+            node, _, text = raw.partition(":")
+            if re.fullmatch(r"\[Key[ =]BIOS\.Setup\.[^#]+#[^\]]+\]", text.strip()):
+                bios_hosts.add(node.strip())
     for number, line in enumerate(lines, 1):
         if not line.strip():
             continue
@@ -32,7 +41,15 @@ def compare_fields(lines, *, table=False, autodetect=False):
         if not colon or not _HOST.fullmatch(host):
             ignored += 1
             continue
+        # Section markers are metadata, not attributes. Keep them in text diffs.
+        if re.fullmatch(r"\[Key[ =][^\]]+\]", item):
+            hosts_without_settings.add(host)
+            continue
+        if host in bios_hosts and re.fullmatch(r"#[A-Za-z][A-Za-z0-9_]*", key):
+            key = key[1:]
         error = _ERROR.match(item)
+        if summary and (not equals or error):
+            return False
         if not equals and autodetect:
             aligned = _ALIGNED_FIELD.fullmatch(item)
             key, value = aligned.groups() if aligned else ("", "")
@@ -66,6 +83,9 @@ def compare_fields(lines, *, table=False, autodetect=False):
     keys = sorted({key for attributes in settings.values() for key in attributes})
     differences = 0
     rows = []
+    if summary:
+        _show_node_groups(settings, keys)
+        return True
     for key in keys:
         groups = defaultdict(list)
         for host in all_hosts:
@@ -89,6 +109,65 @@ def compare_fields(lines, *, table=False, autodetect=False):
         if rows:
             _show_field_table(rows)
     print(f"{len(all_hosts)} nodes compared, {differences}/{len(keys)} attributes differ")
+    return True
+
+
+def _show_node_groups(settings, keys):
+    changes = defaultdict(list)
+    missing = defaultdict(list)
+    different = absent = 0
+    total = len(settings)
+    for key in keys:
+        groups = defaultdict(set)
+        for host, attrs in settings.items():
+            groups[attrs.get(key)].add(host)
+        unseen = groups.pop(None, set())
+        if unseen:
+            absent += 1
+            missing[frozenset(unseen)].append(key)
+        if len(groups) < 2:
+            continue
+        different += 1
+        # Only omit the majority group when its membership is unambiguous.
+        reference = "(none)"
+        if not unseen:
+            value = max(groups, key=lambda v: len(groups[v]))
+            if len(groups[value]) > total / 2:
+                reference = f"{_field_value(value)} ({len(groups.pop(value))})"
+        for value, hosts in groups.items():
+            changes[frozenset(hosts)].append((key, reference, _field_value(value)))
+
+    print(f"{total} nodes compared, {different} fields with different values, "
+          f"{absent} fields with missing reports")
+
+    def title(hosts):
+        unit = "node" if len(hosts) == 1 else "nodes"
+        return f"NODELIST: {hostlist.compact(set(hosts))} ({len(hosts)} {unit})"
+
+    def ordered(groups):
+        return sorted(groups, key=lambda hosts: (len(hosts), sorted(hosts)))
+
+    for hosts in ordered(changes):
+        print("\n" + title(hosts))
+        rows = [("Attribute", "Majority (nodes)", "This group"), *changes[hosts]]
+        left = max(len(row[0]) for row in rows)
+        middle = max(len(row[1]) for row in rows)
+        for index, (key, majority, actual) in enumerate(rows):
+            prefix = "# " if index == 0 else "  "
+            print(f"{prefix}{key:<{left}}  {majority:<{middle}}  {actual}")
+    if missing:
+        print("\n++ Missing fields by node group")
+        for index, hosts in enumerate(ordered(missing)):
+            if index:
+                print()
+            print(title(hosts))
+            print("# Attribute")
+            for key in missing[hosts]:
+                print(f"  {key}")
+
+
+def _field_value(value):
+    return repr(value) if not value or value == "(none)" or not value.isprintable() else value
 
 
 def _show_field_table(rows):

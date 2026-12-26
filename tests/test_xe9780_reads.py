@@ -1468,3 +1468,16 @@ def test_dell_pa_limit_rejects_integrity_change():
     assert not b.matches_preset(dict(a, GlbMemIntegrity="Enabled"), p, b.OPT_INTEL)
     assert not b.matches_preset(a, dict(GlbMemIntegrity="Disabled"), b.OPT_INTEL)
     assert not b.matches_preset(a, dict(p, GlbMemIntegrity="Enabled"), b.OPT_INTEL)
+
+
+
+def test_bios_display_readonly_name(policy_device, monkeypatch):
+    from nodetools_runtime.oem.vendors.dell.hgx import bios as b
+    fields = policy_device.redfish.get(b.BIOS + "/BiosRegistry")["RegistryEntries"]["Attributes"]
+    row = next(item for item in fields if item["AttributeName"] == "SysProfile")
+    row["ReadOnly"] = True
+    provider = dell.XE9780()
+    assert any(": SysProfile=" in line for line in provider.bios(policy_device, None))
+    assert row["ReadOnly"] is True
+    monkeypatch.setattr(provider, "_racadm", lambda *args: "[Key=BIOS.Setup.1-1#SysProfileSettings]\n#Mode=A#B")
+    assert provider._profile_settings(policy_device)[-1].endswith(": Mode=A#B")
