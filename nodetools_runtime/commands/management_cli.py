@@ -30,9 +30,9 @@ def parser(prog):
         prog=prog, description=DESCRIPTIONS[prog], formatter_class=argparse.RawDescriptionHelpFormatter
     )
     examples = {
-        "nodetask": ("nodetask HGX654", "nodetask HGX654 1 --timeout 20 --node-timeout 60"),
-        "nodebmc": ("nodebmc HGX654", "nodebmc HGX654 ipmi", "nodebmc HGX654 ipmi --set enable", "nodebmc HGX654 time --timeout 20", "nodebmc HGX654 reset", "nodebmc HGX654 time --set 2026-11-24T20:00:00+08:00"),
-        "nodefru": ("nodefru 'HGX[650-654]'", "nodefru HGX654 --timeout 20 --node-timeout 60"),
+        "nodetask": ("nodetask smc01", "nodetask smc01 1 --timeout 20 --node-timeout 60"),
+        "nodebmc": ("nodebmc smc01", "nodebmc smc01 ipmi", "nodebmc smc01 ipmi --set enable", "nodebmc smc01 time --timeout 20", "nodebmc smc01 reset", "nodebmc smc01 time --set 2026-11-24T20:00:00+08:00"),
+        "nodefru": ("nodefru 'smc[01-05]'", "nodefru smc01 --timeout 20 --node-timeout 60"),
     }[prog]
     cli.add_argument("nodes", metavar="NODE(S)")
     cli.add_argument("-i", "--inventory", help="inventory file")

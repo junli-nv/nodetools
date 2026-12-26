@@ -212,8 +212,8 @@ def test_opt_help_examples_cover_preview_and_write():
     parser = build_parser()
     help_text = next(a.choices for a in parser._actions
                      if getattr(a, "choices", None) and "nodebios" in a.choices)["nodebios"].format_help()
-    assert "nodebios HGX002 opt --dry-run" in help_text
-    assert "nodebios HGX002 opt" in help_text
+    assert "nodebios smc01 opt --dry-run" in help_text
+    assert "nodebios smc01 opt" in help_text
     assert "OS controls EPB" in help_text
     assert "AMD opt is not implemented" in help_text
 

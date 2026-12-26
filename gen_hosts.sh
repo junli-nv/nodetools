@@ -16,12 +16,38 @@ import tempfile
 parser = argparse.ArgumentParser(prog='gen_hosts.sh', description="Export BCM devices to a three-column hosts.list. Success replaces the output. Split by OEM and platform before import.")
 parser.formatter_class = argparse.RawDescriptionHelpFormatter
 parser.epilog = 'Examples\n  ./gen_hosts.sh\n  ./gen_hosts.sh -o /tmp/hosts.list --timeout 30'
-parser.add_argument("-o", "--output", default="hosts.list")
+parser.add_argument("-o", "--output", default="hosts.list", help="output file")
 parser.add_argument("--compute-only", action="store_true",
                     help="query only PhysicalNode for HGX or generic imports")
 parser.add_argument("--timeout", type=float, default=30, help="seconds per cmsh query")
 parser.add_argument("-x", "--debug", action="store_true", help="show diagnostics on stderr")
 parser.epilog += '\n  ./gen_hosts.sh -x -o /tmp/hosts-debug.list'
+
+class ChineseHelp(argparse.Action):
+    def __call__(self, parser, namespace, values, option_string=None):
+        labels = {
+            "help": "显示帮助",
+            "help_zh": "显示中文帮助",
+            "help_full": "显示完整英文帮助",
+            "output": "输出文件",
+            "debug": "将调试信息写到标准错误",
+            "timeout": "每次 cmsh 查询的超时秒数",
+            "compute_only": "只查询 PhysicalNode 计算节点",
+        }
+        from copy import deepcopy
+        translated = deepcopy(parser)
+        translated.description = '从 BCM 导出三列 hosts.list。成功后替换输出文件，导入前请按厂商和平台拆分。'
+        translated.epilog = parser.epilog.replace("Examples", "示例", 1)
+        translated._optionals.title = "选项"
+        for action in translated._actions:
+            if action.help:
+                action.help = labels[action.dest]
+        print(translated.format_help().replace("usage: ", "用法：", 1), end="")
+        parser.exit()
+
+
+parser.add_argument("--help-full", action="help", help="show full help")
+parser.add_argument("--help-zh", "--help-full-zh", action=ChineseHelp, nargs=0, help="show help in Chinese")
 args = parser.parse_args()
 def trace(message):
     if args.debug:

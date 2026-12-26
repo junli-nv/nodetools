@@ -340,3 +340,9 @@ def task_metadata(task):
     extensions = task.get("Oem") or {}
     return [item for namespace, decoder in decoders.items()
             for item in decoder(extensions.get(namespace))]
+
+
+def help_examples(command):
+    """Expose offline examples without selecting or contacting a device."""
+    from . import vendors
+    return vendors.help_examples(command)

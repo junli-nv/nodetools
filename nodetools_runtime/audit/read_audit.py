@@ -10,6 +10,7 @@ from unittest.mock import patch
 from nodetools_runtime.commands import context
 from nodetools_runtime import oem
 from nodetools_runtime.core import runtime
+from nodetools_runtime.commands.help_language import LocalizedArgumentParser
 from nodetools_runtime.commands.arguments import INFO_COMMANDS, SENSOR_COMMANDS, add_examples, parse_args
 from nodetools_runtime.core.diagnostics import debug as trace
 from nodetools_runtime.errors import NodetoolsError
@@ -172,12 +173,12 @@ def run_case(host, case, user=None, password=None, capture=None, *,
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="python3 -m nodetools_runtime.audit.read_audit", description=__doc__,
+    parser = LocalizedArgumentParser(prog="python3 -m nodetools_runtime.audit.read_audit", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     add_examples(parser,
-        'python3 -m nodetools_runtime.audit.read_audit gb300-ct01 --list',
-        'python3 -m nodetools_runtime.audit.read_audit gb300-ct01',
-        'python3 -m nodetools_runtime.audit.read_audit gb300-ct01 -x',
+        'python3 -m nodetools_runtime.audit.read_audit smc-gb300-01 --list',
+        'python3 -m nodetools_runtime.audit.read_audit smc-gb300-01',
+        'python3 -m nodetools_runtime.audit.read_audit smc-gb300-01 -x',
         'python3 -m nodetools_runtime.audit.read_audit nvlsw-01 -x --only nvswpsu --os-user admin --os-password-env NVOS_PASSWORD',
         'python3 -m nodetools_runtime.audit.read_audit shelf01 --only pspsu --only psfan',
     )

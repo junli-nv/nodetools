@@ -10,22 +10,26 @@ from nodetools_runtime.commands.help_language import LocalizedArgumentParser
 RESOURCES = {"bmc": bmc_user_cli}
 
 
+class _ResourceParser(LocalizedArgumentParser):
+    custom_full_help = True
+
+
 def build_parser():
     parser = LocalizedArgumentParser(
         prog="nodeos", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("-x", "--debug", action="store_true", help="show OS execution steps")
     parser.add_argument("nodes", metavar="HOSTS", help="node name or quoted host range")
-    groups = parser.add_subparsers(dest="resource", metavar="RESOURCE")
+    groups = parser.add_subparsers(dest="resource", metavar="RESOURCE", parser_class=_ResourceParser)
     children = {}
     for name, handler in RESOURCES.items():
         child = groups.add_parser(name, help=handler.__doc__)
         handler.configure_parser(child)
         children[name] = child
     add_examples(parser,
+        "nodeos nvsw01 bmc listuser -x",
         "nodeos 'nvsw[01-09]' bmc adduser nvis 'ExamplePass123!'",
-        "nodeos nvsw01 bmc deluser nvis",
         "nodeos nvsw01 bmc moduser nvis 'NewExample123!'",
-        "nodeos -x nvsw01 bmc listuser",
+        "nodeos nvsw01 bmc deluser nvis",
     )
     return parser
 

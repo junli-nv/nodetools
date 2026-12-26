@@ -15,7 +15,7 @@ still works, and the legacy short names (``list``/``ping``) are aliases.
 
 import argparse
 
-from nodetools_runtime.commands.help_language import ChineseHelp, LocalizedArgumentParser
+from nodetools_runtime.commands.help_language import LocalizedArgumentParser
 from nodetools_runtime.config import (
     CAPS,
     DEFAULT_INVENTORY,
@@ -60,13 +60,12 @@ NODE_PROGRAMS = (
 
 
 _COMMAND_HELP = {
-    "fan": """Read fan speeds or set an OEM fan mode.
-  status   Show the model-defined unit (RPM or percent), without switching on missing data.
+    "fan": """Read fan speeds or change the fan mode.
+  status   Read fan speed in RPM or percent (default).
   check    Show each fan's speed and health.
-  auto     Restore BMC control (SMC: Optimal/Standard; HPE: OptimalCooling, minimum 0%).
-  max      Select the highest supported fan mode (Gigabyte B300/GB300: all fans manual full speed).
-  low      Netweb: fixed 50% PWM on all fan channels.
-  opt      Netweb: fixed 80% PWM on all fan channels.""",
+  auto     Restore automatic fan control.
+  max      Select maximum fan speed.
+Use --dry-run to preview a mode. Run auto to restore automatic control.""",
     "psu": "Read each PSU's health and available power readings. Use --details for identification and input/output watts.",
     "temp": "Read temperatures by sensor ID and name, with health and the reading in Celsius.",
     "inlet": "Show one intake temperature per node. Use check for threshold status.",
@@ -82,119 +81,92 @@ _COMMAND_HELP = {
 {bmc}{hmc}  clear    Erase the hardware event log entries, where supported.""",
     "inventory": "List installed firmware versions. Select --details for hardware identity or --tasks for Redfish task status.",
     "boot": """Set the next boot device. Reboot separately.
-  The generic path tries IPMI first, then Redfish Once when supported.
-  pxe      Boot from the network. ACTION is required.
+  pxe      Boot from the network.
   disk     Boot from local storage.
-  bios     Enter firmware setup (verified one-time UEFI on Supermicro B300).
-  cdrom    Boot from optical media. Dell XE9780 defaults to iDRAC VCD-DVD.
-  clear    Cancel the Redfish boot override without changing BootOrder.""",
-    "bootorder": "Read the current boot device order.",
-    "netboot": """Find PXE ports and set persistent network boot priority.
-  list/status  List matching PXE ports (default, read-only).
-  prefer       Move matching PXE entries ahead of other entries.
-               Defaults to IPv4. Use --family all for both families.
-               Use --dry-run to see the complete proposed boot order.
-  pxe          Legacy OEM action without a port selector.
-""",
+  bios     Enter BIOS setup once.
+  cdrom    Boot from optical or virtual media.
+  clear    Cancel a boot override. Requires --backend redfish.
+Boot overrides leave BootOrder unchanged.""",
+    "bootorder": """Show the current boot order (read-only).
+Use nodeboot for the next boot or nodenetboot prefer to prioritize PXE ports.""",
+    "netboot": """List PXE ports or change their persistent boot priority.
+  list/status  Show available ports and their identifiers (default).
+  prefer       Move matching ports to the front. Select at least one NIC attribute.
+  pxe          Use the vendor PXE action without port selection.
+prefer defaults to IPv4. Preview with --dry-run before writing.""",
     "macs": "Read complete network interface records, including management interfaces provided by the OEM. DGX B300 reads host and BMC EthernetInterfaces only.",
     "bios": """Read or change BIOS settings.
-  status   Read active settings (default).
-  jobs     List BIOS configuration jobs (XE9780).
-  apply    Schedule pending BIOS settings per node without reboot (XE9780).
-  bf3-status  Read BlueField NIC/DPU mode configuration (Dell/Lenovo, read-only).
-  pending  Read staged settings, where supported.
-  base     Write the nodetools OEM preset with SNC and CPU virtualization
-           disabled. Supermicro SYS-822GS-NB3RT verifies pending values
-           and requires a separate power cycle after 4 minutes.
-           Aivres may also restart immediately.
-  opt      Stage a capability-checked OEM BIOS candidate profile.
-           SMC: Intel only; OS controls EPB. SMC AMD opt is not implemented.
-           Aivres/KAYTUS: Intel SNC off; AMD NPS1; CPU virtualization off.
-           SMC requires firmware BIOS option descriptions.
-           KAYTUS KR9288 BIOS 04.00.07 also supports known value mappings.
-           Optional KAYTUS candidates are selected individually; exclusions are shown.
-           Manual --set remains available. Use --dry-run to preview.
-           Never reboots; performance not yet validated.
-  bf3      Stage the OEM BlueField-3 preset: Dell NIC mode, Lenovo port settings,
-           or NVL EGM/PCIe option-ROM settings. Reboot separately.""",
-    "vm": """Inspect or control BMC virtual media.
-  status            Show the selected or mounted image (default).
-  diagnose          Diagnose an HTTP/HTTPS image URL and server return routing.
-  mount/insert URL  Attach an ISO. Supported URL schemes depend on the OEM.
-                    Use an NFS or Samba server IP or hostname reachable from
-                    the BMC. The BMC connects to the server to read the ISO.
-  eject/umount      Detach the image.
-  DGX B300 01.01.44 uses NFS ISO URLs. Specify a URL if multiple CDs are mounted. Stop disables Remote Media only when all slots are empty.
-  stop [URL]        OEM-specific stop. On Lenovo GB300, eject first, then
-                    use stop to disable Remote Media.
-  enable/media/lic  OEM-specific enablement, media information or license view.
-""",
+  status       Read active settings (default).
+  pending      Read staged settings.
+  base         Write the nodetools OEM preset. Check restart requirements first.
+  opt          Stage supported CPU settings without rebooting.
+  jobs         List BIOS configuration jobs.
+  apply        Schedule staged settings without rebooting.
+  bf3-status   Read BlueField mode.
+  bf3          Stage BlueField settings. Reboot separately.
+Use --dry-run to preview a preset or apply. Use --set KEY=VALUE for manual changes.""",
+    "vm": """Manage BMC virtual media.
+  status            Show mounted images (default).
+  mount/insert URL  Attach an ISO accessible from the BMC.
+  eject [URL]       Eject an image. Supply its URL when required or ambiguous.
+  umount            Unmount a network share or eject media, depending on the model.
+  stop [URL]        Stop redirection or disable the service as shown below.
+  enable/media/lic  Enable the service, browse media or check licensing.
+  diagnose URL      Check HTTP/HTTPS access and return routing without mounting.
+Mount may enable Remote Media. Check status before and after each change.
+Set SMB_USER and SMB_PASSWORD for authenticated shares.""",
 }
 
 
 _COMMAND_HELP_EPILOG = {
+    "boot": """Examples
+
+One-time boot (choose one)
+  nodeboot smc01 pxe
+  nodeboot smc01 disk
+  nodeboot smc01 bios
+  nodeboot smc01 cdrom
+
+Select a backend
+  nodeboot aivres01 disk --backend ipmi
+  nodeboot aivres01 pxe --backend redfish
+
+Keep the override until cleared
+  nodeboot aivres01 pxe --backend redfish --persistent
+
+Cancel the override when finished
+  nodeboot aivres01 clear --backend redfish""",
+    "bootorder": """Examples
+  nodebootorder smc01
+  nodebootorder 'smc[01-05]'""",
     "netboot": """Examples
-  nodenetboot 'HGX[600-602]' list
-  nodenetboot HGX600 status
-  nodenetboot xe9780-01,xe9780-02 prefer --slot 6 --dry-run
-  nodenetboot 'HGX[600-602]' prefer --type cx7 --dry-run
-  nodenetboot 'HGX[600-602]' prefer --type bf3 --slot 3 --port 1 --dry-run
-  nodenetboot HGX601 prefer --uefi-path 'Acpi(0x168E09,0x133)/Pci(0x2,0x0)' --port 2 --dry-run
 
-Run list first to see available types and positions. An unknown value is shown
-as -. Use a UEFI path from the list when the slot or PCI address is unavailable.
-XE9780 IPv4 prefer checks all targets before writing. Existing IB bindings may be replaced.
-Check each job before reboot. Execution failures do not roll back other nodes.
-Other supported models keep matched entries in relative order. Reboot separately.""",
-    "vm": """Examples
-  nodevm HGX390 status
-  nodevm dgx-02 mount nfs://192.0.2.5/iso/probe.iso
-  nodevm dgx-02 status
-  nodevm dgx-02 eject
-  nodevm dgx-02 stop
-  nodevm 'HGX[510-512]' status
-  nodevm HGX512 diagnose http://192.0.2.10/isos/probe.iso
-  nodevm HGX512 diagnose http://192.0.2.10/isos/probe.iso --capture 10
-  nodevm HGX512 diagnose http://192.0.2.10/isos/probe.iso --client-ip 198.51.100.7 --ingress mgmt0
-  nodevm dl380 status
-  nodevm dl380 mount http://files.example.com/probe.iso
-  nodevm dl380 eject
+Find a port and check the current order
+  nodenetboot smc01 list
+  nodebootorder smc01
 
-Diagnose never mounts media or changes routes. Run it on the media server for
-server-side checks. --capture requires tcpdump privileges and one selected node;
-trigger one authorized mount separately during the observation window. NAT sources
-must be correlated to that mount. Suggested route/rule and rollback commands are
-printed only; ambiguous gateways require --gateway. BMC reachability remains
-unverified until the mount task completes and inserted state is read back.
-See docs/VIRTUAL-MEDIA-NETWORK.md for the troubleshooting procedure.
+Preview the selected port
+  nodenetboot smc01 prefer --type cx7 --port 2 --dry-run
 
-Mount/insert checks service readiness first and may enable RemoteMedia.
-An enabled service is left enabled; an unconfirmed enable stops the mount.
-Status and eject do not enable services.
+After confirming the preview, write the change
+  nodenetboot smc01 prefer --type cx7 --port 2
 
-HPE DL380 Gen11 supports verified HTTP/HTTPS optical media. Use eject without a URL
-for a single mounted CD. A supplied URL must match the mounted image.
-If iLO reports pending network settings or ResetRequired after enabling media,
-mount stops. Reset iLO separately during an approved window, then retry.
-Separate share credentials and CIFS are not verified on this model.
+Reboot separately, then verify
+  nodebootorder smc01
+  nodenetboot smc01 status
 
-Lenovo GB300 CIFS example
-  node=gb300-ctr-01
-  image=smb://files.example.com/isos/example.iso
-  ./nodevm "$node" mount "$image" --vm-user "$SMB_USER" --vm-password "$SMB_PASSWORD"
-  ./nodevm "$node" status
-  ./nodevm "$node" eject "$image"
-  ./nodevm "$node" stop "$image"
-  ./nodevm "$node" status
-
-Set SMB_USER and SMB_PASSWORD to the share credentials first. Run
-lsblk -o NAME,TYPE,LABEL,MODEL on the compute host before ejecting.
-See --help-full for timeout options.""",
+Other selectors (preview only)
+  nodenetboot 'smc[01-03]' list --type cx7
+  nodenetboot 'smc[01-03]' prefer --type cx7 --dry-run
+  nodenetboot smc01 prefer --type bf3 --slot 3 --port 1 --dry-run
+  nodenetboot smc01 prefer --uefi-path 'Acpi(0x168E09,0x133)/Pci(0x2,0x0)' --port 2 --dry-run
+  # Use the UEFI path from list if the slot or PCI address is missing.""",
 }
 
 
 class _CommandHelp(argparse.RawDescriptionHelpFormatter):
     _shared = {
+        "vm_capture", "vm_client_ip", "vm_ingress", "vm_gateway",
         "help", "inventory", "group", "all", "jobs",
         "action_opt", "user", "password", "ipmi_env", "no_cache",
         "errors_only", "cipher", "reconnect", "reconnect_attempts", "reconnect_delay",
@@ -211,28 +183,15 @@ class _CommandHelp(argparse.RawDescriptionHelpFormatter):
         super().add_argument(action)
 
 
-class _FullHelpAction(argparse.Action):
-    def __call__(self, parser, namespace, values, option_string=None):
-        formatter = parser.formatter_class
-        try:
-            parser.formatter_class = argparse.RawDescriptionHelpFormatter
-            parser.print_help()
-        finally:
-            parser.formatter_class = formatter
-        parser.exit()
-
-
 class _CommandParser(LocalizedArgumentParser):
     def __init__(self, **kwargs):
         kwargs.setdefault("formatter_class", _CommandHelp)
         super().__init__(**kwargs)
+        self.help_captions = {}
         _add_common_flags(self)
 
 
 def _add_common_flags(parser):
-    parser.add_argument("--help-full", action=_FullHelpAction, nargs=0,
-                        help="show all options, including common options")
-    parser.add_argument("--help-full-zh", action=ChineseHelp, nargs=0, help="show full help in Chinese")
     parser.add_argument("-x", "--debug", action="store_true", default=argparse.SUPPRESS,
                         help="show diagnostic information on stderr")
 
@@ -402,6 +361,44 @@ def add_examples(parser, *commands):
     )
 
 
+def _vendor_examples(parser, command):
+    from nodetools_runtime import oem
+
+    blocks = list(oem.help_examples(command))
+    if not blocks:
+        return
+    if command == "nodevm":
+        blocks.append((("HTTP diagnostics on the media server", "在镜像服务器上诊断 HTTP 访问"), (
+            "nodevm smc01 diagnose http://192.0.2.10/iso/ubuntu.iso",
+            "nodevm smc01 diagnose http://192.0.2.10/iso/ubuntu.iso --capture 10",
+            "nodevm smc01 diagnose http://192.0.2.10/iso/ubuntu.iso --client-ip 198.51.100.7 --ingress mgmt0",
+            ("Capture requires tcpdump privileges and one node. Trigger the mount separately.",
+             "抓包需要 tcpdump 权限，限单节点。请在抓包期间另行发起挂载。"),
+            ("See docs/VIRTUAL-MEDIA-NETWORK.en.md", "详见 docs/VIRTUAL-MEDIA-NETWORK.md"),
+        )))
+    for title, rows in blocks:
+        parser.epilog += "\n\n" + _caption(parser, title)
+        previous_note = True
+        for row in rows:
+            if isinstance(row, str):
+                parser.epilog += "\n  " + row
+                previous_note = False
+            else:
+                if not previous_note:
+                    parser.epilog += "\n"
+                note = tuple("# " + line for line in row)
+                parser.epilog += "\n  " + _caption(parser, note)
+                previous_note = True
+
+
+def _caption(parser, text):
+    if isinstance(text, str):
+        return text
+    english, chinese = text
+    parser.help_captions[english] = chinese
+    return english
+
+
 def build_parser():
     parser = LocalizedArgumentParser(
         prog="nodetools",
@@ -410,9 +407,10 @@ def build_parser():
     )
     parser.formatter_class = argparse.RawDescriptionHelpFormatter
     add_examples(parser, "nodetools inventory platforms --oem smc --platform hgx --examples",
-                 "nodetools nodelist --by-group", "nodetools nodemacs smc-gpu01",
-                 "nodetools nodemon 'smc-gpu[01-02]'")
-    _add_common_flags(parser)
+                 "nodetools nodelist --by-group", "nodetools nodemacs smc01",
+                 "nodetools nodemon 'smc[01-02]'")
+    parser.add_argument("-x", "--debug", action="store_true", default=argparse.SUPPRESS,
+                        help="show diagnostic information on stderr")
     parser.add_argument("--version", action="store_true", help="print version")
     sub = parser.add_subparsers(dest="command", metavar="COMMAND", parser_class=_CommandParser)
 
@@ -481,15 +479,15 @@ def build_parser():
                             help="install into ~/.profile, or print the Bash script")
     add_examples(completion, "nodetools completion install", "nodetools completion bash")
 
-    add_examples(redfish, "nodetools redfish dump HGX390 -o hgx390.json",
-                 "nodetools redfish replay hgx390.json nodepsu --details")
-    add_examples(dump, "nodetools redfish dump HGX390 -o hgx390.json",
-                 "nodetools redfish dump HGX390 -o hgx390.json --timeout 20 --seconds 60")
-    add_examples(replay, "nodetools redfish replay hgx390.json nodepsu --details",
-                 "nodetools redfish replay hgx390.json.gz nodemon --system-model KR9288-X3-A0-F0-01",
+    add_examples(redfish, "nodetools redfish dump aivres01 -o aivres01.json",
+                 "nodetools redfish replay aivres01.json nodepsu --details")
+    add_examples(dump, "nodetools redfish dump aivres01 -o aivres01.json",
+                 "nodetools redfish dump aivres01 -o aivres01.json --timeout 20 --seconds 60")
+    add_examples(replay, "nodetools redfish replay aivres01.json nodepsu --details",
+                 "nodetools redfish replay aivres01.json.gz nodemon --system-model KR9288-X3-A0-F0-01",
                  "nodetools redfish replay gb300.json.gz nodemacs --expect-rows 7 "
                  "--expect-path '/redfish/v1/Systems/system/BootOptions?$expand=.'",
-                 "nodetools redfish replay hgx390.json.gz nodepsu --expect-rows 8 "
+                 "nodetools redfish replay aivres01.json.gz nodepsu --expect-rows 8 "
                  "--expect-path /redfish/v1/Chassis/1/Power")
     add_examples(inv, "nodetools inventory platforms", "nodetools inventory import hosts.list passwd.sh --oem dell --platform hgx --gpu b300", "nodetools inventory show")
     add_examples(show, "nodetools inventory show", "nodetools inventory show lab.ini")
@@ -522,7 +520,7 @@ def build_parser():
     alive.add_argument("--probe-timeout", type=float, default=2, help="seconds per ICMP or SSH probe (default 2)")
     alive.add_argument("--ssh-port", type=int, default=22, help="SSH port (default 22)")
     _add_output_options(alive)
-    add_examples(alive, "nodealive HGX390 --timeout 20 --node-timeout 60", "nodealive 'HGX[390-394]' --slurm --json")
+    add_examples(alive, "nodealive aivres01 --timeout 20 --node-timeout 60", "nodealive 'smc[01-05]' --slurm --json")
 
     for name in ("nvswhc", "nvswuphy"):
         desc = ("Check NVOS health over SSH" if name == "nvswhc" else
@@ -566,20 +564,18 @@ def build_parser():
   A mode changes one node immediately. Use --dry-run to preview.
   Record the original policy before changing it. Check policy again after the change."""
         sensor = sub.add_parser(name, help="{} {}".format(role, subject), description=description)
+        if name == "nodefan":
+            from nodetools_runtime.core.fan_profiles import ACTIONS
+            sensor.action_words = ("status", "check", *ACTIONS)
         _add_sensor_opts(sensor)
         _add_output_options(sensor)
-        hosts = {"compute": "'HGX[390-394]'", "nvswitch": "nvsw01", "powershelf": "shelf01"}[role]
+        hosts = {"compute": "'smc[01-05]'", "nvswitch": "nvsw01", "powershelf": "shelf01"}[role]
         examples = [f"{name} {hosts}"]
         if subject == "fan":
             examples.append(f"{name} {hosts} check")
             if role == "compute":
                 sensor.add_argument("--details", action="store_true",
                                     help="show all fan sensors including PWM, with units and health")
-                examples.append("nodefan dl380 --details")
-                examples.append("nodefan HGX390 max --dry-run")
-                examples.extend(["nodefan dl380 max --dry-run",
-                                 "nodefan dl380 max --node-timeout 210",
-                                 "nodefan dl380 auto --node-timeout 210"])
         elif subject == "psu":
             examples.append(f"{name} {hosts} --details")
         elif subject == "temp":
@@ -588,9 +584,12 @@ def build_parser():
             sensor.allow_abbrev = False
             sensor.add_argument("policy_mode", nargs="?", metavar="MODE", help=argparse.SUPPRESS)
             sensor.add_argument("--dry-run", action="store_true", help="preview a PSU policy change without writing")
-            examples.extend(["nodepsu HGX390 --json --timeout 20 --node-timeout 60",
-                             "nodepsu node01 policy"])
+            examples.extend(["nodepsu aivres01 --json --timeout 20 --node-timeout 60",
+                             "nodepsu dell01 policy", "nodepsu dell01 policy nm --dry-run"])
+        if subject == "inlet":
+            examples.append("nodeinlet smc01 check --target 25 --tolerance 5")
         add_examples(sensor, *examples)
+        _vendor_examples(sensor, name)
         if subject == "fan":
             sensor.add_argument("--fan-profiles", metavar="FILE", help="use exact-model IPMI fan profiles from an INI file")
             sensor.add_argument("--dry-run", action="store_true", help="show the fan control plan without writing")
@@ -627,41 +626,53 @@ def build_parser():
         info = sub.add_parser(name, help="{} {}".format(role, subject),
                               description=description, epilog=_COMMAND_HELP_EPILOG.get(subject))
         _add_info_opts(info, subject, role)
+        if subject == "vm":
+            from nodetools_runtime.config import INFO_ACTIONS
+            info.action_words = INFO_ACTIONS[subject]
+            info.usage = "nodevm HOSTS [ACTION] [URL] [OPTIONS]"
         if subject == "boot":
-            info.usage = "%(prog)s [options] HOSTS {pxe,disk,bios,cdrom,clear}"
+            info.usage = "nodeboot HOSTS {pxe,disk,bios,cdrom,clear} [OPTIONS]"
+        if subject == "netboot":
+            info.usage = "nodenetboot [HOSTS] [list|status|prefer|pxe] [OPTIONS]"
+        if subject in _COMMAND_HELP_EPILOG:
+            # Order the help display only, keeping the parser and defaults intact.
+            first = ("backend", "persistent", "dry_run")
+            last = ("timeout", "node_timeout", "debug", "help", "help_zh", "help_full", "help_full_zh")
+            info._optionals._group_actions.sort(
+                key=lambda a: first.index(a.dest) - len(first) if a.dest in first else
+                1 + last.index(a.dest) if a.dest in last else 0)
         if name == "nodepower":
             _add_output_options(info)
-        hosts = {"compute": "'HGX[390-394]'", "nvswitch": "nvsw01", "powershelf": "shelf01"}[role]
+        hosts = {"compute": "'smc[01-05]'", "nvswitch": "nvsw01", "powershelf": "shelf01"}[role]
         if subject == "inventory":
             examples = [f"{name} {hosts}", f"{name} {hosts} --details"]
             if role == "compute":
                 examples.append("nodeinventory dgx01 --sensors")
         elif subject == "macs":
-            examples = [f"{name} {hosts}", "nodemacs 'HGX[390-394]'"]
+            examples = ["nodemacs smc01", "nodemacs 'smc[01-05]'"]
         elif subject == "bios":
-            examples = ["nodebios dell01 bf3 --dry-run", "nodebios dell01 bf3", "nodebios lenovo01 bf3-status", "nodebios lenovo01 bf3 --dry-run", "nodebios lenovo01 bf3", f"{name} {hosts} status", "nodebios HGX390 pending", "nodebios node01 bf3-status", "nodebios HGX504 base", "nodebios xe9780-01 base --dry-run",
-                        "nodebios xe9780-01,xe9780-02 apply --dry-run", "nodebios xe9780-01 apply --dry-run", "nodebios xe9780-01 apply", "nodebios xe9780-01 jobs",
-                        "nodebios HGX002 opt --dry-run", "nodebios HGX002 opt",
-                        "nodebios HGX390 opt --dry-run", "nodebios HGX390 opt",
-                        "nodebios 'HGX[002-003]' opt --dry-run"]
-        elif subject == "boot":
-            examples = ["nodeboot HGX504 bios", "nodeboot HGX390 disk --backend ipmi",
-                        "nodeboot HGX390 pxe --backend redfish",
-                        "nodeboot HGX390 pxe --persistent --backend redfish",
-                        "nodeboot HGX390 clear --backend redfish"]
+            examples = ["nodebios smc01", "nodebios 'smc[01-03]' status"]
         elif subject in ("power", "eventlog"):
             examples = [f"{name} {hosts} status"]
             if name == "nodepower":
+                examples.append("nodepower aivres01 status --backend ipmi")
+                examples.append("nodepower 'aivres[01-08]' status --backend redfish")
                 examples.append("nodepower dgx01 shutdown --backend redfish")
-                examples.append("nodepower HGX390 status --backend ipmi")
-                examples.append("nodepower 'HGX[390-443]' status --backend redfish")
         else:
             examples = [f"{name} {hosts}"]
         if name == "nodeeventlog":
             examples.extend(("nodeeventlog aivres01 alarm", "nodeeventlog compal01",
                              "nodeeventlog compal01 bmc", "nodeeventlog compal01 hmc"))
-        if subject not in ("netboot", "vm"):
+        if name == "nvsweventlog":
+            examples.append("nvsweventlog nvsw01 bmc")
+        if name in ("pspower", "pseventlog", "nvswpower"):
+            examples.append(f"{name} " + {"compute": "smc01", "powershelf": "'shelf[01-04]'",
+                                        "nvswitch": "'nvsw[01-04]'"}[role])
+        if subject == "vm":
+            examples = ["nodevm smc01", "nodevm 'smc[01-04]' status"]
+        if subject not in _COMMAND_HELP_EPILOG:
             add_examples(info, *examples)
+        _vendor_examples(info, name)
 
     mon = sub.add_parser("nodemon", help="sample node temperature and power",
                          description="Read inlet, node and GPU watts, and fan RPM range on supported trays.\n"
@@ -778,21 +789,31 @@ def build_parser():
         "--clear", action="store_true", help="delete cached maps instead of writing"
     )
     add_examples(lst, "nodelist --by-group", "nodelist --by-group --group SMC-L1POD2",
-                 "nodelist 'HGX[390-394]' --long")
-    add_examples(pg, "nodeping 'HGX[390-394]'", "nodeping HGX390 --long --timeout 3", "nodeping HGX390 --json")
+                 "nodelist 'smc[01-05]' --long")
+    add_examples(pg, "nodeping 'smc[01-05]'", "nodeping aivres01 --long --timeout 3", "nodeping aivres01 --json")
     mon.description = (mon.description or "") + "\nUnavailable monitor readings are NA without extra missing-value messages."
-    add_examples(mon, "nodemon 'HGX[390-394]'", "nodemon HGX390 --count 3 --interval 5 --timeout 20")
-    add_examples(cs, "nodeconsole HGX390 open", "nodeconsole HGX390 open --console",
-                 "nodeconsole HGX390 close --timeout 20")
+    add_examples(mon, "nodemon 'smc[01-05]'", "nodemon aivres01 --count 3 --interval 5 --timeout 20",
+                 "nodemon dell01 --gpu-details --json", "nodemon dell01 --psu-policy")
+    add_examples(cs, "nodeconsole smc01 open", "nodeconsole smc01 open --console",
+                 "nodeconsole smc01 close --timeout 20")
     cs.epilog += (
-        "\n\nSupermicro HGX609 SSH SOL\n"
-        "  nodeconsole HGX609 --ssh --console\n"
-        "At the ATEN SMASH-CLP -> prompt, enter start /system1/sol1.\n"
-        "Press Ctrl-] to detach."
+        "\n\nSupermicro SSH SOL\n"
+        "  nodeconsole smc01 --ssh --console\n"
+        "  # At the ATEN SMASH-CLP -> prompt, enter start /system1/sol1.\n"
+        "  # Press Ctrl-] to detach."
     )
-    add_examples(bak, "nodepower 'HGX[390-394]' status | nodetools bak -c",
+    add_examples(bak, "nodepower 'smc[01-05]' status | nodetools bak -c",
                  "nodetools bak -C bios.txt", "nodetools bak --key-value bios.txt")
-    add_examples(sc, "nodetools scan HGX390 --timeout 10 --node-timeout 90")
+    add_examples(sc, "nodetools scan aivres01 --timeout 10 --node-timeout 90")
+    for name, child in sub.choices.items():
+        if name in NODE_PROGRAMS and not child.usage:
+            slots = [a for a in child._actions if not a.option_strings]
+            if name in ("nodebootorder", "nodeinventory", "psinventory", "nvswinventory", "nodemacs"):
+                slots = [a for a in slots if a.dest != "action"]
+            syntax = argparse.HelpFormatter(name)._format_actions_usage(slots, [])
+            if name == "nodepsu":
+                syntax = "[HOSTS] [policy [MODE]]"
+            child.usage = " ".join((name, syntax, "[OPTIONS]"))
     return parser
 
 

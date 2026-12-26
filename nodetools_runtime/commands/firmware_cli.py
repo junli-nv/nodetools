@@ -49,7 +49,7 @@ def parser(prog, legacy=False):
     add_timeout_options(cli)
     cli.add_argument("-x", "--debug", action="store_true", default=argparse.SUPPRESS,
                      help="show transport diagnostics")
-    add_examples(cli, "nodefw HGX654", "nodefw -x HGX654 show", "nodefw HGX654 status")
+    add_examples(cli, "nodefw smc01", "nodefw smc01 show -x", "nodefw smc01 status")
     actions = cli.add_subparsers(dest="action")
     for action, help_text in (
         ("show", "list installed firmware"),
@@ -66,13 +66,13 @@ def parser(prog, legacy=False):
         command.add_argument("-x", "--debug", action="store_true", default=argparse.SUPPRESS,
                              help="show transport diagnostics")
         examples = {
-            "show": ("nodefw HGX654 show", "nodefw 'HGX[650-654]' show --jobs 2 --timeout 20"),
-            "status": ("nodefw HGX654 status", "nodefw HGX654 status --task 1"),
-            "check": ("nodefw HGX654 check bmc bmc-package.zip",
+            "show": ("nodefw smc01 show", "nodefw 'smc[01-05]' show --jobs 2 --timeout 20"),
+            "status": ("nodefw smc01 status", "nodefw smc01 status --task 1"),
+            "check": ("nodefw smc01 check bmc bmc-package.zip",
                       "nodefw dgx01 check hgx gpu-tray.fwpkg --config gpu-tray.json",
                       "nodefw dgx01 check mb motherboard.fwpkg --config motherboard.json"),
-            "update": ("nodefw HGX654 check bmc bmc-package.zip",
-                       "nodefw HGX654 update bmc bmc-package.zip",
+            "update": ("nodefw smc01 check bmc bmc-package.zip",
+                       "nodefw smc01 update bmc bmc-package.zip",
                        "nodefw dgx01 check hgx gpu-tray.fwpkg --config gpu-tray.json",
                        "nodefw dgx01 update hgx gpu-tray.fwpkg --config gpu-tray.json",
                        "nodefw dgx01 update mb motherboard.fwpkg --config motherboard.json"),

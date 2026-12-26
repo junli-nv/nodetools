@@ -19,17 +19,25 @@ def parser(zh):
     def tr(en, cn):
         return cn if zh else en
 
+    class Formatter(argparse.RawDescriptionHelpFormatter):
+        def add_usage(self, usage, actions, groups, prefix=None):
+            super().add_usage(usage, actions, groups, "用法：" if zh else prefix)
+
     p = argparse.ArgumentParser(
         prog="rf", add_help=False, allow_abbrev=False,
-        formatter_class=argparse.RawDescriptionHelpFormatter,
+        formatter_class=Formatter,
         description=tr("Read one Redfish resource as JSON. For direct GET, export ",
                        "读取一个 Redfish 资源并输出 JSON。直连请导出环境变量 ") +
         "bmc_ip, bmc_username, bmc_password.",
         epilog=tr("Examples", "示例") + """
   ./rf
   ./rf Chassis
-  ./rf -n HGX436 /redfish/v1/Chassis/1/Power
+  ./rf -n smc01 /redfish/v1/Chassis/1/Power
   ./rf -f snapshot.json.gz Chassis/1/Power | jq '.PowerSupplies[]'""")
+    if zh:
+        p._positionals.title = "位置参数"
+        p._optionals.title = "选项"
+        p.usage = "rf [-n NODE | -f FILE] [PATH] [-x]"
     p.add_argument("path", nargs="?", default="", help=tr(
         "Relative or full Redfish path (default /redfish/v1)", "相对或完整路径，默认 /redfish/v1"))
     source = p.add_mutually_exclusive_group()

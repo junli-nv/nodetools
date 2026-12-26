@@ -80,9 +80,12 @@ def candidates(words, index):
         if action is not None and action.choices:
             values.update(map(str, action.choices))
         if action is not None and action.dest in ("action", "action_opt"):
-            for names in re.findall(r"(?m)^  ([a-z][a-z0-9_/-]*)\s{2,}",
-                                    parser.description or ""):
-                values.update(names.split("/"))
+            if hasattr(parser, "action_words"):
+                values.update(parser.action_words)
+            else:
+                for names in re.findall(r"(?m)^  ([a-z][a-z0-9_/-]*)\s{2,}",
+                                        parser.description or ""):
+                    values.update(names.split("/"))
         if action is not None and action.dest in ("nodes", "noderange", "selector"):
             inventory = inventory_path()
             for n, word in enumerate(before[:-1]):

@@ -12,6 +12,7 @@ import time
 
 from nodetools_runtime.commands import context
 from nodetools_runtime.core import hostlist, runtime
+from nodetools_runtime.commands.help_language import LocalizedArgumentParser
 from nodetools_runtime.commands.arguments import SENSOR_COMMANDS, add_examples, parse_args
 from nodetools_runtime.core.diagnostics import debug
 from nodetools_runtime.errors import NodetoolsError
@@ -120,7 +121,7 @@ def run(hosts, capability, options, expected, emit):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="python3 -m nodetools_runtime.audit.batch_audit", description=__doc__,
+    parser = LocalizedArgumentParser(prog="python3 -m nodetools_runtime.audit.batch_audit", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     add_examples(parser,
         "python3 -m nodetools_runtime.audit.batch_audit pspsu 'shelf[01-04]' --jobs 200 --expected-readings 6 --output /tmp/psu-audit.jsonl",

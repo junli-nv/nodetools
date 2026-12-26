@@ -262,20 +262,26 @@ def simple_help(parser):
     parser.add_argument("account_password", nargs="?", metavar="PASSWORD", help="BMC password")
     parser.add_argument("--help-full", action=FullHelp, nargs=0, help="advanced options")
     basic = """Examples
-  nodeos 'nvsw[01-09]' bmc adduser nvis 'ExamplePass123!'
-  nodeos nvsw01 bmc deluser nvis
-  nodeos nvsw01 bmc moduser nvis 'NewExample123!'
+  nodeos nvsw01 bmc listuser
   nodeos 'nvsw[01-09]' bmc listuser
+  nodeos 'nvsw[01-09]' bmc adduser nvis 'ExamplePass123!'
   nodeos nvsw01 bmc listuser nvis
   nodeos nvsw01 bmc checkuser nvis 'ExamplePass123!'
-  nodeos nvsw01 bmc listuser
+  nodeos nvsw01 bmc moduser nvis 'NewExample123!'
+  nodeos nvsw01 bmc deluser nvis
 
-User slots, channels and verification paths are automatic.
-Compute SOL follows the adapter policy; use --no-sol for account-only provisioning. HPE DL325 and NVSwitch skip automatic SOL."""
+  # User slots, channels and verification paths are automatic.
+  # Compute SOL follows the adapter policy; use --no-sol for account-only provisioning. HPE DL325 and NVSwitch skip automatic SOL."""
     advanced_examples = (parser.epilog[len("Examples\n"):] if parser.epilog.startswith("Examples\n") else parser.epilog)
-    parser.full_epilog = basic + "\n\n" + advanced_examples
+    commands, notes = basic.split("\n\n", 1)
+    examples = commands.splitlines()
+    for example in advanced_examples.splitlines():
+        action = example.split(" bmc ", 1)[1].split()[0]
+        pos = max(i for i, line in enumerate(examples) if " bmc " + action in line)
+        examples.insert(pos + 1, example)
+    parser.full_epilog = "\n".join(examples) + "\n\n" + notes
     parser.epilog = basic
-    visible = {"help", "help_zh", "help_full", "debug", "scope", "nodes", "action", "account", "account_password"}
+    visible = {"help", "help_zh", "help_full", "help_full_zh", "debug", "scope", "nodes", "action", "account", "account_password"}
     parser.advanced_help = {}
     for action in parser._actions:
         if action.dest not in visible and "--help-zh" not in action.option_strings:

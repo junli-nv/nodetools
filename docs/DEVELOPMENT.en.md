@@ -1258,6 +1258,12 @@ Run `nodetools completion install` once; source the printed file in the current
 Bash shell. Future Bash login shells load it through `~/.profile`.
 
 
+Group common examples by task. Group workflows by vendor and model when protocols, sequencing or recovery differ. Use recognizable hosts such as smc01 and dell01. Share command lines across languages and keep vendor notes in the adapter package. In the examples section, align headings to the left margin. Indent commands and comments by two spaces. Start comments with #. Place general notes after the commands and prerequisites or warnings before the relevant action.
+
+For each new model, compare the accepted Shell workflow, adapter and validation records. Check the default read, protocol, credentials, preview, operation and recovery conditions. Add HELP_EXAMPLES to the vendor package and register it through the OEM entry point. Each group contains a title and ordered rows. Store each command once and supply English and Chinese text as a pair for each note. The common layer renders the groups.
+
+For nodevm, Aivres requires the original NFS URL for eject. Unmount the share after ejecting all images. Compal uses stop if eject fails. On other models stop can disable the entire service. Help tests parse commands offline. Record hardware verification separately.
+
 Help follows introduction, arguments, then one Examples section, as in nodebios.
 Put examples in epilog, never description, preserving workflows and notes.
 Normal, full and Chinese help keep this order. Merge advanced examples under

@@ -91,6 +91,8 @@ def examples(parser):
                 continue
             if not active or not line.startswith("  ") or not line.strip():
                 continue
+            if line.startswith("  # "):
+                continue
             tokens = shlex.split(line.strip())
             if tokens and not re.match(r"^\w+=", tokens[0]):
                 yield line.strip(), tokens
@@ -201,6 +203,19 @@ def test_all_supported_help_variants_preserve_examples():
             assert result.value.code == 0, (parser.prog, flag)
             text = output.getvalue()
             assert_examples_follow_parameters(parser, text, chinese="zh" in flag)
+            title = "示例" if "zh" in flag else "Examples"
+            body = text.split("\n" + title + "\n", 1)[1].splitlines()
+            for index, line in enumerate(body):
+                if not line:
+                    continue
+                if line.startswith(" "):
+                    assert re.match(r"^  [^ ]", line), (parser.prog, flag, line)
+                else:
+                    assert not line.endswith((".", "。")), (parser.prog, flag, line)
+                    assert body[index + 1].startswith("  "), (parser.prog, flag, line)
+            if parser.prog == "nodeos HOSTS bmc":
+                commands = [line for line in body if line.startswith("  nodeos ")]
+                assert " listuser" in commands[0] and " deluser" in commands[-1]
             for example, _ in examples(parser):
                 assert example in text, (parser.prog, flag, example)
             count += 1
@@ -237,3 +252,109 @@ def test_all_public_help_uses_intro_parameters_examples_order():
         assert not re.search(r"(?m)^Examples\s*$", parser.description or ""), parser.prog
         assert re.search(r"(?m)^Examples\s*$", parser.epilog or ""), parser.prog
         assert_examples_follow_parameters(parser, parser.format_help())
+
+
+def test_help_languages_and_vendor_workflows():
+    from contextlib import redirect_stdout
+    from io import StringIO
+
+    roots = catalog()
+    parsers = {id(p): p for root in roots.values() for p in walk(root)}
+    for parser in parsers.values():
+        flags = {"--help", "--help-zh", "--help-full", "--help-full-zh"}
+        assert flags <= parser._option_string_actions.keys(), parser.prog
+        for text, _ in examples(parser):
+            assert not re.search(r"\bHGX(?:\d|\[)", text), text
+    commands = next(a.choices for a in roots["nodetools"]._actions
+                    if isinstance(a, argparse._SubParsersAction))
+    vm = commands["nodevm"]
+    en = vm.format_help()
+    out = StringIO()
+    with redirect_stdout(out), pytest.raises(SystemExit) as result:
+        vm.parse_args(["--help-zh"])
+    assert result.value.code == 0
+    zh = out.getvalue()
+    for text in (en, zh):
+        url = "nfs://192.0.2.10/iso/ubuntu.iso"
+        assert text.index("aivres01 mount " + url) < text.index("aivres01 eject " + url)
+        assert text.index("aivres01 eject " + url) < text.index("aivres01 umount")
+        assert text.index("compal01 eject") < text.index("compal01 stop smb://")
+        assert "dgx-b300-01 mount nfs://" in text
+        assert "smc01 mount http://" in text and "dell01 mount http://" in text
+        assert "wistron-gb300-01 eject smb://" in text
+    assert "If eject fails" in en and "弹出失败" in zh and "If eject fails" not in zh
+    fan = commands["nodefan"].format_help()
+    for host in re.findall(r"nodefan (\S+) max --dry-run", fan):
+        assert "nodefan " + host + " auto" in fan
+
+
+@pytest.mark.parametrize("flag", ["--help", "--help-full", "--help-zh", "--help-full-zh"])
+def test_rf_help_examples(flag, capsys):
+    from nodetools_runtime.commands import rf
+    with pytest.raises(SystemExit) as result:
+        rf.main([flag])
+    assert result.value.code == 0
+    text = capsys.readouterr().out
+    assert ("示例" if flag.endswith("-zh") else "Examples") in text
+    for command in re.findall(r"^  \./rf(.*)$", text, re.M):
+        rf.parser(False).parse_args(shlex.split(command.split("|")[0]))
+
+
+@pytest.mark.parametrize("prefix", [[], ["nodetools"]])
+def test_action_completion_independent_of_help_layout(prefix):
+    from nodetools_runtime.commands.completion import candidates
+    for command, host, words in (
+        ("nodevm", "compal01", {"mount", "insert", "stop", "diagnose", "eject", "umount"}),
+        ("nodefan", "netweb01", {"max", "auto", "low", "opt", "check"}),
+    ):
+        args = prefix + [command, host, ""]
+        assert words <= set(candidates(args, len(args) - 1))
+
+
+@pytest.mark.parametrize("flag", ["--help", "--help-zh", "--help-full", "--help-full-zh"])
+def test_boot_help_workflow_order(flag, capsys):
+    change = "nodenetboot smc01 prefer --type cx7 --port 2"
+    for command, intro, steps in (
+        ("nodeboot", "启动设备", ["nodeboot smc01 pxe", "nodeboot smc01 disk",
+                             "nodeboot smc01 bios", "nodeboot smc01 cdrom",
+                             "nodeboot aivres01 pxe --backend redfish --persistent",
+                             "nodeboot aivres01 clear --backend redfish"]),
+        ("nodebootorder", "查看当前启动顺序", ["nodebootorder smc01", "nodebootorder 'smc[01-05]'"]),
+        ("nodenetboot", "查看 PXE 网口", ["nodenetboot smc01 list", "nodebootorder smc01",
+                                     change + " --dry-run", change, "nodebootorder smc01",
+                                     "nodenetboot smc01 status"]),
+    ):
+        with pytest.raises(SystemExit) as result:
+            arguments.parse_args([command, flag])
+        assert result.value.code == 0
+        text = capsys.readouterr().out
+        if flag.endswith("-zh"):
+            assert intro in text.splitlines()[2]
+        lines = [line.strip() for line in text.splitlines()]
+        start = 0
+        for step in steps:
+            start = lines.index(step, start) + 1
+
+
+@pytest.mark.parametrize("flag", ["--help", "--help-zh", "--help-full", "--help-full-zh"])
+def test_vendor_notes_stay_with_their_command(flag, capsys):
+    from nodetools_runtime import oem
+    for name in ("nodebios", "nodefan", "nodevm", "nodeboot", "nodenetboot"):
+        with pytest.raises(SystemExit) as result:
+            arguments.parse_args([name, flag])
+        assert result.value.code == 0
+        text = capsys.readouterr().out
+        lines = text.splitlines()
+        for title, rows in oem.help_examples(name):
+            pos = lines.index(title) + 1
+            for row in rows:
+                if not lines[pos]:
+                    pos += 1
+                expected = row if isinstance(row, str) else "# " + row[int(flag.endswith("-zh"))]
+                assert lines[pos] == "  " + expected
+                pos += 1
+        if name == "nodebios":
+            assert "Optimal" not in text
+            assert text.index("nodebios smc01 pending") < text.index("EPB") < text.index("SYS-822GS-NB3RT")
+        if name == "nodefan":
+            assert text.index("nodefan smc01 auto") < text.index("Optimal")

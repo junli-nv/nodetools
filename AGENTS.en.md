@@ -90,6 +90,8 @@ Select tasks using the [procedure](docs/templates/procedure.en.md) or [Chinese e
 
 ### Help and diagnostics
 
+- Group common examples by task. Group workflows by vendor and model when protocols, sequencing or recovery differ. Use recognizable hosts such as smc01 and dell01. Share command lines across languages and keep vendor notes in the adapter package.
+
 - Every public command, nested subcommand and new action with dedicated options needs runnable examples in its own help. Present the introduction, arguments and examples in that order. Place examples once at the end in epilog. Use the same order for both languages and both help levels. Preserve workflows and notes. Show short workflows in normal help and technical overrides in --help-full.
 - Deliver help with the feature. Cover default reads, host ranges and available preview and precheck workflows. Document password and environment prerequisites and illustrate how to apply writes. Test parsing and action coverage without executing device operations.
 - Support -x/--debug on every public command, standalone entry and independently parsed subcommand. Preserve debug flags through nested parsers and propagate them to execution. Write diagnostics to stderr so JSON, JSONL and CSV remain parseable. Redfish debug includes reproducible curl requests and HTTP status.
