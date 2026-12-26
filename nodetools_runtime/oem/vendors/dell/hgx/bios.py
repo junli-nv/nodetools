@@ -9,26 +9,8 @@ from .power_policy import SYSTEM, resource
 
 SWITCHES = tuple(f"{kind}Dev{i}EnDis" for kind in ("Pxe", "Http") for i in range(1, 5))
 COUNT = "NumberOfPxeDevices"
-# Optional settings need verified firmware support. These two affect memory
-# maintenance, independently of the performance profile and memory clock.
-BASE_TUNING = {"MemPatrolScrub": "Standard", "MemRefreshRate": "1x"}
-# Performance-only settings. LLC prefetch is a fleet consistency choice,
-# not a measured throughput improvement for every training workload.
-OPT_TUNING = {
-    "EnergyEfficientTurbo": "Disabled",
-    "CpuInterconnectBusLinkPower": "Disabled",
-    "PcieAspmL1": "Disabled",
-    "LlcPrefetch": "Disabled",
-    "WorkloadConfiguration": "Balance",
-}
-# Compare these without authorizing security changes or forcing manual frequencies.
-AUDIT_ONLY = {
-    "IntelTxt": "Off", "ControlledTurbo": "Disabled",
-    "UncoreFrequencyCompute": "ManualUFS", "UncoreFrequencyIO": "ManualUFS",
-    "CustomUncoreFrequencyCompute": "1.6GHz", "CustomUncoreFrequencyIO": "1.6GHz",
-}
+
 BASE_INTEL = {
-    **BASE_TUNING,
     # Allow unattended POST. Hardware errors still require iDRAC review.
     "ErrPrompt": "Disabled",
     # Enable logical slots only. Preserve interface bindings and boot order.
@@ -39,11 +21,15 @@ BASE_INTEL = {
     "CpuPaLimit": "Disabled",  # Remove the legacy physical address width cap.
     "MadtCoreEnumeration": "Linear",  # Recheck CPU IDs after activation.
     "SubNumaCluster": "Disabled",
-    "NodeInterleave": "Disabled",
     "VirtualNuma": "Disabled",
     "ProcVirtualization": "Disabled",  # Bare-metal compute nodes only.
     "ProcCores": "All",
+
+    # Memory layout and maintenance
+    "NodeInterleave": "Disabled",
     "MemOpMode": "OptimizerMode",  # May replace mirroring or sparing.
+    "MemPatrolScrub": "Standard",
+    "MemRefreshRate": "1x",
 }
 
 OPT_INTEL = {
@@ -52,18 +38,46 @@ OPT_INTEL = {
     # planned profile transition before accepting a firmware-locked setting.
     "WorkloadProfile": "NotConfigured",
     "SysProfile": "Custom",
+    "WorkloadConfiguration": "Balance",
+
+    # CPU power management
     "ProcPwrPerf": "OsDbpm",  # OS policy control, no Linux driver guarantee.
     "ProcTurboMode": "Enabled",
     # Leave idle states available for per-workload OS tuning.
     "ProcC1E": "Enabled",
     "ProcCStates": "Enabled",
     "MonitorMwait": "Enabled",
+    "EnergyEfficientTurbo": "Disabled",
+
+    # Memory and cache. LLC prefetch is a fleet choice, not a benchmark result.
     "MemFrequency": "MaxPerf",
-    **OPT_TUNING,
+    "LlcPrefetch": "Disabled",
+
+    # Interconnect and PCIe
+    "CpuInterconnectBusLinkPower": "Disabled",
+    "PcieAspmL1": "Disabled",
+
+    # Latency optimization
     "LatencyOptimizedMode": "Enabled",
     # Latency mode may hide this field. An absent value needs rechecking.
     "EnergyPerformanceBias": "MaxPower",
 }
+
+# Unverified optional fields may be skipped only if not already staged.
+OPTIONAL_ATTRIBUTES = frozenset({
+    "MemPatrolScrub", "MemRefreshRate",
+    "EnergyEfficientTurbo", "CpuInterconnectBusLinkPower", "PcieAspmL1",
+    "LlcPrefetch", "WorkloadConfiguration",
+    "LatencyOptimizedMode", "EnergyPerformanceBias",
+})
+
+# Compare these without authorizing security changes or forcing manual frequencies.
+AUDIT_ONLY = {
+    "IntelTxt": "Off", "ControlledTurbo": "Disabled",
+    "UncoreFrequencyCompute": "ManualUFS", "UncoreFrequencyIO": "ManualUFS",
+    "CustomUncoreFrequencyCompute": "1.6GHz", "CustomUncoreFrequencyIO": "1.6GHz",
+}
+
 ALIASES = {}
 BIOS = SYSTEM + "/Bios"
 
@@ -206,7 +220,8 @@ def apply(device, dry_run=False, base=False):
         rows = [row for row in entries if row.get("AttributeName") == key]
         field = rows[0] if len(rows) == 1 else {}
         allowed = [v.get("ValueName") for v in (field.get("Value") or [])]
-        if key in BASE_TUNING or key in OPT_TUNING:
+        # Latency and bias have their own profile-dependent validation below.
+        if key in OPTIONAL_ATTRIBUTES and key not in ("LatencyOptimizedMode", "EnergyPerformanceBias"):
             if current.get(key) == target and key not in staged and field.get("Hidden") is False:
                 targets[key] = target
                 lines.append(f"{key} current={target} pending=None target={target} matched")
@@ -253,9 +268,7 @@ def apply(device, dry_run=False, base=False):
                 reason = "read-only or unknown writability"
             else:
                 changes[key] = target
-        if (reason and key not in staged and
-                (key in ("LatencyOptimizedMode", "EnergyPerformanceBias")
-                 or key in BASE_TUNING or key in OPT_TUNING)):
+        if reason and key not in staged and key in OPTIONAL_ATTRIBUTES:
             lines.append(f"{key} current={current.get(key)} target={target} skipped: {reason}")
             continue
         if reason:

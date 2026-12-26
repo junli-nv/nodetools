@@ -187,7 +187,8 @@ def policy_device():
     attrs = data[dell.BIOS]["Attributes"]
     attrs["CpuPaLimit"] = "Disabled"
     from nodetools_runtime.oem.vendors.dell.hgx import bios as b
-    for name, value in {**b.BASE_TUNING, **b.OPT_TUNING}.items():
+    for name in sorted(b.OPTIONAL_ATTRIBUTES - {"LatencyOptimizedMode", "EnergyPerformanceBias"}):
+        value = b.OPT_INTEL[name]
         attrs[name] = value
         rows = data[b.BIOS + "/BiosRegistry"]["RegistryEntries"]["Attributes"]
         if not any(row["AttributeName"] == name for row in rows):
@@ -1345,6 +1346,11 @@ def test_dell_opt_requires_profile_unlock(policy_device):
 
 def test_dell_base_preserves_opt_settings(policy_device):
     from nodetools_runtime.oem.vendors.dell.hgx import bios as b
+    assert b.OPTIONAL_ATTRIBUTES == {
+        "MemPatrolScrub", "MemRefreshRate", "EnergyEfficientTurbo", "CpuInterconnectBusLinkPower",
+        "PcieAspmL1", "LlcPrefetch", "WorkloadConfiguration", "LatencyOptimizedMode", "EnergyPerformanceBias"}
+    assert b.OPTIONAL_ATTRIBUTES <= b.OPT_INTEL.keys()
+    assert b.AUDIT_ONLY.keys().isdisjoint(b.OPT_INTEL)
     assert len(b.BASE_INTEL) == 21
     assert b.BASE_INTEL.items() <= b.OPT_INTEL.items()
     assert set(b.OPT_INTEL) - set(b.BASE_INTEL) == {
