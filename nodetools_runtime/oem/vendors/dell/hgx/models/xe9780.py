@@ -504,6 +504,8 @@ class XE9780(Dell):
         return rows
 
     def bios(self, device, action):
+        if action == "opt-check":
+            return self._label_lines(device, preset.check(device))
         if action == "base":
             return preset.apply(device, base=True)
         if action == "pending":

@@ -9,31 +9,59 @@ from .power_policy import SYSTEM, resource
 
 SWITCHES = tuple(f"{kind}Dev{i}EnDis" for kind in ("Pxe", "Http") for i in range(1, 5))
 COUNT = "NumberOfPxeDevices"
+# Optional settings need verified firmware support. These two affect memory
+# maintenance, independently of the performance profile and memory clock.
+BASE_TUNING = {"MemPatrolScrub": "Standard", "MemRefreshRate": "1x"}
+# Performance-only settings. LLC prefetch is a fleet consistency choice,
+# not a measured throughput improvement for every training workload.
+OPT_TUNING = {
+    "EnergyEfficientTurbo": "Disabled",
+    "CpuInterconnectBusLinkPower": "Disabled",
+    "PcieAspmL1": "Disabled",
+    "LlcPrefetch": "Disabled",
+    "WorkloadConfiguration": "Balance",
+}
+# Compare these without authorizing security changes or forcing manual frequencies.
+AUDIT_ONLY = {
+    "IntelTxt": "Off", "ControlledTurbo": "Disabled",
+    "UncoreFrequencyCompute": "ManualUFS", "UncoreFrequencyIO": "ManualUFS",
+    "CustomUncoreFrequencyCompute": "1.6GHz", "CustomUncoreFrequencyIO": "1.6GHz",
+}
 BASE_INTEL = {
+    **BASE_TUNING,
+    # Allow unattended POST. Hardware errors still require iDRAC review.
     "ErrPrompt": "Disabled",
+    # Enable logical slots only. Preserve interface bindings and boot order.
     COUNT: 4,
     **dict.fromkeys(SWITCHES, "Enabled"),
+    # Keep CPU topology predictable for the scheduler and process affinity.
     "LogicalProc": "Enabled",
-    "CpuPaLimit": "Disabled",
-    "MadtCoreEnumeration": "Linear",
+    "CpuPaLimit": "Disabled",  # Remove the legacy physical address width cap.
+    "MadtCoreEnumeration": "Linear",  # Recheck CPU IDs after activation.
     "SubNumaCluster": "Disabled",
     "NodeInterleave": "Disabled",
     "VirtualNuma": "Disabled",
-    "ProcVirtualization": "Disabled",
+    "ProcVirtualization": "Disabled",  # Bare-metal compute nodes only.
     "ProcCores": "All",
+    "MemOpMode": "OptimizerMode",  # May replace mirroring or sparing.
+}
+
+OPT_INTEL = {
+    **BASE_INTEL,
+    # Keep Custom ahead of dependent fields. The staging loop checks the
+    # planned profile transition before accepting a firmware-locked setting.
     "WorkloadProfile": "NotConfigured",
     "SysProfile": "Custom",
-    "ProcPwrPerf": "OsDbpm",
+    "ProcPwrPerf": "OsDbpm",  # OS policy control, no Linux driver guarantee.
     "ProcTurboMode": "Enabled",
+    # Leave idle states available for per-workload OS tuning.
     "ProcC1E": "Enabled",
     "ProcCStates": "Enabled",
     "MonitorMwait": "Enabled",
-    "MemOpMode": "OptimizerMode",
     "MemFrequency": "MaxPerf",
-}
-OPT_INTEL = {
-    **BASE_INTEL,
+    **OPT_TUNING,
     "LatencyOptimizedMode": "Enabled",
+    # Latency mode may hide this field. An absent value needs rechecking.
     "EnergyPerformanceBias": "MaxPower",
 }
 ALIASES = {}
@@ -111,7 +139,7 @@ def custom_unlocks(registry, key):
                 "MapFromCondition": "NEQ", "MapFromValue": "Custom"}])
 
 
-def apply(device, dry_run=False, base=False):
+def _read_state(device):
     if device.vars.get("system_id") not in (None, "", "System.Embedded.1"):
         raise CapUnsupported("XE9780 BIOS requires the host system")
     system = resource(device, SYSTEM)
@@ -132,6 +160,39 @@ def apply(device, dry_run=False, base=False):
     if not isinstance(current, dict) or not isinstance(staged, dict):
         raise TransportError("missing BIOS settings")
     entries = (registry.get("RegistryEntries") or {}).get("Attributes", [])
+    return path, registry, current, staged, entries
+
+
+def check(device):
+    """Report the OPT targets even when pending settings would block staging."""
+    _, _, current, staged, entries = _read_state(device)
+    fields = {row["AttributeName"]: row for row in entries if row.get("AttributeName")}
+    lines = [f"{'Attribute':<32} {'Current':<16} {'Pending':<16} {'Target':<16} Status"]
+    for key, target in {**OPT_INTEL, **AUDIT_ONLY}.items():
+        field = fields.get(key, {})
+        if key in staged:
+            state = "PENDING" if str(staged[key]) == str(target) else "CONFLICT"
+        elif field.get("Hidden") is True:
+            state = "HIDDEN"
+        elif key not in current or not field:
+            state = "UNKNOWN"
+        elif str(current[key]) == str(target):
+            state = "MATCH"
+        else:
+            state = "DIFF"
+        if field.get("ReadOnly") is True:
+            state += " READONLY"
+        if key in AUDIT_ONLY:
+            state += " AUDIT_ONLY"
+        lines.append(f"{key:<32} {str(current.get(key, '-')):<16} {str(staged.get(key, '-')):<16} "
+                     f"{str(target):<16} {state}")
+    if not matches_preset(current, staged, OPT_INTEL):
+        lines.append(f"CONFLICT {pending_error(device, current, staged, OPT_INTEL)}")
+    return lines
+
+
+def apply(device, dry_run=False, base=False):
+    path, registry, current, staged, entries = _read_state(device)
     preset = BASE_INTEL if base else OPT_INTEL
     if current.get("BootMode") != "Uefi":
         raise CapUnsupported("PXE/HTTP presets require UEFI boot mode")
@@ -145,6 +206,11 @@ def apply(device, dry_run=False, base=False):
         rows = [row for row in entries if row.get("AttributeName") == key]
         field = rows[0] if len(rows) == 1 else {}
         allowed = [v.get("ValueName") for v in (field.get("Value") or [])]
+        if key in BASE_TUNING or key in OPT_TUNING:
+            if current.get(key) == target and key not in staged and field.get("Hidden") is False:
+                targets[key] = target
+                lines.append(f"{key} current={target} pending=None target={target} matched")
+                continue
         if key == "MemOpMode":
             # Some registries omit the enum list when only one mode is available.
             if current.get(key) == target and key not in staged:
@@ -187,7 +253,9 @@ def apply(device, dry_run=False, base=False):
                 reason = "read-only or unknown writability"
             else:
                 changes[key] = target
-        if reason and key in ("LatencyOptimizedMode", "EnergyPerformanceBias") and key not in staged:
+        if (reason and key not in staged and
+                (key in ("LatencyOptimizedMode", "EnergyPerformanceBias")
+                 or key in BASE_TUNING or key in OPT_TUNING)):
             lines.append(f"{key} current={current.get(key)} target={target} skipped: {reason}")
             continue
         if reason:
@@ -195,7 +263,8 @@ def apply(device, dry_run=False, base=False):
         targets[key] = target
         status = "change" if key in changes else "pending" if key in staged else "matched"
         lines.append(f"{key} current={current.get(key)} pending={staged.get(key)} target={target} {status}")
-    lines.append("Verify CPU frequency driver after activation")
+    if not base:
+        lines.append("Verify CPU frequency driver after activation")
     if dry_run:
         lines.append("preview only")
     elif changes:

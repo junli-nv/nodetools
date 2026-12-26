@@ -109,35 +109,66 @@ bash nodetools_runtime/oem/vendors/dell/hgx/ins-racadm.sh --install
 
 | 预设 | 将要修改什么 |
 |---|---|
-| base | 开启超线程，使用全部核心，关闭 SNC、跨节点内存交织、虚拟 NUMA 和 CPU 虚拟化，关闭 F1/F2 错误暂停，启用 4 个 PXE 和 4 个 HTTP 启动项，设置下表中的电源管理和内存参数 |
-| opt | 包含 base 的全部设置，支持时额外开启 LatencyOptimizedMode，目标能效策略为 Performance（EnergyPerformanceBias=MaxPower） |
+| base | 开启超线程，使用全部核心，关闭 SNC、跨节点内存交织、虚拟 NUMA 和 CPU 虚拟化，关闭 F1/F2 错误暂停，启用 4 个 PXE 和 4 个 HTTP 启动项，统一内存模式、巡检和刷新率，保留现有性能策略 |
+| opt | 包含 base 的 21 项设置，额外配置 15 项性能参数。直接执行 opt 即可 |
 
-`base` 和 `opt` 都设置 `MadtCoreEnumeration=Linear`，让 BIOS 先枚举同一插槽的核心。用 `./nodebios dell01 status` 查看当前电源、处理器、内存和启动四组可见设置。用 `./nodebios dell01 base --dry-run` 核对全部预设变更。修改 CPU 编号顺序后，需要应用 BIOS 作业并重启才会生效。重启后用 `lscpu -e=CPU,CORE,SOCKET,NODE` 复核绑核规则。
+先用 XE9780 专用的只读命令对照 OPT。将 dell01 换成清单中的节点名。
+
+```bash
+./nodebios dell01 opt-check
+```
+
+Current 是生效值，Pending 是待生效值，Target 是目标值。MATCH 表示已符合，PENDING 表示待生效值符合，DIFF 表示当前值不同。HIDDEN 和 UNKNOWN 无法确认，READONLY 表示固件标记只读。CONFLICT 时先核对 pending 和 jobs。PENDING 不代表已经排期。原有 check 仍显示状态。
+
+标记为 AUDIT_ONLY 的参数只对照，不写入。参考值为 IntelTxt=Off、ControlledTurbo=Disabled，计算和 I/O 的 Uncore 均为 ManualUFS、1.6GHz。
+
+内存巡检、刷新率和预取等可选设置在固件无法验证写入条件时会提示 skipped。检查结果显示 DIFF 时先看 opt --dry-run。已有排期时先查 jobs，避免重复提交。LLC 预取关闭是 Neysa 的一致性选择，未验证 DeepSeek 性能收益。两个预设均保留时区、SST 档位、启动接口和顺序、BF3 模式及存储配置。不会自动重启。
+
+`base` 和 `opt` 都设置 `MadtCoreEnumeration=Linear`，让 BIOS 先枚举同一插槽的核心。用 `./nodebios dell01 status` 查看当前电源、处理器、内存和启动四组可见设置。用 `./nodebios dell01 base --dry-run` 核对基础配置变更。修改 CPU 编号顺序后，需要应用 BIOS 作业并重启才会生效。重启后用 `lscpu -e=CPU,CORE,SOCKET,NODE` 复核绑核规则。
 
 `base` 和 `opt` 都把 `CpuPaLimit` 设为 `Disabled`，解除旧版 Hyper-V 的 46 位物理地址限制。需要兼容旧版 Hyper-V 时，请先检查预览。Xeon 6767P 节点重启后用 `lscpu` 查看 `Address sizes`，预期为 `52 bits physical`。
 
 `base` 和 `opt` 保留当前 Intel SST 档位，不修改 Dynamic SST 或 SST-BF。升级工具不会撤销已排期的作业。若 `pending` 中有 `ProcIssSetting`，请先用 `nodebios 节点名 jobs` 核对已有作业，避免重启时应用旧档位。
 
-可以直接运行 `./nodebios dell01 opt --dry-run`，无需先执行 base。两个预设都会关闭 CPU 虚拟化。如果只想开启超线程，先核对其他变更。取消工作负载模板不会自动还原它以前改过的所有参数。工具不主动调整 LLC 预取、核心枚举顺序或物理地址限制。
+可以直接运行 `./nodebios dell01 opt --dry-run`，无需先执行 base。两个预设都会关闭 CPU 虚拟化。如果只想开启超线程，先核对其他变更。取消工作负载模板不会自动还原它以前改过的所有参数。只有 opt 会调整 LLC 预取。
 
-| 参数 | base 和 opt 的目标值 |
-|---|---|
-| ErrPrompt | Disabled |
-| NumberOfPxeDevices | 4 |
-| PxeDev1EnDis 至 PxeDev4EnDis、HttpDev1EnDis 至 HttpDev4EnDis | Enabled |
-| LogicalProc | Enabled |
-| ProcCores | All |
-| WorkloadProfile | NotConfigured |
-| SysProfile | Custom |
-| ProcPwrPerf | OsDbpm |
-| ProcTurboMode、ProcC1E、ProcCStates、MonitorMwait | Enabled |
-| MemOpMode（Memory Operating Mode） | OptimizerMode |
-| MemFrequency | MaxPerf |
+| 基础参数 | base 和 opt 的目标值 | 用途和检查方法 |
+|---|---|---|
+| ErrPrompt | Disabled | 避免 POST 出错时停在 F1/F2。仍需查看 iDRAC 告警。 |
+| NumberOfPxeDevices | 4 | 提供四个 PXE 逻辑启动位置。 |
+| PxeDev1–4EnDis、HttpDev1–4EnDis | Enabled | 打开八个开关。用 netboot-stat 核对绑定，开关数量不代表物理端口数量。 |
+| LogicalProc | Enabled | 开启超线程。用 lscpu 检查每核线程数。 |
+| ProcCores | All | 使用全部处理器核心。 |
+| CpuPaLimit | Disabled | 解除旧平台的物理地址位宽限制。 |
+| MadtCoreEnumeration | Linear | 同插槽核心优先枚举。变更后复核 CPU 绑核列表。 |
+| SubNumaCluster | Disabled | 避免在插槽内进一步划分 NUMA 域。 |
+| NodeInterleave | Disabled | 保留各 NUMA 节点的内存局部性。 |
+| VirtualNuma | Disabled | 关闭虚拟 NUMA 划分，重启后用 lscpu 核对拓扑。 |
+| ProcVirtualization | Disabled | 关闭 CPU 虚拟化。需要运行虚拟机时先核实要求。 |
+| MemOpMode | OptimizerMode | 使用内存优化模式，先确认冗余需求。 |
+| MemPatrolScrub | Standard | 使用标准后台内存巡检策略。 |
+| MemRefreshRate | 1x | 使用标准内存刷新倍率。 |
+
+| 仅 opt 追加的参数 | 目标值 | 用途和检查方法 |
+|---|---|---|
+| WorkloadProfile | NotConfigured | 取消固件工作负载模板，不会自动恢复模板改过的每一项。 |
+| SysProfile | Custom | 允许逐项配置电源策略。部分参数需等切换生效后再检查。 |
+| WorkloadConfiguration | Balance | 使用均衡负载配置，和 WorkloadProfile 是两个独立字段。 |
+| ProcPwrPerf | OsDbpm | 由操作系统管理 CPU 性能策略。用 cpupower frequency-info 核对驱动。 |
+| ProcTurboMode | Enabled | 允许睿频，实际频率受负载、温度和功耗限制。 |
+| ProcC1E、ProcCStates | Enabled | 保留空闲节能状态，训练时可在操作系统中单独测试唤醒延迟。 |
+| MonitorMwait | Enabled | 允许操作系统使用 MONITOR/MWAIT 等待机制。 |
+| MemFrequency | MaxPerf | 使用硬件支持的最高性能内存频率策略。 |
+| EnergyEfficientTurbo | Disabled | 关闭节能型睿频策略，保留睿频功能。 |
+| CpuInterconnectBusLinkPower | Disabled | 关闭处理器互连链路节能，可能增加空闲功耗。 |
+| PcieAspmL1 | Disabled | 关闭 PCIe L1 链路节能，减少退出低功耗状态的等待。 |
+| LlcPrefetch | Disabled | 关闭末级缓存预取。更改前后用同一负载比较吞吐和延迟。 |
+| LatencyOptimizedMode | Enabled | 开启延迟优化，可能使能效偏好字段隐藏。 |
+| EnergyPerformanceBias | MaxPower | 性能优先。隐藏时无法确认实际值，不能按匹配处理。 |
 
 如果预览中出现 MemOpMode 的 change 或 pending，请先确认机器是否需要内存镜像或备用内存。切换到 Optimizer Mode 可能取消原有冗余保护。需要保留冗余时，请停止操作。已经是 Optimizer Mode 的机器不会重复写入该项。
 
-base 保留当前低延迟模式和能效偏好。从 opt 改用 base 不会自动撤销这两项。两个预设都可能改变 CPU 空闲行为，建议先在一台空闲机器上验证。OS DBPM 不保证 Linux 加载 intel_pstate。内存频率由硬件决定，不固定为 5200 MT/s。
-| SubNumaCluster、NodeInterleave、VirtualNuma、ProcVirtualization | Disabled |
+执行 base 不会撤销已生效的性能设置。如果有性能参数待生效，base 会报告冲突。请核对 pending 和 jobs，避免把旧作业一并提交。OS DBPM 不保证 Linux 加载 intel_pstate。内存频率由硬件决定。
 
 这两个预设要求 UEFI。关闭 F1/F2 错误暂停后，仍要查看 iDRAC 硬件告警。此设置不会修复 PCIe 降速，也不能绕过所有启动故障。
 
