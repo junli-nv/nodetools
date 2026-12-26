@@ -105,7 +105,7 @@ PowerShelf pwr01 192.0.2.51
 
 计算节点 `nodefan` 默认每节点一行列出转速。接入时按机型固定 `nodefan` 显示单位。默认 RPM，确认仅提供 PWM 或百分比的机型声明 `fan_display_unit = "%"`。RPM 缺失时显示 NA 或明确报错，即使仍有 PWM 也不切换单位。禁止把 PWM 或百分比换算成 RPM。`nodefan NODE --details` 按编号、名称、数值、单位、健康状态列出全部通道（含 PWM）。保留零转速和缺失值的区别。健康检查、汇总和 JSON 保留全部通道。`check` 逐风扇显示健康状态，配合 `--errors-only` 可只看异常。`auto` 和 `max` 由 OEM 适配器处理，Netweb 的 `low` 和 `opt` 分别固定为 50% 和 80% PWM。用各工具的 `--help` 查看动作含义，通用参数见下文。
 
-`nodemon` 所有计算节点的 CSV 统一输出 TIMESTAMP,NODE,MODEL,INLET_C,POWER_W,GPU_W,FAN_MIN,FAN_MAX，单位为 °C、W、RPM。SMC B300 已读取总 GPU 功耗；B200 暂为 NA。所有厂商的 CSV 读数均四舍五入到整数。所有监控读数无有效值时均显示 NA，不单独打印缺值提示。混合批次使用同一表头。逐路供电请用 nodepsu。支持 --count、--interval 和 --json。
+`nodemon` 所有计算节点的 CSV 统一输出 TIMESTAMP,NODE,MODEL,INLET_C,POWER_W,GPU_W,FAN_MIN,FAN_MAX，单位为 °C、W、RPM。SMC B300 和 B200（SYS-822GS-NBRT，BMC 01.07.07.00）均已实测可读取 GPU 总功耗。所有厂商的 CSV 读数均四舍五入到整数。所有监控读数无有效值时均显示 NA，不单独打印缺值提示。混合批次使用同一表头。逐路供电请用 nodepsu。支持 --count、--interval 和 --json。
 
 Lenovo GB300 历史传感器记录中的 `PSU_79_W` 和 `PSU_84_W` 是 BMC 的 HSC0 和 HSC1 功耗读数。整机瞬时功耗缺测时，`POWER_NODE_W` 使用 BMC 报告的机箱平均功耗，JSON 会标记 `aggregation: average`。
 
@@ -123,15 +123,17 @@ Lenovo GB300 历史传感器记录中的 `PSU_79_W` 和 `PSU_84_W` 是 BMC 的 H
 也可在 inventory 的主机或组变量中设置 PSU 输入电压 `psu_input_volts` 和功率因数 `psu_input_power_factor`。命令行参数覆盖 inventory。实测输入电压和功率因数优先。
 
 
-PSU 默认输出 `ID,Health,Reading`。用 `nodepsu --details HGX390` 查看名称、厂商、型号、固件、健康状态、输入功率（W）和输出功率（W）。未提供的字段显示 `NA`。
+PSU 默认输出 `ID,Health,Reading`。用 `nodepsu aivres01 --details` 查看名称、厂商、型号、固件、健康状态、输入功率（W）和输出功率（W）。未提供的字段显示 `NA`。
 只读传感器查询按 Ctrl-C 立即退出，返回退出码 130。
 
 ```
 # 传感器
 nodefan  <noderange> [status|check|auto|max|low|opt]
-nodepsu  <noderange> [status|check]
+nodepsu  <noderange> [status|check] [--details]
+nodepsu  <noderange> policy [MODE] [--dry-run]
 nodetemp <noderange>
-nodemon  <noderange> [--count N] [--interval SEC] [--format csv|json]
+nodemon  <noderange> [--count N] [--interval SEC] [--format csv|json|text]
+nodemon  <node> {trace|history|average}
 nodeinlet <noderange> [check] [--target C] [--tolerance D]
 nvswpsu  <noderange> [status|check]
 nvswtemp <noderange>
@@ -140,7 +142,7 @@ pspsu    <noderange> [status|check]
 pstemp   <noderange>
 
 # 信息
-nodepower    <noderange> [status|on|off|cycle|reset|reseat]
+nodepower    <noderange> [status|on|off|shutdown|cycle|reset|reseat]
 nodeeventlog <noderange> [status|bmc|hmc|alarm|clear]
 nodeinventory <noderange>
 nvswpower    <noderange> [status|on|off|cycle]
@@ -151,12 +153,15 @@ pseventlog   <noderange> [status|clear]
 psinventory  <noderange>
 
 # 启动（仅 compute）
-nodeboot      <noderange> {pxe|disk|bios|cdrom|clear} [--backend redfish] [--persistent]
+nodeboot      <noderange> {pxe|disk|bios|cdrom|clear} [--backend ipmi|redfish] [--persistent]
 nodebootorder <noderange>
-nodenetboot   <noderange> [list|status|prefer|pxe]
+nodenetboot   <noderange> [list|status|pxe]
+nodenetboot   <noderange> prefer <NIC selector> [--family ipv4|ipv6|all] [--dry-run]
 nodemacs      <noderange>
-nodebios      <noderange> [status|base|pending]
-nodevm        <noderange> [status|enable|mount|umount|insert|eject|stop|media|lic] [image]
+nodebios      <noderange> [status|pending|base|opt|jobs|apply|bf3-status|bf3]
+nodebios      <noderange> --set KEY=VALUE [--set KEY=VALUE ...]
+nodevm        <noderange> [status|enable|umount|eject|stop|media|lic] [URL]
+nodevm        <noderange> {mount|insert|diagnose} URL
 
 # 控制台（仅 compute）
 nodeconsole   <noderange> [open|close]        # SOL 串口控制台
@@ -217,8 +222,7 @@ NVSwitch 的 `nvswpsu` 和 `nvswtemp` 通过 SSH 从 NVOS 读取。在 inventory
 
 ### 启动命令（boot / bootorder / netboot / macs / bios / vm）
 
-这组只对 **compute tray** 有意义（`nvsw*`/`ps*` 无此对象）。NVIDIA GBXX 专用实现
-与旧脚本逐字对齐，各 ODM 覆盖各自的端点（端点缺失时回退基类）：
+以下命令适用于计算节点。可用操作取决于机型和固件。
 
 * **boot** — `nodeboot` 默认用 IPMI 设置下次启动设备，必须显式指定启动动作，加 `--backend redfish` 则使用 Redfish `Once`。为节点指定 `system_id` 或多个节点共用 BMC 时，写操作需用 Redfish。两种后端各自报告失败。Supermicro B300 的 `bios` 会写入并核实单次 UEFI 启动覆盖。
   Dell XE9780 挂载 ISO 后，直接运行 nodeboot NODE cdrom。默认使用 iDRAC VCD-DVD 单次启动并核对永久顺序。显式指定后端仍走对应的标准接口。
@@ -227,11 +231,11 @@ NVSwitch 的 `nvswpsu` 和 `nvswtemp` 通过 SSH 从 NVOS 读取。在 inventory
 * **bootorder** — `nodebootorder`：读 `BootOptions` 与 `Systems/<id>` 的
   `Boot/BootOrder`，逐项打印 `Id`/`DisplayName`/`UefiDevicePath`。
 * **netboot** — `nodenetboot`：默认和 `status` 只读列出 PXE 项。`prefer` 按网卡特征设置持久优先级。KAYTUS KR9288 的 `status` 同时显示当前和待生效的 PXE 顺序。
-* **macs** — `nodemacs HGX390` 通过 BMC 查询计算托盘的 MAC，适合部署操作系统前使用。
-* **bios** — `nodebios [status|base|pending]`：`status` 读当前 BIOS 设置（过滤掉
-  厂商噪声键）；`pending` 读待应用设置，`base` 写入受支持的 BIOS 预设。
-* **vm** — `nodevm [status|enable|mount|umount|insert|eject|stop|media|lic] [image]`：
-  虚拟媒体（挂载/弹出 ISO）。仅显式支持的机型允许写入。NVIDIA NVL/AMI（动态发现 `BMC_ID`/VMI，走
+* **macs** — `nodemacs smc01` 按厂商返回顺序列出接口，保留 BMC 提供的未连接端口和管理接口。输出字段随机型而异。
+* **bios** — 用 `nodebios smc01 status` 查看生效值，用 `nodebios smc01 pending` 查看待应用值。对受支持的 CPU，`nodebios smc01 opt` 写入优化预设，主机保持运行。单独修改选项用 `nodebios HOST --set KEY=VALUE`，多个选项重复指定 `--set`。
+  执行 `base` 前先确认重启行为。部分 Aivres 机型可能立即重启。Dell XE9780 用 `jobs` 查询配置任务，用 `apply` 调度待应用设置，主机保持运行。
+* **vm** — 挂载前用 `nodevm HOST status` 查看状态。`nodevm smc01 diagnose URL` 检查 HTTP/HTTPS 访问路径，保持挂载状态不变。用 `nodevm HOST mount URL` 挂载镜像。
+  仅显式支持的机型允许写入。NVIDIA NVL/AMI（动态发现 `BMC_ID`/VMI，走
   `AMIVirtualMedia.EnableRMedia` + `VirtualMedia.InsertMedia`）；Compal/Netweb/
   Aivres/SMC/Dell 各自实现（Dell 走 `racadm remoteimage`）。`image` 支持 `smb://`
   （Compal/Netweb/GBXX）、`http://`（SMC/Dell）、`nfs://`（Aivres），`--vm-user`/
@@ -299,7 +303,8 @@ reachable=$(./nodeping --long cp[01-18] \
 | `--reconnect` / `--no-reconnect` | 断线后是否重连（`--console` 默认重连） |
 | `--reconnect-attempts` / `--reconnect-delay` | 重连次数/间隔（默认 3 / 5s） |
 | `--no-cache` | 跳过扫描映射缓存 |
-| `--help-full` | 显示当前命令的完整帮助，包括简洁版隐藏的通用参数。 |
+| `--help` / `--help-zh` | 显示英文或中文简明帮助。 |
+| `--help-full` / `--help-full-zh` | 显示当前命令的完整帮助，包括简洁版隐藏的通用参数。 |
 | `-x`, `--debug` | 在 stderr 显示后端、目标、用户名和请求状态。stderr 连接终端时，Redfish curl 命令包含 BMC 登录密码，可从 `curl` 开始复制执行。终端记录和 Shell 历史可能保存密码。重定向 stderr 或使用 IPMI 时省略密码。 |
 
 ## Inventory
@@ -388,8 +393,9 @@ SPEC 来源和未验收范围见 [参考说明](hardware/aivres/hgx/kr9288-x3/bi
 ### 按网卡设置网络启动优先级
 
 ```bash
-./nodenetboot 'HGX[600-602]' list --type cx7
-./nodenetboot 'HGX[600-602]' prefer --type cx7 --port 2 --dry-run
+./nodenetboot smc01 list --type cx7
+./nodebootorder smc01
+./nodenetboot smc01 prefer --type cx7 --port 2 --dry-run
 ```
 
 ### Dell XE9780

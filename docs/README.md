@@ -14,7 +14,7 @@
 | 支持范围 / Support | [支持目录](SUPPORTED_PLATFORMS.md) | 区分适配代码、逐能力实测与未覆盖范围 |
 | 规范 / Requirements | [中文标准](BMC-ADAPTATION-STANDARD.md) · [English](BMC-ADAPTATION-STANDARD.en.md) | 唯一规范来源；条目、门槛、版本与例外 |
 | 开发 / Implementation | [开发指南](DEVELOPMENT.md) · [English](DEVELOPMENT.en.md) | 模块职责、接口扩展和验证方法 |
-| 代理执行 / Agent execution | [AGENTS.md](../AGENTS.md) | 改动前阅读、执行约束、完成检查；引用规范而非另建标准 |
+| 代理执行 / Agent execution | [AGENTS.md](../AGENTS.md) · [English](../AGENTS.en.md) | 改动前阅读、执行约束、完成检查；引用规范而非另建标准 |
 | 核查 / Checklist | [检查表](NEW-MODEL-CHECKLIST.md) · [English](NEW-MODEL-CHECKLIST.en.md) | 按规范条目执行，不额外定义门槛 |
 | 报告模板 / Optional template | [空白模板](templates/new-model-onboarding.md) · [English](templates/new-model-onboarding.en.md) | 仅在任务需要报告时复制，不自动产生实机报告 |
 | 迁移记录 / Refactoring | [七阶段结果](history/REFACTOR-PLAN.md) · [整改前基线](history/REFACTOR-BASELINE.md) · [旧脚本对照](OEM-CROSSWALK.md) | 追溯迁移范围与遗留差异 |

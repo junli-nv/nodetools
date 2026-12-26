@@ -391,7 +391,7 @@ ipmi_bmc_username=root
 ipmi_bmc_password=CHANGE_ME
 ```
 
-[Inventory](../README.en.md#inventory)
+[Inventory](COMMANDS.en.md#inventory)
 
 ### hostlist expand and compact
 
@@ -1498,7 +1498,9 @@ See `caps/tray_monitor.py`. Match HGX by `oem`, `platform` and `gpu`. Kaytus KR9
 
 SMC B300 GPU power retains its recorded firmware scope. B200 BMC 01.07.07.00 independently reports total GPU watts through HGX_Chassis_0_TotalGPU_Power_0; monitor uses three fixed GETs. Missing or invalid optional readings remain NA. OS board-power readings are separate, non-synchronous evidence; load behavior remains unverified.
 
-Optional GPU power: missing, null or unavailable values produce NA without GPU_W unavailable or a sample failure. All five unavailable readings are NA without extra missing-value messages or sample failures. Standard chassis selections retain the five-metric route.
+For new firmware, compare `./nodemon HOST --json` with existing snapshots. Capture only missing resources and retain their timestamps. At idle and under steady load, compare the aggregate with the sum of all GPU board readings over the same interval. Check units, board count and sampling period.
+
+Maintain sensor paths in `nodetools_runtime/oem/vendors/smc/monitor.py`. Update sanitized samples, request counts, timings and `docs/certified-reads.json`. Record replay and hardware results separately. All five unavailable readings are NA without extra missing-value messages or sample failures. Standard chassis selections retain the five-metric route.
 
 ## Maintaining read evidence
 

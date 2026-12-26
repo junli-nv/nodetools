@@ -11,8 +11,8 @@ nine boot groups, eight PXE entries, active/pending BIOS, BMC information/time, 
 three distinct log services and tasks. Monitor uses three GETs including measured total
 GPU watts (~1554 W); firmware show returns 81 lines with seven GETs.
 
-Fan auto/max changed measured RPM and restored FullSpeed. QuietBoot staging changed
-true→false→true with all 862 active/pending attributes restored. BF3 port 2 was preferred,
+Fan auto/max changed measured RPM and restored FullSpeed. `nodebios NODE --set QuietBoot=false` staged the first change. QuietBoot changed
+true→false→true with all 862 active/pending attributes restored. `nodenetboot NODE prefer --slot 9 --port 2 --family ipv4` selected BF3 port 2,
 then both complete boot arrays were restored using the production CLI. FixedBootOrder
 group labels change with the preferred port: PATCHing old labels returned 400.
 Replan against current labels when restoring. HTTP 202/ResetRequired is staging,

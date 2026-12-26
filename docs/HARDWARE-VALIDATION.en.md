@@ -311,7 +311,7 @@ Reading for HGX538/HGX554/HGX586/HGX167/HGX169/HGX661.
 
 **The SMC detailed-inventory default-budget limitation remains.** HGX478,
 HGX582 and HGX061 exceeded the site 60-second budget. Separate, explicit
-120-second retries returned all 81 rows / 84 GET in 61.038, 54.375 and
+Retries with `--node-timeout 120` returned all 81 rows / 84 GET in 61.038, 54.375 and
 77.104 seconds; HGX462 completed within the default budget. Defaults were not
 changed or retries counted as default success. An attempted parallel-read
 change did not resolve every timeout and was withdrawn. Both currently tested

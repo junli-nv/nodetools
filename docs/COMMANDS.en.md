@@ -109,7 +109,7 @@ GBXX uses all three prefixes; BXX only needs `node*`.
 
 Compute-node `nodefan` lists speeds on one line per node. Choose the `nodefan` display unit during model onboarding. RPM is the default. Declare `fan_display_unit = "%"` only for models verified to expose only PWM or percentage. Missing RPM stays NA or an explicit error even when PWM is present. Never convert PWM or percentages to RPM. `nodefan NODE --details` lists all channels including PWM as ID, name, value, unit and health. Keep zero and missing RPM readings distinct. Health checks, summaries and JSON retain all channels. Use `check` for per-fan health and `--errors-only` to show exceptions. OEM adapters handle `auto` and `max`. On Netweb, `low` and `opt` set fixed 50% and 80% PWM, respectively. Run each tool with `--help` for action descriptions. Common options are listed below.
 
-`nodemon` CSV for all compute nodes uses TIMESTAMP,NODE,MODEL,INLET_C,POWER_W,GPU_W,FAN_MIN,FAN_MAX (°C, W, RPM). SMC B300 reads total GPU power; B200 remains NA. CSV readings round to whole numbers for all vendors. All unavailable monitor readings are NA without separate missing-value messages. Mixed batches use this header. Use nodepsu for supply details. Supports --count, --interval and --json.
+`nodemon` CSV for all compute nodes uses TIMESTAMP,NODE,MODEL,INLET_C,POWER_W,GPU_W,FAN_MIN,FAN_MAX (°C, W, RPM). Total GPU power was verified on SMC B300 and B200 (SYS-822GS-NBRT with BMC 01.07.07.00). CSV readings round to whole numbers for all vendors. All unavailable monitor readings are NA without separate missing-value messages. Mixed batches use this header. Use nodepsu for supply details. Supports --count, --interval and --json.
 
 In Lenovo GB300 historical sensor records, `PSU_79_W` and `PSU_84_W` are the BMC's HSC0 and HSC1 power readings. If instantaneous node power is unavailable, `POWER_NODE_W` uses the BMC's chassis power average. JSON marks it with `aggregation: average`.
 
@@ -127,15 +127,17 @@ For single-phase PSUs that report only current, supply the site voltage and powe
 You can also set `psu_input_volts` and `psu_input_power_factor` as host or group variables in the inventory. CLI flags override the inventory. Measured voltage and power factor take precedence.
 
 
-PSU output defaults to `ID,Health,Reading`. Use `nodepsu --details HGX390` for name, manufacturer, model, firmware, health, input watts and output watts. Missing fields appear as `NA`.
+PSU output defaults to `ID,Health,Reading`. Use `nodepsu aivres01 --details` for name, manufacturer, model, firmware, health, input watts and output watts. Missing fields appear as `NA`.
 Ctrl-C exits read-only sensor queries immediately with status 130.
 
 ```
 # sensors
 nodefan  <noderange> [status|check|auto|max|low|opt]
-nodepsu  <noderange> [status|check]
+nodepsu  <noderange> [status|check] [--details]
+nodepsu  <noderange> policy [MODE] [--dry-run]
 nodetemp <noderange>
-nodemon  <noderange> [--count N] [--interval SEC] [--format csv|json]
+nodemon  <noderange> [--count N] [--interval SEC] [--format csv|json|text]
+nodemon  <node> {trace|history|average}
 nodeinlet <noderange> [check] [--target C] [--tolerance D]
 nvswpsu  <noderange> [status|check]
 nvswtemp <noderange>
@@ -144,7 +146,7 @@ pspsu    <noderange> [status|check]
 pstemp   <noderange>
 
 # info
-nodepower    <noderange> [status|on|off|cycle|reset|reseat]
+nodepower    <noderange> [status|on|off|shutdown|cycle|reset|reseat]
 nodeeventlog <noderange> [status|bmc|hmc|alarm|clear]
 nodeinventory <noderange>
 nvswpower    <noderange> [status|on|off|cycle]
@@ -155,12 +157,15 @@ pseventlog   <noderange> [status|clear]
 psinventory  <noderange>
 
 # boot (compute only)
-nodeboot      <noderange> {pxe|disk|bios|cdrom|clear} [--backend redfish] [--persistent]
+nodeboot      <noderange> {pxe|disk|bios|cdrom|clear} [--backend ipmi|redfish] [--persistent]
 nodebootorder <noderange>
-nodenetboot   <noderange> [list|status|prefer|pxe]
+nodenetboot   <noderange> [list|status|pxe]
+nodenetboot   <noderange> prefer <NIC selector> [--family ipv4|ipv6|all] [--dry-run]
 nodemacs      <noderange>
-nodebios      <noderange> [status|base|pending]
-nodevm        <noderange> [status|enable|mount|umount|insert|eject|stop|media|lic] [image]
+nodebios      <noderange> [status|pending|base|opt|jobs|apply|bf3-status|bf3]
+nodebios      <noderange> --set KEY=VALUE [--set KEY=VALUE ...]
+nodevm        <noderange> [status|enable|umount|eject|stop|media|lic] [URL]
+nodevm        <noderange> {mount|insert|diagnose} URL
 
 # console (compute only)
 nodeconsole   <noderange> [open|close]        # SOL serial console
@@ -230,10 +235,7 @@ These commands provide consistent power, event-log and firmware entrypoints. OEM
 
 ### Boot commands (boot / bootorder / netboot / macs / bios / vm)
 
-These only make sense for **compute trays** (`nvsw*`/`ps*` have no such
-subject). The NVIDIA GBXX adapter matches the legacy scripts
-verbatim and each ODM overrides its own endpoints (falling back to the base
-class when an endpoint is absent):
+These commands target compute nodes. Available actions depend on the model and firmware.
 
 * **boot** — `nodeboot` defaults to IPMI for the next boot and requires an explicit action. Use `--backend redfish` for a Redfish `Once` override. Writes to a configured `system_id` or a shared BMC require Redfish. The command reports failures for the selected backend. On Supermicro B300, `bios` sets and verifies a one-time UEFI override.
   After mounting an ISO on Dell XE9780, run nodeboot NODE cdrom. It selects iDRAC VCD-DVD once and verifies BootOrder. Explicit backends retain their standard behavior.
@@ -243,12 +245,10 @@ class when an endpoint is absent):
   `Systems/<id>`'s `Boot/BootOrder`, printing `Id`/`DisplayName`/
   `UefiDevicePath` per entry.
 * **netboot** — `nodenetboot` lists PXE entries by default and with `status`. `prefer` sets persistent priority by adapter attributes. On KAYTUS KR9288, `status` shows both active and pending PXE order.
-* **macs** — `nodemacs HGX390` reads compute tray MAC addresses from the BMC before OS deployment.
-* **bios** — `nodebios [status|base|pending]`: `status` reads current BIOS
-  settings (vendor noise keys filtered out). `pending` reads staged settings.
-  `base` writes the BIOS preset on supported models.
-* **vm** — `nodevm [status|enable|mount|umount|insert|eject|stop|media|lic]
-  [image]`: virtual media (mount/eject an ISO). Writes require explicit adapter support. NVIDIA NVL/AMI (discovers
+* **macs** — `nodemacs smc01` lists interfaces in vendor order, including down links and management interfaces when reported by the BMC. Fields vary by model.
+* **bios** — Compare active settings (`nodebios smc01 status`) with staged values (`nodebios smc01 pending`). On supported CPUs, `nodebios smc01 opt` stages the CPU preset without rebooting. Use `nodebios HOST --set KEY=VALUE` for individual settings. Repeat `--set` for additional keys.
+  Check restart behavior before applying `base`. Some Aivres models can restart immediately. On Dell XE9780, `jobs` lists configuration jobs and `apply` schedules staged changes without rebooting.
+* **vm** — Check `nodevm HOST status` before mounting. `nodevm smc01 diagnose URL` checks HTTP/HTTPS access without mounting the image. Use `nodevm HOST mount URL` to attach it. Writes require explicit adapter support. NVIDIA NVL/AMI (discovers
   `BMC_ID`/VMI dynamically, uses `AMIVirtualMedia.EnableRMedia` +
   `VirtualMedia.InsertMedia`); Compal/Netweb/Aivres/SMC/Dell implement their
   own (Dell goes through `racadm remoteimage`). `image` accepts `smb://`
@@ -327,7 +327,8 @@ reachable=$(./nodeping --long cp[01-18] \
 | `--reconnect` / `--no-reconnect` | reconnect after a drop (`--console`: on) |
 | `--reconnect-attempts` / `--reconnect-delay` | tries/interval (default 3 / 5s) |
 | `--no-cache` | skip the scan-map cache |
-| `--help-full` | Show full help for the current command, including common options hidden in concise help. |
+| `--help` / `--help-zh` | Show concise help in English or Chinese. |
+| `--help-full` / `--help-full-zh` | Show full help for the current command, including common options hidden in concise help. |
 | `-x`, `--debug` | Backend, endpoint, username and status on stderr. When stderr is a terminal, copy from `curl` onward to replay Redfish requests with the BMC password. Terminal recordings and shell history may retain it. Redirected stderr and IPMI traces omit passwords. |
 
 ## Inventory
@@ -424,8 +425,9 @@ See [sources and gaps](hardware/aivres/hgx/kr9288-x3/bios-profiles/README.md).
 ### Network boot priority by adapter
 
 ```bash
-./nodenetboot 'HGX[600-602]' list --type cx7
-./nodenetboot 'HGX[600-602]' prefer --type cx7 --port 2 --dry-run
+./nodenetboot smc01 list --type cx7
+./nodebootorder smc01
+./nodenetboot smc01 prefer --type cx7 --port 2 --dry-run
 ```
 
 ### Dell XE9780

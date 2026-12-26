@@ -352,7 +352,7 @@ ipmi_bmc_username=root
 ipmi_bmc_password=CHANGE_ME
 ```
 
-[Inventory](../README.md#inventory)
+[Inventory](COMMANDS.md#inventory)
 
 ### hostlist 展开与合并
 
@@ -1328,12 +1328,13 @@ XE9780 默认四次 GET，输出八列 CSV。`--psu-policy` 增加两次 GET，�
 
 ### SMC HGX GPU_W 验证范围
 
-1. 记录型号、BMC/HMC 固件和 GPU 数。先用 `./nodemon HOST --json` 核对当前值，分别保存空闲和稳定负载下的 Redfish 快照。现有归档未发现 GPU 总功率，不能据此断定硬件不支持。
-2. 离线检查 Thermal、Power、OEM、Sensors、TelemetryService/MetricReports 和 BMC 代理的 HMC 资源。优先复用现有响应，次选一个聚合 GET。NVL 的 TotalGPU 路径仅作线索。逐卡 GET 仅用于验证。
-3. 同一时间窗对照全部 GPU 的板卡功率之和，检查单位、采样周期、卡数和负载变化，排除功率上限、整机功率及重复项。只在完整且口径一致时启用。两种 HGX 型号分别验证。
-4. 在 `tray_monitor.py` 固定路径和字段，保留缺值测试。更新脱敏样本、`docs/certified-reads.json`、请求数与实测耗时。运行 `python3 -m unittest discover -s tests -p test_tray_monitor.py`，再验证批量、缺卡及连续采样。归档回放和实机验收分别记录。
+SMC B300 和 B200 分别按已验证的固件范围支持 GPU 总功耗。B200（SYS-822GS-NBRT，BMC 01.07.07.00）通过 `HGX_Chassis_0_TotalGPU_Power_0` 读取总功耗，每次监控采样共发出三次 GET。操作系统板卡功耗与 BMC 读数采集时间不同，负载变化下的准确性尚未验证。
 
-五项监控读数统一处理：缺失或不可用时仅显示 NA，不输出 unavailable 或 valid RPM readings 提示，不导致采样失败。B300 已验证总 GPU 传感器，B200 尚未验证；标准机箱选择仍走五指标流程。机器 Redfish 快照补齐缺失响应，保留原始和补充时间，不另建按命令划分的快照。
+1. 新固件先用 `./nodemon HOST --json` 核对读数和现有快照。仅补采缺失的资源，保留各资源的采集时间。
+2. 在空闲和稳定负载下分别对照同一时间窗内全部 GPU 的板卡功耗之和，核对单位、卡数和采样周期。
+3. 在 `nodetools_runtime/oem/vendors/smc/monitor.py` 维护传感器路径。更新脱敏样本、请求数、耗时和 `docs/certified-reads.json`，分别记录回放和实机结果。
+
+标准机箱选择保留五项指标。单项读数缺失或无效时显示 `NA`，采样继续，不额外输出缺值提示。
 
 ## 只读证据维护
 
