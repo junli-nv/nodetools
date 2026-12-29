@@ -72,17 +72,20 @@ def test_cli_uses_independent_ipmi_credentials(command, action, backend, filenam
         "ipmi_bmc_username=ipmi-user\nipmi_bmc_password=ipmi-pass\n")
     requests = {}
     def run(self, argv):
-        requests[self.address] = (self.user, self.password, argv)
+        requests.setdefault(self.address, []).append((self.user, self.password, argv))
+        if argv[1] == "bootparam":
+            return "Boot parameter data: 8008000000"
         return "Chassis Power is on" if command == "nodepower" else "Set Boot Device to disk"
     def no_redfish(*args, **kwargs):
         pytest.fail("IPMI operation must not probe Redfish")
     monkeypatch.setattr(Ipmi, "_run", run)
     monkeypatch.setattr(Redfish, "get", no_redfish)
     assert cli.main([command, "HGX[001-002]", action, "-i", str(path), *backend]) == 0
-    expected = ["power", "status"] if command == "nodepower" else ["chassis", "bootdev", "disk"]
+    expected = [["power", "status"]] if command == "nodepower" else [
+        ["chassis", "bootdev", "disk"], ["chassis", "bootparam", "get", "5"]]
     assert requests == {
-        "192.0.2.1": ("ipmi-user", "ipmi-pass", expected),
-        "192.0.2.2": ("host-user", "host-pass", expected),
+        "192.0.2.1": [("ipmi-user", "ipmi-pass", cmd) for cmd in expected],
+        "192.0.2.2": [("host-user", "host-pass", cmd) for cmd in expected],
     }
     output = capsys.readouterr().out
     assert "HGX001:" in output and "HGX002:" in output

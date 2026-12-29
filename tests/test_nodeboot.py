@@ -65,9 +65,10 @@ def test_ipmi_failure_uses_only_a_redfish_once_override(action, target):
 
 
 def test_ipmi_success_never_uses_redfish():
-    device, calls = make_device(ipmi_output="")
+    device, calls = make_device(ipmi_output="Boot parameter data: 8004000000")
     assert "via IPMI" in boot.collect(device, "pxe", None)[0]
-    assert calls == [("ipmi", ("chassis", "bootdev", "pxe"))]
+    assert calls == [("ipmi", ("chassis", "bootdev", "pxe")),
+                     ("ipmi", ("chassis", "bootparam", "get", "5"))]
 
 
 def test_scoped_system_skips_unscoped_ipmi():
@@ -108,6 +109,8 @@ def test_cli_defaults_to_ipmi_without_redfish_probe(command, action, tmp_path, m
 
     def ipmi_run(self, argv):
         requests.append(argv)
+        if argv[1] == "bootparam":
+            return "Boot parameter data: 8008000000"
         return "Chassis Power is on" if command == "nodepower" else "Set Boot Device to disk"
 
     def unexpected_redfish(*args, **kwargs):
@@ -116,7 +119,8 @@ def test_cli_defaults_to_ipmi_without_redfish_probe(command, action, tmp_path, m
     monkeypatch.setattr(Ipmi, "_run", ipmi_run)
     monkeypatch.setattr(Redfish, "get", unexpected_redfish)
     assert cli.main([command, "node1", action, "-i", str(path)]) == 0
-    assert requests == ([["power", "status"]] if command == "nodepower" else [["chassis", "bootdev", "disk"]])
+    assert requests == ([["power", "status"]] if command == "nodepower" else [
+        ["chassis", "bootdev", "disk"], ["chassis", "bootparam", "get", "5"]])
     assert capsys.readouterr().out.startswith("node1: ")
 
 
@@ -405,7 +409,7 @@ def test_ipmi_boot_flags_cli(vendor, action, selector, explicit, tmp_path, monke
     path.write_text(DEFAULTS + f"[compute]\nnode1 host=192.0.2.1 platform=hgx oem={vendor} gpu=b300\n")
     calls = []
 
-    setup = vendor == "smc" and action == "bios"
+    setup = action == "bios"
     flag = "80" if setup else "a0"
 
     def run(self, argv):
@@ -446,14 +450,38 @@ def test_unconfirmed_uefi_never_falls_back(flags):
 
 
 def test_legacy_and_shared_template_do_not_force_efi():
-    device, calls = make_device(ipmi_output="Accepted")
+    device, calls = make_device(ipmi_output="Boot parameter data: 8008000000")
     device.profile = {"boot_mode": "UEFI"}
     boot.collect(device, "disk", None)
     device.vars.update(platform="hgx", oem="dell", gpu="b300")
     device.odm = oem.for_device(device)
     device.identity["boot_mode"] = "Legacy"
     boot.collect(device, "disk", SimpleNamespace(backend="ipmi"))
-    assert calls == [("ipmi", ("chassis", "bootdev", "disk"))] * 2
+    assert calls == [("ipmi", ("chassis", "bootdev", "disk")),
+                     ("ipmi", ("chassis", "bootparam", "get", "5"))] * 2
+
+
+@pytest.mark.parametrize("mode", ["UEFI", "Legacy", None])
+@pytest.mark.parametrize("action,selector", [("pxe", "04"), ("disk", "08"), ("cdrom", "14"), ("bios", "18")])
+def test_generic_ipmi_boot_modes(mode, action, selector):
+    efi = mode == "UEFI" and action != "bios"
+    flag = "a0" if efi else "80"
+    device, calls = make_device(ipmi_output=f"Boot parameter data: {flag}{selector}000000")
+    device.identity["boot_mode"] = mode
+    assert "verified via IPMI" in boot.collect(device, action, None)[0]
+    options = ("options=efiboot",) if efi else ()
+    assert calls == [("ipmi", ("chassis", "bootdev", action, *options)),
+                     ("ipmi", ("chassis", "bootparam", "get", "5"))]
+
+
+@pytest.mark.parametrize("flags", ["a018000000", "0018000000", "c018000000", "8004000000", ""])
+def test_generic_setup_rejects_wrong_flags_without_fallback(flags):
+    device, calls = make_device(ipmi_output=f"Boot parameter data: {flags}")
+    device.identity["boot_mode"] = "UEFI"
+    with pytest.raises(boot.BootUnconfirmed):
+        boot.collect(device, "bios", None)
+    assert calls == [("ipmi", ("chassis", "bootdev", "bios")),
+                     ("ipmi", ("chassis", "bootparam", "get", "5"))]
 
 
 def check_dell_cdrom(path, monkeypatch, capsys, case="success"):

@@ -1603,6 +1603,8 @@ DGX B300 virtual media writes are restricted to BMC 01.01.44 and NFS ISO images.
 
 ### nodeboot IPMI UEFI
 
-Dell XE9780 uses `options=efiboot` for IPMI pxe, disk, cdrom and bios. Supermicro B300 uses it for pxe, disk and cdrom. For BIOS Setup on SYS-822GS-NB3RT, use `chassis bootdev bios` without the EFI flag and verify `80 18` with `bootparam get 5`. Redfish uses `Once` / `BiosSetup` / `Legacy`. This applies to the one-time override only. Verify entry into Setup on the console after reboot.
+IPMI uses `options=efiboot` for `pxe`, `disk` and `cdrom` only when the node or its OEM adapter identifies UEFI mode. Legacy and unknown modes omit the option. `bios` always uses `chassis bootdev bios` without the EFI flag (`80 18`). After each successful write, `bootparam get 5` verifies validity, one-time scope, boot mode and target. If verification fails, inspect the BMC before rebooting. Confirm the actual boot destination on the console.
+Redfish selects `Once` and `BiosSetup` independently of IPMI. Supermicro SYS-822GS-NB3RT also sets `BootSourceOverrideMode` to `Legacy` for this request only. The permanent UEFI configuration stays unchanged.
+Keep boot mode detection specific to each node. Ignore shared scan templates. Raise `BootUnconfirmed` on failed readback to prevent a second write via Redfish. Preserve the Dell XE9780 default virtual CD path through iDRAC.
 
 The BIOS setup hook only covered one action. Use ipmi_boot_mode for a model policy covering all four IPMI selectors. Both IPMI paths share ipmi_once. Do not probe Redfish or reuse a shared scan template to infer the current mode. Failed readback must not trigger a second write.

@@ -22,17 +22,19 @@ def _setup_mode(device, action):
     return resolver(device) if resolver else None
 
 
-def ipmi_once(device, ipmi, action):
+def _use_efi(device, action):
+    if action not in ("pxe", "disk", "cdrom"):
+        return False
     # Scan templates are shared across hosts. Use only this node's mode or OEM policy.
-    setup_mode = _setup_mode(device, action)
-    mode = setup_mode or (getattr(device, "identity", None) or {}).get("boot_mode")
+    mode = (getattr(device, "identity", None) or {}).get("boot_mode")
     if not mode:
         resolver = getattr(device.odm, "ipmi_boot_mode", None)
         mode = resolver(device) if resolver else None
-    uefi = str(mode).casefold() == "uefi"
-    if not uefi and setup_mode != "Legacy":
-        return ipmi.run("chassis", "bootdev", action)
+    return str(mode).casefold() == "uefi"
 
+
+def ipmi_once(device, ipmi, action):
+    uefi = _use_efi(device, action)
     options = ("options=efiboot",) if uefi else ()
     ipmi.run("chassis", "bootdev", action, *options)
     try:

@@ -1432,6 +1432,8 @@ DGX B300 虚拟介质写入仅适用于 BMC 01.01.44 和 NFS ISO。历史注册�
 
 ### nodeboot IPMI UEFI
 
-Dell XE9780 的 IPMI 启动对 pxe、disk、cdrom、bios 使用 `options=efiboot`。Supermicro B300 仅对 pxe、disk、cdrom 使用该选项。SYS-822GS-NB3RT 进入 BIOS Setup 时使用 `chassis bootdev bios`，通过 `bootparam get 5` 核对 `80 18`。Redfish 对应 `Once` / `BiosSetup` / `Legacy`。该模式仅用于一次性覆盖，保留永久 UEFI 启动配置。重启后通过控制台确认 Setup 界面。
+IPMI 仅在节点或厂商适配器确认 UEFI 模式时为 `pxe`、`disk`、`cdrom` 添加 `options=efiboot`。Legacy 和未知模式省略该选项。`bios` 统一使用 `chassis bootdev bios`，回读标志为 `80 18`。每次写入成功后，使用 `bootparam get 5` 校验有效位、一次性标志、启动模式和目标。校验失败时，先核查 BMC 状态再重启。实际启动结果以控制台为准。
+Redfish 独立使用 `Once` 和 `BiosSetup`。Supermicro SYS-822GS-NB3RT 仅在该请求中额外指定 `BootSourceOverrideMode=Legacy`，保留永久 UEFI 启动配置。
+启动模式按节点判定，排除共享扫描模板。回读失败时抛出 `BootUnconfirmed`，防止通过 Redfish 二次写入。Dell XE9780 默认虚拟光驱启动保留 iDRAC 专用路径。
 
 原 BIOS 设置入口只覆盖单个动作。机型通过 ipmi_boot_mode 声明四种 IPMI 目标的模式，两个 IPMI 入口共用 ipmi_once。禁止为此额外探测 Redfish 或从共享扫描模板推断节点模式。回读失败不得触发第二次写入。

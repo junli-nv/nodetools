@@ -303,9 +303,9 @@ def test_boot_compute_runs_chassis_bootdev():
     from nodetools_runtime.oem.base import Oem
 
     ipmi = FakeIpmi()
-    ipmi._sel = "Boot device set to PXE"
+    ipmi._sel = "Boot parameter data: 8004000000"
     device = _device(ipmi=ipmi, odm=Oem())
-    assert boot.collect(device, "pxe", None) == ["cp-01: Boot device set to PXE"]
+    assert boot.collect(device, "pxe", None) == ["cp-01: One-time pxe verified via IPMI"]
     assert ("run", "chassis", "bootdev", "pxe") in ipmi.calls
 
 
@@ -319,7 +319,7 @@ def test_boot_compute_missing_action_never_writes():
 
 def test_boot_compute_cdrom():
     ipmi = FakeIpmi()
-    ipmi._sel = "Boot device set to CD-ROM"
+    ipmi._sel = "Boot parameter data: 8014000000"
     boot.collect(_device(ipmi=ipmi), "cdrom", None)
     assert ("run", "chassis", "bootdev", "cdrom") in ipmi.calls
 
@@ -512,9 +512,11 @@ def test_bios_lenovo_base_patches_pending():
 # -- netboot ---------------------------------------------------------------
 def test_netboot_generic_pxe_is_an_explicit_one_time_ipmi_action():
     ipmi = FakeIpmi()
+    ipmi._sel = "Boot parameter data: 8004000000"
     device = _device(ipmi=ipmi)
     assert "One-time" in netboot.collect(device, "pxe", None)[0]
-    assert ipmi.calls == [("run", "chassis", "bootdev", "pxe")]
+    assert ipmi.calls == [("run", "chassis", "bootdev", "pxe"),
+                          ("run", "chassis", "bootparam", "get", "5")]
     assert not device.redfish.patches
 
 
