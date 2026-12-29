@@ -17,16 +17,24 @@ class BootUnconfirmed(TransportError):
     """A boot write succeeded but verification failed. Do not issue a second write."""
 
 
+def _setup_mode(device, action):
+    resolver = getattr(device.odm, "bios_setup_boot_mode", None) if action == "bios" else None
+    return resolver(device) if resolver else None
+
+
 def ipmi_once(device, ipmi, action):
     # Scan templates are shared across hosts. Use only this node's mode or OEM policy.
-    mode = (getattr(device, "identity", None) or {}).get("boot_mode")
+    setup_mode = _setup_mode(device, action)
+    mode = setup_mode or (getattr(device, "identity", None) or {}).get("boot_mode")
     if not mode:
         resolver = getattr(device.odm, "ipmi_boot_mode", None)
         mode = resolver(device) if resolver else None
-    if str(mode).casefold() != "uefi":
+    uefi = str(mode).casefold() == "uefi"
+    if not uefi and setup_mode != "Legacy":
         return ipmi.run("chassis", "bootdev", action)
 
-    ipmi.run("chassis", "bootdev", action, "options=efiboot")
+    options = ("options=efiboot",) if uefi else ()
+    ipmi.run("chassis", "bootdev", action, *options)
     try:
         flags = ipmi.run("chassis", "bootparam", "get", "5")
     except TransportError as exc:
@@ -37,9 +45,11 @@ def ipmi_once(device, ipmi, action):
         raise BootUnconfirmed(f"IPMI {action} sent, missing or ambiguous boot flags")
     data = bytes.fromhex(matches[0])
     label = "BIOS setup" if action == "bios" else action
-    if data[0] & 0xe0 != 0xa0 or data[1] & 0x3c != _SELECTORS[action]:
-        raise BootUnconfirmed(f"IPMI did not confirm a one-time UEFI {label} override")
-    return f"One-time UEFI {label} verified via IPMI"
+    expected = 0xa0 if uefi else 0x80
+    prefix = "UEFI " if uefi else ""
+    if data[0] & 0xe0 != expected or data[1] & 0x3c != _SELECTORS[action]:
+        raise BootUnconfirmed(f"IPMI did not confirm a one-time {prefix}{label} override")
+    return f"One-time {prefix}{label} verified via IPMI"
 
 
 def collect(device, action, options):
@@ -69,15 +79,13 @@ def collect(device, action, options):
         output = ipmi_once(device, ipmi, action)
         lines = output.strip().splitlines() or [f"One-time boot target accepted via IPMI: {action}"]
         return [f"{device.name}: {line}" for line in lines]
-    setup_mode = getattr(device.odm, "bios_setup_boot_mode", None) if action == "bios" else None
-    mode = setup_mode(device) if setup_mode else None
     system_id = device.vars.get("system_id") or getattr(device.odm, "read_system_id", None)
-    target = redfish_once(device, action, system_id, mode=mode)
+    target = redfish_once(device, action, system_id)
     return [f"{device.name}: One-time boot target accepted via Redfish: {target}"]
 
 
 def redfish_once(device, action, system_id=None, *, mode=None):
-    return _override(device, action, system_id, "Once", mode)
+    return _override(device, action, system_id, "Once", mode or _setup_mode(device, action))
 
 
 def _override(device, action, system_id, enabled, mode=None):

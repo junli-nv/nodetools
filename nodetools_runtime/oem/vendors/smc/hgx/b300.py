@@ -27,9 +27,13 @@ class SmcB300(SmcRedfish):
 
     def bios_setup_boot_mode(self, device):
         if generation_for(device) == "b300":
-            return "UEFI"
+            # SYS-822GS-NB3RT BIOS 2.0 selects the EFI shell for a018.
+            # Legacy here only clears the one-time EFI flag (8018).
+            return "Legacy"
 
-    ipmi_boot_mode = bios_setup_boot_mode
+    def ipmi_boot_mode(self, device):
+        if generation_for(device) == "b300":
+            return "UEFI"
 
     def _apply_b300_base(self, device):
         if common.system_path(device, device.vars.get("system_id") or self.bios_system) != _SYSTEM:

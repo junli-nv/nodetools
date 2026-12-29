@@ -489,3 +489,7 @@ The default DGX B300 Ethernet query supersedes the 20-row version above. Both ho
 One running host, BMC 01.01.44. Initially disabled with zero slots. Enabling exposed four empty slots CD1 through CD4. Task 6 failed with InsertMediaError 408, root cause unresolved. Task 7 succeeded but the //host:0/path representation failed the original URL comparison. Task 8 completed when the shared polling budget ran out, causing a false failure. Both images were ejected by test URL and the service was disabled again.
 
 With the fixes and default timeouts, mount enabled the service and attached a nonbootable ISO via NFS Stream in 23.75 seconds. Task 9 reached Completed on poll ten. CD1 reported Inserted and WriteProtected true, ConnectedVia URI and the expected full URL. CD2 through CD4 stayed empty. After eject all four reported inserted=False with no image. Stop restored Disabled and zero slots. The temporary export was removed. The host remained on and boot order was unchanged. Guest OS media detection, ISO boot, HTTPS, CIFS, other firmware and fleet operation were not tested.
+
+## Supermicro SYS-822GS-NB3RT BIOS Setup (2026-12-29)
+
+BIOS 2.0, BMC 01.07.04.00. Redfish `Once/BiosSetup/UEFI` read back as IPMI `a0 18` and opened the built-in EFI Shell (BootCurrent 0001). IPMI `chassis bootdev bios` read back as `80 18` and Redfish `Legacy`. After a power cycle, SOL displayed the Aptio Setup main menu at 274 seconds. The Redfish Legacy write path was tested offline.

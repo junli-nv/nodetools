@@ -538,3 +538,7 @@ base 和 opt 只读预览均显示 VMX 开启。SNC 不适用，未列为配置�
 开机单机，BMC 01.01.44。初始 Disabled、零槽位。启用后 CD1 至 CD4 均空。第一次挂载任务 6 以 InsertMediaError 408 失败，未确认唯一原因。任务 7 挂载成功，固件回写的 //host:0/path 导致原 URL 比较失败。任务 8 完成时共用轮询预算耗尽，命令误报失败。两次均按测试 URL 弹出并恢复禁用。
 
 修正后使用默认超时，mount 从禁用状态自动启用并以 NFS Stream 挂载不可启动的测试 ISO，耗时 23.75 秒。任务 9 第十次读取为 Completed。CD1 的 Inserted 和 WriteProtected 均为 true，ConnectedVia 为 URI，完整 URL 匹配。CD2 至 CD4 为空。eject 后四槽均为 inserted=False、无镜像。stop 后 Disabled、零槽位。临时 NFS 导出已撤销，节点保持开机，未修改启动顺序。未验证 OS 内介质识别、从 ISO 引导、HTTPS、CIFS、其他固件或批量操作。
+
+## Supermicro SYS-822GS-NB3RT BIOS Setup（2026-12-29）
+
+BIOS 2.0，BMC 01.07.04.00。Redfish `Once/BiosSetup/UEFI` 回读 IPMI `a0 18`，重启后进入内置 EFI Shell（BootCurrent 0001）。IPMI `chassis bootdev bios` 回读 `80 18`，Redfish 显示 `Legacy`。电源循环后第 274 秒，SOL 显示 Aptio Setup 主菜单。Redfish Legacy 写入路径仅做离线验证。

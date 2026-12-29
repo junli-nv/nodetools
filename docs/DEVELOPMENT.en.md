@@ -1564,7 +1564,7 @@ This migration compares complete MAC output and request sequences against five
 existing SMC HGX archives and regresses BIOS staging, idempotence and no-reset
 semantics. It adds no hardware or control certification.
 
-The B300 BIOS preset retains the actual-model check; `gpu` is only a routing hint, and a hint alone retains the prior default path. BIOS Setup regressions use the current `gpu=b300` inventory field and retain UEFI-setting and readback assertions. Inventory parsing continues to reject the retired `generation` field.
+The B300 BIOS preset retains the actual-model check; `gpu` is only a routing hint, and a hint alone retains the prior default path. BIOS Setup regressions use the current `gpu=b300` inventory field and verify the one-time Setup mode and readback. Inventory parsing continues to reject the retired `generation` field.
 
 ## Stable package boundaries
 
@@ -1603,6 +1603,6 @@ DGX B300 virtual media writes are restricted to BMC 01.01.44 and NFS ISO images.
 
 ### nodeboot IPMI UEFI
 
-For Dell XE9780 and Supermicro B300, IPMI pxe, disk, cdrom and bios use options=efiboot and verify the one-time EFI flag and device selector with bootparam get 5. Verification confirms BMC flags only. Legacy and unknown modes retain the previous command.
+Dell XE9780 uses `options=efiboot` for IPMI pxe, disk, cdrom and bios. Supermicro B300 uses it for pxe, disk and cdrom. For BIOS Setup on SYS-822GS-NB3RT, use `chassis bootdev bios` without the EFI flag and verify `80 18` with `bootparam get 5`. Redfish uses `Once` / `BiosSetup` / `Legacy`. This applies to the one-time override only. Verify entry into Setup on the console after reboot.
 
 The BIOS setup hook only covered one action. Use ipmi_boot_mode for a model policy covering all four IPMI selectors. Both IPMI paths share ipmi_once. Do not probe Redfish or reuse a shared scan template to infer the current mode. Failed readback must not trigger a second write.

@@ -238,8 +238,8 @@ def test_explicit_redfish_boot_rejects_ambiguous_systems_before_writing():
     assert calls == [("get", boot.SYSTEMS)]
 
 
-@pytest.mark.parametrize("flags", ["a018000000", "8018000000", "e018000000", "a004000000"])
-def test_cli_supermicro_b300_bios_checks_once_uefi_flags(flags, tmp_path, monkeypatch, capsys):
+@pytest.mark.parametrize("flags", ["a018000000", "8018000000", "e018000000", "a004000000", "2018000000", "c018000000", "8004000000"])
+def test_cli_supermicro_b300_bios_checks_once_setup_flags(flags, tmp_path, monkeypatch, capsys):
     from nodetools_runtime import cli
     from nodetools_runtime.transport.ipmi import Ipmi
     from nodetools_runtime.transport.redfish import Redfish
@@ -259,19 +259,20 @@ def test_cli_supermicro_b300_bios_checks_once_uefi_flags(flags, tmp_path, monkey
     monkeypatch.setattr(Redfish, "get", unexpected_redfish)
     result = cli.main(["nodeboot", "node1", "bios", "-i", str(path)])
     assert requests == [
-        ["chassis", "bootdev", "bios", "options=efiboot"],
+        ["chassis", "bootdev", "bios"],
         ["chassis", "bootparam", "get", "5"],
     ]
-    if flags == "a018000000":
+    if flags == "8018000000":
         assert result == 0
-        assert "One-time UEFI BIOS setup verified" in capsys.readouterr().out
+        assert "One-time BIOS setup verified" in capsys.readouterr().out
     else:
         assert result == 1
         assert "did not confirm" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("mode", ["UEFI", "Legacy"])
-def test_supermicro_b300_redfish_bios_sets_and_checks_uefi_mode(mode):
+@pytest.mark.parametrize("backend", ["redfish", None])
+def test_supermicro_b300_redfish_bios_sets_and_checks_setup_mode(mode, backend):
     device, calls = make_device(system_id="Tray1")
     device.vars.update({"platform": "hgx", "oem": "smc", "gpu": "b300"})
     device.odm = oem.for_device(device)
@@ -288,17 +289,17 @@ def test_supermicro_b300_redfish_bios_sets_and_checks_uefi_mode(mode):
         return data
 
     device.redfish.get = readback
-    if mode == "UEFI":
-        assert "BiosSetup" in boot.collect(device, "bios", SimpleNamespace(backend="redfish"))[0]
+    if mode == "Legacy":
+        assert "BiosSetup" in boot.collect(device, "bios", SimpleNamespace(backend=backend))[0]
     else:
         with pytest.raises(TransportError, match="did not confirm"):
-            boot.collect(device, "bios", SimpleNamespace(backend="redfish"))
+            boot.collect(device, "bios", SimpleNamespace(backend=backend))
     assert calls == [
         ("get", SYSTEM),
         ("patch", SYSTEM, {"Boot": {
             "BootSourceOverrideEnabled": "Once",
             "BootSourceOverrideTarget": "BiosSetup",
-            "BootSourceOverrideMode": "UEFI",
+            "BootSourceOverrideMode": "Legacy",
         }}, SYSTEM),
         ("get", SYSTEM),
     ]
@@ -395,7 +396,7 @@ def test_xe9780_override_requires_link_and_readback():
 @pytest.mark.parametrize("vendor", ["dell", "smc"])
 @pytest.mark.parametrize("action,selector", [("pxe", "04"), ("disk", "08"), ("cdrom", "14"), ("bios", "18")])
 @pytest.mark.parametrize("explicit", [True, False])
-def test_uefi_ipmi_cli(vendor, action, selector, explicit, tmp_path, monkeypatch, capsys):
+def test_ipmi_boot_flags_cli(vendor, action, selector, explicit, tmp_path, monkeypatch, capsys):
     from nodetools_runtime import cli
     from nodetools_runtime.transport.ipmi import Ipmi
     from nodetools_runtime.transport.redfish import Redfish
@@ -404,9 +405,12 @@ def test_uefi_ipmi_cli(vendor, action, selector, explicit, tmp_path, monkeypatch
     path.write_text(DEFAULTS + f"[compute]\nnode1 host=192.0.2.1 platform=hgx oem={vendor} gpu=b300\n")
     calls = []
 
+    setup = vendor == "smc" and action == "bios"
+    flag = "80" if setup else "a0"
+
     def run(self, argv):
         calls.append(argv)
-        return f"Boot parameter data: a0{selector}000000\n" if argv[1] == "bootparam" else "Accepted"
+        return f"Boot parameter data: {flag}{selector}000000\n" if argv[1] == "bootparam" else "Accepted"
 
     if vendor == "dell" and action == "cdrom" and not explicit:
         return check_dell_cdrom(path, monkeypatch, capsys)
@@ -414,7 +418,8 @@ def test_uefi_ipmi_cli(vendor, action, selector, explicit, tmp_path, monkeypatch
     monkeypatch.setattr(Redfish, "get", lambda *a, **kw: pytest.fail("unexpected Redfish"))
     args = ["nodeboot", "node1", action, "-i", str(path)]
     assert cli.main(args + (["--backend", "ipmi"] if explicit else [])) == 0
-    assert calls == [["chassis", "bootdev", action, "options=efiboot"],
+    options = [] if setup else ["options=efiboot"]
+    assert calls == [["chassis", "bootdev", action, *options],
                      ["chassis", "bootparam", "get", "5"]]
     assert "verified via IPMI" in capsys.readouterr().out
 

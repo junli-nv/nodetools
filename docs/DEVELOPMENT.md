@@ -1393,7 +1393,7 @@ B200 仅通过 `_mac_inventory`、`_mac_row` 补充已有网卡关联和输出�
 本次以五份已有 SMC HGX 归档对照迁移前后的完整 MAC 输出和请求序列，
 并回归 BIOS 暂存、幂等及不重启语义；不新增实机或控制能力认证。
 
-B300 专用 BIOS 基线保留实际型号校验，`gpu` 只提供选路提示；仅有提示时仍沿用原有默认路径。BIOS Setup 回归使用现行 `gpu=b300` 库存字段，保留 UEFI 设置和回读断言；库存解析器继续拒绝已退役的 `generation` 字段。
+B300 专用 BIOS 基线保留实际型号校验，`gpu` 只提供选路提示；仅有提示时仍沿用原有默认路径。BIOS Setup 回归使用现行 `gpu=b300` 库存字段，验证一次性 Setup 模式和回读值；库存解析器继续拒绝已退役的 `generation` 字段。
 
 ## 稳定的包职责
 
@@ -1432,6 +1432,6 @@ DGX B300 虚拟介质写入仅适用于 BMC 01.01.44 和 NFS ISO。历史注册�
 
 ### nodeboot IPMI UEFI
 
-Dell XE9780 和 Supermicro B300 的 IPMI 一次性启动对 pxe、disk、cdrom、bios 自动加 options=efiboot，并用 bootparam get 5 校验一次性标志、EFI 和目标设备。回读成功仅确认 BMC 标志。Legacy 和未知模式沿用原命令。
+Dell XE9780 的 IPMI 启动对 pxe、disk、cdrom、bios 使用 `options=efiboot`。Supermicro B300 仅对 pxe、disk、cdrom 使用该选项。SYS-822GS-NB3RT 进入 BIOS Setup 时使用 `chassis bootdev bios`，通过 `bootparam get 5` 核对 `80 18`。Redfish 对应 `Once` / `BiosSetup` / `Legacy`。该模式仅用于一次性覆盖，保留永久 UEFI 启动配置。重启后通过控制台确认 Setup 界面。
 
 原 BIOS 设置入口只覆盖单个动作。机型通过 ipmi_boot_mode 声明四种 IPMI 目标的模式，两个 IPMI 入口共用 ipmi_once。禁止为此额外探测 Redfish 或从共享扫描模板推断节点模式。回读失败不得触发第二次写入。
