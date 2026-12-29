@@ -528,6 +528,7 @@ def check_dell_cdrom(path, monkeypatch, capsys, case="success"):
     if case == "success":
         assert cli.main(args) == 0
         assert "VCD-DVD" in capsys.readouterr().out
+        args.extend(["--mode", "auto"])
         assert cli.main(args) == 0
     else:
         assert cli.main(args) == 1
@@ -539,3 +540,81 @@ def test_dell_cdrom_guards(case, tmp_path, monkeypatch, capsys):
     path = tmp_path / "inventory.ini"
     path.write_text(DEFAULTS + "[compute]\nnode1 host=192.0.2.1 platform=hgx oem=dell gpu=b300\n")
     check_dell_cdrom(path, monkeypatch, capsys, case)
+
+
+@pytest.mark.parametrize("action,selector", [("pxe", "04"), ("disk", "08"), ("cdrom", "14")])
+@pytest.mark.parametrize("mode", ["uefi", "legacy"])
+def test_cli_forced_ipmi_mode(action, selector, mode, tmp_path, monkeypatch):
+    from nodetools_runtime import cli
+    from nodetools_runtime.transport.ipmi import Ipmi
+    from nodetools_runtime.transport.redfish import Redfish
+
+    path = tmp_path / "inventory.ini"
+    host = "oem=dell platform=hgx gpu=b300" if action == "cdrom" or mode == "legacy" else ""
+    path.write_text(DEFAULTS + f"[compute]\nnode1 host=192.0.2.1 {host}\n")
+    calls = []
+
+    def run(self, argv):
+        calls.append(argv)
+        flag = "a0" if mode == "uefi" else "80"
+        return f"Boot parameter data: {flag}{selector}000000" if argv[1] == "bootparam" else "Accepted"
+
+    monkeypatch.setattr(Ipmi, "_run", run)
+    monkeypatch.setattr(Redfish, "get", lambda *a, **kw: pytest.fail("unexpected Redfish"))
+    assert cli.main(["nodeboot", "node1", action, "--mode", mode, "-i", str(path)]) == 0
+    extra = ["options=efiboot"] if mode == "uefi" else []
+    assert calls == [["chassis", "bootdev", action, *extra], ["chassis", "bootparam", "get", "5"]]
+
+
+@pytest.mark.parametrize("action", ["bios", "clear"])
+@pytest.mark.parametrize("mode", ["uefi", "legacy"])
+def test_cli_invalid_override_mode(action, mode, tmp_path, monkeypatch, capsys):
+    from nodetools_runtime import cli
+    from nodetools_runtime.transport.redfish import Redfish
+
+    path = tmp_path / "inventory.ini"
+    path.write_text(DEFAULTS + "[compute]\nnode1 host=192.0.2.1\n")
+    monkeypatch.setattr(Redfish, "get", lambda *a, **kw: pytest.fail("unexpected Redfish"))
+    args = ["nodeboot", "node1", action, "--backend", "redfish", "--mode", mode, "-i", str(path)]
+    assert cli.main(args) != 0
+    result = capsys.readouterr()
+    assert "--mode" in result.err + result.out
+
+
+@pytest.mark.parametrize("action,target", [("pxe", "Pxe"), ("disk", "Hdd"), ("cdrom", "Cd")])
+@pytest.mark.parametrize("persistent", [True, False])
+@pytest.mark.parametrize("mode", ["Legacy", "UEFI"])
+def test_redfish_explicit_mode(action, target, persistent, mode):
+    device, calls = make_device(system_id="Tray1")
+    base_get = device.redfish.get
+    expected = {"BootSourceOverrideEnabled": "Continuous" if persistent else "Once",
+                "BootSourceOverrideTarget": target, "BootSourceOverrideMode": mode}
+
+    def get(path):
+        row = base_get(path)
+        row["Boot"].update(expected if len(calls) > 1 else {"BootSourceOverrideEnabled": "Disabled"})
+        return row
+
+    device.redfish.get = get
+    opts = SimpleNamespace(backend="redfish", boot_mode=mode.lower(), boot_persistent=persistent)
+    boot.collect(device, action, opts)
+    assert calls == [("get", SYSTEM), ("patch", SYSTEM, {"Boot": expected}, SYSTEM), ("get", SYSTEM)]
+
+
+@pytest.mark.parametrize("unsupported", [True, False])
+def test_redfish_mode_must_be_supported_and_confirmed(unsupported):
+    device, calls = make_device(system_id="Tray1")
+    base_get = device.redfish.get
+
+    def get(path):
+        row = base_get(path)
+        row["Boot"].update(BootSourceOverrideMode="Legacy", BootSourceOverrideEnabled="Once",
+                           BootSourceOverrideTarget="Pxe")
+        if unsupported:
+            row["Boot"]["BootSourceOverrideMode@Redfish.AllowableValues"] = ["Legacy"]
+        return row
+
+    device.redfish.get = get
+    with pytest.raises(CapUnsupported if unsupported else TransportError):
+        boot.collect(device, "pxe", SimpleNamespace(backend="redfish", boot_mode="uefi"))
+    assert [x[0] for x in calls] == (["get"] if unsupported else ["get", "patch", "get"])

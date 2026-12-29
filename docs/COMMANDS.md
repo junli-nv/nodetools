@@ -153,7 +153,7 @@ pseventlog   <noderange> [status|clear]
 psinventory  <noderange>
 
 # 启动（仅 compute）
-nodeboot      <noderange> {pxe|disk|bios|cdrom|clear} [--backend ipmi|redfish] [--persistent]
+nodeboot      <noderange> {pxe|disk|bios|cdrom|clear} [--backend ipmi|redfish] [--mode auto|uefi|legacy] [--persistent]
 nodebootorder <noderange>
 nodenetboot   <noderange> [list|status|pxe]
 nodenetboot   <noderange> prefer <NIC selector> [--family ipv4|ipv6|all] [--dry-run]
@@ -226,7 +226,8 @@ NVSwitch 的 `nvswpsu` 和 `nvswtemp` 通过 SSH 从 NVOS 读取。在 inventory
 
 * **boot** — `nodeboot` 默认用 IPMI 设置下次启动设备，必须显式指定启动动作，加 `--backend redfish` 则使用 Redfish `Once`。为节点指定 `system_id` 或多个节点共用 BMC 时，写操作需用 Redfish。两种后端各自报告失败。
   Dell XE9780 挂载 ISO 后，直接运行 nodeboot NODE cdrom。默认使用 iDRAC VCD-DVD 单次启动并核对永久顺序。显式指定后端仍走对应的标准接口。
-  IPMI 仅在节点或厂商适配器确认 UEFI 模式时为 `pxe`、`disk`、`cdrom` 添加 `options=efiboot`。Legacy 和未知模式省略该选项。`bios` 统一使用 `chassis bootdev bios`，回读标志为 `80 18`。每次写入成功后，使用 `bootparam get 5` 校验有效位、一次性标志、启动模式和目标。校验失败时，先核查 BMC 状态再重启。实际启动结果以控制台为准。
+  对 `pxe`、`disk` 和 `cdrom`，默认 `--mode auto` 保留厂商启动流程。可用 `nodeboot smc01 pxe --mode uefi` 或 `nodeboot smc01 disk --mode legacy` 强制指定模式。Dell XE9780 指定模式后跳过 iDRAC 自动选择虚拟光驱的流程。例如 `nodeboot dell01 cdrom --mode uefi --backend redfish` 使用标准 Redfish 光驱覆盖。指定模式仅作用于启动覆盖，包括 `--persistent`，保留 BIOS 永久启动模式。`bios` 和 `clear` 拒绝强制模式。
+  自动模式下，IPMI 仅在节点或厂商适配器确认 UEFI 模式时为 `pxe`、`disk`、`cdrom` 添加 `options=efiboot`。Legacy 和未知模式省略该选项。`bios` 统一使用 `chassis bootdev bios`，回读标志为 `80 18`。每次写入成功后，使用 `bootparam get 5` 校验有效位、一次性标志、启动模式和目标。校验失败时，先核查 BMC 状态再重启。实际启动结果以控制台为准。
   Redfish 独立使用 `Once` 和 `BiosSetup`。Supermicro SYS-822GS-NB3RT 仅在该请求中额外指定 `BootSourceOverrideMode=Legacy`，保留永久 UEFI 启动配置。
   显式指定 --backend redfish 后，pxe、disk 和 cdrom 可加 --persistent 持续覆盖，直到执行 nodeboot NODE clear --backend redfish。clear 也能取消尚未使用的一次性覆盖。bios 只允许一次。命令不改 BootOrder，不自动重启。
 * **bootorder** — `nodebootorder`：读 `BootOptions` 与 `Systems/<id>` 的

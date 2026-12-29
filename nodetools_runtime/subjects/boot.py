@@ -33,8 +33,8 @@ def _use_efi(device, action):
     return str(mode).casefold() == "uefi"
 
 
-def ipmi_once(device, ipmi, action):
-    uefi = _use_efi(device, action)
+def ipmi_once(device, ipmi, action, *, mode=None):
+    uefi = _use_efi(device, action) if mode is None else mode == "UEFI"
     options = ("options=efiboot",) if uefi else ()
     ipmi.run("chassis", "bootdev", action, *options)
     try:
@@ -57,18 +57,26 @@ def ipmi_once(device, ipmi, action):
 def collect(device, action, options):
     backend = getattr(options, "backend", None)
     action = (action or "").strip().lower()
+    requested = getattr(options, "boot_mode", "auto")
+    if requested not in ("auto", "uefi", "legacy"):
+        raise CapUnsupported("invalid boot mode")
+    mode = {"uefi": "UEFI", "legacy": "Legacy"}.get(requested)
+    if mode is not None:
+        if action not in ("pxe", "disk", "cdrom"):
+            raise CapUnsupported("--mode uefi or legacy requires pxe, disk or cdrom")
+        backend = backend or "ipmi"
     persistent = getattr(options, "boot_persistent", False)
     if action == "clear" or persistent:
         if backend != "redfish" or (persistent and action not in ("pxe", "disk", "cdrom")):
             raise CapUnsupported("invalid persistent or clear boot request")
         system_id = device.vars.get("system_id") or getattr(device.odm, "read_system_id", None)
         enabled = "Disabled" if action == "clear" else "Continuous"
-        target = _override(device, action, system_id, enabled)
+        target = _override(device, action, system_id, enabled, mode)
         result = "Boot override cleared" if action == "clear" else "Continuous boot target: " + target
         return [f"{device.name}: {result} (verified via Redfish)"]
     if action not in TARGETS:
         raise CapUnsupported(f"unsupported boot device {action!r}")
-    if action == "cdrom" and (backend is None or getattr(options, "boot_default_backend", False)):
+    if action == "cdrom" and mode is None and (backend is None or getattr(options, "boot_default_backend", False)):
         optical = getattr(device.odm, "virtual_cd_once", None)
         if optical:
             if device.address in getattr(options, "shared_bmc_addresses", ()):
@@ -78,11 +86,11 @@ def collect(device, action, options):
         return device.odm.boot(device, action)
     if backend == "ipmi":
         ipmi = common.require_ipmi(device, options, write=True)
-        output = ipmi_once(device, ipmi, action)
+        output = ipmi_once(device, ipmi, action, mode=mode)
         lines = output.strip().splitlines() or [f"One-time boot target accepted via IPMI: {action}"]
         return [f"{device.name}: {line}" for line in lines]
     system_id = device.vars.get("system_id") or getattr(device.odm, "read_system_id", None)
-    target = redfish_once(device, action, system_id)
+    target = redfish_once(device, action, system_id, mode=mode)
     return [f"{device.name}: One-time boot target accepted via Redfish: {target}"]
 
 

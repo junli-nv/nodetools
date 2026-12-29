@@ -1432,7 +1432,8 @@ DGX B300 虚拟介质写入仅适用于 BMC 01.01.44 和 NFS ISO。历史注册�
 
 ### nodeboot IPMI UEFI
 
-IPMI 仅在节点或厂商适配器确认 UEFI 模式时为 `pxe`、`disk`、`cdrom` 添加 `options=efiboot`。Legacy 和未知模式省略该选项。`bios` 统一使用 `chassis bootdev bios`，回读标志为 `80 18`。每次写入成功后，使用 `bootparam get 5` 校验有效位、一次性标志、启动模式和目标。校验失败时，先核查 BMC 状态再重启。实际启动结果以控制台为准。
+`pxe`、`disk` 和 `cdrom` 的 `--mode uefi` 或 `--mode legacy` 优先于自动判断。强制模式统一使用标准后端，包括 Dell 虚拟光驱。IPMI 校验指定的 EFI 位，Redfish 对 `Once` 和 `Continuous` 均校验 `BootSourceOverrideMode`。固件不支持请求模式或回读不一致时报告失败。`bios` 和 `clear` 仅接受自动模式。
+自动模式下，IPMI 仅在节点或厂商适配器确认 UEFI 模式时为 `pxe`、`disk`、`cdrom` 添加 `options=efiboot`。Legacy 和未知模式省略该选项。`bios` 统一使用 `chassis bootdev bios`，回读标志为 `80 18`。每次写入成功后，使用 `bootparam get 5` 校验有效位、一次性标志、启动模式和目标。校验失败时，先核查 BMC 状态再重启。实际启动结果以控制台为准。
 Redfish 独立使用 `Once` 和 `BiosSetup`。Supermicro SYS-822GS-NB3RT 仅在该请求中额外指定 `BootSourceOverrideMode=Legacy`，保留永久 UEFI 启动配置。
 启动模式按节点判定，排除共享扫描模板。回读失败时抛出 `BootUnconfirmed`，防止通过 Redfish 二次写入。Dell XE9780 默认虚拟光驱启动保留 iDRAC 专用路径。
 

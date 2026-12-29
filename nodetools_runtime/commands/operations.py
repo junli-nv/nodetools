@@ -223,6 +223,9 @@ def _cmd_info(args):
         from nodetools_runtime.subjects.boot import TARGETS
         if action not in TARGETS and action != "clear":
             raise NodetoolsError("nodeboot requires an explicit action: pxe, disk, bios, cdrom or clear")
+        options.boot_mode = getattr(args, "boot_mode", "auto")
+        if options.boot_mode != "auto" and action in ("bios", "clear"):
+            raise NodetoolsError("--mode uefi or legacy requires pxe, disk or cdrom")
         options.boot_persistent = getattr(args, "persistent", False)
         if options.boot_persistent and action in ("bios", "clear"):
             raise NodetoolsError("--persistent requires pxe, disk or cdrom")

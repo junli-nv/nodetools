@@ -157,7 +157,7 @@ pseventlog   <noderange> [status|clear]
 psinventory  <noderange>
 
 # boot (compute only)
-nodeboot      <noderange> {pxe|disk|bios|cdrom|clear} [--backend ipmi|redfish] [--persistent]
+nodeboot      <noderange> {pxe|disk|bios|cdrom|clear} [--backend ipmi|redfish] [--mode auto|uefi|legacy] [--persistent]
 nodebootorder <noderange>
 nodenetboot   <noderange> [list|status|pxe]
 nodenetboot   <noderange> prefer <NIC selector> [--family ipv4|ipv6|all] [--dry-run]
@@ -239,7 +239,8 @@ These commands target compute nodes. Available actions depend on the model and f
 
 * **boot** — `nodeboot` defaults to IPMI for the next boot and requires an explicit action. Use `--backend redfish` for a Redfish `Once` override. Writes to a configured `system_id` or a shared BMC require Redfish. The command reports failures for the selected backend.
   After mounting an ISO on Dell XE9780, run nodeboot NODE cdrom. It selects iDRAC VCD-DVD once and verifies BootOrder. Explicit backends retain their standard behavior.
-  IPMI uses `options=efiboot` for `pxe`, `disk` and `cdrom` only when the node or its OEM adapter identifies UEFI mode. Legacy and unknown modes omit the option. `bios` always uses `chassis bootdev bios` without the EFI flag (`80 18`). After each successful write, `bootparam get 5` verifies validity, one-time scope, boot mode and target. If verification fails, inspect the BMC before rebooting. Confirm the actual boot destination on the console.
+  For `pxe`, `disk` and `cdrom`, `--mode auto` (default) preserves the vendor workflow. Force a mode with `nodeboot smc01 pxe --mode uefi` or `nodeboot smc01 disk --mode legacy`. For Dell XE9780, forcing a mode bypasses automatic iDRAC virtual CD selection. Use `nodeboot dell01 cdrom --mode uefi --backend redfish` for a standard Redfish CD override. The mode applies only to the override, including `--persistent`. It leaves the permanent BIOS boot mode unchanged. `bios` and `clear` reject forced modes.
+  In automatic mode, IPMI uses `options=efiboot` for `pxe`, `disk` and `cdrom` only when the node or its OEM adapter identifies UEFI mode. Legacy and unknown modes omit the option. `bios` always uses `chassis bootdev bios` without the EFI flag (`80 18`). After each successful write, `bootparam get 5` verifies validity, one-time scope, boot mode and target. If verification fails, inspect the BMC before rebooting. Confirm the actual boot destination on the console.
   Redfish selects `Once` and `BiosSetup` independently of IPMI. Supermicro SYS-822GS-NB3RT also sets `BootSourceOverrideMode` to `Legacy` for this request only. The permanent UEFI configuration stays unchanged.
   With --backend redfish, add --persistent to pxe, disk or cdrom for a continuous override. Run nodeboot NODE clear --backend redfish to cancel a continuous or unused one-time override. BIOS setup is one-time only. BootOrder is preserved and no reboot is requested.
 * **bootorder** — `nodebootorder`: reads `BootOptions` and

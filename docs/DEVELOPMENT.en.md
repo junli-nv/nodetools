@@ -1603,7 +1603,8 @@ DGX B300 virtual media writes are restricted to BMC 01.01.44 and NFS ISO images.
 
 ### nodeboot IPMI UEFI
 
-IPMI uses `options=efiboot` for `pxe`, `disk` and `cdrom` only when the node or its OEM adapter identifies UEFI mode. Legacy and unknown modes omit the option. `bios` always uses `chassis bootdev bios` without the EFI flag (`80 18`). After each successful write, `bootparam get 5` verifies validity, one-time scope, boot mode and target. If verification fails, inspect the BMC before rebooting. Confirm the actual boot destination on the console.
+Explicit `--mode uefi` or `--mode legacy` takes precedence over detection for `pxe`, `disk` and `cdrom`. Use the standard backend even for Dell virtual media. Verify the requested EFI bit for IPMI and `BootSourceOverrideMode` for Redfish (`Once` and `Continuous`). Reject unsupported modes and readback mismatches. Keep `bios` and `clear` on automatic mode.
+In automatic mode, IPMI uses `options=efiboot` for `pxe`, `disk` and `cdrom` only when the node or its OEM adapter identifies UEFI mode. Legacy and unknown modes omit the option. `bios` always uses `chassis bootdev bios` without the EFI flag (`80 18`). After each successful write, `bootparam get 5` verifies validity, one-time scope, boot mode and target. If verification fails, inspect the BMC before rebooting. Confirm the actual boot destination on the console.
 Redfish selects `Once` and `BiosSetup` independently of IPMI. Supermicro SYS-822GS-NB3RT also sets `BootSourceOverrideMode` to `Legacy` for this request only. The permanent UEFI configuration stays unchanged.
 Keep boot mode detection specific to each node. Ignore shared scan templates. Raise `BootUnconfirmed` on failed readback to prevent a second write via Redfish. Preserve the Dell XE9780 default virtual CD path through iDRAC.
 

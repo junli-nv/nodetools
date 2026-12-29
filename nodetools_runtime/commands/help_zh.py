@@ -417,6 +417,8 @@ MESSAGES.update({
     'pxe          Use the vendor PXE action without port selection.': 'pxe          执行厂商提供的 PXE 操作，不指定网口。',
     'prefer defaults to IPv4. Preview with --dry-run before writing.': 'prefer 默认选择 IPv4。写入前请用 --dry-run 预览。',
     'One-time boot (choose one)': '一次性启动（任选一项）',
+    'boot mode for pxe, disk or cdrom (default auto)': '指定 pxe、disk 或 cdrom 的启动模式（默认 auto）',
+    'Select a boot mode': '指定启动模式',
     'Select a backend': '指定管理接口',
     'Keep the override until cleared': '持续覆盖，直至手动取消',
     'Cancel the override when finished': '使用完毕后取消覆盖',

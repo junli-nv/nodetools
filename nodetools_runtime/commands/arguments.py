@@ -127,6 +127,11 @@ One-time boot (choose one)
   nodeboot smc01 bios
   nodeboot smc01 cdrom
 
+Select a boot mode
+  nodeboot smc01 pxe --mode uefi
+  nodeboot smc01 disk --mode legacy
+  nodeboot dell01 cdrom --mode uefi --backend redfish
+
 Select a backend
   nodeboot aivres01 disk --backend ipmi
   nodeboot aivres01 pxe --backend redfish
@@ -282,6 +287,8 @@ def _add_info_opts(parser, subject, role):
         parser.add_argument("--family", choices=("ipv4", "ipv6", "all"), help="PXE address family")
         parser.add_argument("--dry-run", action="store_true", help="preview persistent changes")
     if subject == "boot":
+        parser.add_argument("--mode", dest="boot_mode", choices=("auto", "uefi", "legacy"),
+                            default="auto", help="boot mode for pxe, disk or cdrom (default auto)")
         parser.add_argument("--persistent", action="store_true",
                             help="keep PXE, disk or CD boot until clear (requires --backend redfish)")
     if role == "compute" and subject in ("power", "boot"):
@@ -636,7 +643,7 @@ def build_parser():
             info.usage = "nodenetboot [HOSTS] [list|status|prefer|pxe] [OPTIONS]"
         if subject in _COMMAND_HELP_EPILOG:
             # Order the help display only, keeping the parser and defaults intact.
-            first = ("backend", "persistent", "dry_run")
+            first = ("backend", "boot_mode", "persistent", "dry_run")
             last = ("timeout", "node_timeout", "debug", "help", "help_zh", "help_full", "help_full_zh")
             info._optionals._group_actions.sort(
                 key=lambda a: first.index(a.dest) - len(first) if a.dest in first else
